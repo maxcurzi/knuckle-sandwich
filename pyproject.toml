@@ -2,6 +2,8 @@
 name = "knuckle"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
+license = "WTFPL"
+license-files = ["LICENSE"]
 dependencies = [
     "build123d>=0.15.0",
     "control>=0.10.2",

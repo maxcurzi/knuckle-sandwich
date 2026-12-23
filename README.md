@@ -72,3 +72,14 @@ uv run knuckle open                # the studio in your browser
 ## Contributing
 
 Run `sh tools/guard/install.sh` once. It turns on git hooks that block secrets and personal details before a commit or a push.
+
+## Licence
+
+[WTFPL version 2](LICENSE): do what the fuck you want to. Copyright 2026 Max Curzi.
+
+**No warranty, of any kind.** This is a motor, a 24 V supply and printed gears, designed by software and never tested on
+hardware. It can pinch, burn, break or catch fire. If you build it, you do so at your own risk, and nobody here is liable for
+what happens.
+
+Files from other people keep their own licences: the fonts in `studio/src/skins/fonts` (SIL Open Font License or Apache 2.0,
+texts next to them), and the libraries that uv, Cargo, npm and PlatformIO download.

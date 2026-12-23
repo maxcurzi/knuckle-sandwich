@@ -1,0 +1,4 @@
+{"motor":"mad5010-110","driver":"simplefoc-mini-v23","mcu":"xiao-esp32s3","reducer_type":"planetary","ratio":7.0,
+"reducer":{"zs":12,"zp":30,"zr":72,"module":1.0,"n_planets":3,"face_mm":13,"pa_deg":25,"helix_deg":20,"clearance_mm":0.05},
+"bearings":{"output":"61808-2RS","planet":"MR105-2RS"},"material_gears":"PETG","material_housing":"PETG","material_carrier":"PETG",
+"i_peak_a":6.5,"i_cont_a":3.5,"predicted":{"torque_peak_nm":3.1,"torque_cont_nm":1.6,"od_mm":90,"length_mm":96,"mass_g":620},"search":{}}

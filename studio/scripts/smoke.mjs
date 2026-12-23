@@ -1,0 +1,212 @@
+/** Drives the studio like a person would, against a stand-in for the server (same API, no agent, no pipeline). Exits 1 if anything is off.
+ *
+ *  node scripts/smoke.mjs [screenshotDir]      needs the fixture build: npm run smoke does both
+ */
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { dirname, extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launch } from "./shots.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const DIST = resolve(process.env.DIST ?? join(here, "../../.cache/studio-fixture"));
+const OUT = process.argv[2] ? resolve(process.argv[2]) : null;
+if (OUT) mkdirSync(OUT, { recursive: true });
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
+
+// ------------------------------------------------------------------ stand-in server
+const threads = JSON.parse(readFileSync(join(DIST, "data/knuckle-one/threads.json"), "utf8"));
+const index = JSON.parse(readFileSync(join(DIST, "data/index.json"), "utf8"));
+const calls = [], streams = new Set();
+const send = (e) => { for (const r of streams) r.write(`data: ${JSON.stringify({ design: "knuckle-one", ...e })}\n\n`); };
+let live = true;
+const srv = createServer((q, r) => {
+  const u = decodeURIComponent((q.url ?? "").split("?")[0]).replace(/^\/knuckle\//, "");
+  const json = (o, code = 200) => { r.writeHead(code, { "content-type": "application/json" }); r.end(JSON.stringify(o)); };
+  if (u.startsWith("api/")) {
+    if (!live) { r.statusCode = 404; return r.end(); }
+    if (u === "api/health") return json({ agent: true, version: "test" });
+    if (u === "api/events") { r.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" }); r.write("retry: 3000\n\n"); streams.add(r); q.on("close", () => streams.delete(r)); return; }
+    let body = "";
+    q.on("data", (c) => { body += c; }); q.on("end", () => {
+      const b = body ? JSON.parse(body) : null;
+      calls.push({ method: q.method, path: u, body: b });
+      const now = () => new Date().toISOString();
+      if (q.method === "POST" && u.endsWith("/threads")) { const t = { id: `t${100 + calls.length}`, entity: b.entity, anchor: { point: null, plot: null, ...b.anchor }, variant: b.variant, status: "working", messages: [{ author: "engineer", ts: now(), text: b.text, kind: "comment", ref: "" }] }; threads.push(t); return json(t); }
+      if (u.endsWith("/ask")) { const t = { id: "t999", entity: b.entity || "design:knuckle-one", anchor: { point: null, plot: null }, variant: b.variant, status: "working", messages: [{ author: "engineer", ts: now(), text: b.text, kind: "comment", ref: "" }] }; threads.push(t); return json({ job: "j1", thread: "t999" }); }
+      if (u === "api/designs") { index.push({ design: "elbow", title: "elbow", head: "head0001", brief: b.brief, draft: true, variants: [{ id: "head0001", title: "", parent: "", created: "", status: "accepted", built: false }] }); return json({ design: "elbow", job: "j3" }); }
+      if (u.endsWith("/build")) return json({ job: "j2", variant: "v2" });
+      if (u.endsWith("/reject")) return json({ error: "this version is still being built" }, 409);
+      return json({});
+    });
+    return;
+  }
+  if (u === "data/knuckle-one/threads.json") return json(threads);
+  if (u === "data/index.json") return json(index);
+  const f = normalize(join(DIST, u || "index.html"));
+  if (!f.startsWith(DIST) || !existsSync(f) || !statSync(f).isFile()) { r.statusCode = 404; return r.end(); }
+  r.setHeader("content-type", MIME[extname(f)] ?? "application/octet-stream");
+  createReadStream(f).pipe(r);
+});
+await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+const base = `http://127.0.0.1:${srv.address().port}/knuckle/`;
+
+// ------------------------------------------------------------------ helpers
+let failed = 0;
+const errors = [];
+async function step(name, f) {
+  try { await f(); console.log(`ok    ${name}`); }
+  catch (e) { failed++; console.log(`FAIL  ${name}\n      ${String(e.message ?? e).split("\n").slice(0, 3).join("\n      ")}`); }
+}
+const must = (v, why) => { if (!v) throw new Error(why); };
+const browser = await launch();
+async function open(hash = "", opts = {}) {
+  const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", reducedMotion: "reduce", ...opts });
+  const p = await c.newPage();
+  p.setDefaultTimeout(20000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => { if (m.type() === "error" && !/404|409|Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+  await p.goto(base + hash);
+  await p.waitForSelector(".verdict-word");
+  return p;
+}
+const shot = async (p, name) => { if (OUT) await p.screenshot({ path: join(OUT, `${name}.png`) }); };
+const ready = (p) => p.waitForSelector(".stage-ctl");
+
+// ------------------------------------------------------------------ live server
+{
+  const p = await open();
+  await step("verdict names the failing check", async () => { const t = await p.textContent(".verdict"); must(/Don't build yet/.test(t) && /Sun tooth/.test(t), t); });
+  await step("the example data say that they are examples", async () => must(/not a real design/.test(await p.textContent(".example")), "no label"));
+  await step("3D model loads and a click picks a part", async () => {
+    await ready(p);
+    const b = await p.locator(".stage canvas").boundingBox();
+    let sel = "";
+    for (const dy of [0.36, 0.42, 0.5, 0.6]) { await p.mouse.move(b.x + b.width / 2, b.y + b.height * dy); await p.mouse.click(b.x + b.width / 2, b.y + b.height * dy); await p.waitForTimeout(250); sel = new URL(p.url()).hash; if (/sel=(part|module|wire):/.test(sel)) break; }
+    must(/sel=(part|module|wire):/.test(sel), `nothing picked: ${sel}`);
+    must(await p.locator(".who h2").count(), "panel did not open");
+  });
+  await step("a comment lands on the point that was clicked", async () => {
+    await p.fill(".panel .composer textarea", "Does this need a fillet?");
+    await p.click(".panel .composer button.solid");
+    await p.waitForSelector(".thread .msg.engineer:has-text('fillet')");
+    const c = calls.findLast((x) => x.path.endsWith("/threads"));
+    must(c?.body.anchor?.point?.length === 3 && c.body.variant === "v1", JSON.stringify(c));
+  });
+  await shot(p, "picked");
+  await step("knock-on list and map", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview?sel=param:reducer.face_mm`);
+    await p.waitForSelector(".who h2:has-text('Gear width')");
+    await p.click(".panel-tabs button:has-text('Knock-on')");
+    const n = Number(await p.textContent(".ko-tally b"));
+    must(n > 3, `only ${n} parts depend on the gear width`);
+    must(await p.locator(".slab-moves").count(), "the stack shows no affected layer");
+    await shot(p, "knock");
+    await p.click("button:has-text('Open the map')");
+    await p.waitForSelector(".komap .node.me");
+    must(await p.locator(".komap path").count() > 10, "no lines on the map");
+    await shot(p, "map");
+    await p.keyboard.press("Escape");
+    must(!(await p.locator(".map-sheet").count()), "Escape does not close the map");
+  });
+  await step("prompt asks about the selection and the answer streams in", async () => {
+    await p.keyboard.press("Escape");
+    await p.goto(`${base}#/knuckle-one/v1/overview?sel=check:thermal.winding`);
+    await p.waitForSelector(".prompt-about");
+    await p.locator(".verdict").focus();
+    await p.keyboard.press("/");
+    await p.keyboard.type("Can we run it cooler?");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector(".thread .msg.engineer:has-text('cooler')");
+    const c = calls.findLast((x) => x.path.endsWith("/ask"));
+    must(c.body.entity === "check:thermal.winding", JSON.stringify(c));
+    send({ type: "job", job: "j1", kind: "agent", thread: "t999", state: "running" });
+    send({ type: "agent", job: "j1", thread: "t999", kind: "start" });
+    send({ type: "agent", job: "j1", thread: "t999", kind: "tool", name: "run_study" });
+    await p.waitForSelector(".working:has-text('run study')");
+    send({ type: "agent", job: "j1", thread: "t999", kind: "text", text: "Open the shell a little more, see part:motor_shell" });
+    await p.waitForSelector(".msg-text .k-link:has-text('Vented motor shell')");
+    const t = threads.find((x) => x.id === "t999"); t.status = "answered"; t.messages.push({ author: "knuckle", ts: new Date().toISOString(), text: "Open the shell a little more.", kind: "explain", ref: "" });
+    send({ type: "thread", thread: "t999", what: "message" });
+    await p.waitForSelector(".thread .msg-by:has-text('Explains')");
+  });
+  await step("build strip follows a running build", async () => {
+    send({ type: "job", job: "j2", kind: "build", variant: "v2", state: "running" });
+    send({ type: "stage", job: "j2", variant: "v2", stage: "size", state: "cached", seconds: 1.3 });
+    send({ type: "stage", job: "j2", variant: "v2", stage: "mechanics", state: "running" });
+    send({ type: "log", job: "j2", stage: "mechanics", text: "ring gear, front half" });
+    await p.waitForSelector(".strip-say[data-live]:has-text('Parts')");
+    await p.click(".strip-bar");
+    await p.waitForSelector(".joblog:has-text('front half')");
+    await shot(p, "building");
+    send({ type: "stage", job: "j2", variant: "v2", stage: "mechanics", state: "failed", error: "ring and planet overlap by 0.4 mm3" });
+    send({ type: "job", job: "j2", kind: "build", variant: "v2", state: "failed", error: "ring and planet overlap by 0.4 mm3" });
+    await p.waitForSelector(".notice.bad-n:has-text('overlap')");
+    await p.click(".strip-bar");
+  });
+  await step("compare, then accept; a refusal is shown in words", async () => {
+    await p.goto(`${base}#/knuckle-one/v2/overview?vs=v1`);
+    await p.waitForSelector(".cmp-sum:has-text('no longer fails')");
+    await p.click(".sheet .acts button:has-text('Accept')");
+    await p.waitForTimeout(300);
+    must(calls.some((x) => x.path === "api/designs/knuckle-one/variants/v2/accept"), "accept was not sent");
+    await p.click(".sheet .acts button:has-text('Reject')");
+    await p.waitForSelector(".notice:has-text('still being built')");
+  });
+  await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview`);
+    await p.waitForSelector(".ov");
+    await p.locator(".verdict").focus();
+    await p.keyboard.press("3"); await p.waitForSelector(".view-word:has-text('Gears')");
+    await p.keyboard.press("0"); await p.waitForSelector(".ov");
+  });
+  await step("a click on a plot pins a comment there", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/kit`);
+    const plot = p.locator("[data-entity='plot:step.velocity'] .plot");
+    await plot.scrollIntoViewIfNeeded();
+    const b = await plot.boundingBox();
+    await p.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5); await p.mouse.click(b.x + b.width * 0.5, b.y + b.height * 0.5);
+    await p.waitForSelector("[data-entity='plot:step.velocity'] .pin.live");
+    must(/sel=plot:step\.velocity/.test(p.url()), p.url());
+    await shot(p, "kit");
+  });
+  await step("cut open, see through and turning gears draw without errors", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview`);
+    await ready(p);
+    await p.click(".ctl-row button:has-text('Cut open')"); await p.waitForTimeout(700); await shot(p, "cut");
+    await p.click(".ctl-row button:has-text('Turn gears')"); await p.waitForTimeout(700); await p.click(".ctl-row button:has-text('Stop gears')");
+    await p.click(".ctl-row button:has-text('See through')"); await p.waitForTimeout(500); await shot(p, "xray");
+  });
+  await step("one prompt orders a new joint and the page waits for it", async () => {
+    await p.click(".prompt-mode button:has-text('New joint')");
+    await p.fill(".prompt textarea", "An elbow for a desk lamp, 1 Nm, silent, 12 V");
+    await p.click(".prompt-go");
+    await p.waitForSelector(".making .k-lead:has-text('desk lamp')");
+    must(/#\/elbow\//.test(p.url()), p.url());
+    send({ type: "stage", design: "elbow", job: "j3", stage: "size", state: "running" });
+    await p.waitForSelector(".strip-say:has-text('Sizing')");
+    await shot(p, "making");
+  });
+  await p.context().close();
+}
+// ------------------------------------------------------------------ static files only
+live = false;
+{
+  const p = await open("#/knuckle-one/v1/overview?sel=part:sun", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await step("without a server: readable, and it says why it cannot answer", async () => {
+    await p.waitForSelector(".panel .composer textarea[disabled]");
+    must(await p.locator(".prompt textarea[disabled]").count(), "prompt is not disabled");
+    must(/Read-only/.test(await p.textContent(".strip-link")), "no read-only label");
+  });
+  await step("phone: the stack opens as a poster and leads to a layer", async () => {
+    await p.click(".panel-tabs .close");
+    await p.click(".band-stack"); await p.waitForSelector(".stack-full .slab .fitword text"); await p.waitForTimeout(300); await shot(p, "stack-phone");
+    await p.click(".stack-full [data-slab=board]"); await p.waitForSelector(".view-word:has-text('Wiring')");
+    must(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page scrolls sideways");
+  });
+  await p.context().close();
+}
+await browser.close(); srv.close(); srv.closeAllConnections?.();
+if (errors.length) { failed++; console.log(`FAIL  ${errors.length} browser errors`); [...new Set(errors)].slice(0, 8).forEach((e) => console.log(`      ${e}`)); }
+console.log(failed ? `${failed} failed` : "all good");
+process.exit(failed ? 1 : 0);

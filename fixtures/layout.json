@@ -1,0 +1,3 @@
+{"od_mm":90,"length_mm":96,"z":{"rear_cap":[0,2.5],"bay_rear":[2.5,20],"board":[20,23],"bay_front":[23,29],"mount":[29,33],"motor":[33,60.9],"reducer":[62,80],"output":[80,96]},
+"board_radius_mm":41,"board_thickness_mm":3.0,"board_keepouts":[{"x":37,"y":0,"r":4},{"x":-37,"y":0,"r":4},{"x":0,"y":37,"r":4},{"x":0,"y":-37,"r":4}],
+"board_front_height_mm":6.0,"board_rear_height_mm":17.5,"motor_wire_exit":[24,24],"encoder_axis_mm":[0,0],"output_encoder":{"x":44,"y":0,"z":84,"ratio":3}}

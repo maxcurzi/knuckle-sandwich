@@ -1,0 +1,1068 @@
+{
+ "parts": [
+  {
+   "id": "part:rear_cap",
+   "name": "Rear cap",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 27.9,
+   "files": {
+    "glb": "part:rear_cap"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -78.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:carrier",
+   "name": "Circuit carrier",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 11.4,
+   "files": {
+    "glb": "part:carrier"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -30.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "module:mcu",
+   "name": "XIAO ESP32-S3",
+   "kind": "module",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "fr4",
+   "mass_g": 2.4,
+   "files": {
+    "glb": "module:mcu"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -46.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "module:driver",
+   "name": "SimpleFOC Mini driver",
+   "kind": "module",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "fr4",
+   "mass_g": 2.6,
+   "files": {
+    "glb": "module:driver"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -46.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "module:can",
+   "name": "CAN transceiver",
+   "kind": "module",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "fr4",
+   "mass_g": 0.7,
+   "files": {
+    "glb": "module:can"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -46.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "module:buck",
+   "name": "24 V to 5 V converter",
+   "kind": "module",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "fr4",
+   "mass_g": 1.2,
+   "files": {
+    "glb": "module:buck"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -46.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "module:encoder",
+   "name": "Motor encoder board",
+   "kind": "module",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "fr4",
+   "mass_g": 0.8,
+   "files": {
+    "glb": "module:encoder"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -21.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:mount",
+   "name": "Motor mount plate",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 16.6,
+   "files": {
+    "glb": "part:mount"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -8.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:motor_stator",
+   "name": "Motor stator",
+   "kind": "bought",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "steel",
+   "mass_g": 164.2,
+   "files": {
+    "glb": "part:motor_stator"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:motor_windings",
+   "name": "Motor windings",
+   "kind": "bought",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "copper",
+   "mass_g": 49.3,
+   "files": {
+    "glb": "part:motor_windings"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:motor_bell",
+   "name": "Motor bell",
+   "kind": "bought",
+   "role": "motor",
+   "index": 0,
+   "qty": 1,
+   "material": "steel_dark",
+   "mass_g": 71.2,
+   "files": {
+    "glb": "part:motor_bell"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    26.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:motor_magnets",
+   "name": "Rotor magnets",
+   "kind": "bought",
+   "role": "motor",
+   "index": 0,
+   "qty": 1,
+   "material": "magnet",
+   "mass_g": 25.2,
+   "files": {
+    "glb": "part:motor_magnets"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    26.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:encoder_magnet",
+   "name": "Encoder magnet",
+   "kind": "bought",
+   "role": "motor",
+   "index": 0,
+   "qty": 1,
+   "material": "magnet",
+   "mass_g": 0.5,
+   "files": {
+    "glb": "part:encoder_magnet"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:motor_shell",
+   "name": "Vented motor shell",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 14.3,
+   "files": {
+    "glb": "part:motor_shell"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    16.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:sun",
+   "name": "Sun gear",
+   "kind": "printed",
+   "role": "motor",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 2.3,
+   "files": {
+    "glb": "part:sun"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    52.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_1",
+   "name": "Planet gear 1",
+   "kind": "printed",
+   "role": "planet",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 6.6,
+   "files": {
+    "glb": "part:planet_1"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_bearing_1",
+   "name": "Planet bearings 1",
+   "kind": "bought",
+   "role": "planet",
+   "index": 0,
+   "qty": 1,
+   "material": "steel",
+   "mass_g": 3.7,
+   "files": {
+    "glb": "part:planet_bearing_1"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    86.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_2",
+   "name": "Planet gear 2",
+   "kind": "printed",
+   "role": "planet",
+   "index": 1,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 6.6,
+   "files": {
+    "glb": "part:planet_2"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_bearing_2",
+   "name": "Planet bearings 2",
+   "kind": "bought",
+   "role": "planet",
+   "index": 1,
+   "qty": 1,
+   "material": "steel",
+   "mass_g": 3.7,
+   "files": {
+    "glb": "part:planet_bearing_2"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    86.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_3",
+   "name": "Planet gear 3",
+   "kind": "printed",
+   "role": "planet",
+   "index": 2,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 6.6,
+   "files": {
+    "glb": "part:planet_3"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:planet_bearing_3",
+   "name": "Planet bearings 3",
+   "kind": "bought",
+   "role": "planet",
+   "index": 2,
+   "qty": 1,
+   "material": "steel",
+   "mass_g": 3.7,
+   "files": {
+    "glb": "part:planet_bearing_3"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    86.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:ring",
+   "name": "Ring gear housing",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 32.3,
+   "files": {
+    "glb": "part:ring"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    58.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:output",
+   "name": "Output flange and planet carrier",
+   "kind": "printed",
+   "role": "output",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 18.0,
+   "files": {
+    "glb": "part:output"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    112.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:bearing_output",
+   "name": "Output bearing 61808",
+   "kind": "bought",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "steel",
+   "mass_g": 44.9,
+   "files": {
+    "glb": "part:bearing_output"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    136.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:front_cap",
+   "name": "Front cap and encoder lobe",
+   "kind": "printed",
+   "role": "fixed",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 41.3,
+   "files": {
+    "glb": "part:front_cap"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    160.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:encoder_pinion",
+   "name": "Output encoder pinion",
+   "kind": "printed",
+   "role": "encoder_gear",
+   "index": 0,
+   "qty": 1,
+   "material": "PETG",
+   "mass_g": 0.2,
+   "files": {
+    "glb": "part:encoder_pinion"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    128.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:screws_front",
+   "name": "Front screws, M2.5 x 30",
+   "kind": "fastener",
+   "role": "fixed",
+   "index": 0,
+   "qty": 4,
+   "material": "steel_dark",
+   "mass_g": 6.5,
+   "files": {
+    "glb": "part:screws_front"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    196.0
+   ],
+   "print": {},
+   "library_id": ""
+  },
+  {
+   "id": "part:screws_rear",
+   "name": "Rear screws, M3 x 35",
+   "kind": "fastener",
+   "role": "fixed",
+   "index": 0,
+   "qty": 4,
+   "material": "steel_dark",
+   "mass_g": 9.9,
+   "files": {
+    "glb": "part:screws_rear"
+   },
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    -122.0
+   ],
+   "print": {},
+   "library_id": ""
+  }
+ ]
+}

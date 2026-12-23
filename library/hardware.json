@@ -1,0 +1,154 @@
+{
+ "screws": {
+  "M2": {
+   "head_d": 3.8,
+   "head_h": 2.0,
+   "clear": 2.5
+  },
+  "M2.5": {
+   "head_d": 4.5,
+   "head_h": 2.5,
+   "clear": 3.0
+  },
+  "M3": {
+   "head_d": 5.5,
+   "head_h": 3.0,
+   "clear": 3.5
+  },
+  "M4": {
+   "head_d": 7.0,
+   "head_h": 4.0,
+   "clear": 4.5
+  },
+  "standard": "ISO 4762",
+  "price_gbp_each": 0.06
+ },
+ "inserts": {
+  "M2": {
+   "len": 3.0,
+   "od": 3.6,
+   "hole": 3.2
+  },
+  "M3": {
+   "len": 5.7,
+   "od": 4.6,
+   "hole": 4.0
+  },
+  "price_gbp_each": 0.12,
+  "source": "CNC Kitchen"
+ },
+ "dowels": {
+  "4x20": {
+   "d": 4.0,
+   "len": 20,
+   "price_gbp": 0.8
+  },
+  "4x25": {
+   "d": 4.0,
+   "len": 25,
+   "price_gbp": 0.9
+  },
+  "3x20": {
+   "d": 3.0,
+   "len": 20,
+   "price_gbp": 0.35,
+   "confidence": "estimate"
+  },
+  "standard": "DIN 6325",
+  "5x20": {
+   "d": 5,
+   "len": 20,
+   "price_gbp": 0.45,
+   "confidence": "estimate"
+  },
+  "5x22": {
+   "d": 5,
+   "len": 22,
+   "price_gbp": 0.5,
+   "confidence": "estimate"
+  },
+  "5x24": {
+   "d": 5,
+   "len": 24,
+   "price_gbp": 0.5,
+   "confidence": "estimate"
+  },
+  "5x26": {
+   "d": 5,
+   "len": 26,
+   "price_gbp": 0.55,
+   "confidence": "estimate"
+  },
+  "4x22": {
+   "d": 4,
+   "len": 22,
+   "price_gbp": 0.45,
+   "confidence": "estimate"
+  },
+  "4x24": {
+   "d": 4,
+   "len": 24,
+   "price_gbp": 0.45,
+   "confidence": "estimate"
+  }
+ },
+ "magnet": {
+  "d": 6.0,
+  "h": 2.5,
+  "type": "diametric NdFeB",
+  "price_gbp": 0.6
+ },
+ "wire": {
+  "0.5": {
+   "ohm_per_m": 0.0876,
+   "i_max_a": 2.5,
+   "channel_w": 0.7,
+   "channel_d": 0.8,
+   "price_gbp_per_m": 0.12
+  },
+  "0.8": {
+   "ohm_per_m": 0.0342,
+   "i_max_a": 5.5,
+   "channel_w": 1.0,
+   "channel_d": 1.1,
+   "price_gbp_per_m": 0.25
+  },
+  "type": "bare tinned copper",
+  "solder_tail_mm": 3.0
+ },
+ "print": {
+  "hole_undersize_mm": 0.2,
+  "nozzle_mm": 0.4,
+  "bed_mm": [
+   256,
+   256,
+   256
+  ],
+  "min_wall_mm": 0.8
+ },
+ "standoffs": {
+  "M3x10-MF": {
+   "name": "Brass hex standoff M3 x 10 mm, male-female, 6 mm stud",
+   "af": 5.5,
+   "len": 10,
+   "stud": 6,
+   "price_gbp": 0.2,
+   "mass_g": 2.14,
+   "confidence": "estimate"
+  }
+ },
+ "countersunk": {
+  "M3": {
+   "head_d": 5.5,
+   "head_h": 1.7,
+   "key": 2.0,
+   "price_gbp": 0.06,
+   "standard": "ISO 10642",
+   "confidence": "estimate"
+  }
+ },
+ "mass_g": {
+  "screws_and_inserts_total_default": 62.0,
+  "note": "measured on mechanics/assembly.json of the real build: fasteners 61.9 g (incl. dowels and planet pins)"
+ }
+}

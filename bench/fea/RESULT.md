@@ -1,0 +1,45 @@
+# bench-fea: structural + thermal checks of printed parts (2026-12-23, 24-thread workstation)
+
+All numbers below were measured by me on the workstation (24 threads, load average 45-115 from other people's builds, so seconds are pessimistic and noisy; load shown where it matters). Material: PETG E=2000 MPa nu=0.38 (isotropic assumption), k=0.2 W/mK. Units mm/N/MPa. Part models are built with build123d and exported to STEP (geom.py).
+
+## Test parts
+1. Arm: flange D60x6 + arm 150x16x12, 4 bolt holes D3.4 fixed (cylinder faces), 30 N down + 3 N*m torsion on the tip face (consistent nodal loads, same on every code).
+2. Gear: z=20, m=1, b=6, root fillet 0.38, bore fixed, 30 N tangential (0.3 N*m) normal to the flank at the tip patch (Lewis assumption). Plane stress 2D from the z=0 face of the STEP; 3D check with ccx.
+3. Thermal: 8 W motor body (D36x40, k=15) fused on a PETG open-bottom cap (80x80x40, wall 3), outside h=10, inside h=5 W/m2K (incl. radiation), 20 C ambient, perfect contact.
+
+## Reference values (refined mesh, ccx unless stated)
+| Quantity | Reference | Where from |
+|---|---|---|
+| Arm tip deflection uz | -6.0345 mm | ccx C3D10, h=1.5 mm, 62k tets, 99k nodes (3.3 GB RAM, 68 s at load 67) |
+| Arm von Mises, probe 70<x<80 | 11.83 MPa | same |
+| Arm peak von Mises overall | not convergent (35.2, 35.3, 36.1, 37.1, 38.7 for h=6..1.5) | singular fixed-hole edges and flange/arm re-entrant corner (vm_far 15.5 to 23.0, also diverging). Needs fillets in the model, or hot-spot treatment. |
+| Gear root max principal | 27.97 MPa | ccx CPS6, hf=0.03 mm, 19k tris (hf 0.05: 27.99, hf 0.08: 27.89) |
+| Motor mean temperature | 130.48 C | skfem P2, h=1.2 mm, 282k tets (ccx h=1.5: 130.41) |
+
+## Bake-off table
+| Candidate | Version / licence | Ran? | Time STEP-to-field (best of 3 unless noted, load) | Error vs reference | Agent-friendliness | Verdict |
+|---|---|---|---|---|---|---|
+| **gmsh + CalculiX (ccx)** | gmsh 5.0.0 (GPL-2+), ccx 2.21 (GPL-2), pip gmsh + apt ccx | yes, all 3 tasks | arm h=3 (13k tets): 5.1 s total (mesh 0.4, ccx 4.5, GLB 0.01), runs 5.1/6.8/6.9 s at load 60; arm h=4: 7-10 s; gear 2D hf=0.12: 2.6 s (load 108); thermal h=3: 7.4 s (load 55), 13.1 s (load 110) | arm h=3: tip -0.65%, probe -0.3%; h=4: -0.8% / -0.8%; gear hf=0.12: -0.4% (hf=0.2: -3.8%); thermal h=3: -0.6% | Plain text .inp, I wrote ~120 lines of writer/reader (frd parser). Named faces by predicate in gmsh, loads as nodal forces. Wrong-answer risk with threads (below). | **WINNER** |
+| gmsh + scikit-fem (P2 tets) | 12.0.2 (BSD-3) + pypardiso | yes | arm h=4: 17.5 s (assembly 15 s, load 57), h=3: 45.8 s (assembly 40 s; 242 s at load 100); gear hf=0.12: 4.4 s; thermal h=3: 10.0 s (load 55) | arm h=3: tip -0.30%, probe -1.1% (my L2-smoothed stress); gear -0.7%; thermal -0.7% | Best API (pure python, facet bases, Robin BC trivial, no files). Too slow in 3D vector assembly here. | runner-up; use for thermal/2D or when no ccx |
+| gmsh + FEniCSx (dolfinx 0.11.0, LGPL-3) | conda-forge via micromamba (46 s install, 1.9 GB, py3.14); pip has no wheel; docker not permitted for my user | yes, arm only | arm h=4: 6.8 s wall, h=3: 7.6 s wall (setup 2.4 + solve 4.7, load 50) | h=4: tip -0.47%, probe +0.06%; h=3: -0.31% / +0.85% | UFL is the nicest to author and fastest of the Python codes, but needs a separate conda env and mesh dump; no GLB path. | good alternative if ccx binary is unwanted |
+| jax-fem | 0.1.0 (GPL-3), pip, needs petsc4py (not on pip; run inside the FEniCSx conda env), undeclared deps pyfiglet and gmsh | yes (arm h=4, TET10) | 30.6 s (setup 8 incl. JIT, solve 22.6) | tip magnitude 5.988 = -0.77%, sign flipped vs my load convention; no stress output (user must write it) | JIT-heavy, differentiable; not worth it for one-off checks | no |
+| sfepy | 2026.3 (BSD-3) | NO: sdist only, build fails on `skbuild.command` with 2 attempts (setuptools<72 + scikit-build, no-build-isolation) | - | - | - | not installable in 15 min |
+| Elmer | - | NO: not on PyPI or conda-forge, apt forbidden, docker permission denied | - | - | - | not run |
+| TensorMesh | PyPI `tensormesh` 0.2.1 is a proprietary (LicenseRef) cloud SDK (aiohttp/click client), not an FEM library | not applicable | - | - | - | not real for this purpose (checked package metadata only) |
+| **claude-direct (closed form, numpy/scipy)** | - | yes | 0.05 ms | Arm tip: 7.36 mm if clamped at flange centre (+22%), 5.14 mm if clamped at the bolt line x=17 (-15%); both include shear. Arm stress at x=75 top centre: bending 5.86 + torsion tau 6.64 -> vm 12.9 MPa (+9% over FE 11.83, conservative). Gear Lewis (Y=0.322): 15.5 MPa = -44% (FE 28.0, i.e. FE is 1.8x Lewis: fillet concentration + radial component the plain Lewis ignores). Thermal: naive lumped (everything isothermal) 44.6 C = -66% (dangerously low); fin model (motor surface + infinite annular fin on the 3 mm plate, fin length 1/m = 6.3 mm) 137.8 C = +5.6% | Zero setup; Claude wrote it in one pass. Cannot give peak stress at a bolt hole or fillet, or a field to colour. | **use as sanity bound and for preliminary sizing, not as the check** |
+
+## Findings that matter
+- Quadratic tets (C3D10 / P2) converge fast: tip deflection within 1% already at 6 mm elements; the reference could be small. Stress peaks at sharp re-entrant corners and fixed holes never converge: model fillets (R>=2 mm) or report a probe stress away from them.
+- Gear: plane stress 2D from the STEP face gives 28.0 MPa; a 3D ccx run (hf=0.5, 62k tets, 53 s, 3.8 GB RAM) gave 28.1 surface max / 27.4 mid-plane, within 2% of 2D. Use 2D for prismatic gears (3 s) and never the 3D run in the pipeline. Root stress depends strongly on the fillet radius I assumed (0.38 m) and on where the load sits: the numbers are method checks, not a gear rating.
+- Thermal: the PETG housing barely helps (fin length 6 mm): the motor sits at 130 C for 8 W with only the motor surface plus a 6 mm ring doing the work. A lumped estimate over all housing area says 45 C. That is the main case where closed form without the fin idea misleads.
+- **ccx with 4 threads (OMP + spooles) returned a silently wrong result once in 12 identical runs** (gear 2D, load 110: root stress 131 MPa instead of 27.9; displacement 0.04977 vs 0.0534 in another). With 1 thread, 12/12 identical, and no slower under this load (arm h=3: 1 thread 9.9-22.8 s, 4 threads 14-46 s). Pipeline must use OMP_NUM_THREADS=1 and CCX_NPROC_EQUATION_SOLVER=1, plus a cheap check (reaction force equals applied load).
+- Memory: ccx 3D memory grows fast: 62k tets = 3.3-3.8 GB. At h=3 it is 0.5 GB. One ccx h=1.5 run was killed once when other processes took memory.
+- The machine has no usable GPU path here (no NVIDIA on the workstation; the GPU PC's GTX1060 was not tested). For these problem sizes (10-60k elements) a GPU gives nothing: jax-fem on CPU was the slowest and a GTX1060 (6 GB, 4 GB shared with display) would not change the 5 s total that is dominated by ccx factorisation and meshing. Not measured; reasoning only.
+- GLB export: boundary tri6 split into 4 triangles using the midside node values, turbo colormap, trimesh export: 0.01-0.02 s, 428 kB for the arm at h=3 (10.9k vertices, verified COLOR_0 present on reload). Vertex-colour array is the same arrays (`export_glb.surface_arrays`).
+
+## Recommendation
+One automatic pipeline: `build123d STEP -> gmsh (named faces by predicates, tet10, size from a part-specific field) -> ccx (1 thread) -> frd parse -> GLB`. Measured under 7 s per part at h=3 (arm) and about 3 s per 2D gear, well under 15 s even at load 60-110; keep elements at 3-4 mm (arm) and 0.12 mm at fillets (gear), which hold the error at about 1%. Thermal at h=3 is 7-13 s (ccx) and about 10 s (skfem), so it fits only just; use skfem or ccx with h=4 (error -1.0% at 4.1 s) if budget is tight. Keep scikit-fem as the fallback when no ccx is available (no files, same mesh) and FEniCSx only if the project accepts a conda env.
+Closed form is enough when: the part is a prismatic beam or plate far from its supports (stress at mid-span within 10%, conservative), as a go/no-go sizing gate before meshing, and as a regression check of the FE result (flag if FE and closed form differ by more than 30%). It is not enough for: clamped-flange stiffness (22%/15% error either way), peak stress at fillets and holes, gear root stress with fillet (44% low), and any thermal case where a thin printed wall limits spreading (66% low if you ignore fin length).
+
+## Files (all in this folder)
+geom.py (STEP builders), meshing.py (gmsh, named faces, 2D face mesh), ccx_io.py (ccx writer/runner/frd reader), skf.py + skf2d.py (scikit-fem), export_glb.py, **pipeline_arm.py (winning script)**, run_arm.py / run_gear.py / run_gear3d.py / run_thermal.py (studies), closed_form.py, fenics_arm.py + dump_for_fenics.py, jaxfem_arm.py + dump_jax.py, ccx_repeat.py (determinism test), reproduce.sh, run/*.jsonl (raw results; arm_results_v1/gear_results_v1 are earlier runs before probe/mesh-field fixes), run/arm_vm.glb.

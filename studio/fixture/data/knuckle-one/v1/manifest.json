@@ -1,0 +1,2179 @@
+{
+ "design": "knuckle-one",
+ "variant": "v1",
+ "parent": "",
+ "title": "First complete joint",
+ "created": "2026-12-23T15:02:00Z",
+ "intent": {
+  "name": "knuckle-one",
+  "title": "Knuckle One",
+  "brief": "A compact 3 Nm joint for a bench-top robot leg that I can print on an X1C and solder at home. 24 V, CAN bus, a 200 mm arm carrying 300 g, and it has to know its true output angle.",
+  "requirements": {
+   "torque_peak_nm": 3.0,
+   "torque_peak_s": 2.0,
+   "torque_cont_nm": 1.2,
+   "speed_min_rad_s": 12.0,
+   "bus_v": 24.0,
+   "od_max_mm": 95.0,
+   "length_max_mm": 100.0,
+   "mass_max_g": 850.0,
+   "backlash_max_deg": 1.0,
+   "bom_max_gbp": 170.0,
+   "ambient_c": 25.0,
+   "arm_length_m": 0.2,
+   "payload_kg": 0.3,
+   "can_bus": true,
+   "output_encoder": true
+  },
+  "params": {},
+  "locks": []
+ },
+ "metrics": {
+  "torque_peak_nm": 3.0978,
+  "torque_cont_nm": 1.6126,
+  "speed_rad_s": 31.1244,
+  "od_mm": 90.0,
+  "length_mm": 96.0,
+  "mass_g": 565.2211,
+  "backlash_deg": 0.52,
+  "bom_gbp": 141.6,
+  "efficiency": 0.85,
+  "winding_c": 74.6445,
+  "sun_bending_mpa": 10.3538,
+  "print_h": 14.6,
+  "phase_margin_deg": 68.3,
+  "checks_failed": 1.0,
+  "release_ok": 0.0
+ },
+ "checks": [
+  {
+   "id": "check:torque.peak",
+   "domain": "mechanical",
+   "title": "Peak torque at the output",
+   "value": 3.098,
+   "limit": 3.0,
+   "unit": "Nm",
+   "sense": "min",
+   "status": "pass",
+   "margin": 0.033,
+   "method": "Torque constant x peak current x ratio x efficiency, minus Coulomb friction.",
+   "confidence": "calculated",
+   "entities": [
+    "req:torque_peak_nm",
+    "param:motor.Kt",
+    "part:motor_bell"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:torque.cont",
+   "domain": "mechanical",
+   "title": "Continuous torque at the output",
+   "value": 1.613,
+   "limit": 1.2,
+   "unit": "Nm",
+   "sense": "min",
+   "status": "pass",
+   "margin": 0.344,
+   "method": "Same sum at the current the winding can hold for ever.",
+   "confidence": "calculated",
+   "entities": [
+    "req:torque_cont_nm",
+    "param:motor.i_cont"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:speed",
+   "domain": "mechanical",
+   "title": "Speed while delivering continuous torque",
+   "value": 31.124,
+   "limit": 12.0,
+   "unit": "rad/s",
+   "sense": "min",
+   "status": "pass",
+   "margin": 1.594,
+   "method": "Bus voltage over back-EMF, less the winding drop and 8 % for the driver.",
+   "confidence": "calculated",
+   "entities": [
+    "req:speed_min_rad_s",
+    "param:reducer.ratio"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:size.od",
+   "domain": "mechanical",
+   "title": "Outside diameter",
+   "value": 90.0,
+   "limit": 95.0,
+   "unit": "mm",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.053,
+   "method": "Measured on the finished assembly, encoder lobe not counted.",
+   "confidence": "calculated",
+   "entities": [
+    "req:od_max_mm",
+    "part:ring"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:size.length",
+   "domain": "mechanical",
+   "title": "Length, rear face to output",
+   "value": 96.0,
+   "limit": 100.0,
+   "unit": "mm",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.04,
+   "method": "Measured on the finished assembly.",
+   "confidence": "calculated",
+   "entities": [
+    "req:length_max_mm",
+    "part:output"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:mass",
+   "domain": "mechanical",
+   "title": "Total mass",
+   "value": 565.221,
+   "limit": 850.0,
+   "unit": "g",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.335,
+   "method": "Volume of every part times density, infill counted.",
+   "confidence": "calculated",
+   "entities": [
+    "req:mass_max_g"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:backlash",
+   "domain": "mechanical",
+   "title": "Play at the output, new",
+   "value": 0.52,
+   "limit": 1.0,
+   "unit": "deg",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.48,
+   "method": "Flank clearance of both meshes, added at the output radius.",
+   "confidence": "estimate",
+   "entities": [
+    "req:backlash_max_deg",
+    "param:reducer.clearance_mm"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:stress.sun_bending",
+   "domain": "mechanical",
+   "title": "Sun tooth bending at peak torque",
+   "value": 10.354,
+   "limit": 9.6,
+   "unit": "MPa",
+   "sense": "max",
+   "status": "fail",
+   "margin": -0.079,
+   "method": "Lewis beam formula, three planets sharing the load equally, 12 % uneven load.",
+   "confidence": "estimate",
+   "entities": [
+    "part:sun",
+    "param:reducer.face_mm",
+    "param:gears.material"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:stress.housing",
+   "domain": "mechanical",
+   "title": "Housing stress at peak torque",
+   "value": 6.8,
+   "limit": 14.0,
+   "unit": "MPa",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.514,
+   "method": "Finite elements on the ring housing, layers in the weak direction.",
+   "confidence": "calculated",
+   "entities": [
+    "part:ring"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:interference",
+   "domain": "mechanical",
+   "title": "Parts that overlap",
+   "value": 0.0,
+   "limit": 0.5,
+   "unit": "mm3",
+   "sense": "max",
+   "status": "pass",
+   "margin": 1.0,
+   "method": "Boolean intersection of every pair of neighbouring parts.",
+   "confidence": "calculated",
+   "entities": [
+    "part:sun",
+    "part:planet_1",
+    "part:ring"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:thermal.winding",
+   "domain": "thermal",
+   "title": "Winding temperature, continuous load",
+   "value": 74.645,
+   "limit": 110.0,
+   "unit": "C",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.321,
+   "method": "Two-body heat model with the cap closed, 25 C room.",
+   "confidence": "estimate",
+   "entities": [
+    "part:motor_windings",
+    "req:ambient_c",
+    "param:motor.i_cont"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:thermal.gears",
+   "domain": "thermal",
+   "title": "Gear temperature, continuous load",
+   "value": 47.0,
+   "limit": 58.0,
+   "unit": "C",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.19,
+   "method": "Heat model: gears sit at housing temperature plus friction heat.",
+   "confidence": "estimate",
+   "entities": [
+    "part:sun",
+    "param:gears.material"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:wire.rise",
+   "domain": "electrical",
+   "title": "Hottest wire above the bay",
+   "value": 18.0,
+   "limit": 25.0,
+   "unit": "K",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.28,
+   "method": "Resistance of the cut length times current squared, 0.8 mm wire in a printed channel.",
+   "confidence": "calculated",
+   "entities": [
+    "wire:W14",
+    "net:PH_B"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:carrier.wall",
+   "domain": "electrical",
+   "title": "Thinnest wall between two channels",
+   "value": 0.84,
+   "limit": 0.8,
+   "unit": "mm",
+   "sense": "min",
+   "status": "pass",
+   "margin": 0.05,
+   "method": "Measured in 3D on the finished carrier.",
+   "confidence": "calculated",
+   "entities": [
+    "part:carrier"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:carrier.drc",
+   "domain": "electrical",
+   "title": "KiCad rule violations",
+   "value": 0.0,
+   "limit": 0.5,
+   "unit": "",
+   "sense": "max",
+   "status": "pass",
+   "margin": 1.0,
+   "method": "KiCad design-rule check with channel widths encoded as rules.",
+   "confidence": "calculated",
+   "entities": [
+    "part:carrier"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:encoder.outline",
+   "domain": "electrical",
+   "title": "Motor encoder board fits its pocket",
+   "value": null,
+   "limit": null,
+   "unit": "mm",
+   "sense": "info",
+   "status": "unknown",
+   "margin": null,
+   "method": "The seller gives no drawing. Measure the board when it arrives, then type the size in.",
+   "confidence": "unknown",
+   "entities": [
+    "module:encoder"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:control.pm",
+   "domain": "control",
+   "title": "Phase margin, velocity loop",
+   "value": 68.3,
+   "limit": 45.0,
+   "unit": "deg",
+   "sense": "min",
+   "status": "pass",
+   "margin": 0.518,
+   "method": "Read off the open-loop Bode plot, with the full sensor and calculation delay.",
+   "confidence": "calculated",
+   "entities": [
+    "plot:bode.velocity",
+    "param:control.vel_bw_hz"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:control.gm",
+   "domain": "control",
+   "title": "Gain margin, velocity loop",
+   "value": 17.6,
+   "limit": 6.0,
+   "unit": "dB",
+   "sense": "min",
+   "status": "pass",
+   "margin": 1.933,
+   "method": "Read off the open-loop Bode plot.",
+   "confidence": "calculated",
+   "entities": [
+    "plot:bode.velocity"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:learn.swingup",
+   "domain": "learning",
+   "title": "Swing-up success over 200 episodes",
+   "value": 96.5,
+   "limit": 90.0,
+   "unit": "%",
+   "sense": "min",
+   "status": "pass",
+   "margin": 0.072,
+   "method": "Random payload, friction and play in every episode.",
+   "confidence": "calculated",
+   "entities": [
+    "block:policy.swingup"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:model.referee",
+   "domain": "model",
+   "title": "Rust plant against MuJoCo, worst angle error",
+   "value": 0.31,
+   "limit": 1.0,
+   "unit": "deg",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.69,
+   "method": "Same inputs for 5 s, friction and play matched.",
+   "confidence": "calculated",
+   "entities": [
+    "block:plant"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:print.time",
+   "domain": "print",
+   "title": "Printing time, all plates",
+   "value": 14.6,
+   "limit": 24.0,
+   "unit": "h",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.392,
+   "method": "Bambu Studio slicer estimate, 0.2 mm layers.",
+   "confidence": "calculated",
+   "entities": [
+    "param:print.layer_mm"
+   ],
+   "evidence": ""
+  },
+  {
+   "id": "check:cost.bom",
+   "domain": "cost",
+   "title": "Parts and filament",
+   "value": 141.6,
+   "limit": 170.0,
+   "unit": "GBP",
+   "sense": "max",
+   "status": "pass",
+   "margin": 0.167,
+   "method": "Sum of the parts list, one unit, tax included.",
+   "confidence": "vendor",
+   "entities": [
+    "req:bom_max_gbp"
+   ],
+   "evidence": ""
+  }
+ ],
+ "entities": [
+  {
+   "id": "req:torque_peak_nm",
+   "title": "Peak torque wanted",
+   "domain": "requirements",
+   "value": 3.0,
+   "unit": "Nm",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:torque_peak_s",
+   "title": "Peak torque held for",
+   "domain": "requirements",
+   "value": 2.0,
+   "unit": "s",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:torque_cont_nm",
+   "title": "Continuous torque wanted",
+   "domain": "requirements",
+   "value": 1.2,
+   "unit": "Nm",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:speed_min_rad_s",
+   "title": "Speed wanted under load",
+   "domain": "requirements",
+   "value": 12.0,
+   "unit": "rad/s",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:bus_v",
+   "title": "Supply voltage",
+   "domain": "requirements",
+   "value": 24.0,
+   "unit": "V",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:od_max_mm",
+   "title": "Largest diameter",
+   "domain": "requirements",
+   "value": 95.0,
+   "unit": "mm",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:length_max_mm",
+   "title": "Longest length",
+   "domain": "requirements",
+   "value": 100.0,
+   "unit": "mm",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:mass_max_g",
+   "title": "Heaviest mass",
+   "domain": "requirements",
+   "value": 850.0,
+   "unit": "g",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:backlash_max_deg",
+   "title": "Most play allowed",
+   "domain": "requirements",
+   "value": 1.0,
+   "unit": "deg",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:bom_max_gbp",
+   "title": "Budget",
+   "domain": "requirements",
+   "value": 170.0,
+   "unit": "GBP",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:ambient_c",
+   "title": "Room temperature",
+   "domain": "requirements",
+   "value": 25.0,
+   "unit": "C",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:arm_length_m",
+   "title": "Arm length",
+   "domain": "requirements",
+   "value": 0.2,
+   "unit": "m",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:payload_kg",
+   "title": "Payload",
+   "domain": "requirements",
+   "value": 0.3,
+   "unit": "kg",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:can_bus",
+   "title": "CAN bus",
+   "domain": "requirements",
+   "value": true,
+   "unit": "",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "req:output_encoder",
+   "title": "Knows its true output angle",
+   "domain": "requirements",
+   "value": true,
+   "unit": "",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "param:motor.choice",
+   "title": "Motor",
+   "domain": "sizing",
+   "value": "MAD 5010, 110 KV",
+   "unit": "",
+   "note": "The only candidate with independently measured constants.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "req:torque_peak_nm",
+    "req:torque_cont_nm",
+    "req:od_max_mm",
+    "req:bom_max_gbp"
+   ]
+  },
+  {
+   "id": "param:motor.Kt",
+   "title": "Torque per ampere",
+   "domain": "control",
+   "value": 0.0832,
+   "unit": "Nm/A",
+   "note": "Per ampere of phase-current amplitude.",
+   "confidence": "measured",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "param:motor.R",
+   "title": "Winding resistance",
+   "domain": "thermal",
+   "value": 0.206,
+   "unit": "ohm",
+   "note": "",
+   "confidence": "measured",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "param:motor.i_peak",
+   "title": "Peak current",
+   "domain": "control",
+   "value": 6.5,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:driver",
+    "req:torque_peak_nm",
+    "param:motor.Kt",
+    "param:reducer.ratio"
+   ]
+  },
+  {
+   "id": "param:motor.i_cont",
+   "title": "Continuous current",
+   "domain": "thermal",
+   "value": 3.5,
+   "unit": "A",
+   "note": "Set by heat, not by the driver.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "param:motor.R",
+    "param:thermal.R_ha",
+    "req:ambient_c"
+   ]
+  },
+  {
+   "id": "param:reducer.type",
+   "title": "Reducer type",
+   "domain": "mechanical",
+   "value": "planetary",
+   "unit": "",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:backlash_max_deg",
+    "req:torque_peak_nm"
+   ]
+  },
+  {
+   "id": "param:reducer.ratio",
+   "title": "Gear ratio",
+   "domain": "mechanical",
+   "value": 7,
+   "unit": ": 1",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.type",
+    "req:speed_min_rad_s",
+    "req:torque_peak_nm",
+    "param:motor.Kt"
+   ]
+  },
+  {
+   "id": "param:reducer.module",
+   "title": "Tooth size (module)",
+   "domain": "mechanical",
+   "value": 1.0,
+   "unit": "mm",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.ratio",
+    "req:od_max_mm"
+   ]
+  },
+  {
+   "id": "param:reducer.face_mm",
+   "title": "Gear width",
+   "domain": "mechanical",
+   "value": 13,
+   "unit": "mm",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "req:length_max_mm"
+   ]
+  },
+  {
+   "id": "param:reducer.clearance_mm",
+   "title": "Gap between tooth flanks",
+   "domain": "mechanical",
+   "value": 0.05,
+   "unit": "mm",
+   "note": "Depends on the printer. Print the test gears first.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:print.layer_mm"
+   ]
+  },
+  {
+   "id": "param:reducer.eta",
+   "title": "Gearbox efficiency",
+   "domain": "mechanical",
+   "value": 0.85,
+   "unit": "",
+   "note": "Nobody has measured this gearbox. 0.70 to 0.92 is possible.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "param:reducer.type",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "param:reducer.friction",
+   "title": "Friction at the output",
+   "domain": "mechanical",
+   "value": 0.12,
+   "unit": "Nm",
+   "note": "Measure it: hang a small weight on the arm until it just moves.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "param:reducer.face_mm",
+    "param:reducer.clearance_mm",
+    "part:bearing_output"
+   ]
+  },
+  {
+   "id": "param:gears.material",
+   "title": "Gear plastic",
+   "domain": "mechanical",
+   "value": "PETG",
+   "unit": "",
+   "note": "",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "req:ambient_c"
+   ]
+  },
+  {
+   "id": "param:thermal.R_ha",
+   "title": "How well the housing sheds heat",
+   "domain": "thermal",
+   "value": 4.5,
+   "unit": "K/W",
+   "note": "Still air, no fan.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "part:motor_shell",
+    "part:mount"
+   ]
+  },
+  {
+   "id": "param:control.vel_bw_hz",
+   "title": "Velocity loop bandwidth",
+   "domain": "control",
+   "value": 22,
+   "unit": "Hz",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:motor.Kt",
+    "param:plant.inertia",
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "param:plant.inertia",
+   "title": "Inertia the motor feels",
+   "domain": "control",
+   "value": 0.00029,
+   "unit": "kg m2",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:motor_bell",
+    "part:sun",
+    "param:reducer.ratio",
+    "req:payload_kg",
+    "req:arm_length_m"
+   ]
+  },
+  {
+   "id": "param:print.layer_mm",
+   "title": "Layer height",
+   "domain": "print",
+   "value": 0.2,
+   "unit": "mm",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": []
+  },
+  {
+   "id": "part:rear_cap",
+   "title": "Rear cap",
+   "domain": "mechanical",
+   "value": 27.9,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:carrier",
+    "module:mcu"
+   ]
+  },
+  {
+   "id": "part:carrier",
+   "title": "Circuit carrier",
+   "domain": "mechanical",
+   "value": 11.4,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:driver",
+    "module:can",
+    "module:buck",
+    "module:encoder",
+    "req:od_max_mm"
+   ]
+  },
+  {
+   "id": "part:mount",
+   "title": "Motor mount plate",
+   "domain": "mechanical",
+   "value": 16.6,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "part:motor_stator",
+   "title": "Motor stator",
+   "domain": "mechanical",
+   "value": 164.2,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "part:motor_windings",
+   "title": "Motor windings",
+   "domain": "mechanical",
+   "value": 49.3,
+   "unit": "g",
+   "note": "Bought, copper.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "part:motor_bell",
+   "title": "Motor bell",
+   "domain": "mechanical",
+   "value": 71.2,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "part:motor_magnets",
+   "title": "Rotor magnets",
+   "domain": "mechanical",
+   "value": 25.2,
+   "unit": "g",
+   "note": "Bought, magnet.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "part:encoder_magnet",
+   "title": "Encoder magnet",
+   "domain": "mechanical",
+   "value": 0.5,
+   "unit": "g",
+   "note": "Bought, magnet.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "part:motor_shell",
+   "title": "Vented motor shell",
+   "domain": "mechanical",
+   "value": 14.3,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice",
+    "req:od_max_mm"
+   ]
+  },
+  {
+   "id": "part:sun",
+   "title": "Sun gear",
+   "domain": "mechanical",
+   "value": 2.1,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:reducer.face_mm",
+    "param:gears.material",
+    "part:motor_bell"
+   ]
+  },
+  {
+   "id": "part:planet_1",
+   "title": "Planet gear 1",
+   "domain": "mechanical",
+   "value": 5.4,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:reducer.face_mm",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "part:planet_bearing_1",
+   "title": "Planet bearings 1",
+   "domain": "mechanical",
+   "value": 3.7,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "part:planet_1"
+   ]
+  },
+  {
+   "id": "part:planet_2",
+   "title": "Planet gear 2",
+   "domain": "mechanical",
+   "value": 5.4,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:reducer.face_mm",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "part:planet_bearing_2",
+   "title": "Planet bearings 2",
+   "domain": "mechanical",
+   "value": 3.7,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "part:planet_1"
+   ]
+  },
+  {
+   "id": "part:planet_3",
+   "title": "Planet gear 3",
+   "domain": "mechanical",
+   "value": 5.4,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:reducer.face_mm",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "part:planet_bearing_3",
+   "title": "Planet bearings 3",
+   "domain": "mechanical",
+   "value": 3.7,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "part:planet_1"
+   ]
+  },
+  {
+   "id": "part:ring",
+   "title": "Ring gear housing",
+   "domain": "mechanical",
+   "value": 27.1,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:reducer.module",
+    "param:reducer.face_mm",
+    "param:gears.material",
+    "req:od_max_mm"
+   ]
+  },
+  {
+   "id": "part:output",
+   "title": "Output flange and planet carrier",
+   "domain": "mechanical",
+   "value": 17.8,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:planet_1",
+    "part:bearing_output",
+    "param:reducer.face_mm"
+   ]
+  },
+  {
+   "id": "part:bearing_output",
+   "title": "Output bearing 61808",
+   "domain": "mechanical",
+   "value": 44.9,
+   "unit": "g",
+   "note": "Bought, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "req:od_max_mm"
+   ]
+  },
+  {
+   "id": "part:front_cap",
+   "title": "Front cap and encoder lobe",
+   "domain": "mechanical",
+   "value": 41.3,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:bearing_output",
+    "part:encoder_pinion"
+   ]
+  },
+  {
+   "id": "part:encoder_pinion",
+   "title": "Output encoder pinion",
+   "domain": "mechanical",
+   "value": 0.2,
+   "unit": "g",
+   "note": "Printed, PETG.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:output_encoder",
+    "part:output"
+   ]
+  },
+  {
+   "id": "part:screws_front",
+   "title": "Front screws, M2.5 x 30",
+   "domain": "mechanical",
+   "value": 6.1,
+   "unit": "g",
+   "note": "Hardware, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "part:front_cap"
+   ]
+  },
+  {
+   "id": "part:screws_rear",
+   "title": "Rear screws, M3 x 35",
+   "domain": "mechanical",
+   "value": 9.9,
+   "unit": "g",
+   "note": "Hardware, steel.",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "part:front_cap"
+   ]
+  },
+  {
+   "id": "module:mcu",
+   "title": "Microcontroller board",
+   "domain": "electrical",
+   "value": "XIAO ESP32-S3",
+   "unit": "",
+   "note": "",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "req:can_bus"
+   ]
+  },
+  {
+   "id": "module:driver",
+   "title": "Motor driver board",
+   "domain": "electrical",
+   "value": "SimpleFOC Mini v2.3",
+   "unit": "",
+   "note": "Buy v2.3 only. v1.1 overheats and has different pins.",
+   "confidence": "vendor",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice",
+    "req:bus_v"
+   ]
+  },
+  {
+   "id": "module:can",
+   "title": "CAN transceiver",
+   "domain": "electrical",
+   "value": "SN65HVD230",
+   "unit": "",
+   "note": "",
+   "confidence": "datasheet",
+   "source": "",
+   "depends_on": [
+    "req:can_bus"
+   ]
+  },
+  {
+   "id": "module:buck",
+   "title": "24 V to 5 V converter",
+   "domain": "electrical",
+   "value": "mini buck",
+   "unit": "",
+   "note": "",
+   "confidence": "vendor",
+   "source": "",
+   "depends_on": [
+    "req:bus_v"
+   ]
+  },
+  {
+   "id": "module:encoder",
+   "title": "Motor encoder board",
+   "domain": "electrical",
+   "value": "MT6701",
+   "unit": "",
+   "note": "Board outline not published. Measure on arrival.",
+   "confidence": "unknown",
+   "source": "",
+   "depends_on": [
+    "param:motor.choice"
+   ]
+  },
+  {
+   "id": "net:VM",
+   "title": "Net VM",
+   "domain": "electrical",
+   "value": 2.2,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:buck",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:GND",
+   "title": "Net GND",
+   "domain": "electrical",
+   "value": 2.2,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:buck",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:PWM_A",
+   "title": "Net PWM_A",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:PWM_B",
+   "title": "Net PWM_B",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:PWM_C",
+   "title": "Net PWM_C",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:EN",
+   "title": "Net EN",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:driver"
+   ]
+  },
+  {
+   "id": "net:CAN_TX",
+   "title": "Net CAN_TX",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:can"
+   ]
+  },
+  {
+   "id": "net:CAN_RX",
+   "title": "Net CAN_RX",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:can"
+   ]
+  },
+  {
+   "id": "net:5V",
+   "title": "Net 5V",
+   "domain": "electrical",
+   "value": 2.2,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:buck",
+    "module:mcu"
+   ]
+  },
+  {
+   "id": "net:ENC_CS",
+   "title": "Net ENC_CS",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "net:ENC_CLK",
+   "title": "Net ENC_CLK",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "net:ENC_DO",
+   "title": "Net ENC_DO",
+   "domain": "electrical",
+   "value": 0.02,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:mcu",
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "net:PH_A",
+   "title": "Net PH_A",
+   "domain": "electrical",
+   "value": 3.5,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:driver",
+    "param:motor.i_cont"
+   ]
+  },
+  {
+   "id": "net:PH_B",
+   "title": "Net PH_B",
+   "domain": "electrical",
+   "value": 3.5,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:driver",
+    "param:motor.i_cont"
+   ]
+  },
+  {
+   "id": "net:PH_C",
+   "title": "Net PH_C",
+   "domain": "electrical",
+   "value": 3.5,
+   "unit": "A",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "module:driver",
+    "param:motor.i_cont"
+   ]
+  },
+  {
+   "id": "wire:W01",
+   "title": "Wire W01, VM",
+   "domain": "electrical",
+   "value": 32.0,
+   "unit": "mm",
+   "note": "Cut 32 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:VM",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W02",
+   "title": "Wire W02, GND",
+   "domain": "electrical",
+   "value": 72.9,
+   "unit": "mm",
+   "note": "Cut 73 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:GND",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W03",
+   "title": "Wire W03, PWM_A",
+   "domain": "electrical",
+   "value": 45.5,
+   "unit": "mm",
+   "note": "Cut 46 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PWM_A",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W04",
+   "title": "Wire W04, PWM_B",
+   "domain": "electrical",
+   "value": 40.9,
+   "unit": "mm",
+   "note": "Cut 41 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PWM_B",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W05",
+   "title": "Wire W05, PWM_C",
+   "domain": "electrical",
+   "value": 38.3,
+   "unit": "mm",
+   "note": "Cut 38 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PWM_C",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W06",
+   "title": "Wire W06, EN",
+   "domain": "electrical",
+   "value": 38.3,
+   "unit": "mm",
+   "note": "Cut 38 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:EN",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W07",
+   "title": "Wire W07, CAN_TX",
+   "domain": "electrical",
+   "value": 15.1,
+   "unit": "mm",
+   "note": "Cut 15 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:CAN_TX",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W08",
+   "title": "Wire W08, CAN_RX",
+   "domain": "electrical",
+   "value": 22.5,
+   "unit": "mm",
+   "note": "Cut 22 mm, rear side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:CAN_RX",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W09",
+   "title": "Wire W09, 5V",
+   "domain": "electrical",
+   "value": 41.3,
+   "unit": "mm",
+   "note": "Cut 41 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:5V",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W10",
+   "title": "Wire W10, ENC_CS",
+   "domain": "electrical",
+   "value": 19.2,
+   "unit": "mm",
+   "note": "Cut 19 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:ENC_CS",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W11",
+   "title": "Wire W11, ENC_CLK",
+   "domain": "electrical",
+   "value": 19.0,
+   "unit": "mm",
+   "note": "Cut 19 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:ENC_CLK",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W12",
+   "title": "Wire W12, ENC_DO",
+   "domain": "electrical",
+   "value": 19.0,
+   "unit": "mm",
+   "note": "Cut 19 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:ENC_DO",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W13",
+   "title": "Wire W13, PH_A",
+   "domain": "electrical",
+   "value": 43.6,
+   "unit": "mm",
+   "note": "Cut 44 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PH_A",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W14",
+   "title": "Wire W14, PH_B",
+   "domain": "electrical",
+   "value": 47.7,
+   "unit": "mm",
+   "note": "Cut 48 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PH_B",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "wire:W15",
+   "title": "Wire W15, PH_C",
+   "domain": "electrical",
+   "value": 39.8,
+   "unit": "mm",
+   "note": "Cut 40 mm, front side.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "net:PH_C",
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "plot:bode.velocity",
+   "title": "Velocity loop, Bode plot",
+   "domain": "control",
+   "value": null,
+   "unit": "",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:control.vel_bw_hz",
+    "param:plant.inertia",
+    "param:reducer.friction"
+   ]
+  },
+  {
+   "id": "plot:step.velocity",
+   "title": "Speed step response",
+   "domain": "control",
+   "value": null,
+   "unit": "",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:control.vel_bw_hz",
+    "param:motor.i_peak"
+   ]
+  },
+  {
+   "id": "block:plant",
+   "title": "Joint model",
+   "domain": "model",
+   "value": null,
+   "unit": "",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:motor.Kt",
+    "param:motor.R",
+    "param:reducer.eta",
+    "param:reducer.friction",
+    "param:reducer.clearance_mm",
+    "param:plant.inertia",
+    "param:thermal.R_ha"
+   ]
+  },
+  {
+   "id": "block:policy.swingup",
+   "title": "Learned swing-up",
+   "domain": "learning",
+   "value": null,
+   "unit": "",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "block:plant",
+    "req:payload_kg",
+    "req:arm_length_m",
+    "param:motor.i_peak"
+   ]
+  },
+  {
+   "id": "block:firmware",
+   "title": "Firmware",
+   "domain": "firmware",
+   "value": 412,
+   "unit": "kB",
+   "note": "",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:control.vel_bw_hz",
+    "block:policy.swingup",
+    "module:mcu"
+   ]
+  },
+  {
+   "id": "step:12",
+   "title": "Screw the front cap on",
+   "domain": "build",
+   "value": null,
+   "unit": "",
+   "note": "",
+   "confidence": null,
+   "source": "",
+   "depends_on": [
+    "part:front_cap",
+    "part:screws_front"
+   ]
+  },
+  {
+   "id": "check:torque.peak",
+   "title": "Peak torque at the output",
+   "domain": "mechanical",
+   "value": 3.098,
+   "unit": "Nm",
+   "note": "Torque constant x peak current x ratio x efficiency, minus Coulomb friction.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:torque_peak_nm",
+    "param:motor.Kt",
+    "part:motor_bell"
+   ]
+  },
+  {
+   "id": "check:torque.cont",
+   "title": "Continuous torque at the output",
+   "domain": "mechanical",
+   "value": 1.613,
+   "unit": "Nm",
+   "note": "Same sum at the current the winding can hold for ever.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:torque_cont_nm",
+    "param:motor.i_cont"
+   ]
+  },
+  {
+   "id": "check:speed",
+   "title": "Speed while delivering continuous torque",
+   "domain": "mechanical",
+   "value": 31.124,
+   "unit": "rad/s",
+   "note": "Bus voltage over back-EMF, less the winding drop and 8 % for the driver.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:speed_min_rad_s",
+    "param:reducer.ratio"
+   ]
+  },
+  {
+   "id": "check:size.od",
+   "title": "Outside diameter",
+   "domain": "mechanical",
+   "value": 90.0,
+   "unit": "mm",
+   "note": "Measured on the finished assembly, encoder lobe not counted.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:od_max_mm",
+    "part:ring"
+   ]
+  },
+  {
+   "id": "check:size.length",
+   "title": "Length, rear face to output",
+   "domain": "mechanical",
+   "value": 96.0,
+   "unit": "mm",
+   "note": "Measured on the finished assembly.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:length_max_mm",
+    "part:output"
+   ]
+  },
+  {
+   "id": "check:mass",
+   "title": "Total mass",
+   "domain": "mechanical",
+   "value": 565.221,
+   "unit": "g",
+   "note": "Volume of every part times density, infill counted.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "req:mass_max_g"
+   ]
+  },
+  {
+   "id": "check:backlash",
+   "title": "Play at the output, new",
+   "domain": "mechanical",
+   "value": 0.52,
+   "unit": "deg",
+   "note": "Flank clearance of both meshes, added at the output radius.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "req:backlash_max_deg",
+    "param:reducer.clearance_mm"
+   ]
+  },
+  {
+   "id": "check:stress.sun_bending",
+   "title": "Sun tooth bending at peak torque",
+   "domain": "mechanical",
+   "value": 10.354,
+   "unit": "MPa",
+   "note": "Lewis beam formula, three planets sharing the load equally, 12 % uneven load.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "part:sun",
+    "param:reducer.face_mm",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "check:stress.housing",
+   "title": "Housing stress at peak torque",
+   "domain": "mechanical",
+   "value": 6.8,
+   "unit": "MPa",
+   "note": "Finite elements on the ring housing, layers in the weak direction.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:ring"
+   ]
+  },
+  {
+   "id": "check:interference",
+   "title": "Parts that overlap",
+   "domain": "mechanical",
+   "value": 0.0,
+   "unit": "mm3",
+   "note": "Boolean intersection of every pair of neighbouring parts.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:sun",
+    "part:planet_1",
+    "part:ring"
+   ]
+  },
+  {
+   "id": "check:thermal.winding",
+   "title": "Winding temperature, continuous load",
+   "domain": "thermal",
+   "value": 74.645,
+   "unit": "C",
+   "note": "Two-body heat model with the cap closed, 25 C room.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "part:motor_windings",
+    "req:ambient_c",
+    "param:motor.i_cont"
+   ]
+  },
+  {
+   "id": "check:thermal.gears",
+   "title": "Gear temperature, continuous load",
+   "domain": "thermal",
+   "value": 47.0,
+   "unit": "C",
+   "note": "Heat model: gears sit at housing temperature plus friction heat.",
+   "confidence": "estimate",
+   "source": "",
+   "depends_on": [
+    "part:sun",
+    "param:gears.material"
+   ]
+  },
+  {
+   "id": "check:wire.rise",
+   "title": "Hottest wire above the bay",
+   "domain": "electrical",
+   "value": 18.0,
+   "unit": "K",
+   "note": "Resistance of the cut length times current squared, 0.8 mm wire in a printed channel.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "wire:W14",
+    "net:PH_B"
+   ]
+  },
+  {
+   "id": "check:carrier.wall",
+   "title": "Thinnest wall between two channels",
+   "domain": "electrical",
+   "value": 0.84,
+   "unit": "mm",
+   "note": "Measured in 3D on the finished carrier.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "check:carrier.drc",
+   "title": "KiCad rule violations",
+   "domain": "electrical",
+   "value": 0.0,
+   "unit": "",
+   "note": "KiCad design-rule check with channel widths encoded as rules.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "part:carrier"
+   ]
+  },
+  {
+   "id": "check:encoder.outline",
+   "title": "Motor encoder board fits its pocket",
+   "domain": "electrical",
+   "value": null,
+   "unit": "mm",
+   "note": "The seller gives no drawing. Measure the board when it arrives, then type the size in.",
+   "confidence": "unknown",
+   "source": "",
+   "depends_on": [
+    "module:encoder"
+   ]
+  },
+  {
+   "id": "check:control.pm",
+   "title": "Phase margin, velocity loop",
+   "domain": "control",
+   "value": 68.3,
+   "unit": "deg",
+   "note": "Read off the open-loop Bode plot, with the full sensor and calculation delay.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "plot:bode.velocity",
+    "param:control.vel_bw_hz"
+   ]
+  },
+  {
+   "id": "check:control.gm",
+   "title": "Gain margin, velocity loop",
+   "domain": "control",
+   "value": 17.6,
+   "unit": "dB",
+   "note": "Read off the open-loop Bode plot.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "plot:bode.velocity"
+   ]
+  },
+  {
+   "id": "check:learn.swingup",
+   "title": "Swing-up success over 200 episodes",
+   "domain": "learning",
+   "value": 96.5,
+   "unit": "%",
+   "note": "Random payload, friction and play in every episode.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "block:policy.swingup"
+   ]
+  },
+  {
+   "id": "check:model.referee",
+   "title": "Rust plant against MuJoCo, worst angle error",
+   "domain": "model",
+   "value": 0.31,
+   "unit": "deg",
+   "note": "Same inputs for 5 s, friction and play matched.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "block:plant"
+   ]
+  },
+  {
+   "id": "check:print.time",
+   "title": "Printing time, all plates",
+   "domain": "print",
+   "value": 14.6,
+   "unit": "h",
+   "note": "Bambu Studio slicer estimate, 0.2 mm layers.",
+   "confidence": "calculated",
+   "source": "",
+   "depends_on": [
+    "param:print.layer_mm"
+   ]
+  },
+  {
+   "id": "check:cost.bom",
+   "title": "Parts and filament",
+   "domain": "cost",
+   "value": 141.6,
+   "unit": "GBP",
+   "note": "Sum of the parts list, one unit, tax included.",
+   "confidence": "vendor",
+   "source": "",
+   "depends_on": [
+    "req:bom_max_gbp"
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "size",
+   "key": "52320b30",
+   "seconds": 1.31,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "layout",
+   "key": "571dbcfa",
+   "seconds": 0.02,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "electronics",
+   "key": "6a007556",
+   "seconds": 38.4,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "carrier",
+   "key": "b1250879",
+   "seconds": 6.2,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "mechanics",
+   "key": "eaa093fb",
+   "seconds": 22.7,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "plant",
+   "key": "d51ad9ab",
+   "seconds": 9.6,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "control",
+   "key": "5c41b462",
+   "seconds": 3.1,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "learn",
+   "key": "4f783fc5",
+   "seconds": 74.0,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "firmware",
+   "key": "d7fe64e8",
+   "seconds": 31.5,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "stress",
+   "key": "686ef5f0",
+   "seconds": 19.8,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "print",
+   "key": "51710d32",
+   "seconds": 66.3,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "bom",
+   "key": "f486bb8a",
+   "seconds": 0.05,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "guide",
+   "key": "f6847336",
+   "seconds": 0.4,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "name": "pack",
+   "key": "96068b37",
+   "seconds": 1.2,
+   "cached": false,
+   "ok": true,
+   "error": ""
+  }
+ ],
+ "files": {
+  "assembly.glb": "mechanics/assembly.glb",
+  "assembly.json": "mechanics/assembly.json",
+  "mechanics.json": "mechanics/mechanics.json",
+  "wires.glb": "carrier/wires.glb",
+  "electronics.json": "electronics/electronics.json",
+  "sizing.json": "size/sizing.json",
+  "layout.json": "layout/layout.json",
+  "plant.json": "plant/plant.json",
+  "control.json": "control/control.json"
+ }
+}

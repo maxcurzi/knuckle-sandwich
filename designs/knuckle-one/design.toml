@@ -1,0 +1,22 @@
+name = "knuckle-one"
+title = "Knuckle One"
+brief = "A compact 3 Nm joint for a bench-top robot leg that I can print on an X1C and solder at home. 24 V, CAN bus, a 200 mm arm carrying 300 g, and it has to know its true output angle."
+
+[requirements]
+torque_peak_nm = 3.0
+torque_peak_s = 2.0
+torque_cont_nm = 1.2
+speed_min_rad_s = 12.0
+bus_v = 24.0
+od_max_mm = 95.0
+length_max_mm = 100.0
+mass_max_g = 850.0
+backlash_max_deg = 1.0
+bom_max_gbp = 170.0
+ambient_c = 25.0
+arm_length_m = 0.20
+payload_kg = 0.30
+can_bus = true
+output_encoder = true
+
+[params]

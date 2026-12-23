@@ -1,0 +1,68 @@
+{
+ "status": "Both views are working: 'motion' (slab Control, tab 'Live joint') and 'learn' (slab Brain, tab 'Arena'). Typecheck and a full Vite build with all views present are clean. I built into a temp folder and did not touch studio/dist.\n\nI looked at screenshots at 1440 and 390 px in both themes, with the talk panel open, with real plant, control, learn and mechanics output, and with the plain fixture. No complete pipeline build existed while I worked, so I snapshotted those stage outputs from the physics engineer's temp folder and ran the control stage myself on that plant.\n\nMOTION\n- The real 3D parts, including the printed test arm and bench stand, are moved by the WASM physics core in a worker.\n- You can grab and throw the weight with a mouse or finger. The keyboard gives a small push instead.\n- Sliders change payload, friction, play and bus voltage. A button starts the winding hot. Time runs at 1/10, real time, or 1 minute per second.\n- Controllers: cascade with the designed gains, the learned policy, the tuned classical controller, off, or your own JavaScript law.\n- There are five live scopes.\n- The block diagram is routed from control.json and shows the live value on each wire.\n- Gain sliders give live Bode, Nyquist, margins and step response, and the live joint uses the new gains at once.\n- Your law can be raced on three scenarios and three joints with a score. An endless loop is caught.\n- A torque-speed map shows the live operating point, and the build's own runs and Monte Carlo results are shown too.\n\nLEARN\n- On a laptop, 4 classes of 1,024 joints train at the same time in 4 workers. On a phone it is up to 2 classes of 512. All joints are drawn in one instanced draw call.\n- It has pause, restart, other seeds, two tasks and three difficulty levels, with live success and reward curves.\n- One click puts the freshly trained policy into the live joint.\n- Next to it is the build's exam of the learned policy against the classical controller, with worst joints. The exam can be rerun in the browser.\n- Section headings are marked either 'Live in this tab' or 'From the build, <date>'.",
+ "files": [
+  "studio/src/views/motion/index.tsx",
+  "studio/src/views/motion/View.tsx",
+  "studio/src/views/motion/TwinStage.tsx",
+  "studio/src/views/motion/arm.ts",
+  "studio/src/views/motion/twin.ts",
+  "studio/src/views/motion/twin.worker.ts",
+  "studio/src/views/motion/law.ts",
+  "studio/src/views/motion/loop.ts",
+  "studio/src/views/motion/scenarios.ts",
+  "studio/src/views/motion/Diagram.tsx",
+  "studio/src/views/motion/Tuning.tsx",
+  "studio/src/views/motion/SpeedMap.tsx",
+  "studio/src/views/motion/Race.tsx",
+  "studio/src/views/motion/Recorded.tsx",
+  "studio/src/views/motion/bits.tsx",
+  "studio/src/views/motion/fresh.ts",
+  "studio/src/views/motion/motion.css",
+  "studio/src/views/motion/check.mjs",
+  "studio/src/views/learn/index.tsx",
+  "studio/src/views/learn/View.tsx",
+  "studio/src/views/learn/Arena.tsx",
+  "studio/src/views/learn/Exam.tsx",
+  "studio/src/views/learn/field.ts",
+  "studio/src/views/learn/school.ts",
+  "studio/src/views/learn/exam.worker.ts",
+  "studio/src/views/learn/types.ts",
+  "studio/src/views/learn/learn.css"
+ ],
+ "interfaces": "Files read through the manifest (only plant.json is required; anything else missing is explained on screen):\n- plant.json, assembly.glb, assembly.json, mechanics.json, sizing.json, layout.json\n- control.json: bode, steps, gains, blocks, links, design.criteria, robustness\n- ctrl_gains.h: must be listed in manifest.files. The browser cascade reads every constant and the observer matrices from its '#define KN_*' lines and KN_OBS_AD / KN_OBS_BD / KN_OBS_L.\n- learn.json, policy_swingup.json, policy_track.json\n\nIf the firmware changes the cascade in kn_core.c or kn_thermal.c, change motion/law.ts too. If knuckle/ctrl/design.py changes its model or corner plants, change motion/loop.ts.\n\nAcceptance check for any build: node studio/src/views/motion/check.mjs build/<design>/<variant> [--exam]\n- It compares the browser cascade with the C run stored in control.json, and the margins with python-control.\n- With --exam it also reruns the build's 2,048-joint exam in WASM.\n- Exit code 1 on a mismatch.\n\nIds used that the pipeline does not describe (they can be selected and commented): plot:live.angle, .torque, .current, .speed, .temperature, .speed_torque, .race_move, .race_follow, .race_swing, .arena_<task>, .reward_<task>, .exam_<task>; plot:control.monte_carlo; plot:learn.<task>_run; plot:learn.<task>_current.\n\nA user law has the signature function control(s, ref, mem, p) and returns ampere. s = {t, q, w, qm, iq, tw, limit}, sensor readings only. It is kept in localStorage under 'knuckle.law'.",
+ "measured": [
+  "Smoothness on the workstation's graphics chip in headless Chrome: 60 fps (95th percentile frame 16.7 ms) with 4 training workers running, and also for the live joint at 1440 px (pixel ratio 2) and 390 px (pixel ratio 3). During training the main thread answered in 4 ms median, 16 ms worst.",
+  "Live joint: simulated time ran at 0.999 to 1.004 of real time.",
+  "Browser cascade against the compiled firmware C on the same physics core: at most 0.09 mrad apart over the 2.4 s move in control.json. Over 6 s with a shove: 0.15 mrad on the nominal joint, 0.55 mrad with a heavy load, 1.22 mrad on a worn joint. One output encoder step is 1.53 mrad.",
+  "Margins recomputed in the browser against control.json: phase margin 56.179 against 56.182 deg, worst corner 43.872 against 43.874 deg, gain margin 8.475 against 8.475 dB, worst sensitivity peak 1.965 against 1.966. One slider step takes about 8 to 11 ms for 11 corner joints.",
+  "The build's 2,048-joint exam rerun in WASM, with plant, core and learn.json from the same build: identical success counts for all four controller and task pairs, medians within 0.1 %. In the browser both swing-up controllers took 48 s and gave 2,022 of 2,048 passes for the network, the same as learn.json.",
+  "Live training in the tab, 4 x 1,024 joints at machine load 30 to 50: 0.42 to 0.65 million decisions per second in total. The best class passed 90 % of its 256-joint exam after 20 to 29 s, and all four classes were at 94 to 99 % after 36 s.",
+  "A policy trained in the tab, on 1,024 new joints: 89.9 to 92.8 % success against 98.9 % for the build's network. Sent to the live joint, it swung the weight up and held it.",
+  "Race, 4 controllers x 3 joints x 6 s: about 0.1 s of computing. 'Move and shove': tuned classic 8.46 points, cascade 13.9, learned 83.7 because it loses the target on the heaviest load.",
+  "Six round trips between the two views: worker count back to 5, no console errors, 80 to 97 MB of JavaScript heap."
+ ],
+ "failures": [
+  "Shell bug, not my file: JointScene.setLoad() throws 'Cannot assign to read only property position' because it uses Object.assign(new LineSegments, {position}). The `load` prop of JointStage therefore crashes for everybody. I draw my own arm and weight, or use the real test arm.",
+  "The learned tracking policy is not robust to shoves: with 0.51 kg on the arm, a 0.4 Nm shove makes it lose the target and spin away. The race shows this as 'lost it' and the controller's description warns about it. It was not trained on external torques or single moves.",
+  "No complete independent review. The prescribed free OpenCode model timed out twice (15 and 20 minutes) without an answer. I then used Antigravity once, on a copy and read-only. It gave 8 findings, I judged all of them real and fixed them, and then its quota ran out (resets in about 41 h), so its last items were cut off."
+ ],
+ "doubts": [
+  "The control stage's closed-loop runs ignore encoder eccentricity: EXTRA_KEYS in knuckle/ctrl/model.py stops at R_ext, so enc_motor_err and enc_out_err from plant.json never reach them. The live twin includes them, and the same move then differs by up to 2.06 mrad. The Monte Carlo result of 100 % success on 80 joints is therefore slightly optimistic.",
+  "margins.worst_velocity.stable in control.json is false only because the free position integrator sits at z = 1. The studio treats that pole as normal; the pipeline value could mislead a reader.",
+  "The physics core (env.rs and knuckle_core.wasm) was rebuilt at 21:14, after the learn.json I tested with. The classical swing-up controller dropped from 95.7 to 91.1 % on the same quick exam. Rerun learn and control on the final core. The full exam tells the reader when results no longer match the build.",
+  "With the speed gain above about 3 x the design the linear model says unstable, yet the simulated joint often stays quiet at rest because of friction and buzzes visibly only from about 6 x. The page says so.",
+  "The learned and classical controllers restart their own temperature estimate when they take over, so after 'Heat to 105 °C' they believe the motor is cold and do not derate. The cascade and user laws are told the temperature.",
+  "My demo data uses the fixture manifest, so the 'Example data' label and the 23 Dec 15:02 date in the screenshots come from the fixture.",
+  "To make gravity point down the page I set the camera's up vector and update OrbitControls' private _quat fields (three 0.187). Check this if three is upgraded."
+ ],
+ "needsFromOthers": [
+  "Shell owner: fix JointScene.setLoad (use lines.position.copy(m.position)).",
+  "Integrator: the slab 'Swing' (Arm and payload, 'Move the joint and watch the physics answer') has no view of its own and shows only 'All numbers'. A new file studio/src/views/swing/index.tsx fixes it: export default defineView({ id: \"swing\", title: \"Live joint\", layer: \"load\", needs: [\"plant.json\"], component: lazy(() => import(\"../motion/View\")) }).",
+  "Pack: keep control/ctrl_gains.h in manifest.files. Without it the cascade and the gain sliders are switched off.",
+  "Control stage: gains cannot be proposed from the studio because the stage reads no param:ctrl.* overrides. If they should be, use ctx.param(\"ctrl.vel_kp\") and similar, add \"params:ctrl.\" to uses, and I can add a 'build with these gains' button.",
+  "Control stage: pass enc_motor_err, enc_out_err and enc_out_turns to the simulator, then rerun the Monte Carlo.",
+  "Learn stage: consider random external torque pulses and step targets when training 'track'.",
+  "Kit, small: Scope tick labels repeat when the range is small (1.6, 1.6, 1.59), and Scatter has no diagonal line option.",
+  "Integrator: run check.mjs --exam on the first complete build. My test data are in scratch/ml/data (use as KNUCKLE_DATA), screenshots in scratch/ml/shots."
+ ]
+}

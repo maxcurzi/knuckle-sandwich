@@ -1,0 +1,957 @@
+{
+ "verdict": {
+  "answer": "Buy PAHT-CF for the gears or cycloid discs, motor plate and output flange, and plain ASA for the housing and the wire carrier. It is the only strong carbon nylon that Bambu lists for your AMS; it lists PET-CF, PPA-CF and PA6-CF as not compatible with any AMS. Strength is not the problem at 3 Nm; heat, wear and moisture are, so keep the motor off the plastic with a metal plate or air gap, and dry, anneal and calibrate the PAHT-CF. The weak spot is gear wear: nobody has tested PAHT-CF gears in grease, and in the one greased test I found, plain nylon far outlasted carbon-filled nylon, though at much higher pressure than yours. Test an all-PAHT-CF set against one with plain nylon planets before trusting it, and never let bare copper touch any carbon-filled part.",
+  "perPart": [
+   {
+    "part": "Planetary gears (module 1, 12/30/72 teeth, 13 mm face)",
+    "firstChoice": "PAHT-CF for sun, planets and ring, dried, solid teeth, annealed, greased. Use a hardened steel sun instead if the design can take one.",
+    "secondChoice": "Same PAHT-CF sun and ring, but planets in unfilled PA6/66 nylon (e.g. Polymaker PolyMide CoPA, listed as AMS compatible). For a cheap first build that stays below about 50 C, plain PETG.",
+    "why": "The evidence does not cleanly separate PAHT-CF from unfilled nylon, so the choice rests on size stability and ease of printing.\n\nSTRENGTH IS AMPLE. I estimate about 10 MPa at the sun tooth root at 3 Nm, with 1.5x uneven sharing. By the same formula, printed Onyx (carbon nylon) gears ran a mean of 6.27 million cycles against steel at about 57 MPa (paper, but it carries an expression of concern). An all-PLA 7.5:1 planetary ran 57 h, rated 4.4 Nm continuous.\n\nWEAR FAVOURS PLAIN NYLON IN GREASE. JTEKT (paper, moulded rings on steel, greased, 1 m/s, about 189 MPa): 10% carbon PA66 ran away after about 10,000 cycles, while unfilled PA66 settled at about 0.15 mm (read off the chart). My estimate for this joint is only 27-39 MPa, so it may never get there. Printed PA6/66 lasted 0.74-1.96 million cycles at 6 Nm against steel; PC lasted 0.08-0.23 million and igus i180 0.09-0.13 million (paper, n=3, probably dry). Dry sliding tests point the other way and favour carbon.\n\nWHY PAHT-CF STILL COMES FIRST. Unfilled PA6/66 swells far more and goes soft when wet: the vendor's own sheet drops from 2703 to 724 MPa when soaked.\n\nSUN GEAR. In the current design it is bolted to the hot motor bell, so it is the riskiest gear. Stock steel pinions are spur, not herringbone, so a steel sun means a design change.",
+    "confidence": "low",
+    "sources": [
+     "https://www.jtekt.co.jp/e/engineering-journal/assets/1020/1020e_11.pdf",
+     "https://mdpi.com/2075-1702/13/1/5",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269922/",
+     "https://arxiv.org/pdf/2202.12395",
+     "https://link.springer.com/content/pdf/10.1007/s40544-021-0574-5.pdf",
+     "https://3djake.uk/polymaker/nylon-copa-6-6-6-black",
+     "https://uk.store.bambulab.com/products/paht-cf"
+    ]
+   },
+   {
+    "part": "Cycloidal discs and ring (if used instead of planetary)",
+    "firstChoice": "PAHT-CF, near-solid around the bearing bores, elephant's foot removed",
+    "secondChoice": "PLA, only if the discs stay below about 45 C",
+    "why": "Carbon nylon has real robot-drive evidence here, though with PA6-CF, not PAHT-CF.\n\nROOZING (paper): FDM PA6-CF 11:1 drives ran 10 h with peaks above 15 Nm. Play started at 0.20-0.25 deg and roughly doubled, blamed on uneven wear from elephant's foot.\n\nVOLBEDA (Twente thesis): PC-CF reducer parts wore excessively, so Onyx was used. With one PC-CF disc and an Onyx ring it reached 100 Nm before the ring lobes flattened.\n\nHEAT IS THE LIMIT. A PA12-CF disc at 32 Nm failed next to the bearing after 48 min. In a separate +/-260 N test the same material deformed 0.2 mm after 30,000 cycles at 70 C and 5,000 at 90 C.\n\nPLA is second only because it has a run behind it: 60 h at about 2.5 Nm (Berkeley, taken from the project's earlier research, not reopened).",
+    "confidence": "medium",
+    "sources": [
+     "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf",
+     "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf",
+     "https://www.mdpi.com/2076-3417/16/6/2866",
+     "https://arxiv.org/html/2504.17249v1"
+    ]
+   },
+   {
+    "part": "Motor mount plate (motor at 80-110 C)",
+    "firstChoice": "PAHT-CF, annealed, with a 2-3 mm aluminium plate or an air gap between motor and plastic. Keep the plastic at or below about 80 C.",
+    "secondChoice": "Unfilled PC (AMS compatible)",
+    "why": "PAHT-CF is the only candidate with independent hot-strength data, and it was printed on an X1C. Annealed at 100 C it keeps 28-32 MPa and 0.8-1.6 GPa depending on direction; at 25 C it had 49-64 MPa and 2.3-3.3 GPa. A second paper ranks steady creep resistance PAHT-CF, then PC, then PLA (abstract only, temperature not given).\n\nNo source tested any candidate under sustained load at 80-110 C, so direct contact with a 110 C motor is not supported for any of them.\n\nPC Blend started to soften around 110 C and failed at 125 C (CNC Kitchen).\n\nPETG and PETG-CF are out: PETG bars sagged beyond measuring at 65-70 C.\n\nPET-CF is the best option if you ever feed from an external spool: annealed Fiberon sagged only 0.3 mm in that test, and BASF's grade barely crept when wet. But its layers can be weak, and nobody tested it at 80-110 C. No independent PPA-CF test was found.",
+    "confidence": "medium",
+    "sources": [
+     "https://www.mdpi.com/2504-477X/9/11/624",
+     "https://link.springer.com/content/pdf/10.1007/s11665-024-09144-9.pdf",
+     "https://www.cnckitchen.com/blog/prusament-pc-blend-review",
+     "https://robonine.com/choosing-filament-for-robotic-arm-applications/",
+     "https://hoffmantactical.com/mechanical-test-results-of-filled-pa-and-pet-3d-printing-filaments/",
+     "https://uk.store.bambulab.com/products/pet-cf"
+    ]
+   },
+   {
+    "part": "Output flange (bolts and bearing seats)",
+    "firstChoice": "PAHT-CF, annealed, left in room air until its weight is stable, then bearing seats reamed or sanded to size. Metal sleeves or large washers under the bolts.",
+    "secondChoice": "Unfilled PC",
+    "why": "The gap between these two is small.\n\nFOR PAHT-CF: its close relative PA12-CF needed one bolt re-tightening in a week at 0.8 Nm on M4, against almost daily for unannealed PA6-CF. PA12-CF lost only about 10-15% strength when damp, with stiffness unchanged (CNC Kitchen, SUNLU).\n\nLAYER STRENGTH: carbon adds nothing between layers. Plain and carbon nylon both reached 26-28 MPa (paper). PC Blend was similar at 25 MPa through a hardened steel nozzle, so orient the part so bolts and tilting loads do not peel layers.\n\nFIT: X1C users report PAHT-CF parts about 0.3 mm small and Z height well off, so calibrate shrinkage before printing seats.\n\nFOR PC: it barely takes up water and has the best impact strength of PC, PAHT-CF and PLA, but it is less stiff and harder to print. CNC Kitchen himself prefers fibre-filled ASA or PC for constant load.",
+    "confidence": "medium",
+    "sources": [
+     "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested",
+     "https://doi.org/10.1007/s11665-021-05635-1",
+     "https://www.cnckitchen.com/blog/prusament-pc-blend-review",
+     "https://forum.bambulab.com/t/paht-cf-shrinking-a-lot-on-my-x1c/9451",
+     "https://link.springer.com/content/pdf/10.1007/s11665-024-09144-9.pdf"
+    ]
+   },
+   {
+    "part": "Housing",
+    "firstChoice": "Unfilled ASA",
+    "secondChoice": "PETG for a first build or parts that stay below about 50 C",
+    "why": "Loads are low, so heat decides. A printed actuator in the Twente thesis settled at about 55 C in continuous running, which is too close to where PETG goes soft.\n\nASA's weakness is layers: 29% of flat strength upright in CNC Kitchen's unenclosed test, against 46% for PETG. Keep the X1C door shut and use through-bolts.\n\nCarbon is not worth it here. No independent ASA-CF test was found, and Bambu's own table shows impact strength falling from 41.0 to 15.6 kJ/m2 for 43% more stiffness. Bambu PETG-CF was less stiff than plain PETG in one bench test (1595 vs 2029 MPa).\n\nIf the housing carries the ring gear or a main bearing seat, print that ring as a separate PAHT-CF insert.",
+    "confidence": "medium",
+    "sources": [
+     "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf",
+     "https://www.cnckitchen.com/blog/comparing-pla-petg-amp-asa-feat-prusament",
+     "https://robonine.com/choosing-filament-for-robotic-arm-applications/",
+     "https://uk.store.bambulab.com/products/asa-cf"
+    ]
+   },
+   {
+    "part": "Circuit carrier with bare copper wires",
+    "firstChoice": "Unfilled ASA (same spool as the housing)",
+    "secondChoice": "Unfilled PETG, if the electronics bay stays below about 50 C",
+    "why": "The ban on carbon is well supported. A printed carbon nylon measured 17,000 down to 7,000 ohm cm from -16 to 100 C. I estimate that as only 2-6 kohm between two 0.5 mm wires 2 mm apart over 20 mm, or 4-10 mA at 24 V. That is not a dead short, but it would upset encoder and bus signals.\n\nASA over PETG is a heat judgement: wires, driver and motor all warm the bay, and PETG bars sagged badly at 65-70 C. PETG is easier to print and fine if the bay stays cool.\n\nNo independent test of soldering onto wires held in either plastic was found.",
+    "confidence": "medium",
+    "sources": [
+     "https://doi.org/10.1007/s11665-021-05635-1",
+     "https://robonine.com/choosing-filament-for-robotic-arm-applications/",
+     "https://www.cnckitchen.com/blog/prusament-pc-blend-review"
+    ]
+   }
+  ],
+  "library": [
+   {
+    "material": "PAHT-CF (Bambu, PA12-based, annealed 80 C 12 h, room humidity)",
+    "values": "density 1.06 g/cm3; E_xy 2500 MPa; E_z 1400 MPa; tensile_xy 54 MPa; tensile_z 27 MPa; long-term t_max 80 C for lightly loaded clamped parts, 65 C for gears and bearing bores; k 0.2 W/mK through layers (estimate); swelling about +0.2% XY and +0.55% Z from dry (72 mm ring about +0.13 mm, 30 mm planet +0.06 mm); price about 92-97 GBP/kg, less on sale",
+    "basis": "XY: independent X1C test, annealed 0/90 infill (2939 MPa, 63.9 MPa) and +/-45 (58.9 MPa), cut 14% for stiffness (Bambu wet figure) and 10% for strength (CNC Kitchen PA12-CF). If not annealed use E_xy 1650 and tensile_xy 40. E_z: Bambu 2180 MPa scaled down by the independent/vendor ratio and moisture. Z strength: matches the 26-28 MPa measured on printed PA/CF. t_max is my judgement from the 100 C strength data and the PA12-CF deformation at 70 and 90 C. Swelling is scaled by water uptake from measured Onyx (0.5% XY, 1.5% Z at 2.37% water), not measured on PAHT-CF. At 100 C use E 850-1600 MPa and 28-32 MPa. Price: Bambu UK list 45.99 GBP for the smallest spool (taken as 0.5 kg), 3DJake 48.50 GBP per 0.5 kg."
+   },
+   {
+    "material": "ASA (unfilled)",
+    "values": "density 1.05 g/cm3; E_xy 2200 MPa; E_z 1900 MPa; tensile_xy 37 MPa; tensile_z 15 MPa; long-term t_max 80 C; k 0.18 W/mK (estimate); swelling below 0.1% (estimate); price 28 GBP/kg list, 17 on sale",
+    "basis": "E_xy: between CNC Kitchen bending modulus 2300 MPa (Prusament ASA) and the Bambu sheet, slightly reduced. E_z: Bambu 2120 MPa reduced. Tensile_xy: Bambu V3.0. Tensile_z: midway between CNC Kitchen's 29% Z/XY ratio (unenclosed, about 11 MPa) and Bambu's 31 MPa, weighted to the low side; a closed X1C should do better. t_max is an estimate from the 92-100 C data sheet deflection temperature."
+   },
+   {
+    "material": "PC (unfilled)",
+    "values": "density 1.20 g/cm3; E_xy 2100 MPa; E_z 1450 MPa; tensile_xy 55 MPa; tensile_z 25 MPa; long-term t_max 90 C; k 0.2 W/mK (estimate); swelling below 0.1% (estimate); price 37 GBP/kg list, 22 on sale",
+    "basis": "E and tensile_xy: Bambu sheet, consistent with CNC Kitchen's 2200 MPa bending modulus and 68-71 MPa flat for Prusament PC Blend. Tensile_z: CNC Kitchen, dried filament through a hardened steel nozzle (25.1 MPa; brass gave 43.4). t_max: his PC Blend bar began softening around 110 C, less a margin. Do not use for gears: worst wear in the nylon/PC/i180 gear test."
+   },
+   {
+    "material": "PETG (unfilled)",
+    "values": "density 1.25 g/cm3; E_xy 1700 MPa; E_z 1120 MPa; tensile_xy 32 MPa; tensile_z 15 MPa; long-term t_max 50 C; k 0.2 W/mK (estimate); swelling below 0.1% (estimate); price about 13-18 GBP/kg",
+    "basis": "E_xy: between Robonine 2029 MPa and Bambu 1460 MPa. Tensile_xy: two papers, 29-34 MPa, well below Bambu's 48. Tensile_z: 46% Z/XY ratio from CNC Kitchen. t_max: bars sagged beyond measuring after 1 h at 65-70 C. Price: Bambu PETG HF 12.99 GBP; PETG Basic from the project library."
+   },
+   {
+    "material": "Unfilled PA6/66 nylon (Polymaker PolyMide CoPA), planets only",
+    "values": "density 1.12 g/cm3; E_xy 1200 MPa; E_z 1100 MPa; tensile_xy 45 MPa; tensile_z 22 MPa; long-term t_max 65 C under load; k 0.24 W/mK (estimate); swelling about +0.6-0.8% (30 mm planet about +0.2 mm, estimate); price 84 GBP/kg",
+    "basis": "Room-humidity values are my interpolation between vendor dry (2703 MPa, 78 and 45.8 MPa) and vendor soaked at 6.2% water (724 MPa, 34.3 and 13.7 MPa), read through search extracts, not the sheet itself. t_max: printed Ultimaker PA6/66 gears failed by heat deformation and root fatigue at a peak of 76 C. Swelling scaled from measured Onyx at an assumed 3% water. Low confidence."
+   },
+   {
+    "material": "PLA (cycloid second choice, cool running only)",
+    "values": "density 1.24 g/cm3; E_xy 2500 MPa; E_z 2000 MPa; tensile_xy 35 MPa; tensile_z 19 MPa; long-term t_max 45 C; k 0.16 W/mK (estimate); swelling negligible (estimate); price 17 GBP/kg",
+    "basis": "Bambu sheet for modulus and XY strength; Z strength from CNC Kitchen's 55% upright/flat ratio; price and k from the project library."
+   }
+  ],
+  "surprises": [
+   "Grease removes carbon's wear advantage. JTEKT found carbon lowers friction when dry but not in grease, where carbon-filled PA66 wore much faster than unfilled PA66 and also wore the steel more than 15% glass-filled PA66 did. None of the earlier research passes had found this.",
+   "PET-CF, PPA-CF and PA6-CF are marked by Bambu UK as not compatible with any AMS. PAHT-CF is compatible with the original AMS. Bambu recommends a 0.6 mm nozzle for it, but its data sheet also lists 0.4 mm.",
+   "Moisture swelling HAS been measured, although the evidence bundle said it was not found: printed Onyx grew about 0.5% in length and width and 1.5% in height after at least six months of indoor air.",
+   "Independent PAHT-CF numbers are well below the data sheet: 49-64 MPa and 2.3-3.3 GPa annealed, against Bambu's 92 MPa and 3.86 GPa. Skipping the anneal costs about a third of the 0/90 stiffness and strength.",
+   "PC and PC-CF are poor gear materials. Two independent sources agree: PC gears wore out first in one paper, and PC-CF reducer parts wore excessively in the Twente thesis.",
+   "igus i180, sold for wear, broke in a brittle way at about 0.1 million cycles, roughly a tenth of plain PA6/66 nylon in the same test.",
+   "Tooth stress in this joint is low, about 10 MPa at peak, so carbon is not needed for gear strength. Its real benefits are heat, stiffness and staying the same size in damp air."
+  ],
+  "weakPoints": [
+   "No test was found of PAHT-CF, PPA-CF or PET-CF gears in grease at module 1 and 1-3 Nm. The gear choice is an extrapolation from Onyx, PA6-CF, PA12-CF and PLA.",
+   "The JTEKT result comes from moulded, machined rings against steel at about 5-7 times the contact pressure I estimate here. It shows a risk, not a prediction. Other studies favour carbon: dry and water-lubricated printed nylon, and moulded PA66 gears (abstract only, lubrication unknown).",
+   "The Warwick study, reported to rank unfilled Nylon 618 above Onyx, could not be opened. I know its ranking only from search summaries, so I gave it little weight.",
+   "Nobody has published creep under load at 80-110 C for any candidate, so the 80 C limit for PAHT-CF is my judgement.",
+   "PAHT-CF swelling, all thermal conductivities and most long-term temperature limits are estimates. The 0.182 W/mK PAHT-CF figure in the evidence bundle was cited to a paper about PEI, so I did not use it.",
+   "The AMS and 0.4 mm nozzle limits come from the project notes as well as the task text. If the owner will use an external spool, PET-CF becomes a serious option for the motor plate.",
+   "Bambu's ASA-CF page gave no clear AMS compatibility statement.",
+   "Not covered: Reddit (the crawl tool was refused permission and I did not work around it), YouTube videos, and any My Tech Fun or Thomas Sanladerer test. The Bambu forum reports are a handful of posts without controls.",
+   "I opened the main sources behind the choices, but some figures come from the evidence bundle unchecked: the Onyx gear cycles, the 57 h PLA planetary, the PETG strength papers and the CNC Kitchen ASA/PETG ratios. The Onyx gear paper also carries an expression of concern."
+  ],
+  "benchTest": "1) GEAR WEAR, decides the main open question.\\n- Print two gear sets of the same geometry: A all PAHT-CF; B PAHT-CF sun and ring with unfilled PA6/66 planets. Optional C: all PETG.\\n- Leave them in room air until their weight stops changing, measure, and correct the scale so all sets start with the same play. Use the same plastic-safe grease.\\n- Swing the output +/-90 deg at 1.2 Nm with a 2 s pulse of 3 Nm every minute, for 50 h per set.\\n- At 0, 1, 5, 10, 20 and 50 h log the play at +/-0.3 Nm, housing temperature and planet weight, and look for black dust in the grease.\\n- Pass: play stays under 1.0 deg and its growth slows after the first 10 h. If set A's play speeds up instead, that is the run-away pattern JTEKT saw: switch to set B.\\n\\n2) HOT MOTOR PLATE.\\n- Bolt a dummy motor to an annealed PAHT-CF plate and to a PC plate, hang a weight giving 1.2 Nm, and hold at 80 C and then 100 C for 48 h each in a temperature-controlled drying oven, not a kitchen oven.\\n- Pass: under 0.1 mm of tilt, and the screws keep at least 70% of their tightening torque.\\n\\n3) QUICK CHECKS.\\n- Print a 40 mm ring and a bearing-seat gauge in PAHT-CF. Measure dry, then after 1, 2 and 4 weeks in the room, to replace the swelling estimate.\\n- Put two screws 10 mm apart in a PAHT-CF scrap and measure the resistance, to confirm it must stay away from bare copper."
+ },
+ "sides": [
+  {
+   "strongestCase": "I did not open the sources myself. I worked from the evidence bundle's own numbers and conditions, so the checks below are internal-consistency checks.\n\nThe case for CF rests on stiffness, creep, dimensional stability and moisture behaviour of the right grades, not on Z strength.\n\n1. Stiffness is the property a gear carrier, flange, bearing seat and motor mount most need. Printed short-CF PA reached 7.9 GPa against about 3.2 GPa for neat PA (+147%), with XY tensile +34% (Springer, peer-reviewed). Dry PA6-CF reached 140 MPa tensile and 0.7 mm bend deflection, against 1.2 mm for PLA (CNC Kitchen, independent test).\n2. Annealed PA6-CF fixes the creep that matters for bolted joints. In the CNC Kitchen M4 bolt test at 0.8 Nm, annealed PA6-CF needed two slight re-torques in a week, and PA12-CF needed one. PET-CF is the best creeper in Hoffman's wet 2000 psi, 72 h test: BASF PET-CF showed almost no creep, while PA12-CF was worst and PA6-CF was worse than the PET-CF.\n3. PA12-based CF nylon (PAHT-CF, PA12-CF) is the humidity answer. It took up about 0.7% water against about 3% for PA6. PA12-CF kept about 85-90% of its tensile strength when conditioned, and its Z strength was barely affected (CNC Kitchen). The Bambu PAHT-CF datasheet says 125 MPa dry and 115 MPa wet, but that is a vendor figure. The only independent hot data are the MDPI J. Compos. Sci. 2025 X1C-printed PAHT-CF tests: annealed, it holds about 62 MPa and 3.3 GPa at 25 C, and about 32 MPa and 1.6 GPa at 100 C. That is useful for a warm motor mount, though not a thermal guarantee.\n4. Printed CF-nylon gears have the best direct evidence among the candidates:\n   - Onyx (PA with micro CF) ran module 1, 20-tooth gears against steel at 1.1 Nm for a mean of 6.27 M cycles. That is below the 3 Nm peak but at about the continuous torque. Wear depth was 0.07-0.19 mm, against a VDI permissible 0.1-0.2 mm.\n   - CF nylon showed lower friction and higher wear resistance than FDM nylon in sliding tests (Luo, Friction 2022).\n   - SLS CF-PA12 had about 25% lower friction and 15-40% better wear resistance than neat PA12.\n   - Moulded PA12/CF gears wore well under grease (Kurokawa 2003, abstract only).\n5. Dimensional stability helps bearing seats. CF-PETG changed 0.28 mm on average after annealing, against 3.33 mm for neat PETG (PMC10342851). PA12-CF10 was the only grade in Polymaker's cube test that did not grow after conditioning, but that is a vendor photo test with no numbers.\n6. The evidence against CF mostly does not test CF:\n   - The Machines 2025 gear test favoured PA6/66 over PC and igus i180, with no CF grade in it.\n   - The FZG test favoured PETG over PLA and ABS, with no CF.\n   - Several PLA-CF and Z-strength criticisms trace to datasheet figures or a video with no control group.\n\nSuggested grades:\n- Planetary gears, flange and bearing seats: annealed PAHT-CF or PA12-CF, with a metal sun gear as the cheap hedge.\n- Motor mount: annealed PET-CF or PAHT-CF, with the temperature caveats below.\n- Housing: CF is optional there.\n- Circuit carrier: use non-CF only (see stillStanding).",
+   "refuted": [
+    {
+     "claim": "CF makes parts weaker (CF-PETG is weaker than neat PETG).",
+     "why": "Contradicted within the bundle. The 'weaker' result (PMC10342851) used a 30% CF PETG on a single Wanhao printer. A FlashForge 10% CF PETG was stronger than neat PETG at 100% linear infill (38.9 vs 31.35 MPa, MDPI Polymers 18/5/654). In the robonine bench test, brand dominated: Polymaker PET-CF17 modulus was 2891 MPa against 2029 for unfilled PETG, while Bambu PETG-CF was 1595. So 'CF weaker' is grade- and brand-dependent, not general. Tensile strength was only ever tested in XY or unspecified orientation.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10342851/ ; https://www.mdpi.com/2073-4360/18/5/654 ; https://robonine.com/choosing-filament-for-robotic-arm-applications/"
+    },
+    {
+     "claim": "The Reyes-Flores study shows CF nylon loses large strength in humidity.",
+     "why": "The 7items summary mischaracterises it. The study used Markforged Onyx and measured only about -5.5% tensile at 504 h at 50% RH, with no dry baseline and not saturated. The larger losses come from other sources: CNC Kitchen's 3 days at 75% RH and 35 C, and the Polymers 18/24/3191 Polymaker PA6-CF series (-21.8% UTS at 50% RH). Both lose far more than Onyx, so the effect is PA6-specific. PA12-CF and PAHT-CF are far less affected, so it does not argue against CF as such.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12845994/ ; https://www.mdpi.com/2073-4360/18/24/3191"
+    },
+    {
+     "claim": "Hackaday SEM/micro-CT shows chopped CF is a contaminant in FDM, so CF gives no benefit.",
+     "why": "The page is a Hackaday summary of a YouTube video. It tested PLA-CF only, had no strength numbers and no control group, and commenters noted a possible 0.2 mm nozzle/layer mismatch and cited counter-experiences. It says nothing about CF nylon or PET.",
+     "source": "https://hackaday.com/2025/12/21/why-chopped-carbon-fiber-in-fdm-prints-is-a-contaminant/"
+    },
+    {
+     "claim": "Z strength is 35-55% lower in CF filaments, and Bambu data show CF parts are delaminating-prone.",
+     "why": "These numbers come from marketing blogs and from Bambu datasheet values quoted by a forum user. The test behind the quoted video used 2 layers and 15% infill. The independent figures are mixed: the Trento paper found neat PA and PA/CF Z strength equal (26-28 MPa), so CF is neutral there, not harmful. The bad Z results are PET-CF (BASF below 14 MPa, Bambu about 28 MPa) and CF-PETG standing samples. Unfilled ASA Z strength is also poor (29% of flat in Prusament tests), so 'worse Z' is not unique to CF.",
+     "source": "https://forum.bambulab.com/t/how-filament-stores-try-to-trick-you-with-carbonfiber-reinforced/145081 ; https://link.springer.com/article/10.1007/s11665-021-05635-1 ; https://www.cnckitchen.com/blog/comparing-pla-petg-amp-asa-feat-prusament"
+    },
+    {
+     "claim": "PA12CF15 cycloidal discs fail quickly (48 min at 32 Nm, 2000 rpm; 5,000 cycles at 90 C), so printed CF nylon is unsuitable.",
+     "why": "The test load was about 10x the user's peak (32 Nm vs about 3 Nm). The damage was bearing-hole deformation driven by housing heat (70 C at 40 min) and 30% honeycomb infill, not tooth wear. The authors' FEM stress was 4.1 MPa against 6.2 MPa allowable. The paper also has internal inconsistencies (1500 vs 2000 rpm, '105' vs 10^5 cycles). It is a warning about heat and infill, and the 70-90 C figures bear on the motor mount, but it is not a verdict on CF nylon at 1.2-3 Nm.",
+     "source": "https://www.mdpi.com/2076-3417/16/6/2866"
+    },
+    {
+     "claim": "Onyx gears at 1.5 Nm melted at 103 C, showing CF nylon gears cannot take this torque.",
+     "why": "The same paper shows 6.27 M cycles at 1.1 Nm, with melting only at 1.5 Nm and above and 10x life differences from print optimisation (flow 105%, 100% infill). The article carries an expression of concern and has conflicting cycle counts ('over 8 million' vs 5.4 M), so it should be treated cautiously in both directions. It is also dry, with no grease stated, so grease would lower the mesh heat that caused the melt.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269922/"
+    },
+    {
+     "claim": "The best independent gear test (Machines 2025) shows igus i180 and PC are worse than nylon, so tribological or CF filaments are not worth it.",
+     "why": "No CF grade was in the test, so it says nothing for or against CF. It ran module 3 at 6 Nm and 1000 rpm, far from this joint. It does show unfilled PA6/66 as a strong baseline, which is the fair comparison for PAHT-CF or PA12-CF. It does not say anything about PAHT-CF itself, so it should be cited as a baseline only.",
+     "source": "https://mdpi.com/2075-1702/13/1/5"
+    },
+    {
+     "claim": "PETG-CF falls apart at 70-80 C (UTS 5.3 MPa and 0.03 GPa modulus at 80 C), so CF is bad near the motor.",
+     "why": "That is large-format additive manufacturing with 2 mm layers, a DSC Tg of about 65 C and poor layer adhesion. Neat PETG has about the same Tg, so this is a PETG-matrix limit, not a CF effect. It still correctly rules out PETG-CF for the 80-110 C mount, but it does not argue against PA12- or PET-matrix CF.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11479177/"
+    },
+    {
+     "claim": "CF fibres will abrade the mating printed gear.",
+     "why": "Only indirect evidence exists: an SLS PA12-CF pin-on-disc paper saw severe counterface abrasion against steel in the Z orientation only, with no quantification. No CF-on-CF or CF-on-unfilled printed pair was tested either way. In the same paper CF-PA12 had lower friction and better wear resistance than neat PA12, so the case is unproven in both directions.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421030/"
+    }
+   ],
+   "stillStanding": [
+    "CF is conductive: the PA/CF paper reports about 1.7e4 to 0.7e4 ohm.cm. Across a 1 mm gap between bare copper traces that can leak (I estimate roughly 17 kOhm), so the circuit carrier must be non-CF (PETG, ASA or PC). This is my inference from the paper's resistivity, and no source tested copper on a CF print.",
+    "No test exists of any printed CF-nylon, PAHT-CF, PPA-CF, PET-CF or PETG-CF planetary or cycloidal gear under grease at module 1 and 1-3 Nm. The nearest are Onyx at 1.1 Nm dry, a 57 h PLA planetary at 4.4 Nm continuous, and igus i180 and PA6/66 at module 3. Gear life for the 3 Nm peak is unverified, so a run test and a metal sun gear are still advisable.",
+    "Unannealed PAHT-CF has a Tg of about 70 C and loses about half its strength by 100 C even annealed (modulus about 1.6 GPa at 100 C and about 0.7 GPa at 150 C). A mount touching 110 C will creep. There is no independent 80-110 C creep data for PET-CF or PPA-CF, so the motor mount needs thermal isolation (standoffs or an air gap) rather than trust in the grade.",
+    "PA6-CF suffers badly from moisture: it keeps 56% of dry strength and about 41% of stiffness when conditioned, with Z strength significantly reduced. PA6-CF is also the worst to print on an X1C (cold passive chamber, warping, 20-30 h drying, AMS brittleness). The CNC Kitchen conditioning (75% RH, 35 C) is harsher than UK indoor air, but PA6-CF is still the poorest choice here. PA12-based grades are better.",
+    "PET-CF has the poorest Z strength and is brittle: Bambu PET-CF about 28 MPa, BASF PET-CF below 14 MPa, Bambu's own Z impact 4.5 kJ/m2 against 13.3 for PAHT-CF, and impact index collapse after annealing (Bambu PETG-CF 65 to 22). It is also not AMS-approved. That makes it a poor choice for the bolted output flange, and annealing distorts parts.",
+    "Bambu PETG-CF was less stiff than unfilled PETG in the robonine bench test (1595 vs 2029 MPa), and has recurring nozzle blobbing reports on the X1C. Brand variation is large, so PETG-CF has no case over plain PETG for any part.",
+    "Evidence quality is weak overall: most 'independent' tests are hobbyist rigs with n of 2-5, and no CNC Kitchen, My Tech Fun, Sanladerer or Reddit gear or PA-CF data were readable. The Warwick Nylon 618 numbers, the full Luo 2022 and Kurokawa 2003 papers and the Hackaday 'RR1' teardown were not read. Several figures came from search-engine summaries, and I did not open the sources to verify them.",
+    "Fibre shedding from PA6-CF on skin is documented qualitatively (Waterloo), with no human health data for printed CF dust, so handling and dust control remain open."
+   ]
+  },
+  {
+   "strongestCase": "Caveat: I did not reopen any source. This is an audit of the evidence as supplied, checking arithmetic, conditions and internal consistency. Several items below are second-hand.\n\nThe case against CF in this joint:\n\n1. No gear evidence supports CF. No test of PA6-CF, PAHT-CF, PPA-CF, PET-CF or PETG-CF planetary gears under grease was found. The only independent X1C-printed gear shootout used UNFILLED PA6/66, and it won. PA6/66 lasted 0.74-1.96 M cycles. PC lasted 0.08-0.23 M and igus i180 0.09-0.13 M (Machines 2025, 13(1), 5; module 3, 6 Nm). PETG beat PLA and ABS (Polymers 2022). Warwick reportedly found Nylon 618 beat a 23% CF nylon, but that comes from a search summary and is unverified.\n\n2. CF adds nothing between layers, and gear teeth and bearing seats load layers in awkward directions. Z strength of PA and PA/CF was identical at 26-28 MPa (Trento). PET-CF Z strength was weak (Hoffman: BASF PET-CF below 14 MPa). Standing PETG-CF was no better than PETG (V1E). Bambu itself calls PET-CF brittle with poor interlayer bonding.\n\n3. CF does not reliably stiffen PETG. Bambu PETG-CF flexural modulus was 1595 MPa against 2029 for unfilled PETG (Robonine). 30% CF PETG was weaker in tensile at every layer height: 28.5 vs 33.5 MPa at 0.1 mm (PMC10342851).\n\n4. Impact and toughness drop with CF. Bambu PETG-CF annealed Charpy index fell from 65 to 22. Fiberon PET-CF was 15/5 against 24/60 for PETG. PA/CF impact is lower than neat PA.\n\n5. Wet CF nylon loses much of its stiffness, and the UK is humid. Polymaker PA6-CF at 50% RH lost 21.8% UTS and 17.1% modulus. At 100% RH it lost 35.8% and 41.3%. CNC Kitchen's harsher condition (75% RH, 35 C) gave 56% strength and about one-third stiffness. Unannealed PA6-CF needed daily bolt re-torquing. Bearing seats and clamped flanges are the creep-sensitive spots.\n\n6. Heat does not rescue the CF grades. PAHT-CF has Tg about 70 C. Annealed, its modulus falls from 3349 to 1625 MPa at 100 C. Unannealed it is worse, and the 0/90 modulus is 852 MPa at 100 C. PETG-CF essentially loses stiffness by 80 C (0.03 GPa), so it is out for the motor mount. The datasheet HDT of 170 C versus 84.8 C unannealed overstates usable temperature. In the cycloidal test, temperature was the failure driver (PA12CF15 reached 0.2 mm deformation in about 5,000 cycles at 90 C).\n\n7. CF is not an insulator, which matters for the carrier and bare copper. PA/CF measured about 1.7e4 to 0.7e4 ohm.cm. That is leaky, not a hard short. Bambu PETG-CF is quoted at 1e9 ohm/sq, which is a vendor figure. Surface fibre contact can behave worse than bulk numbers suggest. The carrier does not need CF at all.\n\n8. CF may abrade the mating gear. Hard fibre debris caused \"severe abrasion of the counter surface\" in an SLS PA12-CF pin-on-disc test. It is unquantified and ran against steel. Wear of CF-nylon 66 gears is described as more uneven. Builders say the standard practice is to make one gear softer.\n\n9. Printing and practical costs. X1C passive-chamber warping and oval holes. Dimensional error of about +/-0.1-0.15 mm XY and -0.33 mm Z on a 30 mm cube, which hurts bearing seats. PA-CF is brittle in the AMS. PAHT-CF needs 24 h or more of drying. PETG-CF is blob-prone and brand-sensitive. PPA-CF costs about GBP 177-215/kg. CF shedding onto skin is documented, though health effects are unproven. CF has no thermal-spreading benefit, with PAHT-CF at about 0.18 W/mK.\n\n10. Gear life is driven by print path, infill and temperature, not by filament chemistry. Gear life varied about 10x between a poor and an optimised Onyx print. The ring gear broke in about 46 h because of sparse infill. A plain PLA planetary survived 57 h at 4.4 Nm continuous, which is more than the joint's 1.2 Nm. Nothing shows CF is needed at 3 Nm peak.",
+   "refuted": [
+    {
+     "claim": "V1E showed PLA-CF is weak in Z.",
+     "why": "V1E did not test PLA-CF. The finding itself corrects the search summary.",
+     "source": "https://forum.v1e.com/t/filament-stiffness-test-pla-vs-the-world/35711"
+    },
+    {
+     "claim": "Reyes-Flores shows PA6-CF tensile strength falls a lot when humid.",
+     "why": "The paper tested Markforged Onyx, not a PA6-CF filament. Strength dropped only about 5.5% after 504 h at 50% RH, on unsaturated and undried samples. The 7items blog overstated it. It cannot be used for either side.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12845994/"
+    },
+    {
+     "claim": "The cycloidal run-to-failure test (48 min) shows CF-nylon discs are inadequate.",
+     "why": "It ran at 32 Nm and 2000 rpm, about 10x the joint's peak torque. It used 30% honeycomb infill, and lubrication is not stated. It has no unfilled control, so it cannot show CF is worse than plain nylon. The paper also has internal inconsistencies (1500 vs 2000 rpm, 105 vs 10^5 cycles). It does support the point that temperature is the limiter.",
+     "source": "https://www.mdpi.com/2076-3417/16/6/2866"
+    },
+    {
+     "claim": "Onyx gear results show how printed CF-nylon gears perform.",
+     "why": "The article carries an expression of concern and conflicting numbers (8 M vs 5.4 M cycles). It was run dry against steel at 1400 rpm. Onyx is described as PA66 in one place and PA6 in another. Onyx is a Markforged micro-fibre material, not a Bambu-profile filament. It is a poor proxy for either side.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269922/"
+    },
+    {
+     "claim": "Unfilled PA6/66 beating i180 and PC proves unfilled nylon beats CF nylon.",
+     "why": "That test had no CF grade. It was module 3, 6 Nm, 100% infill, dry, and n=3 per material. It shows nylon beats PC and i180 and says nothing about CF vs unfilled. Authors still call printed gears temporary replacements.",
+     "source": "https://mdpi.com/2075-1702/13/1/5"
+    },
+    {
+     "claim": "A CF-weakens-layers consensus exists (PLA-CF Z impact 57% of PLA, SEM micro-CT showing unbonded fibres).",
+     "why": "The 57% figure comes from Bambu datasheets quoted by a forum user, and replies dispute the 2-layer, 15%-infill test parts. The Hackaday SEM piece has no strength numbers and no control, and commenters report CF parts outlasting plain PLA. This is weak evidence against CF.",
+     "source": "https://forum.bambulab.com/t/how-filament-stores-try-to-trick-you-with-carbonfiber-reinforced/145081 ; https://hackaday.com/2025/12/21/why-chopped-carbon-fiber-in-fdm-prints-is-a-contaminant/"
+    },
+    {
+     "claim": "PETG-CF is simply weaker than PETG (PMC10342851, Batista 2023 via blog).",
+     "why": "Contradicted by MDPI Polymers 18/5/654, where 10 wt% CF-PETG reached 38.9 MPa against 31.35 for PETG (n=3, 0 deg raster, FlashForge). CF fraction, brand and orientation differ. The Batista numbers (39.23 vs 48.41 MPa) are second-hand and unverified. The honest reading is that it depends on brand, and Bambu's own PETG-CF was the soft one.",
+     "source": "https://www.mdpi.com/2073-4360/18/5/654"
+    },
+    {
+     "claim": "CF-PA12 has 15-40% better wear resistance and 25% lower friction, so CF is good for gears.",
+     "why": "That is an SLS PA12-CF pin-on-disc test, dry, against stainless steel, unfilled-vs-filled, with 15-40% improvement except in Z orientation. It is not FDM and not meshing gears. The same paper reports counterface abrasion. It does not refute the case against CF, and it does not support using CF for gears.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421030/"
+    },
+    {
+     "claim": "igus claims of 50-80x lower wear justify i150/i180/i190 for gears.",
+     "why": "The page's own chart gives about 10.7x (i3 vs PA12). The numbers are plain-bearing rigs. The only independent gear test (i180) broke brittlely at 0.1 M cycles. i150 is rated below about 65 C long-term. This is a vendor claim, and it supports ruling out tribo filaments, not CF.",
+     "source": "https://www.igus.co.uk/info/3d-print-tribology-test"
+    },
+    {
+     "claim": "The Trento paper describes the CF-PA material as home-compounded, and the electrical finding says the same URL measured LUVOCOM 3F PAHT CF 15 wt%.",
+     "why": "The two summaries disagree about the material in one paper. The 1.7e4 ohm.cm figure was read from a search summary only and is unverified. Treat it as an indication of semi-conductivity, not a measured spec.",
+     "source": "https://link.springer.com/article/10.1007/s11665-021-05635-1"
+    },
+    {
+     "claim": "Warwick Nylon 618 beats injection-moulded PA66, so printed nylon is best for gears.",
+     "why": "Only the abstract-level ranking reached us, with no numbers, and Warwick's rig was dry. A separate paper (Applied Sciences 14/6/2531) found unfilled printed PA chipped and judged it worse than PLA and ABS at 0.75 Nm. Results conflict, probably from print quality and moisture.",
+     "source": "https://wrap.warwick.ac.uk/id/eprint/126011 ; https://mdpi.com/2076-3417/14/6/2531"
+    }
+   ],
+   "stillStanding": [
+    "No independent gear-wear or run test of any CF grade at module 1 and 1-3 Nm under grease exists in this evidence. Choosing CF for planetary gears is an extrapolation, and so is every alternative except PLA, which has one 57 h test at 4.4 Nm continuous.",
+    "CF reliably raises in-plane stiffness for nylons: PA/CF 7.9 GPa, +147% vs neat PA. CF also helps dimensional stability and creep. PET-CF showed almost no creep (Hoffman, wet), and annealed PA6-CF fixed bolt creep (CNC Kitchen). The weakness is mainly Z strength and toughness.",
+    "PETG-CF is unsuitable next to an 80-110 C motor (modulus collapses by 80 C in the large-format test, though that test was not desktop FFF). PETG-CF is also brand-sensitive.",
+    "PA6-CF is the worst CF grade for humid UK use: -22% UTS at 50% RH and about one-third stiffness in CNC Kitchen's harsher conditioning. PA12-CF and PAHT-CF (PA12-based) lose far less (about 10-15%, and 125 to 115 MPa bending per Bambu). The PAHT-CF figure is a vendor claim.",
+    "Even annealed PAHT-CF loses about half its strength and modulus at 100 C. Any CF nylon is marginal at 100 C and fine at 80 C or lower. No measured 80-110 C data exists for PET-CF or PPA-CF.",
+    "CF parts should not carry bare copper. The conductivity is only partly measured, and the carrier needs no CF anyway. Use unfilled ASA, PETG or PC there.",
+    "X1C practicalities hold: passive-chamber warping of PA6-CF, drying demands, AMS brittleness, +/-0.1-0.15 mm accuracy, and the high price of PPA-CF. PAHT-CF is the most recommended CF nylon, but only by forum users.",
+    "The impact penalty from CF (Bambu PETG-CF annealed index 65 to 22, Trento PA/CF) is real for a flange with bolts and bearing seats.",
+    "Cheap steel pinions (about GBP 7-8) remove the highest-stress, fastest-wearing gear, and builders report the input stage fails first. This is the most evidence-backed risk reduction in the set, though it is vendor and builder evidence."
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "angle": "strength",
+   "summary": "Short answer: the \"CF makes parts weaker\" claim is half right. In-plane (XY) stiffness is reliably up for most CF grades, and strength is up for nylons and about neutral for PETG. Z (between-layer) strength is NOT improved by chopped CF. Where it was measured, it was equal to the unfilled polymer (PA vs PA/CF, 26-28 MPa) or worse (CF-PETG standing samples, PET-CF grades, PLA-CF per datasheets). Z strength depends more on the specific grade, cooling, drying and chamber temperature than on whether it is filled. Results vary a lot by brand: Bambu PETG-CF came out LESS stiff than unfilled PETG in one test, while another brand was stiffer. Moisture matters mostly for PA6(-CF): CNC Kitchen found 56% strength and about 41% stiffness retained when conditioned to about 75% RH (about 3% water), and Z strength clearly reduced. PA12-CF lost only about 10-15% and its Z strength was barely affected. Annealing helps PA6-CF creep a lot (bolt-clamp test), helps PET-CF stiffness and creep, and can hurt impact (Bambu PETG-CF Charpy index 65 to 22). Gaps: I found no independent Z-strength test of PETG-CF versus PETG with numbers, no independent PPA-CF test, no humid-conditioned PET-CF/PETG-CF test, and no direct FDM gear-wear test of PA-CF versus POM. Several search-engine summaries were wrong or misattributed and I corrected them below (e.g. V1E did not test PLA-CF; the Reyes-Flores study used Markforged Onyx and showed about -5.5% tensile, not a large fall). Unfilled PC and PCTG vs CF grades were not tested head to head by any source I could read. For this joint: PA12-CF or annealed PA6-CF for gears/flange is plausible but gear wear evidence is thin; PET-CF (annealed) or PETG-CF for the motor mount; ASA/PETG/PC for the insulating carrier and housing, avoiding CF (conductive) near bare copper. The CF-conductivity point is my own inference from the application, not from a test source. Most of the \"independent\" tests are hobbyist rigs, n of 2-5, and not standardised.",
+   "findings": [
+    {
+     "claim": "Chopped CF in PA does not raise Z (interlayer) strength: printed neat PA and PA/CF reach the same interlayer strength, while XY tensile and modulus rise. Impact strength of XY parts is reduced by CF.",
+     "numbers": "XY: PA/CF 96 MPa tensile, 7.9 GPa modulus (+34% and +147% vs neat PA). Interlayer (Z) strength of both neat PA and PA/CF: 26-28 MPa. Impact strength lower with CF; fracture toughness slightly higher with CF.",
+     "conditions": "Lab FFF printing of home-compounded short-CF PA (University of Trento group); XY vs Z build orientation; moisture state not stated in the abstract I read.",
+     "source": "https://link.springer.com/article/10.1007/s11665-021-05635-1 (abstract read via crawl)",
+     "type": "paper"
+    },
+    {
+     "claim": "CF-PA6 (SUNLU) vs CF-PA12: PA6-CF is far stiffer and stronger dry, but loses most of it when conditioned to room-humidity-like moisture. PA12-CF is much more stable. The article says Z-direction (layer adhesion) strength is significantly reduced by moisture for PA6-CF and barely affected for PA12-CF. CF reinforces only the XY plane.",
+     "numbers": "Dry: PA6-CF tensile 140 MPa (broke at a secondary point; datasheet claims 170), PA12-CF about 120 MPa. 3-point bend deflection: PA6-CF 0.7 mm, PA12-CF 1.15 mm, PLA 1.2 mm. Conditioned (about 3% water in PA6, 0.7% in PA12): PA6-CF keeps 56% of dry tensile; stiffness: conditioned deflection almost 2 mm (about one-third of dry stiffness), annealed+conditioned keeps about 41%. PA12-CF loses about 15% tensile unannealed, about 10% annealed. Impact: PA6-CF 15% of hammer energy dry, over 50% conditioned (comparable to PC); PA12 gains slightly. Z numbers for the nylons are given only as 'in the range of other common materials' (no figures in the text I could read).",
+     "conditions": "Dried 80 C 20 h; printed about 280 C hardened steel nozzle; conditioned 3 days at about 75% RH, 35 C, then at least 1 day equilibrium; annealed 8 h at 110 C; flat tensile bars; 3-point bend rig; Izod style hammer; 2025-08-17. Note: 75% RH/35 C for 3 days is harsher than UK indoor (about 40-60% RH), and this is not full equilibrium at a given RH.",
+     "source": "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested",
+     "type": "independent test"
+    },
+    {
+     "claim": "Creep/clamp-load test of CF nylons (bolt torque and spring bending): PA6-CF creeps badly unless annealed; annealing largely fixes it. PA12-CF creeps less and annealing changes little. Heat resistance of both is good.",
+     "numbers": "M4 bolt at 0.8 Nm (about 50% of tensile strength), re-torqued daily for a week: unannealed PA6-CF needed re-tightening almost daily; annealed PA6-CF two slight re-torques; PA12-CF once after about half a week (similar to PLA and ASA). Spring at 25% of tensile strength: unannealed PA6-CF crept most, then PA12-CF, annealed PA6-CF least. Oven ramp 2 C/min: PA6-CF deformed 195 C, failed 205 C; PA12-CF softened 160 C, failed 170 C; annealing did not change this. Annealed warpage under 0.5%.",
+     "conditions": "Dry as printed unless stated; annealed 8 h at 110 C; one week bolt test; SUNLU filament; non-standard rigs.",
+     "source": "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested",
+     "type": "independent test"
+    },
+    {
+     "claim": "Secondary summary of the CNC Kitchen nylon test repeats the same numbers; its claim that Reyes-Flores et al. studied 'PA6 carbon-fiber bars' with falling tensile strength is a mischaracterisation. The actual paper tested Markforged Onyx (short-CF nylon) and found only a small tensile drop.",
+     "numbers": "Onyx at 50% RH, 22 C, up to 504 h: mass gain 1.03% at 24 h, 5.6% at 504 h (not saturated); tensile 29 MPa control, peak 30.6 MPa at 96 h, 27.4 MPa at 504 h (about -5.5%); modulus fit 479 x h^-0.027 (about 405 at 504 h, about -15% by my arithmetic from the fit); UV-C exposure raised tensile to 33.6 MPa (+15.9%).",
+     "conditions": "Solid fill, ASTM D638 4 mm bars, 2 mm/min, 4 specimens per point; layer height, temps and raster not reported; no separate dry baseline. The 7items blog said strength and stiffness 'declined' without giving the small size of the drop.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12845994/ ; blog: https://7items.com/3d-printing/moisture-erases-pa6-cfs-strength-lead-over-pa12-cf/",
+     "type": "paper"
+    },
+    {
+     "claim": "Heat treatment (annealing) of short-CF PA6 (25 wt% CF) raises tensile, flexural and interlaminar shear strength. The same paper shows CF content raises XY tensile strongly.",
+     "numbers": "Pure PA6 33 MPa; PA6-CF10 58; PA6-CF25 93 MPa (elongation 9.2%). Raster 0 deg: tensile 97.7 MPa, flexural 123.1, Charpy-type impact 25.1 kJ/m2; raster 90 deg: tensile 77.7. Annealed 120 C for 7.5 h: tensile 162 MPa (+69%), flexural 175 MPa (+58%), interlaminar shear (ILSS) 42 MPa (+16.7%), porosity 7.1% to 6.0%. Text has internal inconsistencies (163 vs 162 MPa; percentage arithmetic).",
+     "conditions": "In-house compounded PA6-CF filament dried 75 C 12 h; printed bed 60-90 C; annealed in vacuum oven; lab test, XY orientation for tensile, short-beam shear for ILSS. Not a commercial brand and values are higher than typical hobby filament.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10534845/",
+     "type": "paper"
+    },
+    {
+     "claim": "Filled PA and PET filaments tested wet and annealed: PET-CF has low Z strength with a big spread between brands; PET-CF resists creep better than PA-CF but is less tough; PA12-CF crept worst.",
+     "numbers": "Z (layer adhesion UTS, printed vertically): PLA Pro just over 5 ksi (about 34 MPa), Bambu PET-CF just over 4 ksi (about 28 MPa), Polymaker PA612-CF within about 25% of that, Polymaker PET-CF below Bambu, BASF PET-CF well under 2 ksi (below about 14 MPa). Impact (wet): PA6-CF 1270 mft-lb for the one sample that broke (others did not break); PET-CFs much lower (about 500 mft-lb called sufficient). Creep 2000 psi, 72 h, wet: PA12-CF worst, PA6-CF and COEX glass-fibre PA worse than BASF PET-CF, which showed almost no creep; dry PA612 and PA12 under 0.1% strain.",
+     "conditions": "Samples water-saturated; PA annealed about 85 C (185 F), PET not annealed; ambient 75-85 F; tensile/creep flat; Z printed vertical with cooling tower; repeatability about 8% tensile, 15% Z. Brands: Bambu PAHT-CF/PET-CF, Polymaker PA612-CF/PA6-CF/PA12-CF/PET-CF, BASF PET-CF15, Markforged Onyx, Atomic Nuclear Nylon, COEX. Exact stiffness/yield values only in charts. No unfilled-polymer comparison apart from PLA Pro. Note: web summary mixed up 'BF' (BASF) and 'BB' (Bambu); my reading follows the page's own labels where stated.",
+     "source": "https://hoffmantactical.com/mechanical-test-results-of-filled-pa-and-pet-3d-printing-filaments/",
+     "type": "builder report"
+    },
+    {
+     "claim": "A robotics-oriented bench test found CF does NOT automatically beat unfilled PETG on stiffness; the brand matters. Annealing helps stiffness/heat resistance for PET-CF but can hurt impact.",
+     "numbers": "Flexural modulus (MPa) normal / annealed: Polymaker Fiberon PET-CF17 2891/3480; Creality PLA-CF 2898/2948; CC3D PETG-CF 2319/2496; Bambu PETG-CF 1595/1831; unfilled Creality PETG 2029; unfilled PLA 1862. Deflection at 65-70 C for 1 h: Fiberon 3.4 mm normal, 0.3 mm annealed; Bambu 5.9/2.5; CC3D 6.0/2.3; PLA, PLA-CF and unfilled PETG deformed too much to measure. Creep (1 kg, 30 min) residual after 2 min: Fiberon 0.10 mm (0.02 annealed), Bambu PETG-CF 0.20, CC3D 0.14, PLA-CF 0.29, unfilled PETG 0.10. Impact index (Izod/Charpy): unfilled PETG 24/60; Bambu PETG-CF 29/65 (annealed 25/22); CC3D PETG-CF 20/8; Fiberon 15/5 (annealed 8/10).",
+     "conditions": "100% infill, 4 walls, 0.2 mm layer, dried 6 h, flat orientation, annealed 6 h (Fiberon 110 C; PETG-CF 65-70 C), homemade rigs, impact is a relative index only; layer adhesion NOT tested; gears NOT tested; humidity not tested.",
+     "source": "https://robonine.com/choosing-filament-for-robotic-arm-applications/",
+     "type": "builder report"
+    },
+    {
+     "claim": "PETG-CF vs PETG in a controlled lab study (Cura, one printer): CF-PETG was weaker in tensile at every layer height but stiffer and more dimensionally stable. Annealing gave small gains and layer height dominated.",
+     "numbers": "Tensile at 0.1/0.2/0.3 mm layers (MPa): PETG 33.52/30.37/29.45; PETG-CF (30% CF per supplier) 28.46/24.40/22.52. Best annealed: PETG 35.6 MPa (0.1 mm, 90 min, 60 C); PETG-CF 33.49 (+14.9% over its own baseline 29.15). Modulus: PETG-CF 1711 to 2072 MPa when annealed (+21%), PETG about +5%. Dimensional change after annealing: PETG-CF avg length 0.28 mm vs PETG 3.33 mm (max 22 mm).",
+     "conditions": "Wanhao i3 Plus, Cura 5.2.2, Devil Design PETG, Black Element PETG with 30% CF, annealing 60-100 C for 30-90 min, specimen orientation not stated (not a variable).",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10342851/",
+     "type": "paper"
+    },
+    {
+     "claim": "CONTRADICTION with the previous finding: with 10 wt% CF PETG from FlashForge, CF-PETG was stronger in tensile at 100% linear infill than neat PETG, and more resistant to oil.",
+     "numbers": "100% linear infill: PETG 31.35 +/- 0.33 MPa vs PETG+CF 38.90 +/- 0.28 MPa. At 30% infill PETG: hexagonal 18.54, linear 16.99, triangular 14.15 MPa. PETG lost about 17% after 7 days in 15W-40 oil; PETG+CF changed little.",
+     "conditions": "ISO 527-2, 5 mm/min, n=3, raster 0 deg to load axis, FlashForge PETG and PETGCF10 (10 wt% short CF); flexural and impact not reported; no Z data. Sources disagree because CF fraction (10% vs 30%), brand and orientation differ.",
+     "source": "https://www.mdpi.com/2073-4360/18/5/654",
+     "type": "paper"
+    },
+    {
+     "claim": "Standing (Z-loaded) PETG-CF samples were no better than plain PETG; CF only helped edge and flat orientations. Authors attribute this to weak layer adhesion with no Z reinforcement.",
+     "numbers": "Relative deflection only (spreadsheet not read). Atomic CF Extreme PETG only marginally stiffer than Prusament/Hatchbox PETG. 3DXtech CarbonX CF PETG: flat nearly as stiff as PLA, edge much stiffer than PETG, standing about equal to or weaker than PETG, broke at 5 lb. Pure PLA stiffest overall; PLA-CF not tested.",
+     "conditions": "Static dial-indicator load test, 0.3 mm layers, 4 perimeters, 50% grid, dried filament and dry box, 2 samples per orientation. Correction: a search summary claimed this thread showed PLA-CF Z weakness; it did not test PLA-CF.",
+     "source": "https://forum.v1e.com/t/filament-stiffness-test-pla-vs-the-world/35711",
+     "type": "builder report"
+    },
+    {
+     "claim": "Unfilled baselines for Z strength: ASA is worst between layers of the three common unfilled filaments without an enclosure; PETG ductile; PC blend Z improves with chamber heat.",
+     "numbers": "Prusament hook test: flat PLA 73 kg, PETG 55 kg, ASA 57 kg; upright (Z) PLA 40 kg (55% of flat), PETG 25 kg (46%), ASA 17 kg (29%); ASA in about 30 C enclosure 20 kg. Bending modulus PLA 3300, PETG 1900, ASA 2300 MPa. Notched Izod PLA 5, PETG 8.6, ASA 18 kJ/m2. PC Blend: flat tensile 68-71 MPa; upright layer adhesion 25 MPa dried (steel nozzle) to about 43 MPa; notched Izod 27 kJ/m2 flat, about 2 kJ/m2 upright; softens about 110 C, fails about 125 C; bending modulus 2200 MPa. Heated chamber: PC Blend Z retained 65% open, 72% passive, 77% at 65 C chamber; ABS standing 21/23/29 MPa vs 39 MPa flat.",
+     "conditions": "Prusa MK3S unenclosed, hook specimens, DIY test rig (author states uncalibrated, 'for entertainment'); older tests (2020-2023). Not CF tests but the baselines the CF grades must beat.",
+     "source": "https://www.cnckitchen.com/blog/comparing-pla-petg-amp-asa-feat-prusament ; https://www.cnckitchen.com/blog/prusament-pc-blend-review ; https://www.cnckitchen.com/blog/does-a-heated-chamber-make-your-3d-prints-stronger",
+     "type": "independent test"
+    },
+    {
+     "claim": "Common claim 'CF makes parts weaker between layers' is supported mostly by vendor datasheet-derived numbers and forum reading of them, not by independent controlled tests. A Bambu forum thread quotes PLA-CF Z-impact at 57% of PLA Basic and bending stiffness at 144%, and PA6-CF Z-impact 12% above PLA Basic; replies dispute the video and the 2-layer, 15%-infill test parts.",
+     "numbers": "PLA-CF layer-adhesion impact 57% of PLA Basic; bending stiffness 144%; PA6-CF Z impact +12% vs PLA Basic. Bambu TDS-quoted values (via search result, not verified): Z-impact PAHT-CF 13.3 kJ/m2, PET-CF 4.5, ABS 7.4, ASA 4.9.",
+     "conditions": "Numbers come from Bambu technical data sheets quoted by a forum user, not independent measurements; commenters note the video test used 2 layers and 15% infill.",
+     "source": "https://forum.bambulab.com/t/how-filament-stores-try-to-trick-you-with-carbonfiber-reinforced/145081",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "SEM/micro-CT of PLA-CF fracture surfaces showed fibres not bonded to the PLA and voids around fibres. No strength numbers or control group; commenters cite counter-experiences (lighter, less infill, outlasted plain PLA).",
+     "numbers": "No strength numbers. 13 hour micro-CT, SEM at a university lab.",
+     "conditions": "PLA-CF only, source is a YouTube video summarised by Hackaday (2025-12-21); no control group; readers noted possible 0.2 mm nozzle/layer mismatch.",
+     "source": "https://hackaday.com/2025/12/21/why-chopped-carbon-fiber-in-fdm-prints-is-a-contaminant/",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Vendor datasheet shows large Z vs XY gap for PA12-CF (relevant to gear and flange orientation). Supplier values, not independent.",
+     "numbers": "Polymaker PolyMide PA12-CF TDS: older version Z 43.3 +/- 3.3 MPa vs XY 71.6 +/- 1.7 MPa; newer V5.4 Z 52.2 +/- 0.8 vs XY 77.4 +/- 1.1 MPa (via search result snippet, not opened).",
+     "conditions": "Manufacturer test, conditioning state not checked.",
+     "source": "https://polymaker.com/wp-content/uploads/lana-downloads/PolyMide_PA12_CF_TDS_V5.4.pdf",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Gear-specific evidence is thin: injection-moulded CF-PA12 gears beat other CF polyamides in wear under grease; printed PA12 gears showed very low specific wear vs POM and ABS (not verified in full); SLS CF-PA12 pin-on-disc shows mixed adhesive and abrasive wear. No FDM test of PA-CF versus POM gears found.",
+     "numbers": "No gear life numbers verified (only search-result snippets for these papers; I did not open them).",
+     "conditions": "Injection-moulded gear test (Wear 2003); printed PA-12 spur gears (ResearchGate); SLS pin-on-disc (2023 PMC10421030). Igus claims printed iglide gears last twice as long as milled POM in its own test (vendor).",
+     "source": "https://www.sciencedirect.com/science/article/abs/pii/S0043164803000206 ; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10421030/ ; https://igus.eu/info/3d-print-tribology-test",
+     "type": "paper"
+    },
+    {
+     "claim": "Generic buyer-guide claims such as 'Z-axis strength 35-55% lower than XY' and 'CF-PETG weaker than neat PETG in interlayer tests (Bhandari 2019)' appear only through marketing sites and search summaries; I could not verify the original numbers.",
+     "numbers": "Unverified: Z 35-60% lower than XY (blogs); PETG-CF tensile 39.23 vs 48.41 MPa plain (Batista 2023, secondary citation); PAHT-CF 92 MPa along vs 47 MPa across (datasheet-type table).",
+     "conditions": "Cited secondhand by vendor/blog pages; originals not opened.",
+     "source": "https://spoolharbo.com/petg-cf-filament-buyers-guide/ ; https://layercraftlog.com/filaments/are-carbon-fiber-3d-printing-filaments-actually-stronger",
+     "type": "vendor claim"
+    }
+   ],
+   "notFound": [
+    "Independent test with Z-strength numbers for PETG-CF vs unfilled PETG (CNC Kitchen has no such article on his blog index; Hoffman/Robonine did not measure Z for PETG-CF).",
+    "Any independent test of PPA-CF (Bambu PPA-CF or others) for mechanical properties or Z strength.",
+    "Direct independent comparison of unfilled PC or PCTG against CF grades; CNC Kitchen has PC Blend and PCTG reviews but no CF counterpart tests.",
+    "Humid-conditioned (about 50% RH equilibrium) tests of PET-CF/PETG-CF; Hoffman tested water-saturated samples only; CNC Kitchen conditioned only the nylons.",
+    "Long-run FDM gear wear tests of PA-CF/PAHT-CF vs POM or iglidur filaments with grease; only injection-moulded, SLS and vendor data surfaced.",
+    "Independent creep data for ASA-CF and PETG-CF under sustained load at 80-110 C (only 65-70 C bench tests and room-temperature creep found); a search snippet about a German ASA-CF creep study was not opened.",
+    "Reddit threads: the crawl tool was blocked by network security, so no Reddit evidence was read.",
+    "YouTube transcripts (CNC Kitchen, My Tech Fun, Thomas Sanladerer) were not read; no My Tech Fun or Sanladerer CF mechanical test was found via search.",
+    "CNC Kitchen's actual Z-strength figures for the PA6/PA12-CF test are not given numerically in the article text I could read.",
+    "Independent iglidur i150/i180/i190 filament mechanical tests beyond igus vendor material."
+   ]
+  },
+  {
+   "angle": "wear",
+   "summary": "The evidence for printed CF-nylon gears in a 3 Nm / 1.2 Nm planetary is thin, and only partly independent. I found NO test of printed PA6-CF, PAHT-CF or PPA-CF planetary gears running under grease for a long duration, and none of CF-on-CF versus CF-on-unfilled pairings. I also found no independent test of iglidur i150 gears. No usable CNC Kitchen, Thomas Sanladerer or My Tech Fun gear test turned up. The only video-derived source was a Hackaday summary of a How To Mechatronics video that tested PLA/CF-PLA/ABS/PETG/ASA/nylon and called its own results \"somewhat inconclusive\". Reddit was blocked (crawl returned a network block; WebSearch refuses reddit.com), so no Reddit data. Some PDFs/pages (Warwick Nylon 618 paper, Kurokawa 2003, ScienceDirect, ResearchGate) were not readable, so those are cited from abstracts or search summaries only.\n\nWhat the best evidence says, by angle:\n1. Short-fibre CF nylon is the best-supported printed-gear nylon, but the support is mostly indirect. The three FFF/SLS CF-nylon results are: Onyx (a PA66/CF micro-fibre) gears ran 0.4 to 6 M cycles against steel at 1.1 Nm with 20 teeth and module 1, failing by root fracture or melting; an FDM PA12CF15 cycloidal disc failed in 48 min at 32 Nm and 2000 rpm through bearing-hole deformation, driven by heat; and a Japanese QDD actuator broke its printed sun gears (Onyx, POTICON) under cyclic load.\n2. The dominant failure driver is temperature, not tooth stress. PA12CF15 cycloidal discs reached 0.2 mm plastic deformation in about 30,000 cycles at 70 C and about 5,000 at 90 C. Onyx gears at 1.5 Nm melted at about 103 C, and unfilled SLS PA12 gears melted at 81 C surface temperature. This bears directly on a motor mount next to a 80-110 C motor, and on grease or housing design to shed mesh heat.\n3. Infill and slicer toolpath in the tooth matter more than the filament. The Japanese QDD paper found that sparse tooth infill broke a ring gear in about 46 h, and that the \"stronger\" POTICON sun gear broke before Onyx because of different slicer paths. A second Onyx study cut gear life about 10x between a poor and an optimised print (flow 105 percent, 100 percent infill).\n4. Unfilled PETG is a credible cheap gear material in light-duty and low-speed work. It beat PLA and ABS in a steel-mate FZG test, and several builders run it, but it has a low heat limit and the only planetary teardown found was a failed PETG shoulder gearbox (no details).\n5. Contradiction on unfilled nylon: the Warwick Nylon 618 study says printed nylon beats injection-moulded PA66, but a Slovak/Czech-type FDM test found unfilled PA chipping at the tooth tip and judged it structurally worse than PLA/ABS. Nylon print quality (warping, moisture) is likely the cause; one builder abandoned a nylon main gear for PETG because of warping.\n6. Fibre abrasion of the mating part: only indirect evidence. The SLS PA12-CF pin-on-disc paper saw embedded hard debris causing \"severe abrasion of the counter surface\" in the Z orientation and loud friction noise, but no quantification, and the counterface was stainless steel. Nothing found on CF-nylon wearing a printed mate. Standard polymer-gear practice (a comment on Hackaday) is to make one gear softer so wear concentrates there.\n7. Lubricant: no controlled test of grease on printed CF-nylon found. The only printed-gear lubricant data is a Hackaday-reported informal worm-gear test (unlubricated ABS/PLA/PETG died in under 2 min at 8,000 rpm; with plastic-safe grease over 10 min at 12,000 rpm, little load). The molded PA12/CF literature (Kurokawa 2003, abstract only) says PA12/CF wore well under grease. A vendor blog's claim that petroleum grease harms PLA/PETG is untested.\n8. Robot-actuator builders: a PLA/SLA 7.5:1 planetary ran 57 h (about 420,000 Mini-Cheetah strides) with no failure at 4.4 Nm continuous (this is more than your 1.2 Nm continuous), so printed planetaries at your torque are plausible; builders move from PLA to PETG (smoother) and recommend nylon; a 19:1 PETG cycloidal gave about 70 percent efficiency and was dropped from a humanoid for backlash and poor backdrivability. No builder report found of switching TO PA-CF with before/after wear data.\n\nPractical reading for the joint, hedged to what the evidence supports: keep the planetary mesh cool (the temperature limit is about 70 C for PA12-CF), print the teeth at 100 percent infill with many walls, and expect steel for the sun/pin parts or a deliberately softer partner. Verify any printed-gear choice with your own run test at the 3 Nm peak, because I found no test at your torque and module with CF nylon.",
+   "findings": [
+    {
+     "claim": "FDM PA12CF15 cycloidal disc run-to-failure: failed after about 48 min (95,040 cycles) at 32 Nm, 2000 rpm; damage was plastic deformation at the bearing-hole area, not at tooth/pin contacts. Authors say temperature (housing 70 C at 40 min) was the critical factor, not peak stress. Paper has internal inconsistencies (1500 vs 2000 rpm, '105' vs 10^5 cycles).",
+     "numbers": "RTF: 48 min, 95,040 cycles, 32 Nm, 2000 rpm. Separate fatigue test (+/-260 N, 33 Hz): 0.2 mm plastic deformation not reached at 27 C after 10^5 cycles (0.12 mm); 30,000 cycles at 70 C; 5,000 cycles at 90 C; almost immediate at 140 C (1.55 mm after 10^5). Young's modulus quoted 998 MPa at 30% fill. FEM stress 4.1 MPa vs 6.2 MPa allowable. No wear rate reported.",
+     "conditions": "Dry unspecified-brand PA12CF15, Raise3D Pro3 closed chamber, 265 C nozzle, 90 C bed, 0.2 mm layers, 4 walls, 30% honeycomb infill. Test lubrication not stated in extract. Authors suggest honeycomb infill may trap heat and propose gyroid.",
+     "source": "https://www.mdpi.com/2076-3417/16/6/2866 (Analysis of 3D-Printed Cycloidal Gear Degradation in a Run-to-Failure Test, Applied Sciences 2026)",
+     "type": "paper"
+    },
+    {
+     "claim": "Onyx (Markforged PA66 with micro carbon fibre) spur gears against steel: life depends heavily on load and on print optimisation; failure modes were root fracture at lower load and melting at the highest load. Authors say lifetime approaches machine-cut PA66-CF20 at lower bending stress; low stiffness drives tooth deformation and wear. The article carries an expression of concern and has conflicting values in the text.",
+     "numbers": "Gear 2 (optimised, flow 105%): 1.1 Nm mean 6.27 M cycles (SD 1.36 M); 1.3 Nm mean 2.05 M (SD 0.53 M); 1.5 Nm mean 0.06 M, melting at about 103.5 C. Gear 1 (non-optimised) at 1.1 Nm: 445,632 to 525,117 cycles, 122.7 C at failure, i.e. about 10x shorter life. Flank wear at 1.1 Nm: 0.068 mm at 388k cycles rising to 0.186 mm at 4.86 M cycles; machine-cut PA66-CF20 reference 0.1082 mm; VDI 2736 permissible wear 0.1-0.2 mm for m=1. Text says 'over 8 million' cycles in one place vs 5.4 M elsewhere.",
+     "conditions": "Module 1, 20 teeth, 6 mm width, 20 deg PA, mated to 42CrMo4 steel gear, 1400 rpm, room temperature, no stated lubricant (assumed dry), 100% triangle infill, 6 walls, 0.3 mm centre-distance clearance; stop when drive current drops 5%. Print orientation only given as 0/90 deg.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269922/ (Heliyon 2024, Technological optimization and fatigue evaluation of carbon reinforced polyamide 3D printed gears)",
+     "type": "paper"
+    },
+    {
+     "claim": "Printed Onyx and POTICON (potassium-titanate-fibre nylon) planetary gears in a quasi-direct-drive actuator: efficiency over 80% below 20 Nm static output with no breakage; but under a cyclic 19.6 Nm output test (+/-90 deg, 10 s period, about 50% of rated) the POTICON sun gear broke in about 2 h and a printed ring gear mated with a POM sun gear broke in about 46 h (teeth very sparsely filled). Authors conclude slicer toolpath and internal infill matter more than filament properties; fixes like fillets and more shells did not help much. Resin sun gears deformed and raised mesh resistance vs aluminium or POM sun gear.",
+     "numbers": "Efficiency >80% under 20 Nm; max applied torque 19.6 Nm; POTICON sun gear failure about 2 h; POM-sun/POTICON ring gear failure about 46 h; Onyx sun gear sat on 37% triangle infill; heat deflection (0.45 MPa): Onyx 145 C, POTICON 120 C, PLA 58 C; flexural modulus Onyx 3.0 GPa, POTICON 6.3 GPa. Under 14.7 Nm static load, ring/reducer about 55 C and output angle crept over 45 min (resin creep).",
+     "conditions": "Modified OpenTorque actuator, single-stage 8:1 spur planetary, sun 9 teeth, carrier 27, ring 63; Onyx on Markforged Mark Two (Eiger), POTICON on Raise3D Pro2 (ideaMaker), 270 C, 0.1 mm layer, 2 shells, 37% triangle; grease not mentioned; motor air-cooled.",
+     "source": "https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/SII2023.pdf (SII 2023, Experimental Evaluation of a Quasi-direct-drive Actuator with 3D-printed Planetary Gear Reducer)",
+     "type": "paper"
+    },
+    {
+     "claim": "All-printed PLA (FDM, with SLA-HT resin parts for hot ones) 7.5:1 planetary QDD actuator survived a 57 h gait-replay lifecycle test with no failures; efficiency dipped about 3.5% over the first 8-10 h (plastic dust) then rebounded; backlash grew linearly by about 250 urad/h per actuator. Authors compare the break-in to nylon gears.",
+     "numbers": "57 h, about 420,000 Mini-Cheetah strides; 7.5:1 actuator continuous torque 4.4 Nm, peak 7.5 Nm for 20 s, 19.1 Nm for 2 s; backlash growth about 250 +/- 30 urad/h; damping 76 +/- 12 mNms/rad at 2.5 rad/s and 41 +/- 8 at 5.0 rad/s, no trend.",
+     "conditions": "PLA (Hatchbox) on Prusa MK3S+, gears printed axis parallel to Z, thermal solution with active cooling (passive heatsinks insufficient), dynamometer test with 41-min cycles interrupted by wear checks; lubricant not stated in what I read.",
+     "source": "https://arxiv.org/pdf/2202.12395 (Design and Characterization of 3D Printed, Open-Source Actuators for Legged Robots); text read from the saved PDF",
+     "type": "paper"
+    },
+    {
+     "claim": "Printed spur gears vs steel at 1.5 Nm, 900 rpm: PETG wore least and lasted longest of PLA/ABS/PETG. Authors attribute this to PETG's 4-5x higher elongation at break. Wear concentrated at the tooth root where the driver enters mesh.",
+     "numbers": "Wear depth: PETG 30% lower than ABS and 40% lower than PLA. Durability: PETG +22.3% vs PLA and +37% vs ABS; PLA +12% vs ABS. Absolute cycles not in text; about 10^5 rotations with weighing every 10^4. Hackaday commenters cite about 500k (PLA) and 700k (PETG) cycles but this is unverified.",
+     "conditions": "FZG rig, m=6, 17/22 teeth, 10 mm width, steel St37-2 mate, 0.4 mm nozzle, 0.2 mm layers, 100% rectilinear infill, 0 deg print angle, lubrication not reported, no nylon tested.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9147857/ (Tunalioglu & Agca, Polymers 2022, Wear and Service Life of 3-D Printed Polymeric Gears); summary at https://hackaday.com/2025/07/17/this-service-life-study-really-grinds-our-gears",
+     "type": "paper"
+    },
+    {
+     "claim": "SLS PA12 (unfilled) spur gears vs steel: gear failed by thermal melting at the highest torque/speed; at low torque and speed no significant failure. Specific wear rate was HIGHER at low speed and rose with torque. Surface temperature 81 C exceeded the 86 C HDT quoted for the material before melting at 2.2-2.4 Nm and 1400 rpm. Abstract says 1 x 10^5 load cycles (a search summary said 10^6, so the cycle count is uncertain).",
+     "numbers": "Torque 1.6/2.0/2.4 Nm, 800-1400 rpm; failure at 1400 rpm with 2.4 Nm (melting also described at 2.2 Nm); surface temp rise 28% going 800 to 1400 rpm at 1.6 Nm and 51% going 1.6 to 2.4 Nm at 800 rpm; specific wear rate plot range about 1e-8 to 9e-8 mm/rev (chart read only roughly).",
+     "conditions": "SLS PA12, module 2, 20 teeth, 8 mm face, driven by AISI 1040 steel gear, unlubricated test rig (DUCOM), ambient 30 C.",
+     "source": "https://dergipark.org.tr/tr/download/article-file/2300020 (Kalani et al., El-Cezeri J. Sci. Eng. 2022, 9(3):1121-1135)",
+     "type": "paper"
+    },
+    {
+     "claim": "SLS carbon-fibre PA12 vs pure PA12 pin-on-disc against stainless steel (dry): CF-PA12 had about 25% lower friction coefficient, lower interface temperature, 15-40% higher wear resistance (except Z orientation). Hard fibre debris in the Z-oriented CF-PA12 caused 'severe abrasion of the counter surface', and CF-PA12 was noisier (Z-oriented the loudest). Adhesive wear for PA12; mixed adhesive and abrasive for CF-PA12.",
+     "numbers": "COF about 25% lower; wear resistance +15-40%; interface temperature spread about 4 C between orientations for CF-PA12 vs about 12 C for PA12; absolute COF and wear values only in figures, not in text; no counterface wear quantified.",
+     "conditions": "EOS PA2200 vs EOS CarbonMide (fibre % not stated), SLS, five build orientations, 3 specimens each, pin 4 mm, 50 N, 120 rpm, 250 mm/s, about 4 MPa nominal, 45 min, stainless steel disc Ra about 0.36 um, humidity 7-10%, dry.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10421030/ (Gadelmoula & Aldahash, Polymers 2023, 15(15):3187)",
+     "type": "paper"
+    },
+    {
+     "claim": "FDM short-carbon-fibre nylon showed lower friction coefficient and higher wear resistance than FDM nylon under dry and water-lubricated sliding; surface textures raised wear in lubricated conditions. Specific values were not available to me (only the abstract-level result).",
+     "numbers": "Not found in what I could read (open-access full text at the Springer link was not fetched).",
+     "conditions": "Dry and water-lubricated sliding, FDM-printed, with and without surface textures; counterface not confirmed.",
+     "source": "https://link.springer.com/doi/10.1007/s40544-021-0574-5 (Luo et al., Friction 2022, 10:2045-2058)",
+     "type": "paper"
+    },
+    {
+     "claim": "Warwick study of printed nylon gears: Nylon 618 had the best wear performance of the five printed materials (618, 645, alloy 910, Onyx, other Markforged nylon) and, at low to medium torque, beat injection-moulded nylon 66; printed gear wear behaviour differed noticeably from injection-moulded gears; material peeling from the tooth was seen in the other four. I could only read the abstract-level summary because the PDF and repository were blocked.",
+     "numbers": "Not found (full text not accessible).",
+     "conditions": "Printed spur gears with thermal camera monitoring on a custom gear rig; details of mate, load and lubrication not read.",
+     "source": "https://core.ac.uk/download/228159444.pdf and https://wrap.warwick.ac.uk/id/eprint/126011 (Zhang, Purssell, Mao, Leigh, Tribology International 141, 2020); summary via search results",
+     "type": "paper"
+    },
+    {
+     "claim": "igus own gear tests (vendor-run): printed/sintered iglidur gears lasted about twice as long as milled POM in a gear-rack pivot test; in a worm-gear test POM failed at 621,000 cycles while sintered i6 showed low wear after 1 million cycles; separately a SLS PA12 worm gear melted after 521 cycles at 5 Nm in another igus test. The same page's headline claims (up to 80x, up to 50x vs PA12) are not supported by its own chart values (about 10.7x for i3 vs PA12). Note the long-lasting grades are SLS (i3, i6, i8-ESD), not FFF i150/i180/i190 filament; no FFF i150 gear result was found.",
+     "numbers": "Gear rack: 2.25 Nm, z=30, m=1, b=6 mm, 64 rpm, 1440 deg pivoting. Worm: 4.9 Nm, 12 rpm, anodised aluminium mate, POM milled failed at 621,000 cycles, i6 low wear at 1 M cycles. Pivot bearing wear: PA12 SLS 402.2 um/km vs i3 SLS 37.7 um/km. Linear: ABS FDM 13.3 um/km vs i180 FDM 0.8 vs i3 SLS 0.4. i180 FDM 89.5% less rotating wear than ABS.",
+     "conditions": "igus in-house lab, mix of FDM and SLS, mostly against metal shafts, dry running; manufacturer states results do not transfer universally.",
+     "source": "https://www.igus.eu/3d-printing/material/test-laboratory ; also https://www.igus.co.uk/info/3d-print-tribology-test ; summary https://www.bizcommunity.com/article/could-3d-printing-replace-traditional-engineering-plastics-419679a",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "PETG shoulder planetary gearbox of the RR1 rev. 1 robot arm broke; builder says it exposed a hidden weakness in the old design and published a rev. 2. The page does not give the failure mode or the changed material, so what it was replaced with is not found.",
+     "numbers": "Not found.",
+     "conditions": "PETG planetary, shoulder joint; video teardown linked but not read.",
+     "source": "https://hackaday.io/project/185958/log/225073",
+     "type": "builder report"
+    },
+    {
+     "claim": "Builder log of a 3D printed robot joint with active compliance (cycloidal): PLA wears quickly and heats up (recommended only for prototyping); PETG (MatterHackers PETG Pro) joint ran much smoother; nylon washers keep the discs parallel and stop the joint locking up over time; wear performance over time still unknown. These statements came from a search summary of the project log pages and I could not confirm them on the one log page I fetched.",
+     "numbers": "Not found.",
+     "conditions": "Printed cycloidal, PETG Pro, no stated load test.",
+     "source": "https://hackaday.io/project/165653-3d-printed-robot-joint-with-active-compliance",
+     "type": "builder report"
+    },
+    {
+     "claim": "A 19:1 PETG/PLA 3D printed cycloidal integrated actuator reaching about 50 Nm and about 70% efficiency (with white lithium grease) was dropped from the builder's humanoid because of about 2 deg backlash, poor backdrivability and cost; the README says backlash has a 'hard floor' for printed cycloidal geometry unless post-machined. No wear or fatigue data reported.",
+     "numbers": "Final torque about 50 Nm, efficiency about 70%, backlash about 2 deg, cost about $255 per joint.",
+     "conditions": "PETG structural parts, PLA non-load-bearing, white lithium grease, heat-set inserts; no stated test method.",
+     "source": "https://github.com/AtomsClark/Integrated-Cycloidal-Robotic-Actuator",
+     "type": "builder report"
+    },
+    {
+     "claim": "OpenTorque builder switched gears from PLA (too loud, too weak) to nylon, and added teeth; a Mini Cheetah clone Instructables builder reports planetary gears ran roughly and recommends nylon over PC. A separate 2x BLDC gearbox project recommends nylon or PETG instead of its PLA. These are builder statements read through search summaries, not fetched pages, except the hackaday.io 179677 page which does say 'for better result use Nylon or PETG'.",
+     "numbers": "Not found.",
+     "conditions": "PLA baseline in each; no wear measurements given.",
+     "source": "https://hackaday.io/project/179677-3d-printed-bldc-gearbox-for-actuators ; Instructables https://www.instructables.com/3D-Printed-QDD-Robotic-Actuator-MIT-Mini-Cheetah-C/ (page text not retrievable)",
+     "type": "builder report"
+    },
+    {
+     "claim": "Eight printed PLA reducers (cycloidal, cycloidal-planetary, compound planetary at 1:30 and 1:80) for exoskeletons: all-PLA, no durability or wear testing (explicitly excluded); printed reducers were 4-10x less stiff than off-the-shelf planetaries; compound planetary was stiffest and had least play; cycloidal showed the largest play and most speed ripple. Not useful for filament choice, but confirms printed cycloidal play is a design limit.",
+     "numbers": "Stiffness 4-10x lower than commercial planetary; table values not captured.",
+     "conditions": "PLA only, Ultimaker S7 Pro, Maxon EC90 motor, dry.",
+     "source": "https://www.mdpi.com/2218-6581/13/11/168 (Bezzini et al., Robotics 2024)",
+     "type": "paper"
+    },
+    {
+     "claim": "CONTRADICTION on unfilled nylon: FDM PA (250 C, 100% infill, module 1, 56 teeth, 0.75 Nm, 5,600 cycles, against a metal reference gear) chipped at the tooth tips, changed profile, and failed the structural-integrity criteria, with PLA judged best for wear; this conflicts with the Warwick result that printed Nylon 618 is the best gear material.",
+     "numbers": "PA gauge Fi'' went 0.146 to 0.225 mm; PLA 0.262 to 0.261; ABS 0.284 to 0.223; 3D-scan PA tooth point difference about -0.01 to -0.14 mm (average 0.05 mm).",
+     "conditions": "Anycubic Mega-S, PA/PLA/ABS at 250/210/240 C, 0.2 mm layers; no lubrication stated; alternating flank loading; low cycle count.",
+     "source": "https://mdpi.com/2076-3417/14/6/2531",
+     "type": "paper"
+    },
+    {
+     "claim": "Lubricant effect on printed gears (only evidence found): in an informal worm-gear test with ABS, PLA and PETG, unlubricated gears failed in under 2 min at 8,000 rpm, while with plastic-safe grease each ran over 10 min at 12,000 rpm. No test with CF nylon or at robot speeds. The article says there was little to no load.",
+     "numbers": "under 2 min vs over 10 min; 8,000 vs 12,000 rpm.",
+     "conditions": "Let's Print video as summarised by Hackaday; grease brand not named; little load; nylon not tested.",
+     "source": "https://hackaday.com/2021/05/12/testing-3d-printed-worm-gears",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Hackaday comment-level reports on gears: nylon printed gears in a Bowden extruder cold end worked over 3 years; reader notes that a filler like CF can cause abrasion and that practice is to make one gear softer so wear concentrates in the easy-to-replace part; 100% infill did not help because perimeters already fill the tooth tips. These are unverified commenter statements.",
+     "numbers": "3 years (one commenter); no other numbers.",
+     "conditions": "Light extruder duty (nylon); comments on Hackaday articles.",
+     "source": "https://hackaday.com/2024/06/12/studying-the-finer-points-of-3d-printed-gears and https://hackaday.com/2025/07/17/this-service-life-study-really-grinds-our-gears",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Builder reports one esk8 forum poster uses eSUN nylon (boiled 30 min after printing, printed at 260 C) for a helical drive gear, judging PETG too weak, and plans CoPA next if it fails; no wear data. Another hackaday.io builder found nylon FX256 gears warped mid-print and preferred a straight PETG gear.",
+     "numbers": "Not found.",
+     "conditions": "Single-poster anecdotes, 2019 and 2021.",
+     "source": "https://forum.esk8.news/t/fully-3d-printed-gear-drive-that-might-not-suck/4801/16 ; https://hackaday.io/project/180210/log/196129",
+     "type": "builder report"
+    },
+    {
+     "claim": "Molded (not printed) PA12/CF gears under grease: PA12/CF showed only a little wear and outperformed PA6, PA66 and PA46 gears in fatigue resistance and in wear under grease (crystallinity of the base polymer is credited); wear of CF-nylon 66 gears is described as more uneven than glass-filled because carbon fibre adhesion to the matrix is weaker. I saw only summaries, not the paper.",
+     "numbers": "Not found.",
+     "conditions": "Injection-moulded gears against a mate not stated, grease-lubricated; not FDM, so anisotropy and layer bonding do not apply.",
+     "source": "Kurokawa et al., Wear 254 (2003) 468-473, via https://www.scribd.com/document/854253705/kurokawa2003 (preview only); Senthilvelan & Gnanamoorthy nylon 66 summary via search results",
+     "type": "paper"
+    },
+    {
+     "claim": "Unfilled PA6 FFF gears annealed at 120-170 C gained stiffness (modulus about 2100-2800 MPa to about 6000 MPa) but showed higher flank pressure and faster wear at the 160 C anneal; paper has several internal inconsistencies (conflicting statements on whether PA6 was CF20-filled or unfilled and on the optimal anneal).",
+     "numbers": "Pin-on-disc dry vs hardened steel, about 900-1000 N, 0.2 m/s, 1000 m; simulated vs measured material loss within 4.17% for untreated PA6; wear factor about 9 mm3/Nm used in FEA.",
+     "conditions": "Raise E2, 260 C nozzle, 90 C bed, 0.2 mm layers, 100% infill, 20 C and 45-50% RH, dry.",
+     "source": "https://www.mdpi.com/1996-1944/18/19/4530 (Ilinca et al., Materials 2025)",
+     "type": "paper"
+    }
+   ],
+   "notFound": [
+    "Any long-run (tens to hundreds of hours) test of printed PA6-CF, PAHT-CF or PPA-CF planetary gears, grease-lubricated, at module 1 and 1-3 Nm",
+    "Any measurement of wear on a printed mating gear caused by CF-nylon fibres (CF-on-CF vs CF-on-unfilled pairs); only an SLS PA12-CF pin-on-disc paper mentions 'severe abrasion of the counter surface' on steel, unquantified",
+    "Independent gear tests of iglidur i150, i180 or i190 FDM filament (igus own SLS and gear-rack data exist, vendor-run); no independent test",
+    "Any CNC Kitchen, My Tech Fun or Thomas Sanladerer gear or sliding-wear test found",
+    "Any Reddit threads (crawl blocked by network security, WebSearch does not allow reddit.com), so no Reddit experience reported",
+    "Controlled tests of grease vs dry on printed CF-nylon gears, and of which greases are safe for printed PETG/PLA",
+    "POM printed gear data (printed POM is not practical on an X1C; only moulded or milled POM comparisons exist, e.g. igus's milled-POM benchmarks)",
+    "PC, ASA and PCTG printed gear wear data",
+    "Numbers behind the Warwick Nylon 618 paper (full text blocked) and the specific wear values behind the Luo 2022 CF-nylon friction paper",
+    "A builder report of switching a robot actuator to PA-CF with documented before/after wear; the Hackaday 'RR1' PETG planetary teardown details are unread",
+    "Cycloidal drive results by material other than PA12CF15 (the Sant'Anna exoskeleton paper used only PLA and did not test durability)"
+   ]
+  },
+  {
+   "angle": "printing",
+   "findings": [
+    {
+     "claim": "PA-CF (PA6-class) on X1C with 0.4 mm nozzle: clogging reports are mixed; Bambu recommends 0.6 mm for PA-CF but several users run 0.4 mm without clogs. Clogs are tied to long prints (12+ h) and damp filament more than the nozzle size.",
+     "numbers": "One user printed several PA-CF brands on an X1 with 0.4 mm and had no clogs. Another reported 'a few issues with clogging' on 0.4 mm and blamed long fibres. A third suspects 12+ h prints clog as filament saturates. PLA-CF clogged 5-6 layers from the top of the third 8.5 h print.",
+     "conditions": "Bambu X1/X1C, hardened steel nozzle, 0.4 mm and 0.6 mm, mixed brands, stock Bambu profiles. Anecdotal, no controlled counts.",
+     "source": "https://forum.bambulab.com/t/pa-cf-frustrations/4020?page=2 ; https://forum.bambulab.com/t/pa-pa-cf-paht-cf-or-other-high-temperature-resistant-filaments/48968",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PA6-CF drying is demanding and storage in an AMS is a poor idea for long PA prints. Users dry from a dryer box and print straight from it.",
+     "numbers": "Bambu wiki (per search summary): 80 C for 8-12 h, or X1 heatbed 90-100 C for 12 h. Sunlu S2 70 C max, 24-36 h typical, 99 h timer, target 12-20% RH, weigh spool until mass stops dropping. A roll dried ~12 h then stored in a cereal container still printed poorly. One user: PA became unprintable in under 2 h in the AMS in their room, stock desiccant not good enough. A datasheet quoted in the thread says some PA-CF absorbs about 50% of its max moisture within 24 h at 55% RH.",
+     "conditions": "X1C, 0.6 mm hardened nozzle, textured PEI plate, Bambu PA6-CF, rooms at 40-70% RH (Eindhoven) and 44% (Wisconsin).",
+     "source": "https://forum.bambulab.com/t/help-troubleshooting-pa6-cf-issue/103895 ; https://forum.bambulab.com/t/pa-cf-frustrations/4020?page=2 ; https://wiki.bambulab.com/knowledge-sharing/pa-cf-printing-tips (via search summary, not fetched)",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PA6-CF warping and rough 'sandpaper' walls on X1C come mostly from moisture plus the cold passive chamber.",
+     "numbers": "Bambu PA6-CF profile assumes 60 C chamber; X1C passive chamber is about 40-45 C. Fixes tried: bed 80 C with glue stick, bed 100 C soak before printing, fewer bottom layers, 'layers without cooling' 3 to 5. Holes went oval when warped.",
+     "conditions": "X1C and X1E users, Bambu PA6-CF, glue stick on textured PEI or engineering plate.",
+     "source": "https://forum.bambulab.com/t/help-troubleshooting-pa6-cf-issue/103895",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Dimensional accuracy of dried PA-CF on X1C is about +/-0.1 to 0.15 mm in XY and worse in Z, which matters for bearing seats and small gears.",
+     "numbers": "30 mm test cube measured 30.05 (X), 30.13 (Y), 29.67 (Z) mm after 12 h at 80 C drying. Another user says do not chase precision below about 0.10 mm, tune flow ratio, K factor and pressure advance. A PET-CF user reports 'dimensional issues with holes', no measurements.",
+     "conditions": "PA-CF (brand not stated), X1/X1C, 0.4 mm, dried 80 C for 12 h.",
+     "source": "https://forum.bambulab.com/t/pa-cf-frustrations/4020?page=2 ; https://forum.bambulab.com/t/pet-cf-i-love-it/32438",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PAHT-CF is the most recommended of the nylon CFs for X1C and is called an ideal starting filament, with cost the main complaint. It is also listed as AMS-compatible by Bambu.",
+     "numbers": "One user: 'the ideal filament to start', 'a one and done print' with the Bambu profile. Cost complaints: 'I don't love the cost'. eSun ePA-CF suggested as cheaper (about EUR 46.39 on Amazon DE, HDT 155 C claimed). Greentec Pro dismissed as only 115 C HDT. Surface described as 'very rough' by one user and as a strength by another (contradiction).",
+     "conditions": "Bambu PAHT-CF mainly, X1/P1 class, textured PEI or Garolite, mostly 0.4 mm and 0.6 mm nozzles, no controlled measurements.",
+     "source": "https://forum.bambulab.com/t/pa-pa-cf-paht-cf-or-other-high-temperature-resistant-filaments/48968",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PAHT-CF can be hard to get properly dry; some users report needing a long cycle, others store it for months in a dried AMS and print without redrying.",
+     "numbers": "OP: 90 C on X1C bed for 10+ h, 16+ h, 12+ h gave only marginal gains and concluded 24 h+ needed. Another user says nylon needs 20-30 h. One user stored PA-CF and PAHT-CF in AMS units modded with activated alumina (alarm above 5% RH, units about 10% RH) for 3+ months and printed without drying. Cheap humidity sensors do not read below 10-20%.",
+     "conditions": "X1C, 0.4 mm, 0.20 mm layers, 290 C nozzle, textured PEI, Sunlu S2 also used.",
+     "source": "https://forum.bambulab.com/t/paht-cf-cannot-get-dry-anymore/26594",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "AMS feeding of nylon CFs is inconsistent: Bambu wiki says some PA-CF/PAHT-CF are brittle and can break in the AMS tubes; a user found PA6-CF more brittle than PAHT-CF; some bypass the AMS for PAHT-CF and PPA-CF. Bambu lists PAHT-CF, PETG-CF and PLA-CF as AMS compatible but not PET-CF.",
+     "numbers": "Not found: any breakage rate. Printer-Hub guide says PA6-CF AMS compatibility 'no' while a forum thread says it works (contradiction).",
+     "conditions": "AMS and AMS lite; user reports, wiki statement relayed by search summary.",
+     "source": "https://wiki.bambulab.com/knowledge-sharing/pa-cf-printing-tips ; https://forum.bambulab.com/t/pa-cf-frustrations/4020?page=2 ; https://printer-hub.ru/en/posts/bambu-lab-x1c-nylon-pa-cf-guide",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PET-CF prints nicely and hardly warps, but needs a hot chamber/bed, creeps unless annealed, annealing distorts parts, and Bambu itself calls it brittle with poor interlayer bonding.",
+     "numbers": "Poster says it needs a heated chamber and bed '100+ C'. Tg about 79 C, annealing about 140 C, print range 245-270 C (one user). Bambu data relayed: layer adhesion (Z impact) 13.3 kJ/m2 for PAHT-CF vs 4.5 kJ/m2 for PET-CF; saturated water uptake 0.88% PAHT-CF vs 0.37% PET-CF. PET-CF is not AMS-approved.",
+     "conditions": "X1C, stock Bambu profile, dried well. Impact and water figures are Bambu datasheet (vendor claim).",
+     "source": "https://forum.bambulab.com/t/pet-cf-i-love-it/32438 ; https://eu.store.bambulab.com/en-lv/products/pet-cf ; https://uwaterloo.ca/rapid-prototyping-centre/sites/default/files/uploads/documents/bambu_paht-cf_technical_data_sheet_v2.pdf",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "PETG-CF on X1C: nozzle blobbing/gooping and stringing are the recurring complaints, and brand matters a lot. Raising nozzle temperature and Z-offset tweaks fix most of it.",
+     "numbers": "One user went through four spools on 0.4 and 0.6 mm hardened nozzles with persistent buildup. Fixes: nozzle 255 to 260 C and bed 70 to 75 C (2 kg run, prints up to 10 h); Z offset +0.03 to +0.05 mm in start G-code ('blobbing goes away completely' at 0.05; +0.03 caused adhesion issues for another); sparse infill 100 mm/s with aux fan 70%. Bambu PETG-CF called 'simply hot garbage' by one user who got a refund; Tinmorry PETG-CF printed well at 260/75 C but stopped sticking to textured PEI after a firmware update.",
+     "conditions": "X1C, firmware 01.07.02.00 era, textured PEI, Bambu and Tinmorry brands, 0.4 and 0.6 mm hardened steel.",
+     "source": "https://forum.bambulab.com/t/nozzle-collects-filament-when-printing-with-petg-cf/13969?page=6",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "PPA-CF (Bambu) is the expensive option; users call it stiff and pricey and some bypass the AMS. No printing-difficulty data found beyond that.",
+     "numbers": "UK price: Bambu PPA-CF 750 g at GBP 133 (forum, GBP 177/kg), 3DJake GBP 161 inc VAT per 750 g (about GBP 215/kg), Additive-X GBP 110.84 (VAT status unclear). Third party: Raise3D PPA-CF GBP 245.90 ex VAT per kg; Creality PPA-CF GBP 59/kg (Black Friday).",
+     "conditions": "Retail listings, Dec 2026 search, some stale.",
+     "source": "https://forum.bambulab.com/t/new-ppa-cf-filament-high-performance-filament-sale/95383/56 ; https://3djake.uk/bambu-lab/ppa-cf-black ; https://www.additive-x.com/shop/bambu-lab-ppa-cf-black-750g-with-spool.html ; https://uk.rs-online.com/web/p/3d-printing-materials/2668405 ; https://store.creality.com/uk/products/ppa-cf-1-75mm-3d-printing-filament-1kg",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "UK price per kg for other candidates (indicative).",
+     "numbers": "PAHT-CF: 3DJake GBP 111/kg inc VAT (500 g spool); Additive-X 1 kg listed GBP 73.33 / 88.00 (ex/inc VAT presumed). PA6-CF Nanovia 2 kg about GBP 79/kg ex VAT. PA6 GF about GBP 54/kg and ASA GF GBP 34/kg quoted by a forum user. eSun ePA-CF about EUR 46/kg. PET-CF and PETG-CF UK prices not found.",
+     "conditions": "Retail pages, VAT treatment inconsistent.",
+     "source": "https://3djake.uk/bambu-lab/paht-cf-black ; https://www.additive-x.com/shop/bambu-lab-paht-cf-black-1kg.html ; https://uk.rs-online.com/web/p/3d-printing-materials/0635180",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Bambu PAHT-CF dry vs wet bending strength shows a small drop, normal PA-CF a large one. Annealing matters for heat resistance.",
+     "numbers": "PAHT-CF bending 125 MPa dry vs 115 wet; normal PA-CF 128 dry vs 76 wet. PAHT-CF saturated absorption 0.88%, PA-CF about 1.70%. HDT 194 C at 0.45 MPa after annealing vs 84.8 C unannealed (via QIDI). Bambu recommends annealing 80-130 C for 6-12 h. Third-party (QIDI, competitor) cites CNC Kitchen testing of a PA12-CF at about 120 MPa dry XY and about 102 MPa conditioned, secondhand and unverified.",
+     "conditions": "Datasheet conditions, 25 C 55% RH saturation; QIDI blog secondhand.",
+     "source": "https://uwaterloo.ca/rapid-prototyping-centre/sites/default/files/uploads/documents/bambu_paht-cf_technical_data_sheet_v2.pdf ; https://qidi3d.com/de/blogs/print-lab/carbon-fiber-fdm-replace-metal",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Gear-specific printing evidence is thin. Printed PETG beat PLA and ABS in FZG wear tests; nylons did well in a Warwick rig; CF-ABS gears wore worst with small root fillets; printed nylon gears were reportedly stronger at 0.4 mm than 0.2 mm nozzle.",
+     "numbers": "Warwick: Nylon 618 best of 5 printed materials and beat injection-moulded PA66 at low to medium torque. CF-ABS: 0.25 mm fillet gave highest wear and thermal stress. PA12-CF cycloidal review: sliding friction in involute gears unfavourable for wear. PLA planetary (80:1, NEMA 17) showed little wear while resin broke teeth.",
+     "conditions": "Papers and a Hackaday write-up, various materials, none on PAHT-CF, PPA-CF, PET-CF or PETG-CF in planetary layout; read via search summaries, full texts not opened.",
+     "source": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9147857/ ; https://core.ac.uk/download/344930136.pdf ; https://hackaday.com/2022/02/10/resin-printed-gears-versus-pla-which-is-tougher ; https://bioresources.cnr.ncsu.edu/wp-content/uploads/2024/03/BioRes_19_2_2796_Karupaiah_NNIMAK_Performanc_Eval_3D_Print_C_Fiber_ABS_Gears_23221.pdf ; https://hackaday.io/project/165330/log/163901",
+     "type": "paper"
+    },
+    {
+     "claim": "A hardware failure story: an H2D owner printing PAHT-CF had extruder drive gear loosen from its shaft and under-extrude; unrelated to filament abrasiveness but shows high-temperature runs can expose weak extruder parts.",
+     "numbers": "Two good prints, two nozzles replaced, extruder cleaned three times, October 2025; fixed temporarily with superglue.",
+     "conditions": "Bambu H2-series, not X1C.",
+     "source": "https://forum.bambulab.com/t/extrusion-and-filament-loading-problems-after-using-paht-cf/204015",
+     "type": "builder report"
+    }
+   ],
+   "summary": "Practical evidence beyond datasheets is mostly Bambu forum threads, with no CNC Kitchen, My Tech Fun or Sanladerer pages retrieved. Search was one pass at low effort. Across threads, PAHT-CF is the most recommended CF for an X1C. It is Bambu AMS-listed, tolerates 0.4 mm nozzles for most users, loses little strength when wet per the vendor, and costs about GBP 73-111/kg in the UK. PA6-CF is the most frustrating: it is moisture-hungry and warps in the 40-45 C passive chamber against a 60 C profile. It is brittle in the AMS, and tests showed about +/-0.1-0.15 mm XY error and -0.33 mm in Z on a 30 mm cube. PET-CF prints cleanly and dimensionally stable but is not AMS-approved, creeps unannealed, and Bambu admits poor interlayer strength. PETG-CF is cheap but brand and nozzle-blob sensitive (fix: 260 C nozzle, +0.03-0.05 mm Z). PPA-CF is the priciest at about GBP 177-215/kg for Bambu, with almost no practical-printing reports found. Contradictions: PA6-CF AMS compatibility (guide says no, forum says works) and PAHT-CF surface (rough vs good). Gear-specific wear data for any CF candidate is absent; the closest are PETG-vs-PLA-vs-ABS and Warwick nylon tests. Many figures come from search-engine summaries of pages I did not open, so treat them with caution.",
+   "notFound": [
+    "CNC Kitchen, My Tech Fun and Thomas Sanladerer test results for PAHT-CF, PA6-CF, PET-CF, PPA-CF or PETG-CF (only a secondhand QIDI mention)",
+    "Reddit threads (crawl was not tried; search returned none)",
+    "Measured bearing-seat fits or minimum feature size for small gears in any CF filament",
+    "Printed-gear life tests with PAHT-CF, PPA-CF, PET-CF or PETG-CF in planetary or cycloidal layouts",
+    "Quantified nozzle clog rates for any CF filament on 0.4 mm",
+    "AMS HT compatibility data beyond one forum remark that it does not dry PA6-GF",
+    "UK per-kg prices for PET-CF and PETG-CF",
+    "Practical X1C printing reports for PPA-CF (warping, drying, clogging)",
+    "igus iglidur, POM, PCTG and unfilled nylon practical-printing evidence (outside this angle's searches)"
+   ]
+  },
+  {
+   "angle": "environment",
+   "summary": "Thin independent evidence overall. Best hard data found: CNC Kitchen PA6-CF vs PA12-CF (moisture, stiffness, bolt creep, heat), a Polymers 2025 humidity series on Polymaker PA6-CF (RH-stepped strength and modulus), and a printed PAHT-CF elevated-temperature paper (X1C, 25-150 C). Large gaps remain, listed in notFound. Practical reading: CF-nylons lose 20-45% of stiffness once humid (PA6-CF the worst), PAHT-CF (PA12-based) holds up better but its modulus roughly halves by 100 C (2.9 to 0.85 GPa 0/90, unannealed 1.9 to 0.82), and its unannealed Tg of about 70 C matters for a 80-110 C motor mount. PETG-CF falls apart at 70-80 C in the large-format test. I found no measured data on PET-CF swelling, bearing-seat creep, in-plane vs through-plane conductivity for PET-CF/PA-CF, or insulation of CF prints. Two sources I could only read secondhand or partially (7items summary of CNC Kitchen; PMC11479177 and the MDPI 2025 Journal of Composites Science page were read only in part or via summary). Search tool summaries were not verified against full pages, so only items marked as fetched should be treated as read. Safety: carbon-fibre shedding from PA6-CF on skin is documented qualitatively, human health effects of printed-CF dust are not established. Treat CF prints as conductive until measured, since a PA/CF paper reports about 1e4 ohm.cm.",
+   "findings": [
+    {
+     "claim": "Moisture conditioning cuts PA6-CF strength to 56% of dry and stiffness to about one third; PA12-CF loses about 15% strength with stiffness within measurement tolerance. PA6 uptake near 3%, PA12 near 0.7%. Annealed PA6-CF kept 41% of reference stiffness when conditioned. Layer adhesion significantly reduced on PA6, barely affected on PA12.",
+     "numbers": "PA6-CF 140 MPa dry tensile (XY) to 56% conditioned; bending deflection 0.7 mm dry to about 2 mm conditioned; PA12-CF about 120 MPa to about 102 MPa (about 15% loss, about 10% annealed); moisture PA6 about 3%, PA12 about 0.7%",
+     "conditions": "Conditioned 3 days at 75% RH, 35 C (salt box in oven) plus at least 1 day equilibrate; dried 20 h at 80 C; annealed 8 h at 110 C; XY and Z tested; infill and layer settings not stated; about 280 C nozzle",
+     "source": "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested (fetched; SUNLU CF-PA6 and CF-PA12)",
+     "type": "independent test"
+    },
+    {
+     "claim": "Bolted-joint creep: unannealed PA6-CF needed re-tightening almost daily; unannealed PA12-CF once after half a week; annealed PA6-CF only slightly twice; annealing did not help PA12-CF. Spring creep at 25% of tensile strength: PA6 worst, then PA12, annealed PA6 lowest. Plain PLA also crept more than expected.",
+     "numbers": "M4 bolt at 0.8 Nm (about 50% of tensile strength in compression), measured daily for 1 week; no mm or percent loss given",
+     "conditions": "Dry as printed vs annealed 8 h at 110 C, SUNLU CF-PA6/CF-PA12, not conditioned for the bolt test (not stated that they were wet)",
+     "source": "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested",
+     "type": "independent test"
+    },
+    {
+     "claim": "Heat resistance of CF nylons in an oven ramp: PA12-CF softens at 160 C and fails at 170 C; PA6-CF first deforms at 195 C and fails at 205 C; annealing made no significant difference. Warping after annealing under 0.5% for both (PLA over 10%). This is shape-holding, not load-bearing strength at temperature.",
+     "numbers": "PA12-CF 160/170 C; PA6-CF 195/205 C; 2 C/min ramp",
+     "conditions": "Dry, SUNLU, oven ramp 2 C/min",
+     "source": "https://www.cnckitchen.com/blog/carbon-fiber-nylon-in-3d-printing-pa6-vs-pa12-tested",
+     "type": "independent test"
+    },
+    {
+     "claim": "Secondary summary of the CNC Kitchen test adds: impact absorbed 15% dry vs over 50% conditioned for PA6-CF; also quotes a 2026 peer-reviewed study (Reyes-Flores, Polymers) of PA6-CF with 5.6% mass gain at 50% RH after 3 weeks. Tensile and stiffness declined, attributed to hydrolysis (IR).",
+     "numbers": "5.6% mass gain at 504 h, not saturated",
+     "conditions": "Markforged Onyx (see next finding)",
+     "source": "https://7items.com/3d-printing/moisture-erases-pa6-cfs-strength-lead-over-pa12-cf/ (fetched; secondary article, attribution of every number to CNC Kitchen not explicit)",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Reyes-Flores humidity series on Markforged Onyx (short CF PA6): mass gain rose from 1.03% at 24 h to 5.6% at 504 h, saturation not reached. Tensile strength 29 MPa control, peaked 30.6 MPa at 96 h, 27.4 MPa at 504 h (about 5.5% lower). Modulus values internally inconsistent with datasheet 2.4 GPa. Dimensional change not measured. Contradicts the large stiffness losses seen elsewhere, probably because strength was only slightly affected and samples were not dried first.",
+     "numbers": "+5.6% mass; strength -5.5% at 504 h",
+     "conditions": "50% RH, 22 C, 24-504 h; not dried before test; orientation not specified; Markforged Mark Two",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12845994/",
+     "type": "paper"
+    },
+    {
+     "claim": "Polymer series by RH on Polymaker Fiberon PA6-CF (10 vol%), horizontal prints: UTS 73.7 MPa dry to 57.6 (50% RH, -21.8%), 54.9 (75%), 47.3 (100%, -35.8%), 37.8 (water immersed, -48.8%). Modulus 3.77 GPa dry to 3.12 (-17.1%), 2.92, 2.21 (-41.3%), 2.04 GPa wet (-45.8%). Neat nylon fell 80% wet. Continuous CF nylon kept more. No moisture uptake measured; vertical prints weaker but untabulated.",
+     "numbers": "see claim; 4 mm ASTM D638 dog-bone, 5 per condition",
+     "conditions": "Dried 50 C 48 h, then 48 h at 23 C in set RH; 100% infill, 45 deg raster, 0.2 mm layers; Markforged Mark Two, 0.4 hardened nozzle; text has internal inconsistencies (80.96 vs 80.61%, test speed 1 vs 5 mm/s)",
+     "source": "https://www.mdpi.com/2073-4360/18/24/3191",
+     "type": "paper"
+    },
+    {
+     "claim": "Moisture uptake of printed Markforged Onyx (PA6 + micro CF) is under 0.2 wt% for 4 mm thin controls after dry storage and 1.03 wt% for 8.1 mm Izod bars; printed material absorbs more than compression-moulded (per the Imperial paper abstract, wt% not read). Xenon-arc 1000 h exposure changed strength by -7% to +6%; this tested weathering, not humidity swelling. Dimensional change not reported.",
+     "numbers": "Onyx 1.03 wt% control, 1.56 wt% exposed (Izod); tensile modulus change +17% to -13% depending on grade",
+     "conditions": "275 C nozzle, 96% infill, +/-45, 0.125 mm layers, X7; conditioned at 52% RH 44 h",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10458200/ ; Imperial paper abstract via search only: https://spiral.imperial.ac.uk/entities/publication/038662d5-20f2-4bb4-96b0-f17c17e00f0a (HTTP 429 on fetch, ScienceDirect 403)",
+     "type": "paper"
+    },
+    {
+     "claim": "PAHT-CF (Bambu, PA12 matrix, 15% CF) measured at temperature on an X1C: Tg stated 70 C. Annealed (80 C 12 h) 0 deg UTS 62.5 MPa at 25 C, 51.6 at 50 C, 32.3 at 100 C, 23.6 at 150 C; unannealed 50.1, 37.7, 30.0, 19.6. Modulus annealed 0 deg 3349, 2599, 1625, 732 MPa; unannealed 2674, 1462, 1180, 708. For 0/90 deg infill modulus is 2939 at 25 C and 852 MPa at 100 C annealed (1897 and 820 unannealed). Authors say annealing raises usable temperature window by about 50 C. At 100 C about half the room-temperature strength remains, about a quarter to a half the modulus.",
+     "numbers": "see claim; median of 5 specimens",
+     "conditions": "Filament dried 80 C 12 h; printed 290 C nozzle, 100 C plate, 45 C chamber; five infill orientations; labels inconsistent in paper (annealed/non-annealed vs conditioned); residual humidity caused porosity",
+     "source": "https://www.mdpi.com/2504-477X/9/11/624",
+     "type": "paper"
+    },
+    {
+     "claim": "Large-format printed PETG with 30% CF loses its stiffness between 60 and 80 C: horizontal UTS 22.9 MPa at 23 C, 24.5 at 60, 15.1 at 70, 5.3 at 80 C; modulus 3.72 GPa at 23 C, 4.13 at 60, 3.16 at 70, 0.03 GPa at 80 C. Tg about 65 C (DSC) to 82 C (DMA). Not desktop FFF and print-layer adhesion poor (injection-moulded 123 MPa), but it shows PETG-CF is unsuitable next to an 80-110 C motor.",
+     "numbers": "see claim; vertical 38.0 MPa at 23 C, 4.5 at 80 C",
+     "conditions": "LFAM panels, 2 mm layers, 0/90 alternating infill, ASTM D638 Type V 4 mm, 2 mm/min, 10 min soak at temperature",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11479177/ (first 100k chars read)",
+     "type": "paper"
+    },
+    {
+     "claim": "Polymaker's own conditioning test: printed 40 mm cubes mostly grew past original size after anneal and moisture conditioning, except Fiberon PA12-CF10; PA6-CF20 shows much larger dry-to-wet property change than PA12-CF10. No numbers (photos only).",
+     "numbers": "not found as numbers",
+     "conditions": "40 mm cubes, 100% infill, 48 h humid conditioning after annealing",
+     "source": "https://wiki.polymaker.com/printing-tips/post-processing/moisture-conditioning",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Thermal conductivity of printed Bambu PAHT-CF reported as 0.182 W/mK (about 15 wt% chopped CF; direction not clear from the summary I got). PEI-CF printed 0.15 to 0.27 W/mK in print direction. Both are very insulating, so a printed housing will not draw heat from a motor; do not rely on CF for heat spreading. I did not open these papers myself.",
+     "numbers": "0.182 W/mK PAHT-CF; 0.15 to 0.27 W/mK PEI-CF",
+     "conditions": "not verified",
+     "source": "Search summaries only: https://link.springer.com/article/10.1007/s40964-025-01106-4 and a 2023 Bambu filament comparison (URL not captured)",
+     "type": "paper"
+    },
+    {
+     "claim": "Electrical: a FFF paper on PA/CF (LUVOCOM 3F PAHT CF 9742BK, 15 wt% CF) reports resistivity of about 1.7e4 falling to 0.7e4 ohm.cm over -16 to 100 C, so it is semi-conductive, not an insulator. A Bambu-adjacent commentary mentions a PETG-CF datasheet surface resistivity of 1e9 ohm/sq. For comparison 14 conductive filaments measure 0.013 to 220 ohm.cm (ISO 3915, 4-wire), which are different, deliberately conductive materials. Treat CF prints as potentially leaky and do not let bare copper touch them without an insulating layer or measured test.",
+     "numbers": "1.7e4 to 0.7e4 ohm.cm (PA/CF); 1e9 ohm/sq (datasheet, PETG-based CF)",
+     "conditions": "PA/CF paper read only via search summary; Springer page redirected to a login so not fetched",
+     "source": "https://link.springer.com/article/10.1007/S11665-021-05635-1 (not fetched) ; https://pmc.ncbi.nlm.nih.gov/articles/PMC11510930 (fetched, conductive filaments, not engineering CF)",
+     "type": "paper"
+    },
+    {
+     "claim": "Fibre shedding: microscopy of fingertips after handling PA6-CF prints from an X1C showed significant fibre transfer; the study used a custom filter to capture airborne fibres and proposes an alternative slicing method to cut transfer. No counts, lengths or airborne concentrations on the abstract page; PDF not read.",
+     "numbers": "not found",
+     "conditions": "PA6-CF, X1C, brand not stated",
+     "source": "https://openjournals.uwaterloo.ca/index.php/hi-am/article/view/6808",
+     "type": "paper"
+    },
+    {
+     "claim": "Lung safety: sanding, grinding and cutting CF materials produce dust, some respirable. In vitro human lung cell models exposed to PAN carbon fibre fragments (Teijin UMS40 yarn, not filament) showed no significant cytotoxicity but inflammatory and DNA single-strand break responses, strongest for heat-pretreated fragments, judged less aggressive than multi-walled nanotubes. Kehren 2019 judged pitch CF fragments risky and PAN needing more research; Prusa considers PAN filaments quite safe. No human or animal study of printed CF filament dust found.",
+     "numbers": "WHO fibre fraction about 20% (mechanical) and about 9.4% (thermo-mechanical); 5 um long, 3 um or less in diameter criterion",
+     "conditions": "In vitro, aerosolised fragments, post-incubation 0, 3 or 23 h",
+     "source": "https://hackaday.com/2024/08/07/on-carbon-fiber-types-and-their-carcinogenic-risks (secondary article citing Friesen 2023 Int J Mol Sci, Kehren 2019, Schlagenhauf 2015)",
+     "type": "paper"
+    },
+    {
+     "claim": "Gears wear (not my angle, but relevant): PETG outwore PLA and ABS in a printed spur-gear run-to-failure (900 rpm, 1.5 Nm), nylon gears also performed well; no CF grades. A cycloidal-disc paper in PA12CF15 exists but I did not read it.",
+     "numbers": "hundreds of thousands of cycles (Hackaday summary)",
+     "conditions": "unlubricated spur gears, dry",
+     "source": "https://hackaday.com/2025/07/17/this-service-life-study-really-grinds-our-gears and https://pmc.ncbi.nlm.nih.gov/articles/PMC9147857/ (not fetched; redirect)",
+     "type": "paper"
+    },
+    {
+     "claim": "Vendor/retail numbers that conflict with the independent ones: Bambu lists PAHT-CF HDT 170 C at 1.8 MPa (annealed and dry), PET-CF 205 C at 0.45 MPa and saturated water absorption 0.37% (PET-CF) vs 0.88% (PAHT-CF) through a retailer table; QIDI quotes PAHT-CF HDT 84.8 C unannealed vs 190.7 C annealed. The measured paper above shows modulus halves by 100 C even annealed, so HDT overstates load-bearing temperature.",
+     "numbers": "see claim",
+     "conditions": "datasheet specimens annealed and dried; secondhand via search summary",
+     "source": "https://uwaterloo.ca/rapid-prototyping-centre/sites/default/files/uploads/documents/bambu_paht-cf_technical_data_sheet_v2.pdf and https://qidi3d.com/blogs/print-lab/carbon-fiber-fdm-replace-metal and MatterHackers listing",
+     "type": "vendor claim"
+    }
+   ],
+   "notFound": [
+    "Measured printed-part swelling in percent or mm for PA6-CF/PAHT-CF/PET-CF (only Polymaker photos and SLS PA12 qualitative; no FDM CF numbers found)",
+    "Any measured moisture swelling or conditioned stiffness for PET-CF or PETG-CF printed parts (only vendor saturation 0.37%)",
+    "Bearing-seat press-fit loosening or bolted-joint creep for PET-CF, PAHT-CF, PPA-CF or PETG-CF (only CNC Kitchen PA6/PA12 bolt test)",
+    "Measured strength at 80-110 C for PET-CF, PPA-CF, PA6-CF, PA12-CF printed parts (only PAHT-CF 25-150 C and large-format PETG-CF to 80 C)",
+    "Measured in-plane vs through-plane thermal conductivity for PET-CF or PA-CF (only a single 0.182 W/mK PAHT-CF figure, not verified)",
+    "Measured volume or surface resistivity of PET-CF, PETG-CF or PPA-CF prints; no test of whether bare copper shorts against CF prints",
+    "Quantitative airborne fibre counts and skin-contact studies for printed CF filament (Waterloo PDF not read); no human health study",
+    "CNC Kitchen, My Tech Fun or Thomas Sanladerer tests on PET-CF, PETG-CF, PAHT-CF or PPA-CF humidity or creep (CNC Kitchen blog index lists only the PA6 vs PA12 post; I did not check YouTube transcripts)",
+    "Reddit or forum builder reports of CF-filament planetary gearbox or cycloidal actuator longevity (searches returned no thread; crawl tool not used)",
+    "igus iglidur i150/i180/i190, POM, PCTG evidence on moisture, creep or heat in my angle (not searched)"
+   ]
+  },
+  {
+   "angle": "alternatives",
+   "findings": [
+    {
+     "claim": "Best independent head-to-head of printed gears incl. igus i180: PA6/66 (Ultimaker nylon) lasted far longer than PC or igus i180. i180 failed by brittle fracture along layer lines, so it is NOT a good choice for a highly loaded gear. Nylon failed by thermal tooth deformation plus root fatigue.",
+     "numbers": "Cycles to failure (3 samples each): PA6/66 1,959,450 / 740,050 / 1,268,216 (12.3-32.7 h); PC 75,450 / 167,983 / 232,900 (1.3-3.9 h); igus i180 94,050 / 104,000 / 131,000 (1.6-2.1 h). Peak tooth temp: PA6/66 76 C, PC 56 C, i180 46 C. Wear: low for PA6/66 and i180, high ('excessive' after 30 min) for PC. No quantitative wear numbers.",
+     "conditions": "MEX/FDM on Ultimaker 3 and Bambu X1 Carbon, 100% infill, involute spur, module 3, 17 teeth, 20 mm face, vs steel pinion, nominal 6 Nm, 1000 rpm, run to failure, apparently dry (lubrication not stated in extract). Filaments: Ultimaker PA6/66, Ultimaker PC, igus i180. n=3 per material. Much larger module and higher load than the user's module 1. Authors say printed gears do not match conventional POM or PVDF gears and are 'temporary replacements'.",
+     "source": "https://mdpi.com/2075-1702/13/1/5 (Machines 2025, 13(1), 5, 'Service Life and Failure Analysis of Nylon, Polycarbonate, and IGUS i180 Polymer Gears Made by Additive Manufacturing')",
+     "type": "paper"
+    },
+    {
+     "claim": "Printed PETG outlasted PLA and ABS gears against a steel gear; ABS worst. Authors link this to PETG ductility.",
+     "numbers": "Wear depth: PETG about 30% lower than ABS and 40% lower than PLA. Service life: PETG +22.3% vs PLA, +37% vs ABS; PLA about +12% vs ABS. No absolute cycle counts in the text (a Hackaday commenter cites roughly 500k cycles PLA vs 700k PETG; unconfirmed). Elongation at break PETG 110%, PLA 21.8%, ABS 30%.",
+     "conditions": "FDM BCN3D Sigma R19, 100% infill, 4 mm shells, 0.2 mm layer, PETG nozzle 246 C; FZG rig, 1.5 Nm, 900 rpm, about 10^5 cycles; module 6, 17/22 teeth, 10 mm wide; printed pinion against St 37-2 steel driven gear; lubrication not mentioned. Dry, unspecified brands. Tested only PLA/ABS/PETG, no nylon, POM, CF or tribo grades.",
+     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9147857/ (Tunalioglu and Agca) ; commentary https://hackaday.com/2025/07/17/this-service-life-study-really-grinds-our-gears",
+     "type": "paper"
+    },
+    {
+     "claim": "University of Warwick: printed Nylon 618 gave the best wear performance of five printed materials and beat injection-moulded nylon 66 gears at low to medium torque; optimised print parameters improved wear performance about 3x. Nylon 618 also beat a 23% carbon-fibre nylon filament per a later Warwick paper.",
+     "numbers": "No wear numbers retrieved (full text blocked/unreachable). Only the abstract-level ranking and the '3x' parameter-optimisation figure were obtained, via search summaries.",
+     "conditions": "Custom gear wear rig with thermal camera; printed Nylon 618, Nylon 645, alloy 910 (Taulman), Onyx and Markforged nylon vs injection-moulded PA66. Torque, rpm, lubrication, module and conditioning not retrieved. Nylon 618 is a Taulman copolymer, not a Bambu-profile filament.",
+     "source": "Zhang, Purssell, Mao, Leigh, Tribology International 2020: https://wrap.warwick.ac.uk/id/eprint/126011 (could not open); thesis https://wrap.warwick.ac.uk/159378/ (could not open); summaries via search only",
+     "type": "paper"
+    },
+    {
+     "claim": "A fully printed PLA planetary actuator (7.5:1 planetary, T-Motor RI50 outrunner) survived 57 h gait-like lifecycle testing with no failures. This is the closest real analogue to the user's joint. Housing near the motor used SLA High Temp resin because PLA gets too hot; gears printed axis-parallel-to-Z with 30 degree pressure angle; efficiency fell about 3.5% over the first 8-10 h (plastic dust) then recovered; backlash/torsion difference grew from 56 to 82 mrad over the test.",
+     "numbers": "7.5:1 planetary: continuous 4.4 Nm, peak 7.5 Nm for 20 s (thermally driven) and 19.1 Nm for 2 s; 482 g; 57 h = about 420,000 Mini-Cheetah strides. Two actuators tested. Material cost about $3.50 PLA plus about $16 High Temp resin for hot parts. Gear module not found in the extract.",
+     "conditions": "Hatchbox PLA on Prusa MK3S+, SLA-HT (Formlabs Form 3 High Temp) for motor housing, active fans for cooling (fans nearly doubled continuous current), dynamometer playback of legged-robot gait data. Dry, lab. Not a fatigue-to-failure test, so lifetime beyond 57 h unknown.",
+     "source": "https://arxiv.org/pdf/2202.12395 (Design and Characterization of 3D Printed, Open-Source Actuators for Legged Locomotion)",
+     "type": "paper"
+    },
+    {
+     "claim": "Formlabs High Temp resin is a way to make a hot motor mount but it is brittle, so poor for gear teeth or snap features.",
+     "numbers": "HDT 238 C at 0.45 MPa only after a thermal post-cure (160 C for 180 min, in addition to UV cure); UV cure alone about 120 C. Tensile about 49 MPa after full cure (58 MPa after standard cure); elongation at break about 2.3% after full cure (14% green). V1 formulation 289 C.",
+     "conditions": "Formlabs resin (SLA, Form 3 type printers); needs an SLA printer or outsourced printing; not tested by me for gears. HDT is a short-term figure, not continuous operating temperature.",
+     "source": "https://formlabs.com/global/store/materials/high-temp-resin/",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "igus i180 wear numbers (vendor): large wear reductions versus ABS and PA12 in dry sliding, but this is not gear testing and conflicts with the independent gear result above where i180 teeth broke early.",
+     "numbers": "Linear long stroke wear rate (um/km): ABS 13.3, i180 0.8, i3 (SLS) 0.4, iglidur J (moulded) 0.2. Pivoting: PA12 SLS 402.2, PA12+glass beads 209.2, i3 SLS 37.7, W300 moulded 42. Page claims 'up to 50x' vs PA12 but its own chart gives about 10.7x. Rotating 20 MPa: i180 89.5% less wear than ABS. i150, i190, POM, PETG and PLA are not on this page.",
+     "conditions": "igus in-house rigs: linear 0.11 MPa, 0.34 m/s, 370 mm stroke, 3 weeks, aluminium shaft, dry; pivoting 20 MPa, 0.01 m/s, 60 deg, 4 weeks, 304 stainless shaft. Plain-bearing geometry, not meshing gears; lubrication not stated.",
+     "source": "https://www.igus.co.uk/info/3d-print-tribology-test",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "igus i150 gear claims are vendor-only: igus says printed iglidur gears outlast POM gears severalfold; gear test at 4.9 Nm, 12 rpm vs hard-anodised aluminium for 2 months, but no numeric wear rate retrieved. i150 is positioned as the easiest tribo-filament to print, nozzle roughly 260-280 C per igus brochure, Bambu profiles published. Page states a different material is better for long-term operating temperature above 65 C.",
+     "numbers": "Long-term limit: below about 65 C. Prices (UK, RS Components, undated snapshots): i150 white 1.75 mm 750 g about GBP 65.33 ex VAT / 78.40 inc VAT (another listing GBP 62.82 ex VAT); 2.85 mm GBP 67.37 ex VAT; i180 white 750 g about GBP 65.21 ex VAT / 78.25 inc VAT; i180 black 2.85 mm GBP 84.41 ex VAT. A Bambu forum user quoted about $100/kg.",
+     "conditions": "Manufacturer pages and distributor listings; no independent i150 gear test found in any source I could read. i190 not found at all (no filament data or tests located).",
+     "source": "https://www.igus.co.uk/info/3d-print-tribology-test ; https://www.igus.eu/product/iglidur_I150_PF ; https://uk.rs-online.com/web/p/3d-printing-materials/2024033 ; https://forum.bambulab.com/t/pom-or-delrin-filament-on-x1c/11512",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "POM on a passive-enclosure X1C is hard and has no gear-wear data; builders report adhesion and warping trouble and mostly advise against it or suggest igus i150 or PC-PBT instead.",
+     "numbers": "Lex_FX (Apr 2025): success up to about 150 mm but 'works up to 50 mm' on a passive chamber; settings 110 C bed, 260 C first layer, 250-255 C after, 7 mm3/s max flow, dried at 70 C, G10 bed cleaned with acetone, shrinks about like PA. mowcius (2023): failure, warped even with 120 C bed and 60 C+ preheated chamber. Another poster: H2D with 60-65 C chamber, 120 C bed soaked 10 min, 25 mm brim, 240/225 C nozzle gave flat parts. GenghisJohn gave up POM and suggested i150.",
+     "conditions": "Bambu forum posts, unnamed POM brands, X1C and H2D, 2023-2025. No gear tests; no POM brand comparison. Health note (POM fumes) raised by one poster.",
+     "source": "https://forum.bambulab.com/t/pom-or-delrin-filament-on-x1c/11512 ; https://forum.bambulab.com/t/pom-with-h2d/181301",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Printed nylon gears: warping is a practical problem for larger gears; one builder preferred straight PETG over warped nylon. Another actuator builder switched PLA to nylon (thicker 20 mm gears) to reduce noise.",
+     "numbers": "Filamentum FX256 nylon: small drive gear printed fine, larger main gear teeth warped halfway through even on glass bed with glue stick; slotting the gear reduced but did not eliminate warping. No wear numbers.",
+     "conditions": "Hackaday.io project log (hobby servo robot); ODrive/QDD forum notes; unspecified printers; dry. The PLA-to-nylon noise report was via search summary, not read directly.",
+     "source": "https://hackaday.io/project/180210/log/196129 ; https://github.com/JeongSeoJin/quasi-direct-drive-actuator (not opened)",
+     "type": "builder report"
+    },
+    {
+     "claim": "FRC (robotics team) experience with printed planetary and spur gearboxes: later stages and ring gears fail; stalls and shock loads strip printed teeth, especially where they mesh with steel; early stages and slow low-shock outputs survive.",
+     "numbers": "Anecdotal: later-stage gears 'kerplode quickly'; 32 DP printed feeder gear sheared when motor stalled against a 15T steel pinion. One user reported printed PLA VEX planetary 'works perfectly' with no numbers. No cycle counts.",
+     "conditions": "2017 Chief Delphi thread; materials mostly unspecified (PLA named once, PETG/nylon/PC speculated only); no lubricant data.",
+     "source": "https://www.chiefdelphi.com/t/3d-printing-planetary-gearboxes/160025",
+     "type": "forum anecdote"
+    },
+    {
+     "claim": "Nylon absorbs substantial water in humid air, which matters for UK indoor use: conditioned nylon is softer and tougher, and PA12 is less affected than PA6.",
+     "numbers": "Printed Markforged Onyx (CF nylon, PA6 matrix): mass gain 5.6% +/- 0.48% after 504 h at 50% RH, 22 C. A printed-nylon moisture study (via search summary) reports tensile strength down more than 60% and failure strain down more than 50% after moisture uptake, worst in vertical prints. Polymaker says conditioning lowers strength and modulus and raises impact strength, and that PA12 is better than PA6. Whether the PA6/66 gear lives above hold when conditioned is not known. CoPA TDS says store below 20% RH.",
+     "conditions": "Onyx on Markforged Two, solid fill, ASTM D638/D6110, 22 C, 50% RH: no wear data in that paper (an earlier search summary wrongly claimed wear data; the page has none). The >60% figure comes from the search summary of a different MDPI Technologies paper which I did not open; treat as unverified.",
+     "source": "https://www.mdpi.com/2073-4360/18/2/164 ; https://wiki.polymaker.com/printing-tips/post-processing/moisture-conditioning ; https://mdpi.com/2227-7080/13/8/376 (not opened)",
+     "type": "paper"
+    },
+    {
+     "claim": "Annealing PLA raises heat resistance but shrinks and warps parts too much for gear or bearing-seat tolerances unless the filament is designed for it.",
+     "numbers": "CNC Kitchen: heat resistance about 60 C to up to 180 C (earlier videos); tensile 63.5 to 68.2 MPa (+7.5%); impact 5.7 vs 5.5 kJ/m2; layer adhesion unchanged (42 kg both); dimensional change up to 10% (50 mm part became 45 mm X/Y, 55 mm Z). No HTPLA-specific numbers found in that article; search summaries gave HTPLA shrink 1-3% (unverified).",
+     "conditions": "Formfutura Premium PLA, 100 C for 45 min convection oven, slow cool; Formfutura Volcano mentioned as low-warp but not tested. Test prints, dry.",
+     "source": "https://cnckitchen.com/blog/better-performing-3d-prints-with-annealing-but-part-1-pla",
+     "type": "independent test"
+    },
+    {
+     "claim": "Metal pinions and gears are cheap in the UK and remove the highest-stress, fastest-wearing part (the sun/input pinion), which several builders say is the first to fail.",
+     "numbers": "RS PRO steel 12T module 1 spur gear, 5 mm bore, 12 mm pitch dia, 15 mm face: about GBP 7.36 ex VAT / 8.83 inc VAT; Corally hardened-steel M1.0 12T pinion for 5 mm shaft about GBP 7.97 plus GBP 3.95 shipping; Simply Bearings EN8 12T mod 1 5 mm bore also listed. Robot hand builders switched printed bevel gears to brass after tooth skipping; a QDD hobby project used aluminium gears for its prototype.",
+     "conditions": "Retailer listings (prices may have changed); the brass and aluminium builder reports are via search summaries of arXiv 2308.10409 and a GitHub QDD project, not read directly. Larger steel gears (30T planets, 72T ring) not priced; 72T ring would be custom.",
+     "source": "https://uk.rs-online.com/web/p/spur-gears/1827801 ; https://wheelspinmodels.co.uk/i/323067/ ; https://simplybearings.co.uk/shop/p20082070/SS10/12B-5-Metric-EN8-Spur-Gear-12-Tooth-1-Mod-Pilot-Bored-5mm-(H8)/product_info.html ; https://arxiv.org/pdf/2308.10409 ; https://github.com/JeongSeoJin/quasi-direct-drive-actuator",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "UK online laser-cut aluminium services exist, but no source confirms they hold gear-grade tolerances on internal teeth (module 1).",
+     "numbers": "The Metal Store states +/-0.25 mm tolerance on aluminium sheet (not gear-grade). Xometry UK lists 5052/5083/5754/6060/6061 aluminium up to 25 mm, express within 8 days; Fractory quotes within 9 days or less. No price or internal-tooth test found.",
+     "conditions": "Service web pages only. Module 1 teeth are about 2.25 mm deep; 0.25 mm error would be large, so waterjet or wire EDM or CNC would need checking. Treat laser-cut aluminium gears as untested.",
+     "source": "https://xometry.uk/laser-cutting/ ; https://fractory.com/?p=80 ; https://www.themetalstore.co.uk/faqs/cutting-service",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Motor-mount advice: PETG is the default for cool mounts but fails by slow creep; PC or other higher-heat material suggested for sustained motor heat; no thermal test data found for 80-110 C.",
+     "numbers": "Vendor table (QIDI) lists PETG HDT about 70 C and PC about 130 C at 0.45 MPa; PAHT/PPA fibre-filled annealed 160 C+ (marketing figures). Polymaker PA6-CF claims 215 C HDT at 0.45 MPa after 80 C 6 h anneal; QIDI PAHT-CF 84.8 C to 190.7 C when annealed. igus says i150 is not for long-term use above 65 C.",
+     "conditions": "Blog and datasheet claims; HDT is short-term and not creep. No independent test of PC or PC blend mounts at 80-110 C located. Does not cover the user's PC-PBT or ASA-CF options.",
+     "source": "https://www.goodprints3d.com/blogs/3d/best-filament-for-3d-printed-motor-mounts-petg-asa-nylon-or-polycarbonate ; https://qidi3d.com/blogs/guides/how-to-print-paht-cf-filament ; https://polymaker.com/wp-content/uploads/lana-downloads/PolyMide_PA6_CF_TDS_V5.4.pdf",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Polymaker PolyMide CoPA 'warp-free' claims have no independent test; the TDS itself says the material is moisture-sensitive and must be kept dry.",
+     "numbers": "TDS: store and use below 20% RH; dry 80 C for 6 h if wet. Retailer reviews mixed (hard to print but works when dry).",
+     "conditions": "Manufacturer TDS, press (All3DP 2018) and retailer reviews only. No CNC Kitchen or similar test found.",
+     "source": "https://polymaker.com/wp-content/uploads/lana-downloads/PolyMide_CoPA_TDS_V5.4.pdf ; https://all3dp.com/polymaker-launches-polymide-copa-nylon-material-warp-free-prints/",
+     "type": "vendor claim"
+    },
+    {
+     "claim": "Print setting guidance from a gear-comparison video summary: 5 walls and at least 35% infill; inconclusive material ranking because brand, batch and moisture varied; herringbone or helical preferred. A commenter argues infill barely matters because perimeters fill the teeth.",
+     "numbers": "No strength numbers given in the article; video not watched. Materials: PLA, CF-PLA, ABS, PETG, ASA, nylon.",
+     "conditions": "Hackaday summary of a How to Mechatronics YouTube video; gears about 2-3 inch (commenter). Video itself not checked.",
+     "source": "https://hackaday.com/2024/06/12/studying-the-finer-points-of-3d-printed-gears ; https://www.youtube.com/watch?v=EhzCQHOy3yw (not opened)",
+     "type": "builder report"
+    }
+   ],
+   "summary": "Evidence is thinner than hoped; the independent data that exists points to nylon, not tribo filaments, for printed gears. The one independent gear test including igus i180 (Machines 2025, X1C-printed, module 3, 6 Nm, 1000 rpm, steel pinion) shows PA6/66 lasting about 0.7-2.0 million cycles versus about 0.1 million for i180 and 0.08-0.23 million for PC. i180 broke brittlely along layer lines and PA6/66 was limited by tooth heating (76 C) and root fatigue. Warwick (Tribology Int. 2020) separately ranks printed Nylon 618 best of five nylons and better than injection-moulded PA66 at low-medium torque, but I could not open the numbers. PETG beat PLA and ABS in the only other independent gear paper, at module 6. The closest analogue to the user's joint is the open-source PLA planetary actuator (7.5:1, 4.4 Nm continuous, 57 h, no failures) which used SLA High Temp resin for the motor-side parts; this suggests a well-designed printed planetary at 3 Nm peak is feasible, with the first (input) stage the weak point per FRC and robot-hand builder reports. igus i150/i180 wear claims are vendor-only and come from sliding bearing rigs, not meshing gears; the i150 page itself gives 65 C long-term limit so it is unsuitable next to a 80-110 C motor; i150 is about GBP 78 inc VAT per 750 g from RS. POM is not recommended on a passive X1C (forum reports of warping, no gear data). Annealed PLA shrinks too much (up to 10%) for tolerances. Cheap metal pinions (about GBP 7-8, module 1, 12T, steel, RS PRO/Corally/Simply Bearings) are the most reliable fix for the highest-stress gear; laser-cut aluminium ring tolerance is untested (only +/-0.25 mm sheet tolerance found). Contradictions: igus claims vs the Machines 2025 i180 result; PETG-over-nylon preference (Hackaday.io builder) vs nylon-over-PETG (Warwick, Machines paper), explained by warping/printability versus wear life and different module/load; igus '50x' claim vs its own chart (about 10.7x).",
+   "notFound": [
+    "Any independent (non-igus) wear or gear test of iglidur i150 or i190; no i190 filament data at all",
+    "Reddit threads (WebSearch blocks reddit.com; the crawl tool was denied by the permission classifier, so no Reddit/forum experience beyond Bambu Forum, Chief Delphi, ODrive, Hackaday.io was read)",
+    "CNC Kitchen, My Tech Fun or Thomas Sanladerer tests of PolyMide CoPA, PA12 gears, POM, or PC-PBT gears (searches returned none)",
+    "Numeric wear data from the Warwick nylon gear study (Springer, Warwick WRAP and core.ac.uk pages blocked or unreachable)",
+    "Printed gear tests of module 1 size with grease under planetary load for any material",
+    "Any test of printed gears with conditioned (humid) nylon",
+    "Internal gear tooth tolerance from UK laser-cutting services, or any printed-plastic-sun-with-metal-ring case study",
+    "Independent HDT or creep test of PC or PC-PBT motor mounts at 80-110 C",
+    "YouTube transcripts: not opened (How to Mechatronics video unviewed)",
+    "Annealed HTPLA-specific shrinkage or gear data (CNC Kitchen article tested standard PLA)",
+    "UK price of POM, PA12 or PC-PBT filament, and an actual i190 UK price"
+   ]
+  }
+ ]
+}

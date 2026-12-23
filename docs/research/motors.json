@@ -1,0 +1,112 @@
+{
+ "summary": "I found 8 buyable BLDC motors. Four have a trustworthy manufacturer mechanical drawing or datasheet (hole patterns, heights, bore): T-Motor MN5008, Hobbywing M5208, Hobbywing M8108 Light and the CubeMars GL60 and GL80. That is five motors, more than the 3 required. The gimbal motors (iPower GM4108H and GM5208) have good electrical and envelope data, but I could not find a hole pattern for either. Treat those two as \"calipers needed\". The ODrive D5065 has good electrical data and no mechanical drawing.\n\nFindings that affect the design:\n1. Kt convention. Everywhere below, Kt [Nm/A] = 8.27/KV, with KV in rpm/V line-line and current as phase amplitude (the FOC q-axis convention). ODrive's D5065 table confirms it (270 KV gives 0.0306 against the published 0.031). I also checked the CubeMars figures with Km = Kt/sqrt(0.75*R_LL). Their published Km (0.265 for GL80 KV30, 0.1919 for GL60 KV25) matches Kt = 8.27/KV and the line-line resistance, but not their published Kt. Their published Kt is about 1.155 times (2/sqrt3) higher than 8.27/KV, so use the 8.27/KV value for FOC code.\n2. Phase-resistance convention. ODrive states phase-neutral. CubeMars states phase-to-phase. Hobbywing and T-Motor do not say, so I treat theirs as unknown, probably line-line.\n3. Torque limits. Drone-motor \"max current\" figures assume prop airflow cooling. At a stalled or slow joint with no airflow, continuous torque is far lower. As a rule of thumb, derate to 30-40% of the \"max\" current for bench use. That is an estimate, not a datasheet figure.\n4. Rough output torque after a reducer. The usable window is peak torque of 1.4-2.9 Nm, taken from datasheet Kt times current (M5208 about 1.4 Nm at 55 A, M8108 100 KV about 2.8 Nm at 33.8 A, GL80 2.9 Nm). With a 5:1 reducer, the M8108 and GL80 reach about 10-14 Nm peak. That is more than the 1.5-4 Nm target needs. A 2.5:1 to 3:1 ratio, or a smaller motor, would meet it.\n5. Cost versus the GBP 100 BOM. The GL80 (about $182) and GL60 (about $109) blow the budget on the motor alone, but they have the best drawings and hollow bores. The MN5008 (about GBP 90) and Hobbywing 5208/8108 are mid-range. The gimbal motors (about GBP 25-35) are cheapest but weakest.\n6. Recommended primary for CAD: Hobbywing M8108 Light (pancake, 25.4 mm tall, 21 pole pairs, official CAD and STEP, 4xM4@D36 stator mount). Secondary: T-Motor MN5008 and Hobbywing M5208, which share the same 50xx drawing pattern. The CubeMars GL60 is the hollow-bore option.",
+ "items": [
+  {
+   "name": "Hobbywing XRotor M8108 Light (85/100/150 KV)",
+   "data": "TYPE: flat pancake outrunner, 12S (85/100KV) or 6S (150KV)\nSlot/pole: 36N42P -> pole pairs 21\nKV: 85 / 100 / 150 rpm/V (datasheet)\nKt est (8.27/KV): 0.0973 / 0.0827 / 0.0551 Nm/A\nPhase R (convention NOT stated by Hobbywing; likely line-line): 239.5 / 165.2 / 82.8 mOhm\nL: unknown (not published)\nNo-load current: 0.91 / 1.19 / 1.41 A\nMax current (non-hermetic, <=25C, prop-cooled): 20.8 / 33.8 / 27.8 A\nPeak torque est (Kt x Imax): 2.0 / 2.8 / 1.5 Nm; continuous much lower without airflow\nKm est = Kt/sqrt(0.75*R_LL): 0.230 / 0.235 / 0.221 Nm/sqrt(W)\nRated power in/out: 330 W / 280.5 W\nMass with 100 mm wire: 237.4 / 238.3 / 242.8 g\nSize: OD 87.1 mm x H 25.4 mm (drawing: 21.60 and 6.90 mm sub-heights shown)\nStator (lamination) size: 81 mm OD x 8 mm stack\nShaft: no shaft (motor axle diameter '/'); drawing shows 32 mm OD x 10 mm bore adapter plate and a 10 mm OD / 7 mm bore x 13.5 mm bushing (4 holes dia 3.2 on D20, dia 6 counterbores)\nStator/base mount: 4xM4 @ D36 mm bolt circle (datasheet and drawing)\nRotor/top mount: 4xM3 @ D20 mm + 4xM4 @ D23 mm (datasheet and drawing)\nWire exit: 100 mm, 16 AWG, at the rim\nDynamic balance <=10 mg; IPX5; magnet 180C\nRotor inertia (ESTIMATE, not published): ~1.8e-4 kg m^2 (range 1.2e-4 to 2.5e-4); method: rotor = 50% of mass (119 g), 70% in a ring r 42.6/41 mm outer/inner plus 30% end cap disc, +/-40%\nPrice: not found at UK retailers; Hobbywing lists CAD and a 3D model zip (STEP) on its product page: /en/uploads/file/20240617/0c0c1040208ba585f3c6e1526e10e08d.zip and drawing PDF 527419a4044d10f8d9dd4be07cb70898.pdf\nDrawing quality: complete (front, side, rear views with callouts; saved as 8108UL.jpg)",
+   "sources": [
+    "https://www.hobbywing.com/en/uploads/file/20251229/49321ae0f4c894c3374ce9c142676d38.pdf",
+    "https://www.hobbywing.com/en/products/m8108u",
+    "https://oss.hobbywing.com/multi/HM8108UL/8108UL.jpg",
+    "https://www.hobbywing.com/en/uploads/file/20240617/527419a4044d10f8d9dd4be07cb70898.pdf",
+    "https://www.hobbywing.com/en/uploads/file/20240617/0c0c1040208ba585f3c6e1526e10e08d.zip"
+   ],
+   "confidence": "datasheet for electrical/mechanical/hole patterns; estimate for Kt, Km, inertia, peak torque; price unknown"
+  },
+  {
+   "name": "Hobbywing XRotor M5208 HighProt (320/380 KV; sibling M5208 Light 340/380 KV)",
+   "data": "TYPE: 6S outrunner, drone class\nSlot/pole: 24N28P -> pole pairs 14\nKV: 320 / 380 rpm/V (datasheet); Light version 340 / 380\nKt est: 0.0258 / 0.0218 Nm/A\nPhase R (convention not stated): 55.8 / 43.4 mOhm (HighProt); Light version 50.3 / 40.5 mOhm\nL: unknown (not published)\nNo-load current: 1.5 / 1.8 A\nMax current (non-hermetic, <=25C): 55 / 45 A\nPeak torque est (Kt x Imax): 1.42 / 0.98 Nm, prop-cooled only; continuous at standstill far lower\nKm est: 0.126 Nm/sqrt(W) for 320KV\nRated output power (max continuous): 127.5 W\nMass with cable: 166 g / 165.5 g (Light version 154 g)\nSize: OD 58 mm x H 29.8 mm (Light: H 29.7)\nStator: 52 mm OD x 8 mm\nShaft: 4 mm diameter stub\nStator/base mount: 4xM3 @ D25 mm\nRotor/top (prop) mount: 4xM3 @ D12 mm + 4xM3 @ D18 mm\nPhase wires: 16 AWG, 80 mm\nDynamic balance <=8 mg; IP45; waterproof bearing\nRotor inertia (ESTIMATE): ~5.3e-5 kg m^2 (range 3.7e-5 to 7.4e-5); method: 50% of mass is rotor, ring radii 28/26.5 mm\nPrice: not found for UK\nDrawing: datasheet table only (text hole patterns); a 3D model download exists on the product page. The hole pattern is the same as T-Motor's 5008 drawing.\nNote: the PDF is a single-page spec sheet with no dimensioned drawing.",
+   "sources": [
+    "https://www.hobbywing.com/en/uploads/file/20260706/2b213be4033ab686a947ed01cf03868b.pdf",
+    "https://www.hobbywing.com/en/products/hm5208ul"
+   ],
+   "confidence": "datasheet for specs and hole patterns; estimate for Kt, torque, inertia; price unknown"
+  },
+  {
+   "name": "T-Motor Antigravity MN5008 (KV170 / KV340 / KV400)",
+   "data": "TYPE: 6-12S outrunner\nSlot/pole: 24N28P -> pole pairs 14 (third-party listing; T-Motor page does not state it)\nKV: 170 / 340 / 400 rpm/V (datasheet)\nKt est (8.27/KV): 0.0486 / 0.0243 / 0.0207 Nm/A\nInternal resistance (convention not stated): 270 / 55 / 50 mOhm\nL: unknown (not published)\nIdle current @22 V: 0.4 / 0.9 / 1.1 A\nPeak current 180 s: 15 / 35 / 35 A\nMax power 180 s: 720 / 760 / 800 W\nPeak torque est (Kt x Ipeak): 0.73 / 0.85 Nm\nKm est: 0.108 (KV170) / 0.120 (KV340) Nm/sqrt(W)\nMass incl. cable: 128 / 135 / 132 g\nSize (drawing): OD 55.6 mm; overall H 32 mm; body 27 mm; 8.25 mm hub step\nShaft: 4 mm diameter stub (drawing); datasheet table says 'shaft diameter IN: 6 mm' (probably the bearing bore, so not a design number)\nStator/base mount (drawing): 4xM3 @ D25 mm\nRotor top mount (drawing): 8xM3 = 4 on D12 + 4 on D18; centre dia 4; prop adapter 20 mm OD\nLead cable: 80 mm\nCoil insulation test 500 V; magnets 150C\nRotor inertia (ESTIMATE): ~3.8e-5 kg m^2 (range 2.6e-5 to 5.3e-5); 50% of mass = 64 g, ring radii 26.8/25.5 mm\nPrice: GBP 89.99 inc VAT (74.99 ex VAT), stock 26, at 3D XR, but the listing does not state the KV (confirm before ordering); USD 89.99 at GetFPV (sold out)\nDrawing quality: official dimensioned drawing, high trust",
+   "sources": [
+    "https://store.tmotor.com/goods.php?id=999",
+    "https://store.tmotor.com/images/202408/161723791516281923.jpg",
+    "https://www.3dxr.co.uk/products/t-motor-antigravity-5008",
+    "https://www.getfpv.com/t-motor-antigravity-mn5008-motor.html"
+   ],
+   "confidence": "datasheet for KV/R/mass/current/hole pattern and drawing; vendor for price (KV unconfirmed); estimate for Kt, torque, inertia"
+  },
+  {
+   "name": "CubeMars GL80 (KV30 / KV60) hollow gimbal/robot motor",
+   "data": "TYPE: flat hollow-bore outrunner, 24 V rated\nPole pairs: 21 (42 poles)\nWinding: star\nKV (rpm/V; vendor's 'Kv'): 27 (KV30) / 54.5 (KV60); no-load speed at 24 V: 650 / 1300 rpm\nVendor Ke: 35.27 V/krpm (KV30), 17.47 V/krpm (KV60)\nKt (vendor-published): 0.356 / 0.178 Nm/A\nKt (my estimate for FOC, 8.27/KV): 0.306 / 0.152 Nm/A. The vendor value is about 1.155 (2/sqrt3) times larger. CubeMars' own Km (0.265) matches the estimate, not their Kt. Measure it on your unit.\nPhase-to-phase R: 1800 / 450 mOhm\nPhase-to-phase L: 1100 / 270 uH\nRated torque: 1.0 Nm at 2.8 A (KV30) / 5.6 A (KV60)\nPeak torque: 2.9 Nm at 8.2 A (KV30) / 16.3 A (KV60) (vendor DC current)\nKm: 0.265 Nm/sqrt(W)\nMech time constant: 0.92 ms; electrical 0.61 ms\nCogging torque: 45.3 mNm\nWeight: 315 g\nSize: OD 87 mm (86 mm main step), H 22.3 mm (21.8 mm main body)\nThrough bore: 30 mm\nFace A (no wiring pad): 4xM4, depth 2.5 mm, on D50\nFace B (wiring pad): 4xM3, depth 6 mm, on D55, plus 4xM2.5, depth 5 mm, on D80\nWhich face is stator and which is rotor is NOT labelled on the drawing. The three-phase wiring pad is on Face B, so that is probably the stator side; check the STEP model.\nRated voltage 24 V; insulation test 1000 V; IP45\nRotor inertia (ESTIMATE): ~2.0e-4 kg m^2 (range 1.4e-4 to 2.9e-4); 45% of mass\nPrice: USD 181.99 (CubeMars store, ships from China, so add UK import VAT and shipping); a UK RobotShop listing exists for the GL80 KV60 w/o encoder (price not captured)\nDrawing: official 2D PDF and STEP zip on the product page",
+   "sources": [
+    "https://www.cubemars.com/goods.php?id=1134",
+    "https://store.tmotor.com/images/202408/121723430247152909.jpg",
+    "https://www.cubemars.com/data/cms/202602/gl80-gimbal-motor-2d-drawing.pdf",
+    "https://www.cubemars.com/data/cms/202602/gl80-gimbal-motor-3d-drawing.zip",
+    "https://uk.robotshop.com/products/cubemars-gl80-kv60-brushless-dc-motor-w-o-encoder"
+   ],
+   "confidence": "datasheet for electrical/mechanical and drawing; estimate for FOC Kt, inertia; vendor for USD price"
+  },
+  {
+   "name": "CubeMars GL60 (KV25 / KV55) hollow gimbal motor",
+   "data": "TYPE: flat hollow-bore outrunner, 24 V\nSlot/pole: 24N28P -> pole pairs 14\nWinding: star\nKV: 21.5 (KV25) / 47.5 (KV55); no-load 516 / 1140 rpm at 24 V\nVendor Ke: 44.30 / 20.05 V/krpm\nKt (vendor-published): 0.450 / 0.205 Nm/A\nKt (my estimate, 8.27/KV): 0.385 / 0.174 Nm/A\nPhase-to-phase R: 5500 / 1200 mOhm\nPhase-to-phase L: 2720 / 900 uH\nRated torque 0.6 Nm at 1.35 / 2.93 A\nPeak torque 1.75 Nm at 4.0 / 8.9 A\nKm: 0.1919 / 0.1871 Nm/sqrt(W)\nMech time constant: 0.96 / 1.01 ms; electrical 0.49 / 0.75 ms\nCogging: 25.8 mNm\nWeight: 230 g / 226 g\nSize: OD 69 mm (68 mm step), H 22.3 mm (21.8 mm body)\nThrough bore: 20 mm (drawing)\nFace A (no wiring pad): 4xM3, depth 2.5 mm, on D40\nFace B (wiring pad): 4xM3, depth 3.5 mm, on D50, plus 4xM2.5, depth 3.5 mm, on D63\nStator/rotor face assignment not labelled; the wiring pad is on Face B (probably stator).\nInsulation test 500 V; IP45\nRotor inertia (ESTIMATE): ~9.2e-5 kg m^2 (range 6.4e-5 to 1.3e-4)\nPrice: USD 108.99\nDrawing: official 2D PDF and STEP zip",
+   "sources": [
+    "https://www.cubemars.com/goods.php?id=1133",
+    "https://store.tmotor.com/images/202408/121723430711493137.jpg",
+    "https://www.cubemars.com/data/cms/202602/gl60-gimbal-motor-2d-drawing.pdf",
+    "https://www.cubemars.com/data/cms/202602/gl60-gimbal-motor-3d-drawing.zip"
+   ],
+   "confidence": "datasheet for specs and drawing; estimate for FOC Kt and inertia; vendor for USD price"
+  },
+  {
+   "name": "iPower / iFlight GM5208-24 gimbal motor",
+   "data": "TYPE: hollow-shaft gimbal motor, 3-5S\nConfig: 24N/22P -> pole pairs 11\nResistance: 13.7 ohm +/-5% (motor internal resistance; convention not stated, temperature dependent)\nL: unknown\nKV: unknown (not stated). The vendor test gives no-load 396-436 rpm at 20 V and 0.09 A, so apparent speed constant is about 20-22 rpm/V; I could not reconcile this with load data, so Kt is a rough estimate only.\nLoad test: 1 A at 20 V gives 1800-2500 g-cm = 0.18-0.25 Nm, so Kt is about 0.18-0.25 Nm/A (estimate from vendor load test)\nMax power: <=40 W (thermal limit; continuous torque around 0.25 Nm)\nSize: OD 59.5 +/-0.05 mm x H 31.2 +/-0.2 mm\nHollow shaft: OD 15 (-0.008/-0.012) mm, ID 12.6 (+0.05/0) mm\nWire length: 610 mm\nMass: 204 +/-0.5 g\nRotor runout <=0.1 mm; insulation test DC500 V\nStator/rotor hole pattern: NOT PUBLISHED in any source I could verify. An X-Team 5208 gimbal motor page lists 3xM3 on D42 stator and 4xM3 on D25 rotor, but that is a different vendor's motor (137.7 g, 12 ohm) and must not be applied to the iPower. Measure with calipers.\nRotor inertia (ESTIMATE): ~6.0e-5 kg m^2 (range 4.2e-5 to 8.5e-5); 45% of mass, stator 52 mm\nPrice: USD 37.83 at iFlight (sale price, original 42.99); EU shops about EUR 45-50\nDrawing: none published; use caution",
+   "sources": [
+    "https://shop.iflight.com/ipower-motor-gm5208-24-brushless-gimbal-motor-pro1347",
+    "https://www.x-teamrc.com/?p=15659"
+   ],
+   "confidence": "vendor for electrical/envelope (iFlight shop spec table); no source for holes; estimate for Kt and inertia"
+  },
+  {
+   "name": "iPower / iFlight GM4108H-120T gimbal motor",
+   "data": "TYPE: hollow-shaft gimbal motor, 3-5S\nConfig: 24N/22P -> pole pairs 11\nResistance: 11.1 ohm +/-5% (convention not stated)\nL: unknown\nNo-load: 20 V, 513-567 rpm, 0.07 A\nLoad test: 1.5 A at 20 V gives 1200-1800 g-cm = 0.118-0.177 Nm, so Kt is about 0.08-0.12 Nm/A (estimate from vendor load test). KV/Kt are inconsistent between no-load and load figures, so measure on the actual unit.\nMax power: <=25 W\nSize: OD 47 +/-0.05 mm x H 22.7 +/-0.2 mm (the iFlight shop table; other listings say 32.3 mm, which is the AS5048A encoder variant, and the user manual says 24 mm; verify)\nHollow shaft: OD 10 (-0.008/-0.012) mm, ID 8 (+0.05/0) mm; a SimpleFOC forum user reports a 15 mm OD, which conflicts with the vendor figure\nWire: 265 mm, #24 AWG; Dupont 2.5 mm plug\nMass: 124 +/-0.5 g (137 g with encoder)\nRotor runout <=0.1 mm; HV test DC500 V 1 mA\nHole pattern: not published. Two unverified reports: RobotShop JP says 'top mounting holes 12 mm centre to centre'; a SimpleFOC forum user measured 4 holes '27 mm apart' (square vs bolt-circle not stated). Treat as UNKNOWN; caliper it.\nRotor inertia (ESTIMATE): ~2.3e-5 kg m^2 (range 1.6e-5 to 3.2e-5); 45% of mass, stator ~41 mm\nPrice: USD 31.59 (iFlight shop); EUR 43.90 incl. VAT (iFlight EU); no GBP single-motor price found\nDrawing: none published. The fully-assembled encoder version is available.",
+   "sources": [
+    "https://shop.iflight.com/ipower-motor-gm4108h-120t-brushless-gimbal-motor-pro217",
+    "https://community.simplefoc.com/t/ipower-gm4108h-120t-motor-mount-bracket-stl-file/2060",
+    "https://www.robotshop.com/products/ipower-gbm4108h-120t-gimbal-motor",
+    "https://iflight-rc.eu/en/products/gm4108h-120t-gimbal-motor"
+   ],
+   "confidence": "vendor for electrical/envelope; low-confidence user reports for holes; estimate for Kt and inertia"
+  },
+  {
+   "name": "ODrive D5065 270KV dual-shaft motor",
+   "data": "TYPE: 12N14P outrunner (7 pole pairs, 12 slots), 8 mm shaft with a flat at the front, secondary 8 mm shaft at the rear (for an encoder), 4 mm bullet connectors\nKV (speed constant): 270 rpm/V line-line amplitude\nKt: 0.031 Nm/A phase amplitude (matches 8.27/270 = 0.0306)\nSpeed/torque gradient: 515.67 rpm/Nm\nPhase resistance: 39 mOhm phase-neutral (so about 78 mOhm line-line)\nPhase inductance: 16 uH phase-neutral\nContinuous current: 45 A in free air / 65 A with forced air\nPeak current: 85 A for 3 s\nPeak torque est: 85 x 0.031 = 2.6 Nm; free-air continuous 45 A is about 1.4 Nm\nKm est: 0.031/sqrt(1.5 x 0.039) = 0.128 Nm/sqrt(W)\nThermistor: NTC 10k 3435\nSize: a third-party D5065 listing says 50 x 64.2 mm (unverified for ODrive's unit; the ODrive page links a drawing that I could not retrieve)\nMass: not found\nRotor inertia: not estimated (no mass/geometry data)\nHole pattern: not retrieved\nPrice: EUR 89.00 (ODrive EU shop); no GBP found\nUse: it is the best-documented electrical model of the set (phase-neutral R, L, Kt, all stated) and so a good baseline for simulation validation, but it is long (64 mm) and a poor fit for a compact joint.",
+   "sources": [
+    "https://docs.odriverobotics.com/v/latest/hardware/odrive-motors.html",
+    "https://eu.odriverobotics.com/shop/odrive-custom-motor-d5065",
+    "https://discourse.odriverobotics.com/t/odrive-d5065-motor-parameters/1869"
+   ],
+   "confidence": "datasheet for electrical values; vendor for price; mechanical dimensions unknown"
+  },
+  {
+   "name": "Eaglepower LA8308 KV90 (considered, not recommended)",
+   "data": "Only retailer data found (robu.in, India): max continuous current 22 A, max continuous power 900 W, internal resistance 0.186 ohm (convention not stated); out of stock.\nNo pole count, inductance, dimensions, mass, hole pattern or drawing found anywhere reliable.\nTypical 8308-class is about 83 mm stator OD x 8 mm, but the motor's real OD/height are unknown. Flag as 'unknown'.\nRecommendation: skip it. The Hobbywing M8108 Light covers the same size class with a real datasheet and CAD.",
+   "sources": [
+    "https://robu.in/product/eaglepower-la-8308-kv90-motor/",
+    "https://aws.robu.in/product/eaglepower-la-8308-kv90-motor"
+   ],
+   "confidence": "vendor (single listing); mostly unknown"
+  }
+ ],
+ "gaps": [
+  "No hole patterns (stator or rotor) for iPower GM4108H-120T and GM5208-24: iFlight, RobotShop and retailer pages carry none. The only reports (12 mm centre-to-centre; 27 mm apart) are unverified, and an X-Team 5208 page (3xM3 D42 stator, 4xM3 D25 rotor) is a different vendor's motor. Calipers are needed before CAD.",
+  "Phase inductance is not published for any of the Hobbywing, T-Motor or iPower motors. CubeMars (GL60, GL80) and ODrive (D5065) are the only vendors that publish it. Plan on a quick LCR or ODrive/SimpleFOC auto-measure, or use 20-40 uH for the Hobbywing/T-Motor 50xx and 80xx classes as a placeholder (estimate, not sourced).",
+  "Resistance convention (phase-phase vs phase-neutral) is not stated by Hobbywing, T-Motor or iPower.",
+  "Rotor inertia is not published for any motor. All values above are my estimates (+/-40%), from a mass-fraction and ring-geometry model. Verify by disassembly or a spin-down test.",
+  "GL60/GL80 drawings do not label which face is stator and which is rotor. The STEP zips on cubemars.com (gl60/gl80-gimbal-motor-3d-drawing.zip) should settle it, but I did not download or open them.",
+  "Hobbywing M8108 Light and M5208 STEP/CAD files exist (zip and PDF links given) but I did not open the STEP files; I only read the drawing image and datasheet.",
+  "ODrive D5065 dimensions, mass and hole pattern were not retrieved (its drawing was not found). The ODrive web shop hit rate limits.",
+  "UK prices were found only for the T-Motor MN5008 (GBP 89.99 inc VAT at 3D XR, KV unconfirmed). All others are in USD or EUR; I did not find GBP prices for the Hobbywing motors, GL60, GL80 or D5065. Import VAT/duty on CubeMars and iFlight USD prices is not included.",
+  "I did not verify GM4108H/GM5208 pole count beyond the vendor's 24N/22P, or Kv by measurement; vendor no-load and load figures do not agree on Kt, so Kt for these is a wide estimate (0.08-0.12 for GM4108H, 0.18-0.25 for GM5208).",
+  "I did not research MAD, Sunnysky, Flipsky or GB6010-class motors for this pass; the first set was chosen for documented mechanical drawings."
+ ],
+ "recommendation": "Primary joint motor for CAD generation: Hobbywing M8108 Light 100KV (or 85KV if you want a gentler Kt). It is a 25.4 mm pancake with 21 pole pairs, official CAD, STEP and a dimensioned drawing, 4xM4 @ D36 on the stator, and about 0.235 Nm/sqrt(W). For a 1.5-4 Nm joint, a 2.5-3:1 reducer is enough, because peak is about 2.8 Nm at 33.8 A (prop-cooled; bench continuous will be about 30-40% of that). Fallbacks, in order: (1) T-Motor MN5008 KV170 or Hobbywing M5208 320KV, which share the 4xM3@D25 stator pattern, are cheap and have a good drawing, but are weaker (peak roughly 0.7-1.4 Nm) and need about 5:1 or more; (2) CubeMars GL60 KV25 or GL80 KV30/60, which are the best hollow-bore parts (20/30 mm), with STEP files, but cost USD 109-182 and break the GBP 100 budget; (2b) the GM4108H/GM5208 gimbal motors are cheapest (about USD 32-38) and have a hollow shaft for wiring, but need calipers for the hole patterns and give only about 0.12-0.25 Nm at 1.5 A, so they only work with 10:1+ reductions. Use the ODrive D5065 table (R phase-neutral, L, Kt, 7 pp) as the validated numeric template for simulation parameters. In the sim and firmware, use Kt = 8.27/KV and treat any vendor-listed Kt as unreliable until measured. Download the Hobbywing and CubeMars STEP models before generating CAD.\"]"
+}

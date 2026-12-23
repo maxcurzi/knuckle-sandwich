@@ -1,0 +1,582 @@
+{
+ "decision": {
+  "answer": "Build a 42 cm, 2 kg humanoid with 18 identical low-cost smart servos, and let KnuckleSandwich design everything around them. Do not put our own printed brushless joints in this robot. Use the FAST version of the usual cheap servo (Waveshare ST3215-HS), not the common slow one. Spend about £130 on a bench test before buying the full set.\n\nThe project memory holds owner decisions the task text left out, and I designed to them: low-cost motors, one identical motor in every joint, limited joint range, easy repair. This choice also answers the question left open there (own small joints or smart servos), so the owner should confirm it.\n\n**The obvious choice and why it fails**\nThe obvious plan is the 12 V STS3215 servo (30 kg.cm, 45 rpm, 1:345 gears) in a roughly 45 cm body.\n- Its problem is not speed or body weight. It has to spin up its own rotor through 1:345 gears.\n- For a 42 cm, 1.86 kg humanoid walking at 0.15 m/s, I calculate 2.9 Nm at the swinging knee against a 2.94 Nm stall rating. That is no margin.\n- Without the rotor, the same leg swing needs under 0.1 Nm.\n- Cross-check: I ran Open Duck Mini's published walking policy in MuJoCo with that robot's own model (2.1 kg, 14 servos of this family). A 65 % heavier robot raised average knee torque by only about 30 %.\n\n**What fixes it**\n- The ST3215-HS has the same case size, voltage, plug and list price. It gives 20 kg.cm (1.96 Nm) at 106 rpm.\n- 106 / 45 = 2.36 and 345 / 147 = 2.35, so it looks like the same motor with 1:147 gears. That is my inference; Waveshare does not publish the ratio.\n- If so, rotor drag falls about 5.5 times and the swinging knee needs 0.58 Nm instead of 2.9 Nm.\n- In the duck simulation, without retraining, it covered 1.10 m in 12 s against 0.66 m for the slow version.\n- This fits the owner's rule: one motor, at most two gear sets.\n\n**Corrections to the evidence I was given**\n- The 14 rad/s knee speed is not needed for slow walking. I get 4 to 6 rad/s.\n- 19.5 kg.cm for the 7.4 V STS3215 is at 7.4 V, not 6 V (Feetech datasheet).\n- The Dynamixel UK prices quoted were without VAT. XL330 is £27.20 and XC330 is £83.52 with VAT.\n\n**Does it teach anything for 1.60 m?**\n- Yes for everything above the joint: robot-level loads, measuring an actuator and simulating it honestly, training, putting a policy on hardware, wiring, falls and repair. The rotor-inertia check applies directly to choosing big gear ratios.\n- No for the joint itself: 60 to 180 Nm actuators, metal gears, high current, cooling, torque control and CAN. Those need a separate full-size knee test stand. This robot will not teach them.\n\n**The three numbers I checked at source**\n1. Servo torque, speed and size: Waveshare pages for both 12 V versions, and the Feetech datasheet for the 7.4 V sibling (55 g, 1:345, cut-off at 70 C).\n2. Torque demand: my own simulation and calculation.\n3. Price: US$21.99 for the HS at Waveshare. The slow version is £21.11 to £24.90 at RobotShop UK, on back order.\n\n**Sources**\n- Vendor: https://www.waveshare.com/wiki/ST3215-HS_Servo_Motor , https://www.waveshare.com/st3215-hs-servo-motor.htm , https://docs.waveshare.com/ST3215_Servo , https://uk.robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215\n- Datasheet: https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf\n- Simulation model and policy: https://github.com/apirrone/Open_Duck_Playground , https://github.com/apirrone/Open_Duck_Mini\n- Training recipe proven on a shipping robot: https://github.com/pollen-robotics/microduck_rl\n- Builder report: https://github.com/Justin-Riekehof/Robot-Project-Pixel-DIY-Humanoid\n\nMy scripts are in scratch/smallhum/my/ (duck3.py, hum.py, hum2.py, cmp.py). No project files were changed.",
+  "recommended": "Option A: 42 cm, about 1.9 kg (hard cap 2.2 kg), 18 identical Waveshare ST3215-HS servos at 12 V, in one printed joint cartridge used everywhere. Buy 2 HS and 2 slow ST3215 servos first and pass the bench gate before ordering the rest. If the HS fails the gate, fall back to option C, a 30 cm robot on XL330 servos. If only a holding joint such as hip roll runs hot, swap that joint to the slow ST3215, which has the same case size.",
+  "options": [
+   {
+    "name": "A. 42 cm, 18 x ST3215-HS 12 V (recommended)",
+    "for": "One part number everywhere. Cheap. Metal gears. Stall 1.96 Nm against 0.78 Nm for a one-leg stand at 90 degree knee bend, a margin of 2.5 (calculated). At a Pixel-like 2.4 kg the margin is still about 2.0. Two other servos in the same 45.2 x 24.7 x 35 mm size are possible swaps: ST3215 (30 kg.cm) and STS3250 (50 kg.cm, 74.5 g).",
+    "against": "Gear ratio, weight and continuous torque are not published. I found no UK stock and no walking robot using this exact version. No torque control. Must be measured first.",
+    "cost": "About £800 including the bench test and 3 spares; cap £900 (estimate)",
+    "labourHours": "25 to 30 h of hand work for the first robot, about 5 h of it on servos (estimate)"
+   },
+   {
+    "name": "A-slow. Same robot, ST3215 or STS3215 12 V, 1:345 (the obvious choice)",
+    "for": "Best known cheap servo. Published friction model (Rhoban BAM). Rated load 10 kg.cm (0.98 Nm). Sold in the UK by RobotShop. Open Duck Mini walks with the 7.4 V version.",
+    "against": "Swinging knee needs 2.9 Nm of 2.94 Nm stall at 0.15 m/s, because of its own rotor (calculated). It would have to shuffle with small, slow steps. A builder measured this servo family topping out near 2 rad/s in arms, against 4.7 on paper.",
+    "cost": "About £800",
+    "labourHours": "25 to 30 h"
+   },
+   {
+    "name": "B. ToddlerBot layout scaled down, or 18 x Dynamixel XC330-T288",
+    "for": "ToddlerBot has the best published walking results at this scale. XC330 is 23 g, has current control and good documentation, and would give a robot of about 1.25 kg.",
+    "against": "ToddlerBot mixes five motor types, which breaks the one-motor rule, and its hardware licence is non-commercial. With XC330 everywhere the knee margin is only 1.7 and servos alone cost 18 x £83.52 = £1,503.",
+    "cost": "About £1,900 with XC330 everywhere (estimate); ToddlerBot itself is under US$6,000 (paper)",
+    "labourHours": "About 30 h (estimate)"
+   },
+   {
+    "name": "C. 30 cm, 18 x Dynamixel XL330-M288 (fallback)",
+    "for": "Lowest technical risk. Microduck (25 cm, 800 g) uses XL330-M288 in every joint, and its Apache-2.0 training code includes the servo model, gear play and delay. Falls carry about a third of the energy (1.4 J against 4.3 J, calculated). Current control.",
+    "against": "Knee margin is about 2.0 at 5 V. Microduck runs them at a modelled 6.5 to 8.2 V, above the 6 V in the datasheet figures, and fits metal gears on 5 joints. Mostly plastic gears, one maker, toy size, very little room for wiring.",
+    "cost": "About £850; servos £27.20 each with VAT",
+    "labourHours": "25 to 30 h, with fiddlier assembly (estimate)"
+   },
+   {
+    "name": "D. 42 cm, STS3250 in every joint",
+    "for": "4.9 Nm stall, 75 rpm, steel gears, same case size. Used in the legs of the 40 cm Pixel-01 robot.",
+    "against": "US$97 to 125 each at the resellers I found. Heavier robot (about 2.1 kg). If it has the same 1:345 rotor drag as the slow servo, the extra torque is partly wasted. Better kept as an emergency swap.",
+    "cost": "About £1,900 to £2,300 (estimate)",
+    "labourHours": "25 to 30 h"
+   },
+   {
+    "name": "E. Our own printed brushless joint in all 18 places",
+    "for": "Easy to back-drive, torque control, our own electronics and CAN. Closest in spirit to the 1.60 m robot.",
+    "against": "At about 110 g each, 18 joints weigh 2.0 kg, as much as the whole recommended robot. The robot grows to 2.8 kg and the knee then needs 1.17 Nm against a 1.4 Nm gear limit, a margin of 1.2 (calculated). Nothing has been measured yet. Keep one on the bench only.",
+    "cost": "About £1,500 (18 x about £60 plus the rest, estimate)",
+    "labourHours": "About 75 h, 52 h of it building joints (estimate)"
+   },
+   {
+    "name": "F. Copy Open Duck Mini v2",
+    "for": "Proven to walk, about 42 cm, under US$400 in parts, Apache-2.0.",
+    "against": "Not a humanoid: no arms or upper body. We would learn assembly, not design. Best used as a reference and simulation test case, which I did here.",
+    "cost": "About £350 to £400 (estimate from the vendor claim)",
+    "labourHours": "15 to 20 h (estimate)"
+   }
+  ],
+  "jointTable": [
+   {
+    "joint": "Hip yaw",
+    "count": 2,
+    "torqueNm": "0.1 straight walking (calculated); up to about 1.2 when turning (duck simulation, slow servo model)",
+    "speed": "about 2 rad/s when turning",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Hip roll",
+    "count": 2,
+    "torqueNm": "0.64 held standing on one leg; 0.42 average (RMS) walking. Hottest joint: my estimate of the HS continuous limit is only 0.73",
+    "speed": "1.3 rad/s calculated; 3 to 4 in the duck simulation",
+    "choice": "ST3215-HS; swap to slow ST3215 if it overheats"
+   },
+   {
+    "joint": "Hip pitch",
+    "count": 2,
+    "torqueNm": "0.37 peak walking (1.6 with the slow servo)",
+    "speed": "4.1 rad/s",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Knee",
+    "count": 2,
+    "torqueNm": "0.58 peak walking, 0.78 one leg at 90 degree bend; allow 1.3 for the rough motion of a learned policy. Stall 1.96, about 1.43 left at 3 rad/s",
+    "speed": "4.6 rad/s",
+    "choice": "ST3215-HS; STS3250 is the emergency upgrade"
+   },
+   {
+    "joint": "Ankle pitch",
+    "count": 2,
+    "torqueNm": "0.29 peak walking; allow 1.0",
+    "speed": "4.1 rad/s",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Ankle roll",
+    "count": 2,
+    "torqueNm": "0.15 to 0.2 peak walking",
+    "speed": "1.3 rad/s",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Shoulder pitch",
+    "count": 2,
+    "torqueNm": "0.35 per arm pushing up from the floor (rough estimate)",
+    "speed": "about 3 rad/s (estimate)",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Shoulder roll",
+    "count": 2,
+    "torqueNm": "under 0.35 (estimate)",
+    "speed": "about 3 rad/s (estimate)",
+    "choice": "ST3215-HS"
+   },
+   {
+    "joint": "Elbow",
+    "count": 2,
+    "torqueNm": "under 0.35 (estimate)",
+    "speed": "about 3 rad/s (estimate)",
+    "choice": "ST3215-HS"
+   }
+  ],
+  "spec": "**Size:** 42 cm standing. Thigh 85 mm, shank 85 mm, ankle to floor 35 mm, hip stack 45 mm, torso and head about 175 mm. Feet about 90 x 50 mm with soft TPU soles.\n\n**Joints:** 18. Six per leg (hip yaw, roll, pitch; knee; ankle pitch, roll) and three per arm (shoulder pitch, roll; elbow). Fixed head. Ordinary limited range.\n\n**Mass budget (estimate, summed)**\n| Item | g |\n|---|---|\n| 18 servos x 55 g | 990 |\n| Printed parts | 420 |\n| Horns, screws, inserts, idler bearings | 110 |\n| Foot soles | 30 |\n| 3S 2200 mAh battery | 185 |\n| Computer, bus boards, IMU, 5 V regulator | 45 |\n| Wiring, connectors, switch, fuse | 75 |\n| **Total** | **1,855** |\n\n- Target 1.9 kg, hard cap 2.2 kg.\n- This is optimistic. Open Duck Mini carries 1.34 kg that is not servos (2.107 kg model minus 14 x 55 g); I allow 0.87 kg. If the HS really weighs the 68 g on its shop page, add 0.23 kg.\n\n**Electronics:** Raspberry Pi Zero 2 W running the policy at 50 Hz. BNO085 motion sensor. Two £4.80 bus boards, one per side, so one bad cable does not stop the whole robot. 3S LiPo: 12.6 V full, exactly the servo's upper limit. Main fuse, hard power switch, and separate power feeds per limb because the thin servo plugs should not carry a whole leg.\n\n**Printing:** X1C, 0.4 mm nozzle, original AMS. PETG for the first build, ASA later. One joint cartridge design in 18 places.\n\n**Training:** mjlab (MuJoCo Warp), following Microduck's published recipe: measured servo model, gear play, 15 to 30 ms command delay, battery sag. Microduck reports 1 to 2 h on a GPU for a usable walk. Try the project's GTX 1060 first, then rent.\n\n**First goal:** walk 3 m at 0.1 m/s without a hand, stand on one leg for 5 s, and swap any servo in under 5 minutes.",
+  "budgetGBP": "About £800 planned, £900 cap (estimates including VAT, except where a price is quoted).\n\n- **Bench test first, about £130:** 2 HS and 2 slow servos (about £90), bus board £4.80, 12 V supply, test pendulum and scale.\n- **Rest of the robot, about £675:** 19 more HS servos at about £22 = £418 (16 for the robot, 3 spares); Pi Zero 2 W £14.40 plus card £8; second bus board £4.80; motion sensor £19 to £27; two batteries £40; charger and safe bag £38; regulator, fuse, switch and wire £35; screws, inserts and bearings £35; filament £45; rented GPU £15.\n\nThe £22 per servo is an estimate: US$21.99 at Waveshare plus VAT and postage, close to the £21.11 to £24.90 UK price of the slow version. Buying the 12 leg servos first and fitting plain printed arms delays about £130.",
+  "stages": [
+   "0. Bench gate (about £130). Measure both servo versions on a pendulum: rotor inertia, friction, gear play, delay, real speed under load, heat, weight. The HS passes if it gives at least 1.3 Nm at 3 rad/s, reflected rotor inertia is at most 0.008 kg m2 (slow version: 0.0234), and it holds 0.65 Nm for 5 minutes below 60 C. If it fails, switch to option C.",
+   "1. Robot model. Put the measured servo into the project's plant data, generate the MuJoCo robot from CAD, sum the mass, and check torque, speed and heat for every joint. Stop if mass exceeds 2.2 kg.",
+   "2. Joint cartridge. Print one, then drop it, twist it and swap it. Target: servo changed in under 5 minutes with one hex key, and a cheap printed part breaks before the servo does.",
+   "3. One leg on a stand. Replay the same movements in simulation and on the leg, and fix the model until they agree.",
+   "4. Legs plus a dummy upper body of the right weight. Train standing, then walking, on a safety line. Start with very small steps.",
+   "5. Add arms. Train getting up from the floor, turning and push recovery. Log every failure and repair time.",
+   "6. Side track for 1.60 m, in parallel: one full-size knee test stand with a bigger motor, metal gears, CAN and torque control, using the same software and command format as the small robot."
+  ],
+  "risks": [
+   "The HS servo may not be what I infer. If its gears are not about 1:147, its rotor advantage shrinks. This is why the £130 bench gate comes first.",
+   "Real servos fall short of their data. If the HS gives only 60 % of its stall torque (1.18 Nm), the one-leg stand still works (margin 1.5) but the 1.3 Nm knee allowance does not.",
+   "Heat. Standing on one leg holds 0.64 Nm at hip roll, close to my 0.73 Nm estimate of the continuous limit. ToddlerBot also fell more as its motors warmed. The servo cuts out at 70 C (datasheet of the 7.4 V sibling).",
+   "Weight creep. The budget is lighter than comparable real robots: Pixel-01 weighs 2.5 to 2.6 kg at about 40 cm.",
+   "Supply. I found no UK stock of the HS, and the slow 12 V version is on back order at RobotShop UK. Order spares with the first batch.",
+   "Wear. Feetech tests the sibling servo to just over 100,000 load cycles at a fifth of stall torque. At one cycle per 0.8 s stride that is about 22 hours of walking.",
+   "Simulation gap. Pixel-01's policy still falls after 2 to 6 s. Known causes there include wrong speed limits and foot friction in the simulator.",
+   "False confidence for 1.60 m. Success here proves nothing about large actuators; the knee test stand must not be dropped.",
+   "LiPo fire and pinched fingers: fused supply, hard power switch, charging in a safe bag, low torque limits during first tests."
+  ],
+  "whatKnuckleBuilds": [
+   "The joint cartridge: one printed module holding the servo, supported on both sides, with a printed fuse part, engraved names, one hex key and a plug-in cable. The same part fits all 18 places.",
+   "The robot-level layer the project still lacks: from robot size and motion to torque, speed and heat for every joint, with mass summed and margins checked. My scratch scripts are a starting point.",
+   "A check for rotor inertia times gear ratio squared, in both the joint sizing and the robot layer. It decided this choice and it will matter more at 1.60 m.",
+   "The servo test rig and the fitting of its model, stored as the same single parameter set the project already uses.",
+   "Body, limbs and feet, shaped by the search for low knee torque and low mass, with print plates for the X1C.",
+   "The backpack electronics carrier with printed wire channels, power feeds per limb, fuse and switch.",
+   "The control program on the robot: 50 Hz policy, torque and temperature limits, safe fall, logging.",
+   "Training tasks, the policies, and an honest simulation-against-reality report for each one.",
+   "The assembly and repair guide with the 'What broke?' entry, spares list and measured swap times.",
+   "On the bench only: one miniature printed brushless joint, to learn back-driving and torque control for the big robot."
+  ],
+  "unverified": [
+   "ST3215-HS gear ratio (1:147), rotor inertia (0.0042 kg m2) and continuous torque (0.73 Nm) are my calculations. The case size is confirmed, but not that the screw holes match.",
+   "ST3215-HS weight: I assume 55 g like its sibling. The shop page says 0.068 kg, which may include packaging.",
+   "The 12 V slow servo's weight is also assumed from the 7.4 V datasheet.",
+   "No UK seller or live stock found for the HS; the £22 price is an estimate.",
+   "The duck test used a policy trained for a different servo and a simplified motor model. It is a comparison, not proof that our robot will walk.",
+   "The humanoid torques come from an idealised walking pattern, not a trained policy. The 1.3 Nm knee allowance adds a rough factor taken from the duck simulation.",
+   "Slow-servo rotor inertia (0.0234 kg m2) is the value handed to me from Rhoban BAM; I did not reopen that file.",
+   "STS3250 data (50 kg.cm, 75 rpm, 74.5 g, US$97 to 125) come from resellers seen in search results; I could not open a Feetech datasheet.",
+   "XL330 and XC330 prices come from a UK shop page with no date. I worked out the VAT split from the two prices shown.",
+   "Battery life, bus timing with 18 servos, labour hours and most small-part prices are estimates.",
+   "Not tested: whether the GTX 1060 can train a full humanoid. The project's earlier speed figure was for a single joint.",
+   "Noise was not checked for the HS. The 7.4 V sibling's datasheet lists 45 dB for the motor and 60 dB for the gears at 30 cm."
+  ]
+ },
+ "research": [
+  {
+   "topic": "robots",
+   "summary": "Verdict: no existing open robot is a drop-in base for a sub-50 cm printed, solder-only humanoid. ToddlerBot is the best reference. It is the only one at this scale with a published sim-to-real RL walking paper, full CAD/STL/Onshape, MIT code and a successor (2.0, 2025-08-25). Its limits: 56 cm tall, so it is over the 50 cm target; under 6,000 USD, which is expensive; Dynamixel motors; a Jetson compute board; and a non-commercial hardware licence. Open Duck Mini v2 (about 42 cm, under 400 USD, Apache-2.0, Feetech STS3215 serial servos, Pi Zero 2W) is the best low-cost, solder-friendly, under-50 cm template. It is a 13/14-DoF duck biped with no arms or upper body, and its docs are incomplete. The Zeroth-01 / Z-Bot (about 40 cm, MIT) is the closest in form to a small humanoid with arms, but its maker K-Scale shut down. A builder's log on it (Pixel-01) is the most candid about weak points. The common thread across the small bots: the servo is the bottleneck. Sim assumes datasheet speed and torque, but the real servos are 2 to 6 times slower and have backlash, heat and latency. The Knuckle joint (3 Nm, 640 g) is about the same torque as ToddlerBot's biggest motor, which is a small servo, but far heavier and bigger. At 20 joints it would outweigh a whole ToddlerBot nearly four times over.",
+   "items": [
+    {
+     "name": "ToddlerBot (Stanford, Shi et al., v1 2025; v2.0 2025-08-25)",
+     "data": "Height 0.56 m and mass 3.4 kg (paper). 30 active DoF: arms 7 each, legs 6 each (3 hip, knee, 2 ankle), neck 2, waist 2. Dynamixel motors, stall torque at 12 V from paper Table 2: XC330-T288 1.0 Nm (neck, waist, hip yaw), XC430-T240BB 1.9 Nm (shoulder pitch, ankle roll), XM430-W210 3.0 Nm (knee, ankle pitch), 2XL430-W250 1.5 Nm (arms), 2XC430-W250 1.8 Nm (hip roll/pitch). Compute: Jetson Orin NX 16GB. Cost: under 6,000 USD, about 90% of it motors plus computer (paper). A blog gives 4,300 USD (secondary, unverified). Licence: code MIT; hardware CC BY-NC-SA 4.0 (README). Files: Onshape, STL, MakerWorld, BOM and assembly instructions, MuJoCo digital twin, RL and DP training, deployment. Firmware not mentioned. 2.0 variants toddlerbot_2xc and toddlerbot_2xm (upgraded hip/arm motors). Repo has 824 stars, 105 forks (README); maintainers only watch Issues. RL in reality: yes. Zero-shot sim-to-real omnidirectional walking, 10 real rollouts tracking a square (paper): position error 0.082 m sim vs 0.133 +/- 0.018 m real, linear velocity 0.016 vs 0.032 m/s, angular 0.056 vs 0.113 rad/s. Weak points reported by the authors: motor temperature is not in the actuator model, and in a 19 min endurance run rising temperature pushed the robot outside the policy's training distribution and caused more falls. In-place rotation is weak. Performance is capped by motor speed, torque and bus speed. Printed parts break on impact: survived up to 7 falls, repair about 21 min printing plus 14 min assembly. 2.0 changelog: reinforced arms (hammer-tested), pelvis anti-flex support, simplified knees (parallel links removed), temperature-resistant hip yaw link, legs 30 mm shorter for stability. Changelog claims it 'almost never breaks' (author claim).",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v4",
+      "https://github.com/hshi74/toddlerbot",
+      "https://github.com/hshi74/toddlerbot/blob/main/CHANGELOG.md",
+      "https://toddlerbot.github.io",
+      "https://korben.info/en/toddlerbot-4300-dollar-robot-embarrasses-tech-giants.html"
+     ]
+    },
+    {
+     "name": "Open Duck Mini v2 (apirrone, miniature Disney BDX)",
+     "data": "Height about 42 cm legs extended (README; Hackaday says 'a little over 40 cm'). Mass not published in anything I read. DoF about 13 to 14 (aifitlab page: 5 per leg = hip yaw, hip roll, hip pitch, knee, ankle, plus head pitch1/pitch2/yaw, and the guide also mentions a head roll). No arms. Actuators: Feetech STS3215 serial-bus servos (DEV Community overview; the README itself does not name the model). Compute: Raspberry Pi Zero 2W, BNO055 IMU (Hackaday). Cost: under 400 USD BOM (README, vendor claim; BOM is a Google Sheet). Licence Apache-2.0. Files: Onshape CAD, print guide, assembly guide (incomplete), prepare_robot doc (outdated), two pretrained walk ONNX policies, runtime repo, MuJoCo Playground training repo Open_Duck_Playground, reference motion generator. RL in reality: yes. Imitation reward from Disney's BDX paper, policy runs on the Pi, the robot waddles and holds up when pushed (Hackaday, qualitative). Weak points: incomplete assembly guide (screw counts and driver board photo are TODO), outdated docs, 'a lot of undocumented scripts', screws loosen from vibration so threadlocker on every motor joint, motors must be configured before assembly, hip pitch orientation matters for the zero position, last dated README update 2025-03-15. No servo thermal or failure data found: the only STS3215 failure report is a LeRobot SO101 arm with stripped or burned gears (Google Groups), a hint only. Requires soldering iron and basic skills (assembly guide). Fits the soldering requirement and the under-50 cm size.",
+     "sources": [
+      "https://github.com/apirrone/Open_Duck_Mini",
+      "https://raw.githubusercontent.com/apirrone/Open_Duck_Mini/refs/heads/v2/docs/assembly_guide.md",
+      "https://raw.githubusercontent.com/apirrone/Open_Duck_Mini/refs/heads/v2/docs/sim2real.md",
+      "https://hackaday.com/2025/04/05/disneys-bipedal-bdx-series-droid-gets-the-diy-treatment",
+      "https://aifitlab.com/blogs/tech-blogs/all-info-about-openduckmini",
+      "https://dev.to/frankfu/understanding-reinforcement-learning-through-openduck-1if0",
+      "https://groups.google.com/g/hbrobotics/c/wMPp7it97i4"
+     ]
+    },
+    {
+     "name": "K-Scale Zeroth-01 / Z-Bot (kscalelabs/zeroth-bot) and builder log Pixel-01",
+     "data": "Height about 40 cm (README and Pixel-01); other sources say 46 cm (Kalil blog) or 50 cm (fork), so range 40 to 50 cm. Mass 2.5 to 2.6 kg (Pixel-01 measured, sim model 2.63 kg). 16 DoF in Pixel-01 (arms plus legs and torso). Feetech STS3215 for arms, STS3250 for legs and torso, Raspberry Pi 4. BOM from 350 USD (README); retail just under 1,000 USD (blog). Licence MIT. RL: ksim / MuJoCo pipeline, 'basic locomotion, vision and speech', 'public beta'. K-Scale ceased operations and released its IP under open licences (CB Insights lists Nov 2025; I could not confirm which repos are maintained). Pixel-01 progress: first untethered steps on 2026-11-28, still veers left and falls after 2 to 6 s, real yaw 2 to 4 times faster than sim. Weak points from the log: hip-yaw bracket tore on 2026-10-22 when a fall happened with the pose held at full torque; commanded 1.5 rad/s versus 8.9 rad/s assumed in sim, arm servos top out near 2.0 rad/s whatever the register says; foot-friction randomiser silently overridden by explicit contact pairs; mirrored hip-roll sign bug. Builder's takeaway: about 50 kg.cm servos are the practical ceiling for a 40 cm biped and the STS3250 is a hard limit at this scale. Conversion: 50 kg.cm x 0.0981 = 4.9 Nm (my arithmetic).",
+     "sources": [
+      "https://github.com/zeroth-robotics/zeroth-bot",
+      "https://github.com/kscalelabs/zeroth-bot",
+      "https://github.com/Justin-Riekehof/Robot-Project-Pixel-DIY-Humanoid",
+      "https://mikekalil.com/blog/kscale-labs/",
+      "https://www.humanoidsdaily.com/feed/watch-k-scale-labs-ceo-explains-shutdown-i-bet-the-farm-on-the-k-bot-launch",
+      "https://www.cbinsights.com/company/k-scale-labs"
+     ]
+    },
+    {
+     "name": "PLEN-ISAAC (Dynamix3310, 18 hobby servos, newest, Dec 2026)",
+     "data": "Mass about 0.77 kg built (first model assumed 0.36 kg). Height not stated. 18 MG90S hobby servos at about 2 USD each, 12 in the legs (walking policy uses the 12 leg joints), PETG printed, three MPU-6050 IMUs, potentiometer taps on 10 leg joints, Arduino UNO Q running the ONNX policy at 100 Hz (p95 1.909 ms). MIT licence (Isaac Lab template files keep BSD-3-Clause; PLEN2 platform has its own licence). Results: suspended gait matched sim within 1%; on 2026-12-03 slow quasi-static policy walked hands-off on the floor for 18.6 s and 15.3 s, both ended in falls. Weak points from its log: loaded servo speed 4.45 to 9.13 rad/s against 10.47 rad/s datasheet, backlash and latency worse than datasheet, torso rocks about 2x sim with a fixed 4 to 5 degree lean, joint feedback essential (much worse without), and its own actuator model still fails 11 of 25 gate criteria. Best evidence that servo modelling decides whether sim-to-real works.",
+     "sources": [
+      "https://github.com/Dynamix3310/PLEN_ISAAC"
+     ]
+    },
+    {
+     "name": "Berkeley Humanoid Lite (UC Berkeley, 2025)",
+     "data": "Height 0.8 m, mass 16 kg (paper; Berkeley news says about 1 m, so 0.8 to 1.0 m depending on source). Arms 5 DoF each; the leg DoF count is not stated in the part I read (a 7-DoF leg appears only in an adult-scale variant). Actuators: self-made 3D-printed cycloidal gearboxes with drone BLDC motors (6512: M6C12 150KV; 5010), B-G431B-ESC1 driver, AS5600 encoder. 6512 actuator BOM 188 USD (US) / 157 (China); 5010 actuator 136 / 94; total hardware 4,312 USD (US) / 3,236 (China) (paper Table III). Per-actuator torque, mass and ratio are not stated in the text I read. Measured on 6512: backlash max 0.0229 rad (std 0.0042 over 6 units), stiffness about 319 Nm/rad, efficiency about 90%, 60 h test with backlash rising slightly but staying acceptable. RL in reality: yes, PPO in Isaac Gym, zero-shot, 25 Hz on board, walking used only 30% of the torque limit. Open: hardware, embedded code, training and deployment code (lite.berkeley-humanoid.org, GitHub HybridRobotics/Berkeley-Humanoid-Lite). Licence not stated in the text I read. Weak point stated: thermal behaviour of printed structure under prolonged use not studied. It is the only reference here with printed cycloidal actuators, which matches Knuckle's printed-gearbox path, but at 0.8 m it is too big as a base for the first robot. Our project's note says its 0.1176 Nm/A and 0.6193 ohm values for the 5010 motor are delta/rms, so do not reuse them directly.",
+     "sources": [
+      "https://arxiv.org/html/2504.17249v1",
+      "https://arxiv.org/pdf/2504.17249",
+      "https://engineering.berkeley.edu/news/2025/06/berkeley-engineers-develop-customizable-3d-printed-robot-for-tech-newbies/",
+      "https://hackaday.com/2026/08/30/lower-cost-humanoid-robot-leverages-diy-actuators/"
+     ]
+    },
+    {
+     "name": "BRUCE (Westwood Robotics / UCLA RoMeLa)",
+     "data": "About 70 cm, 4.8 kg, 16 DoF, 5 DoF per leg with spherical hip (directory listings and UCLA paper). Proprioceptive actuators, open-source hardware and software per IEEE Spectrum, price is conflicting across listings (8,890 to 15,290 USD versus 80,000 USD) so unresolved. I did not find a hands-on report of RL walking in these results. Relevant as a design reference for a light-limb layout with leg-mounted-at-hip actuators, not as a buildable-at-home base (custom actuators).",
+     "sources": [
+      "https://humanoid.guide/product/bruce-humanoid-robot/",
+      "https://spectrum.ieee.org/amp/video-friday-bruce-2659041725",
+      "https://www.originofbots.com/robot/bruce-by-westwood-robotics-details-specifications-rating",
+      "https://www.seas.ucla.edu/~junjie/publication/Design%20and%20Control%20of%20a%20Miniature%20Bipedal%20Robot%20with%20Proprioceptive%20Actuation%20for%20Dynamic%20Behaviors.pdf"
+     ]
+    },
+    {
+     "name": "Poppy Humanoid (Inria/Poppy Project, 2013 onwards)",
+     "data": "About 84 cm (one source) or 80 to 85 cm, mass about 3.5 kg, 25 Dynamixel motors (21 MX-28, 2 MX-64, 2 AX-12 per one source). Hardware CC BY-SA, software GPL v3, name is a protected trademark. Build cost estimated 8,000 to 9,000 USD with about 60% for Dynamixels; a kit retails at about 9,971 EUR incl. VAT with 3D parts not included. Old (2014 era), no sim-to-real RL walking evidence found, designed around position-controlled servos with compliant legs. Historical reference only.",
+     "sources": [
+      "https://www.github.com/poppy-project/poppy-humanoid",
+      "https://www.generationrobots.com/en/312-poppy-humanoid-robot",
+      "https://hackaday.com/2014/03/25/open-source-humanoid-robot-is-awesom-o",
+      "https://newatlas.com/poppy-3d-printed-humanoid-robot-kit/29497"
+     ]
+    },
+    {
+     "name": "Larger open bipeds seen on the way (not for this robot, useful for the 1.6 m stage)",
+     "data": "Duke Humanoid: about 1 m, 30 kg, 10 DoF (5 per leg), Motorevo geared BLDC (18:1 hips/knee, 20:1 hip flexion, 10:1 ankles), open hardware and software, Isaac Gym zero-shot walking, cost not stated. MEVITA: 19.8 kg, 5 DoF per leg, T-MOTOR AK10-9 and AK70-10, all parts orderable from e-commerce, walks on grass, dirt and slopes, authors admit motion is not fully stable. Asimov 1: open humanoid whose paper 'What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid' (arXiv 2612.03747, Dec 2026) shows one policy transferring to three independently assembled units with omnidirectional walking, kick recovery and four floor types; size not stated in the abstract, I did not read the body, so lessons need a second pass.",
+     "sources": [
+      "https://arxiv.org/html/2409.19795v2",
+      "https://arxiv.org/html/2508.17684v1",
+      "https://arxiv.org/abs/2612.03747"
+     ]
+    },
+    {
+     "name": "Scaling check for Knuckle (my calculation, not from a source)",
+     "data": "Knuckle joint: 3 Nm, 640 g (project memory). ToddlerBot biggest motor XM430: 3.0 Nm stall (paper), robot total 3.4 kg. 20 Knuckle joints = 20 x 0.64 = 12.8 kg, which is 3.8 times ToddlerBot's whole mass (12.8 / 3.4). Even the 12 leg joints alone would be 7.7 kg. For a 40 to 50 cm, 2.5 to 3.5 kg robot, the joint budget is roughly 40 to 100 g per joint (assuming motors+actuators take about half of the total mass, as in ToddlerBot where motors and computer are 90% of cost; mass share is my assumption). Torque level actually used at this scale: Pixel-01 ceiling about 4.9 Nm (STS3250), ToddlerBot 1 to 3 Nm, so 3 Nm is the right class of torque, but at about a tenth of the weight.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v4",
+      "https://github.com/Justin-Riekehof/Robot-Project-Pixel-DIY-Humanoid",
+      "PROJECT_MEMORY.md"
+     ]
+    }
+   ],
+   "recommendation": "Use two references and do not copy either one whole. (1) ToddlerBot as the main reference for whole-robot layout, DoF count per limb (6 per leg, 7 per arm, 2 neck, 2 waist; for a first robot, cut to about 5 to 6 DoF per leg, 3 to 4 per arm, 1 to 2 neck), the actuator-model and sim-to-real workflow (MuJoCo digital twin, zero-shot RL), the structural fixes in v2.0 and the thermal lesson. Scale it down by about 0.85 to get under 50 cm (0.56 m x 0.85 = 0.48 m, my arithmetic), and mind the hardware licence is non-commercial (CC BY-NC-SA). (2) Open Duck Mini v2 as the template for the cheap, soldering-only electronics path (STS3215 bus servos, Pi Zero 2W, BNO055, Apache-2.0) and for a working RL pipeline (MuJoCo Playground, ONNX on the Pi). A practical plan: first build the Open Duck Mini or Zeroth-01 leg stack as-is with off-the-shelf serial servos to get a measured servo model and a walking policy on real hardware, then compare against a miniature Knuckle joint in the 'small-humanoid-study', which needs to reach roughly 3 Nm at 100 g or less, or roughly 1 to 2 Nm at under 60 g, to compete with Dynamixel XC430/XM430 and Feetech STS3250 class servos (my target estimate). Per the project's rule, established servos first: use smart servos for robot 1 and only replace them with printed joints where the Knuckle one is demonstrably lighter or better in measured backlash, speed under load and thermals. In every plan include a measured actuator model (loaded speed, backlash, latency, temperature), because PLEN-ISAAC, Pixel-01 and ToddlerBot all report that datasheet values are wrong by 2x or more. Avoid planning around K-Scale hardware or services as a live ecosystem.",
+   "gaps": [
+    "Open Duck Mini: mass, servo count and torque, and any real thermal or failure reports are not published in anything I read (Discord and GitHub issues not read).",
+    "ToddlerBot: BOM breakdown with per-motor prices, the exact mass and height of v2.0, and real builder regret threads (GitHub issues, Reddit) not read; the 4,300 USD figure is only from a blog.",
+    "Berkeley Humanoid Lite: leg DoF count, per-actuator torque/mass/ratio and licence were not found in the pages I read; I did not open the GitHub repo or gitbook docs.",
+    "Zeroth-01: no official maintained spec sheet (height 40 to 50 cm depending on source), and repo maintenance after the K-Scale shutdown is unconfirmed.",
+    "Asimov 1 (arXiv 2612.03747): only the abstract was read, size/mass/cost unknown; the paper's lessons on what matters for sim-to-real could be the most useful single read and needs a second pass (the PDF is saved at ~/.claude/projects/-home-max-projects/0165c4dc-9f77-5851-9151-e9d29c5016c6/tool-results/webfetch-1798061646161-04k7sl.pdf but my fetch tool could not extract its text).",
+    "BRUCE: price conflicting, and no evidence of RL walking in reality found; Poppy: nothing recent. Other 2026 small bots (searches were limited to a few queries) were not surveyed beyond PLEN-ISAAC, so coverage of 'newer 2026 ones' is partial.",
+    "UK-specific sourcing and prices (Dynamixel, Feetech via UK or EU resellers, import costs) not looked up; all prices are USD from the sources.",
+    "No device was measured by me; every number is from a paper, repo or article and labelled accordingly. Servo masses and Knuckle target masses in the scaling check are estimates."
+   ]
+  },
+  {
+   "topic": "actuators",
+   "summary": "At sub-50 cm scale the proven path is geared smart servos, not true quasi-direct-drive. No integrated BLDC actuator under 100 g with a published datasheet turned up. The lightest QDD found were the RobStride RS05 (191 g, 5.5 Nm peak) and Damiao DM-J4310 (about 300 g, 7 Nm peak), both too heavy for a 3 kg robot. None of the servos is backdrivable in the QDD sense. A 288:1 or 345:1 spur train has static friction of roughly 0.012 to 0.06 Nm plus a load-dependent term of about 20% of torque, and a large reflected rotor inertia. The proven precedent is ToddlerBot (0.56 m, 3.4 kg, Dynamixel XC330, XC430 and XM430). It walks with RL because friction, damping, armature and delay were identified and the actuator model was fitted, and its policy transferred zero-shot to a second robot. Rhoban BAM publishes identified models, measured on real hardware, for the STS3215 (7.4 V and 12 V) and the XL330. Gimbal motors (2804 to 4108) are too weak to make a sub-100 g joint without a high reduction. By my estimate, 2 Nm continuous needs a motor of about 100 g plus 40 to 60 g of reducer. That still needs a reducer and a driver board, and it moves the design away from established parts. Cost and mass per Nm favour STS3215 (cheapest) and XC330 or XM430 (best documented and lightest per Nm, with a 4 Mbps bus and current control).",
+   "items": [
+    {
+     "name": "Feetech STS3215 (7.4 V C001 / 12 V C018 / C044 191:1 variant)",
+     "data": "VENDOR/DB (servodatabase.com, not Feetech datasheet): 1.9 Nm (19.5 kg.cm) at 7.4 V, 1.6 Nm at 6 V; 312 deg/s (5.45 rad/s) at 7.4 V; 55 g; 45.2x24.7x35.0 mm; 345:1 metal gears; backlash 0.87 deg (database figure, labelled as based on known specs); 12-bit magnetic encoder (4096/rev); TTL half-duplex bus 38.4 kbps to 1 Mbps; 4 to 14 V; 12 V version sold as 30 kg.cm. Datasheet PDF could not be parsed, so the stall-versus-continuous split is unverified. MEASURED (Rhoban BAM, 7.4 V, model m6): kt 1.275 Nm/A, R 2.75 ohm, armature 0.0216 kg m^2 (reflected), friction_base 0.053 Nm, viscous 0.028, load friction about 0.24 x torque (m1: friction_base 0.052, viscous 0.060, delay 1 ms; m3: 0.056 + 0.21 x load), max velocity 5.1 rad/s, command delay about 5 ms. 12 V m6: kt 2.26, R 4.16, armature 0.0234, friction_base 0.149 Nm (higher), delay 5.6 ms. ESTIMATE: stall at 7.4 V is 7.4/2.5 = 3.0 A x 1.18 Nm/A = about 3.5 Nm ideal, versus the vendor's 1.9 Nm; the vendor number is the safer one. Static friction is 0.052/1.9 = about 2.7% of stall, but armature 0.022 to 0.026 kg m^2 is about 15x XL330's 0.0016. Control: position PID, velocity and step modes; BAM models it as voltage/position control with a firmware acceleration profile (the 12 V model was identified with the profile disabled). Current feedback exists, but real torque mode is not confirmed. Noise: not found. UK price: £26.30 (7.4 V, RobotShop UK, 4 in stock in snippet), £24.90 (12 V, RobotShop UK, backorder). Mass per vendor stall torque: 55/1.9 = 29 g/Nm. Backdrivability: poor (345:1, reflected inertia high), usable only through system identification, as in Open Duck Mini, which uses BAM's feetech_sts3215_7_4V parameters and identified friction, damping and armature in its MuJoCo model.",
+     "sources": [
+      "https://servodatabase.com/servo/feetech/sts3215",
+      "https://raw.githubusercontent.com/Rhoban/bam/main/bam/params/feetech_sts3215_7_4V/m6.json",
+      "https://raw.githubusercontent.com/Rhoban/bam/main/bam/params/feetech_sts3215_12V/m6.json",
+      "https://bam.readthedocs.io/en/latest/usage/actuators.html",
+      "https://raw.githubusercontent.com/apirrone/Open_Duck_Mini/refs/heads/v2/docs/sim2real.md",
+      "https://uk.robotshop.com/products/magnetic-encoding-servo-sts3215-74v-19kgcm",
+      "https://uk.robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215"
+     ]
+    },
+    {
+     "name": "Feetech STS3250 / HLS3606M (siblings)",
+     "data": "VENDOR (resellers only, no Feetech datasheet read): STS3250 12 V, 50 kg.cm (about 4.9 Nm) listed as peak stall, one reseller says rated about 16 kgf.cm (1.6 Nm); about 75 g; 12-bit magnetic feedback; 1/345. HLS3606M (also called HL-3606 or ST-3006): 6 V, 6 kg.cm, reseller says it has constant-force/torque, constant-speed and constant-current modes; whether it has a magnetic encoder is unconfirmed. I found no 2025-2026 Feetech or Dynamixel product with CAN FD in this size class, and no measured friction data for either.",
+     "sources": [
+      "https://openelab.io/products/feetech-sts3250-c001-ttl-servo",
+      "https://openelab.io/products/feetech-hl3606-ttl-servo-motor"
+     ]
+    },
+    {
+     "name": "Dynamixel XL330-M288-T and XL330-M077-T",
+     "data": "DATASHEET (ROBOTIS e-Manual): M288: 18 g, 20x34x26 mm, 288.4:1, stall 0.42 Nm at 3.7 V (1.11 A), 0.52 Nm at 5.0 V (1.47 A), 0.60 Nm at 6.0 V (1.74 A); 76/103/123 rpm no-load; cored motor; AS5601 12-bit contactless encoder; current limit 1750 mA; backlash not stated. M077: stall 0.18/0.215/0.228 Nm; 278/383/456 rpm. Current (torque) control mode, Protocol 2.0, TTL multidrop up to 4 Mbps (the e-Manual table was read for the XC330; the XL330 bus is the same family). MEASURED (BAM xl330, model m6): kt 0.346 Nm/A, R 2.5 ohm, armature 0.00157 kg m^2, friction_base 0.0119 Nm, viscous 0.0058, load friction about 0.1 to 0.23 x torque, delay about 10 ms. Check: 0.35 Nm/A x 1.47 A = 0.51 Nm matches the datasheet 0.52 Nm. Friction is 0.012/0.52 = about 2.3% of stall. UK: M077 £18.49 and M288 about £22.67 (Robosavvy listing, VAT inclusion not stated; the M288 price comes from a search snippet, unconfirmed). Mass per Nm: 18/0.6 = 30 g/Nm. Too weak for legs; useful for arms, neck and head. Of the geared options, the lowest armature and friction.",
+     "sources": [
+      "https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/",
+      "https://raw.githubusercontent.com/Rhoban/bam/main/bam/params/xl330/m6.json",
+      "https://robosavvy.co.uk/robotis-dynamixel-xl330-m077-t.html"
+     ]
+    },
+    {
+     "name": "Dynamixel XC330-T288-T and XC330-M181-T (coreless)",
+     "data": "DATASHEET (ROBOTIS e-Manual): T288: 23 g, 20x34x26 mm, 288.35:1, stall 0.76 Nm at 9 V (0.61 A), 0.92 Nm at 11.1 V (0.80 A, 1.15 Nm/A), 1.00 Nm at 12 V (0.88 A); 52/65/71 rpm; coreless; AS5601 12-bit; 6.5 to 12 V (11.1 V recommended); current limit 910 mA; modes: current, velocity, position, extended position, current-based position, PWM; bus up to 4 Mbps; 17 mA standby; temperature -5 to 70 C. M181: 23 g, 180.62:1, stall 0.52/0.60/0.66 Nm at 3.7/5/6 V (1.34/1.80/2.15 A), 95/129/155 rpm, current limit 2352 mA. ToddlerBot MEASURED XC330 damping 0.0036 Nms/rad and armature 0.0040 kg m^2, with a higher tracking error and backlash than the larger models. UK: XC330-T288-T £69.60 (Robosavvy, a struck-through £83.52 also shown, VAT not stated). Mass per Nm: 23/1.0 = 23 g/Nm for the T288, 35 g/Nm for the M181 at 6 V. The T288 gives 1 Nm in 23 g, the best torque per mass of anything verified here, but it costs about 3x the STS3215.",
+     "sources": [
+      "https://emanual.robotis.com/docs/en/dxl/x/xc330-t288/",
+      "https://emanual.robotis.com/docs/en/dxl/x/xc330-m181/",
+      "https://robosavvy.co.uk/robotis-dynamixel-xc330-t288-t.html",
+      "https://arxiv.org/html/2502.00893v4"
+     ]
+    },
+    {
+     "name": "Dynamixel XL430 / XC430 / XM430 (larger X-series)",
+     "data": "MIXED: ROBOTIS lists XL430-W250-T at 1.0 Nm at 9 V (1.0 A) and 1.4 Nm at 11.1 V (1.3 A). Third-party table (not manufacturer): XL430 57 g, XC430-W150 1.6 Nm at 12 V and 65 g, XM430-W210 3.0 Nm at 12 V and 82 g. A retailer lists XM430 backlash as 15 arcmin (0.25 deg), and ToddlerBot independently reports about 0.25 deg for its Dynamixels. Mass per Nm for XM430: 82/3.0 = 27 g/Nm. ToddlerBot uses XM430-W210 for knee and ankle pitch, XC430-T240BB (1.9 Nm) for shoulder pitch and ankle roll, 2XC430-W250 (1.8 Nm) for hip roll/pitch, 2XL430-W250 (1.5 Nm) for arms, and XC330-T288 (1.0 Nm) for neck, waist roll, hip yaw and gripper. UK prices for these not retrieved.",
+     "sources": [
+      "https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/",
+      "https://emanual.robotis.com/docs/en/dxl/x/xc430-w150/",
+      "https://robotis.us/dynamixel-xm430-w210-t",
+      "https://arxiv.org/html/2502.00893v4"
+     ]
+    },
+    {
+     "name": "ToddlerBot (precedent: 0.56 m RL humanoid on Dynamixels)",
+     "data": "PAPER: 0.56 m and 3.4 kg (design estimate 0.5 m, 3.1 kg), BOM under $6000 (90% motors and Jetson). Actuator model after Grandia et al.: damping, armature, friction loss, velocity-dependent torque limit, brake torque, minimum active damping; damping and friction measured by backdriving at constant speed with a torque sensor and fitting a line; armature from spin-down; nine parameters jointly fitted to tracking data, giving 1.3 deg mean tracking error. Passive-active ratio of 3, about 58% gearbox efficiency. Same-model motors behave almost identically, and the walking policy transferred zero-shot to a second robot. Backlash about 0.25 deg, 4096 counts/rev gives 0.09 deg resolution. Real square-trajectory position error 0.133 m versus 0.082 m in simulation. Endurance: 19 min without a fall. Shows that a 0.5 m robot is feasible with 1 to 3 Nm geared servos, and that backdrivability matters less than a good actuator model.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v4"
+     ]
+    },
+    {
+     "name": "BAM and friction models (Rhoban)",
+     "data": "PAPER/DATA: BAM identifies kt, R, armature, offset, command delay, friction (Coulomb, Stribeck, viscous, load-dependent and quadratic load terms) from pendulum test-bench trajectories. Tested in the paper on MX-64, MX-106 and eRob80:50/100, with MAE reductions versus Coulomb-viscous of x2.93, x2.02, x2.34 and x1.51. Friction increases with load. Parameter folders exist for STS3215 (7.4 V, 12 V), xl330, mx64, mx106, xl320, ST3025 and MangDang MD-300-150. Open Duck Mini exports these to MuJoCo as frictionloss, damping, armature, kp and forcerange. Implication: friction is about 2 to 3% of stall plus about 20% load loss, so a plain Coulomb-viscous model is not enough, and the m6 model is worth using.",
+     "sources": [
+      "https://arxiv.org/html/2410.08650v4",
+      "https://bam.readthedocs.io/en/latest/usage/actuators.html"
+     ]
+    },
+    {
+     "name": "Small integrated BLDC actuators (RobStride, Damiao, MyActuator, CubeMars, Encos)",
+     "data": "VENDOR: RobStride RS05: 46x46x44 mm, 191 g, 7.75:1, 48 V (15 to 60 V), rated 1.6 to 1.8 Nm (sources disagree), 5.5 Nm peak, 480 rpm, CAN, two magnetic encoders; ESTIMATE mass per rated Nm 191/1.6 = 119 g/Nm, per peak Nm 35 g/Nm; far too heavy and high-voltage for a 50 cm robot with 20 joints (20 x 191 g = 3.8 kg, a bit more than the whole robot). Damiao DM-J4310-2EC V1.1: 57x57x46 mm, about 300 g, 3 Nm rated and 7 Nm peak (V1.2/V4 listed as 3.5/12.5 Nm; labels inconsistent), price about $125 to $167 on resellers. MyActuator X6-40 (AGILOped, 110 cm robot): 1:36, 18 Nm rated, 40 Nm peak, about 0.55 kg, about $545. Berkeley Humanoid Lite 6512 actuator: printed cycloidal, backlash max 0.0229 rad (1.3 deg), transmission stiffness 319 Nm/rad, gearbox efficiency about 90%, about $188 each; 5010 actuator about $136. CubeMars, Encos, Hightorque: no sub-100 g datasheet found in this search. These are backdrivable, but not at this size.",
+     "sources": [
+      "https://openelab.io/blogs/learn/what-is-robstride05-lightweight-qdd-motor-wrists-grippers",
+      "https://rcdrone.top/products/damiao-dm-j4310-2ec-v1-1-servo-motor",
+      "https://arxiv.org/html/2509.09364v1",
+      "https://arxiv.org/html/2504.17249v1"
+     ]
+    },
+    {
+     "name": "Gimbal / drone motors for a custom printed joint (2804 to 4108)",
+     "data": "VENDOR/ESTIMATE: GM3506 (iFlight/iPower): 5.6 ohm, 64 g bare (80 g with encoder, one retailer), no Kv or Kt published; GM4108H-120T: 124 g bare, 137 g with encoder, 11.1 ohm; X-Team XTG4108 (24N22P): 95.7 g, 7.2 ohm, rated 0.15 Nm at 14.8 V; DFRobot 2804 12 V: 300 g.cm (0.03 Nm) rated. No measured Kt found; Kt is about 60/(2 pi KV) (my estimate) and must be measured with SimpleFOC. ESTIMATE of the achievable joint: 4108 (0.15 Nm) x 9:1 x 0.9 efficiency is about 1.2 Nm, 15:1 about 2 Nm continuous; mass is about 96 g motor plus 40 to 60 g reducer plus driver, so 140 g or more, over the 100 g limit. 2804 (0.03 Nm) x 30:1 is about 0.9 Nm. Printed-cycloidal literature cautions that small drone motors cannot make the needed torque with low-ratio printed reducers. This route gives better backdrivability than a servo only at ratios below about 10:1, which gives too little torque at this scale.",
+     "sources": [
+      "https://iflight-rc.eu/en/products/ipower-gm3506-gimbal-motor",
+      "https://www.x-teamrc.com/?p=15665",
+      "https://iflight-rc.eu/en/products/gm4108h-120t-gimbal-motor",
+      "https://www.dfrobot.com/product-3005.html",
+      "https://community.simplefoc.com/t/question-regarding-power-of-gimbal-motors/1650"
+     ]
+    },
+    {
+     "name": "Backdrivability ranking for RL walking",
+     "data": "ESTIMATE from the numbers above, none a direct backdrive measurement except ToddlerBot's: best XL330 (armature 0.0016 kg m^2, friction 0.012 Nm) > XC330 (armature 0.0040 kg m^2, damping 0.0036) > STS3215 7.4 V (armature 0.022 to 0.026 kg m^2, friction 0.053 Nm; the 12 V variant has friction 0.15 to 0.2 Nm) >> true QDD (friction under 0.1 Nm, but 190 g and up). None of the geared servos is transparent to external torque, but sim-to-real works with identified models (ToddlerBot, Open Duck Mini). Use current/torque control where available (Dynamixel yes; STS3215 current limited, torque mode unconfirmed), identify at least friction_base, viscous, load-friction, armature and delay per joint type, and randomise around them.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v4",
+      "https://arxiv.org/html/2410.08650v4"
+     ]
+    }
+   ],
+   "recommendation": "Use established servos and drop the custom joint at this scale. Per leg joint, start with the Dynamixel XM430-W210 (3 Nm, 82 g) or XC430 at hip and knee, XC330-T288 (1 Nm, 23 g) at ankle, hip yaw and waist, and XL330 for arms and head. This copies ToddlerBot, which walked with RL at 0.56 m and 3.4 kg. For a first, cheap, high-mass-ratio build use STS3215 (about £25, 55 g, 1.9 Nm vendor) with the BAM m6 parameters, as in Open Duck Mini. The main cost is higher friction and reflected inertia, and no confirmed torque mode. Torque sizing, ESTIMATE: for a 3 kg robot with a 0.07 m lever at the knee, 3 x 9.81 x 0.07 = about 2 Nm static, so the STS3215 (1.9 Nm stall) has no margin and the XM430 (3 Nm) is needed at the knee, as in ToddlerBot. Next steps: (1) confirm the STS3215 12 V and 7.4 V behaviour, the stall-versus-continuous torque and the torque-control mode on a bench unit; (2) read the BAM STS3215 and XL330 fits into Knuckle's actuator model; (3) record UK prices and stock for XM430-W210, XC430-W150 and XL430; (4) keep a miniature Knuckle joint only as a comparison, since the 3 Nm, 640 g joint is about 7x heavier per Nm than XM430 (27 g/Nm versus 213 g/Nm).",
+   "gaps": [
+    "Feetech STS3215 official datasheet could not be parsed (PDF image-only); stall versus continuous torque, noise and torque-mode support are unverified, and the 0.87 deg backlash is a third-party database figure.",
+    "No UK prices for XM430, XC430, XL430, STS3250; the XL330-M288 price (£22.67) is from a search snippet, and VAT inclusion on Robosavvy prices is not stated. RobotShop UK listed £24.90 for the 12 V STS3215 on fetch but a snippet said £19.20.",
+    "No measured Kt, mass or dimensions for 2204 to 2808 gimbal motors; GM3506 and GM4108 have mass and resistance only, with no Kv or Kt. Kt for gimbal motors is an estimate and needs a SimpleFOC measurement.",
+    "No sub-100 g integrated QDD actuator datasheet from CubeMars, Encos, Hightorque or Damiao was found; Damiao and RobStride figures are reseller numbers with inconsistent revisions (V1.1 versus V1.2, RS05 rated 1.6 versus 1.8 Nm).",
+    "No Dynamixel backlash figure from the manufacturer for XC330/XL330 (the e-Manual does not list it); 0.25 deg comes from ToddlerBot and a retailer for XM430.",
+    "The BAM parameter units were read from JSON without the units document: friction_base and armature are taken as Nm and kg m^2 at the output; kt and R are output-referred. The numbers agree with the datasheet for XL330 but not for STS3215 (BAM implies about 3.5 Nm ideal stall versus the vendor's 1.9 Nm).",
+    "ToddlerBot's Table 3 per-motor values (other than XC330 damping and armature) and Open Duck Mini's robot mass and height were not read, and Zeroth/K-Scale Z-Bot actuators and heights are inconsistent across sources.",
+    "No 2025-2026 small bus servo with CAN FD found; searches may have missed new Feetech, Dynamixel or Waveshare launches. No noise (dB) data found for any option."
+   ]
+  },
+  {
+   "topic": "mini",
+   "summary": "Short answer: a printed joint of about 46 mm OD and about 100 g is feasible. With a buyable 35 mm gimbal motor it gives about 0.6 to 0.9 Nm peak and about 0.25 Nm continuous. That is below the 1 to 3 Nm target, and 2 to 3 Nm is not reachable in under 50 mm with a motor of this class. It does NOT beat a smart servo on torque density (about 7 to 9 Nm/kg peak against 35 to 53 Nm/kg stall for the STS3215), cost (about £60 against about £17 to 27), build time (about 2.5 to 3.5 h of hand labour per joint against about 0.3 h), or backlash (about 0.5 to 1.7 degrees against 0.5 to 0.9 degrees). It wins on only two points: a plausible backdrivability and quiet advantage (the only ones with a real argument behind them, and both unmeasured), and a few things the servo cannot do at all (our own CAN protocol, torque control, an output encoder). The two sets of numbers are not directly comparable: printed figures are PLA peak allowables and worst-case estimates, servo figures are vendor stall ratings. Even so, the gap is a factor of 4 to 5 and the printed side is not close.\n\nMethod. The closed-form model is the project's own `knuckle/sizing` conventions (read-only): Lewis bending and Hertz contact with the PLA peak allowables from `library/materials.json` (14 MPa bending, 35 MPa contact, 0.7 idler factor on the planet, k_gamma 1.4, planetary efficiency 0.85 per stage, cycloidal lobe-sharing factor 2). The thermal model uses the project's measured 13 K/W for the 56 mm MAD 5010 mount, scaled by surface area. I scanned module 0.5 to 1.0, 3 planets, face width 6 to 12 mm, OD at most 46 mm. The scripts are at scratch/small_joint.py and scratch/sysmodel.py, and run with the project venv.\n\nKey findings.\n1. Module: at module 0.5 to 0.6 the output stage is too weak. The best output stage at OD 46 mm is module 1.0 (ratio 4.8, 1.41 Nm gear limit). At module 0.6 and ratio 7.2 it falls to 0.95 Nm. Module 0.5 is only usable as the input stage (0.54 Nm limit at its own output).\n2. Motor shaft: the gimbal motor's 7 mm hollow shaft forces a sun root of at least 9 mm, so a single planetary stage tops out at ratio about 3 at OD 46 mm and no single-stage design reaches ratio 5. Two stages (4.09 x 4.8 = 19.6:1) are needed. A 3 to 4 mm shaft motor (drone type) would allow smaller suns and ratio 25 to 30.\n3. Motor: the motor, not the gears, limits torque. A 35 mm gimbal motor gives only about 0.05 to 0.07 Nm peak at 12 to 16.8 V because its phase resistance (about 5 ohm) caps the current at 1.4 to 1.9 A. Drone motors (2205 class) have good motor constants but need 8 A or more, and the 8 A peak of the DRV8316C-based SimpleFOC Mini caps them at about 0.03 Nm at the motor. 2 Nm would need about 0.14 Nm at the motor, i.e. a motor like the 56 mm, 163 g MAD 5010 that made the first joint too big.\n4. Cycloidal: the best scan result at OD 46 mm is ratio 27 and 0.8 Nm (lobe Hertz limit), but the gear set weighs 34 g against about 22 g for the two-stage planetary. It has more backlash (1.8 degrees as computed with a 0.1 mm clearance, for a 0.4 mm nozzle). It needs a 15 mm eccentric bearing on the 7 mm shaft. It wins on neither torque nor mass here, and it does not need the sun-shaft constraint.\n5. Mass and size of the planetary joint (my sum, estimate): motor 39 g, gears 22 g, carriers 5 g, two bearings about 10 g, ASA shell about 11 g, electronics, magnet and screws about 11 g gives about 98 g. About 46 mm OD and about 60 mm long. Torque density: 0.6 to 0.9 Nm / 0.098 kg = 6 to 9 Nm/kg peak (the existing joint is 3 Nm / 0.64 kg = 4.7 Nm/kg).\n6. Fit to the robot: scaling the project's 40 kg, 60 to 90 Nm knee to a 2 kg, 0.45 m robot gives 90 x (2/40) x (0.45/1.6) = 1.3 Nm static and about 2.5 Nm dynamic. A 0.6 to 0.9 Nm joint covers arms, ankles and hip roll only. For the knee and hip pitch use a servo or lower the robot mass to about 1 kg.\n7. Labour: 20 copies is about 50 to 70 h of hand work and about 60 h of printer time, against about 6 h for servos. See the item below.",
+   "items": [
+    {
+     "name": "Printed 2-stage planetary joint, GBM2804-class gimbal motor (our model)",
+     "data": "Geometry: stage 1 module 0.5, zs 22, zp 23, zr 68, ratio 4.09, face 8 mm, OD 42 mm, gear limit 0.54 Nm at its output (calculated). Stage 2 module 1.0, zs 10, zp 14, zr 38, ratio 4.8, face 12 mm, OD 46 mm, gear limit 1.41 Nm (calculated, PLA peak allowables, 3 planets). Total ratio 19.6:1; gear capability at the output is min(1.41, 0.54 x 4.8 x 0.85 = 2.2) = 1.4 Nm. Motor model: Kt (amplitude) = (10/sqrt3)/(1545 rpm x 2pi/60) = 0.0357 Nm/A (estimate from vendor no-load rpm, vendor torque of 0.025 to 0.034 Nm at 0.8 A is consistent); phase R = 10/2 = 5 ohm (estimate, vendor lists 10 ohm, a reseller 11.2). Peak: V_lim = Vbus/sqrt3, i = V_lim/R = 1.39 A at 12 V, 1.94 A at 16.8 V; Tm = 0.0494 or 0.0692 Nm; output = Tm x 19.6 x 0.85^2 - 0.1 Nm Coulomb = 0.60 Nm at 12 V, 0.88 Nm at 16.8 V (estimates). Heat at the 12 V stall: 1.5 x 5 x 1.39^2 = 14.4 W, fine for a 2 s peak. Continuous: Rth = 13 K/W x 9834/3570 mm2 = 36 K/W (scaled from the measured MAD 5010 mount, estimate); 65 K rise gives 1.8 W, i = 0.49 A, Tm = 0.0176, output = 0.25 Nm (estimate). No-load speed 95 rpm at 12 V, 132 rpm at 16.8 V (estimate). Mass about 98 g, OD 46 mm, length about 60 mm (estimate). Peak torque density 6 to 9 Nm/kg, continuous about 2.5 Nm/kg.",
+     "sources": [
+      "https://shop.iflight.com/ipower-gimbal-brushless-motor-gbm2804h-100t-pro218",
+      "https://robotpishop.com/products/gbm2804h-100t-brushless-gimbal-motor",
+      "knuckle/sizing/model.py",
+      "knuckle/sizing/lib.py",
+      "library/materials.json",
+      "library/motors.json",
+      "scratch/small_joint.py",
+      "scratch/sysmodel.py"
+     ]
+    },
+    {
+     "name": "Printed cycloidal alternative (our model)",
+     "data": "Best of 543 feasible designs at OD at most 46 mm (15 mm eccentric bearing, 3 mm steel output pins, 2 discs of 6 mm): ring pin circle R 18.5 mm, 28 pins of 2 mm (Rr 1.0), E 0.5 mm, ratio 27, limit 0.80 Nm (lobe Hertz, with output pin bending 0.92 Nm close behind), gear mass about 34 g, backlash about 1.8 degrees (calculated with 0.1 mm clearance per flank, a 0.4 mm nozzle estimate). Efficiency 0.70 assumed (estimate; COMPAct measured 60 to 80 percent for printed planetary, about 60 percent for a compound planetary). A 15 mm versus an 11 mm eccentric bearing makes no difference to torque. So at the same OD it has roughly the same torque limit as the 2-stage planetary (0.8 against 1.4 gear limit), about 55 percent more gear mass, and worse backlash. Its advantage is one stage and a ratio of about 27 without a hollow-sun constraint, which would let it pair with a stronger, higher-resistance motor, but not with this motor (motor-limited to about 0.6 to 0.9 Nm either way). Printed cycloidal bench report: a 25:1 PLA drive reached about 4.8 Nm on a NEMA 17 and 21.5 Nm on a NEMA 23 at its best, but broke an output shaft first, then developed heavy backlash and deformed disc profiles (builder report, single unit, 15 cm free play of about 2 mm = about 0.8 degrees at light force).",
+     "sources": [
+      "scratch/small_joint.py",
+      "https://howtomechatronics.com/how-it-works/harmonic-vs-cycloidal-drive-designing-3d-printing-testing",
+      "https://arxiv.org/html/2510.07197v1"
+     ]
+    },
+    {
+     "name": "Feetech STS3215 smart servo (benchmark)",
+     "data": "7.4 V version: 55 g, 45 x 24.7 x 35 mm, 19.5 kg.cm = 1.91 Nm stall at 6 V, 2 A stall current, no-load 150 mA, metal gears (vendor, Core Electronics). 12 V version: 30 kg.cm = 2.94 Nm stall, 2.7 A stall current, rated load 10 kg.cm = 0.98 Nm at 12 V and 5 kg.cm = 0.49 Nm at 7.4 V, ratio 1/345, backlash 0.5 degrees or less, 4096 steps per turn magnetic encoder, no-load 45 rpm at 12 V and 52 rpm at 7.4 V (vendor, Waveshare). Weight of the 12 V version not found; I assumed the same 55 g (unverified). A third-party database lists backlash 0.87 degrees (approximate). Densities (calculated): 1.91/0.055 = 35 Nm/kg stall and 0.49/0.055 = 8.9 Nm/kg rated at 7.4 V; 2.94/0.055 = 53 Nm/kg stall and 0.98/0.055 = 17.8 Nm/kg rated at 12 V. Price US$33.97 (7.4 V) and US$49.22 (12 V) at RobotShop; A$33.55 incl. GST at Core Electronics (vendor; UK price not found). One unverified forum report of burned-out servos with metal gears that were not big enough. Backdrive: no data. Estimate from vendor numbers: no-load current 0.15 A of 2 A stall is 7.5 percent, so about 0.14 Nm of friction at the output when driven, and probably 0.3 to 1 Nm when backdriven through a 345:1 metal train (estimate, not measured). Noise: not stated by any source.",
+     "sources": [
+      "https://core-electronics.com.au/feetech-sts3215-smart-servo.html.md",
+      "https://docs.waveshare.com/ST3215_Servo",
+      "https://robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215",
+      "https://servodatabase.com/servo/feetech/sts3215",
+      "https://groups.google.com/g/hbrobotics/c/wMPp7it97i4"
+     ]
+    },
+    {
+     "name": "Other servo benchmark: Dynamixel XL330-M288-T",
+     "data": "18 g, 20 x 34 x 26 mm, 0.52 Nm stall at 5 V (1.47 A), 0.60 Nm at 6 V, ratio 288.4:1, plastic gears, 4096 pulses per turn (datasheet). Torque density 0.52/0.018 = 29 Nm/kg stall (calculated). UK price GBP 22.67 at Robosavvy (vendor, add-on listing, confirm on the product page). Too weak for a knee (0.5 Nm), fine for arms, head, wrists. XC330-T288 is 0.92 Nm at 12 V (vendor, weight not found), GBP 69.60 at Robosavvy (garbled page, confirm).",
+     "sources": [
+      "https://emanual.robotis.com/docs/en/dxl/x/xl330-m288/",
+      "https://robosavvy.co.uk/robotis-dynamixel-xl330-m288-t.html",
+      "https://robosavvy.co.uk/robotis-dynamixel-xc330-t288-t.html"
+     ]
+    },
+    {
+     "name": "Comparison: torque density, backdrivability, backlash, noise",
+     "data": "Torque density (peak): printed joint 0.6 to 0.9 Nm / 98 g = 6 to 9 Nm/kg (estimate); STS3215 35 Nm/kg (7.4 V) to 53 Nm/kg (12 V) stall (vendor, calculated). Continuous: printed 0.25 Nm / 98 g = 2.5 Nm/kg (estimate); STS3215 rated 9 to 18 Nm/kg (vendor rated load). Servo is about 4 to 6 times better. Backdrivability: printed joint should win. Reflected motor cogging and friction: the gimbal motor has very low cogging, so we expect output backdrive torque of roughly 0.05 to 0.15 Nm (project Coulomb estimate for the larger joint is 0.12 Nm at the output; estimate, no measurement) and about 0.7 reverse efficiency for 2 stages. A 345:1 metal-gear servo is effectively not backdrivable under load. This matters for compliant landing and for policies trained with joint torque control; it is the one real reason for the printed joint. Backlash: planetary computed 0.2 mm per mesh clearance gives 0.2/(2 x 12 mm) = 0.48 degrees at the output stage plus 0.07 degrees from stage 1 = about 0.55 degrees new (calculated; COMPAct measured 0.59 degrees for a printed single-stage planetary, 2.6 degrees for a compound one), and the project factor of 3 for wear gives about 1.7 degrees after use (project estimate). Servo: 0.5 degrees or less (vendor). An output encoder (project rule) lets control compensate, so it is a small effect on a walking robot. Noise: no measurement exists for either. Expect the printed herringbone planetary and low-KV gimbal FOC to be quieter than a 345:1 metal-gear brushed-like servo, but I could not find a measured number (estimate only).",
+     "sources": [
+      "https://arxiv.org/html/2510.07197v1",
+      "knuckle/sizing/lib.py",
+      "https://docs.waveshare.com/ST3215_Servo",
+      "https://core-electronics.com.au/feetech-sts3215-smart-servo.html.md"
+     ]
+    },
+    {
+     "name": "Cost and labour for 20 copies",
+     "data": "Printed joint, parts per joint (GBP): motor 17 to 24 (vendor: $16.71 to $21.99 or EUR 24.34), SimpleFOC Mini v2.3 7.8, MT6701 3.0, XIAO ESP32-S3 7.2, CAN pal 3.6, 5 V regulator 5.4, two 6800-2RS bearings 5.0, steel pins and screws about 3, magnet about 0.5, filament about 100 g about 2 (project library prices, vendor; remaining items estimate) gives about 56 to 63 GBP, rounded to about GBP 60, so about GBP 1200 for 20. Servo: about GBP 17 to 27 each (not UK-verified) gives about 350 to 550 GBP for 20 plus a bus board. Labour per printed joint (estimate, my breakdown): print prep and plate changes 0.25 h, depowdering/cleaning and elephant-foot trimming of teeth 0.25 h, assembly (2 bearings, 6 planets on pins, 2 stages, magnet, 12 screws) 0.75 h, soldering about 20 joints (3 phase, 2 power, 2 CAN, 5 encoder, 6 MCU/regulator; basic skill) 0.6 h, flashing and FOC calibration 0.4 h, run-in and checks 0.3 h = about 2.5 h; with about 15 percent reprints and rework about 2.9 h. For 20: about 50 to 60 h of hand work, about 60 h printer time (about 3 h per joint on one X1C, so about 8 overnight plates), plus the unmeasured time to debug the first design. Servos: connector crimping and brackets about 0.3 h each, about 6 h for 20 plus bracket printing. The printed route is about 8 to 10 times the labour. Soldering could be cut to near zero by ordering one assembled carrier board per joint (an extra design task, GBP cost not researched).",
+     "sources": [
+      "library/modules.json",
+      "library/bearings.json",
+      "https://shop.iflight.com/ipower-gimbal-brushless-motor-gbm2804h-100t-pro218",
+      "https://robotpishop.com/products/gbm2804h-100t-brushless-gimbal-motor",
+      "https://core-electronics.com.au/feetech-sts3215-smart-servo.html.md",
+      "https://robosavvy.co.uk/robotis-dynamixel-xl330-m288-t.html"
+     ]
+    },
+    {
+     "name": "Alternative motor: 2205 drone class (2300 KV)",
+     "data": "27.9 x 17.5 mm, 28 g (Hobbyking D2205 listing); SunnySky R2205 lists 51.9 mohm resistance at 31 g (vendor). Kt = 8.27/2300 = 0.0036 Nm/A (calculated from KV). Motor constant Km = Kt/sqrt(1.5 x R_phase), with R_phase about 0.026 ohm (star-equivalent, estimate): 0.0036/sqrt(0.039) = 0.018 Nm per root watt, against 0.0357/sqrt(7.5) = 0.013 for the gimbal motor (calculated). Better heat efficiency, and a 3 mm shaft allows smaller suns, but it is current-limited: DRV8316C peak 8 A (project electronics note, datasheet) gives Tm = 0.0036 x 8 = 0.029 Nm, which at ratio 30 and efficiency 0.72 is only about 0.62 Nm, so no gain over the gimbal motor unless a stronger driver (more than 8 A) is added. Reaching 2 Nm would need about 26 A at ratio 30. Not a free win; it also needs a 3 mm shaft sun and a bigger driver.",
+     "sources": [
+      "https://hobbyking.com/brushless-motor-d2205-2300kv-ccw.html",
+      "https://buddyrc.com/products/sunnysky-r2205-brushless-motors",
+      "library/modules.json"
+     ]
+    },
+    {
+     "name": "Prior art for printed planetary and cycloidal actuators",
+     "data": "COMPAct (arXiv 2510.07197): printed PLA single-stage planetary at ratio 7.2 with MN8014 (87.8 mm motor), modules 0.5 (stage 1) and 0.6, measured efficiency 60 to 80 percent, no-load backlash 0.59 degrees, stiffness 243 Nm/rad; compound planetary (14:1, MAD M6C12) 2.6 degrees and about 60 percent; efficiency tests up to 18 Nm; those motors are far larger than our 35 mm class and no mass or width is reported on the page. Printed PLA planetary ran 57 h and PLA cycloid discs 60 h at about 2.5 Nm in robot actuators (project filament research, inside materials.json). PLA cycloid disc 18.3 Nm vs 31.5 Nm aluminium on 24:1 drives (paper abstract via search). Taken together these support PLA-allowable bending of about 14 MPa and a 60 to 80 percent efficiency, but none is a 35 to 50 mm joint with a gimbal motor. That joint would be a first-of-its-kind build for us, with no measured data on friction, wear or heat from this geometry.",
+     "sources": [
+      "https://arxiv.org/html/2510.07197v1",
+      "https://arxiv.org/pdf/2611.24142",
+      "library/materials.json",
+      "https://hackaday.com/2025/07/14/a-budget-quasi-direct-drive-motor-inpired-by-mits-mini-cheetah"
+     ]
+    }
+   ],
+   "recommendation": "Use established smart servos for the sub-50 cm robot: Feetech STS3215 (12 V, 2.94 Nm stall, 55 g, about £17 to 27) on the knees and hip pitch, and Dynamixel XL330-class for arms, head and wrists. Do not build the printed 35 to 50 mm joint as the main actuator. It is 4 to 6 times lower in torque density, about 3 times the cost and 8 to 10 times the labour, and we have no measured data for it.\n\nKeep the printed joint as a bench experiment, because it is the only route to backdrivable, torque-controllable joints and it tests the project's tooling. Build ONE two-stage planetary (stage 1 module 0.5, zs 22, zp 23, zr 68; stage 2 module 1.0, zs 10, zp 14, zr 38, ratio 19.6:1) on a GBM2804H-100T with 12 to 16.8 V, measure true Kt and phase resistance first, then peak torque, backdrive torque, backlash and temperature after 50 h. Use ASA for the shell and PLA or PETG for the gears.\n\nDecide with that data whether a stronger 40 to 45 mm motor and a driver above 8 A are worth a second design for the 1.6 m robot's non-leg joints.\n\nCheck the knee torque against the real robot mass (about 1.3 Nm static, 2.5 Nm dynamic at 2 kg) before choosing servo versus printed on every leg joint.",
+   "gaps": [
+    "No measured Kt, phase resistance, cogging or continuous current for the GBM2804H-100T; Kt and R are estimates from vendor no-load rpm and a line resistance of 10 ohm (a reseller lists 11.2 ohm).",
+    "The Rth of 36 K/W and the 65 K winding rise are scaled from the project's MAD 5010 CalculiX result, not measured for this motor.",
+    "The GM3506 (64 g, 5.57 ohm) and any 40 to 45 mm pancake motor were not evaluated because I found no Kv/Kt figure; a motor around 0.14 Nm peak and 0.04 Nm continuous at the motor, which is what 2 Nm would need, was not located or priced.",
+    "STS3215: the 12 V weight, a UK price, measured backlash, backdrive torque and noise were not found in any source; the third-party backlash of 0.87 degrees is approximate.",
+    "Printed planetary efficiency, Coulomb friction and wear in a 46 mm gear train have no measurement; I used 0.85 per stage, 0.1 Nm Coulomb and the project's wear factor of 3. COMPAct used far larger motors and did not report mass or width.",
+    "Planet pins and bearings, output bearing life, carrier stiffness and the 3 mm planet pin bending were not checked in this model; only gear bending and contact (and cycloid output pins) were.",
+    "Noise: no measured number for either option.",
+    "Labour hours and printer time are my breakdown, not a measured build log.",
+    "Robot-level torque needs (1.3 Nm static, 2.5 Nm dynamic) come from a crude length x mass scaling of the project's own 40 kg estimate, not from a simulation of the 45 cm robot."
+   ]
+  },
+  {
+   "topic": "walking",
+   "summary": "A 45 cm, 2 to 4 kg biped needs roughly 1 to 4 Nm peak at the knee, about 14 rad/s (about 140 rpm) peak joint speed, a 50 Hz policy and a 500 Hz to 1 kHz servo loop. That is the hobby smart-servo and small-Dynamixel class, not the 3 Nm / 640 g Knuckle joint. Proven references at this scale: Open Duck Mini (42 cm, Pi Zero 2 W, under $400 BOM, MuJoCo Playground) and ToddlerBot (0.56 m, 3.4 kg, Dynamixel 1 to 3 Nm, Jetson Orin NX, 50 Hz policy). Training is cheap in 2026: one consumer GPU does a walking policy in minutes to a few hours. The GTX 1060 6 GB is marginal (needs a CUDA 12 build of Warp, not the current wheels, and is slow). The 24-thread CPU with plain MuJoCo is enough for a small biped, only slower. Renting a 4090 costs about $0.3 to 0.9/h, so training for the whole project is likely under about 50 USD. All torque numbers are my own estimates from a simple quasi-static model, not measurements.",
+   "items": [
+    {
+     "name": "Joint torque and speed model (squat, walk, stand up, fall recovery)",
+     "data": "MODEL (estimate, script at scratch/m.py): 45 cm robot, hip height 0.24 m, thigh = shank = 0.105 m, foot height 0.03 m, total mass M. Static squat: CoM above the ankle, so knee torque = M*g*l_shank*sin(phi) (phi = shank inclination from vertical), halved in double support. Walk: single support at phi = 30 deg, x1.5 dynamic factor (vertical GRF peak 1.3 to 1.5 x weight plus inertia). Stand up: 0.3 g vertical acceleration from knee 90 deg (phi = 45 deg), x1.3, per knee. Swing leg: mass 0.15*M at 0.12 m, 60 rad/s^2 about the hip.\n\nRESULTS (Nm, estimate), per knee:\n- 2 kg: squat to knee 90 deg 0.73 (two feet) / 1.46 (one foot); deep 0.89 / 1.78; walk peak about 1.55; stand-up 0.95 (one-leg-assisted 1.9); hip swing about 0.26; kneeling stand-up per leg about 1.3; shoulder push-up in fall recovery about 0.7.\n- 3 kg: squat 1.09 / 2.19; deep 1.34 / 2.68; walk peak about 2.3; stand-up 1.4 (one-leg-assisted 2.8); hip swing about 0.4; kneeling stand-up per leg about 1.9; shoulder about 1.1.\n- 4 kg: squat 1.46 / 2.91; deep 1.78 / 3.57; walk peak about 3.1; stand-up 1.9 (one-leg-assisted 3.8); hip swing about 0.5; kneeling stand-up per leg about 2.6; shoulder about 1.4.\n\nSPEED (estimate): human knee peak about 7 rad/s at 0.9 m leg length (my recollection, not re-checked); Froude scaling by sqrt(0.9/0.21) gives about 14.5 rad/s, about 138 rpm. Sizing: continuous torque about 0.5 x walking peak, peak torque 1.5 to 2 x walking peak, i.e. about 1.5 Nm continuous / 4 to 5 Nm peak for 3 kg, about 2 / 6 Nm for 4 kg, at 10 to 15 rad/s. Hips and ankles need less (ankle about 0.5 to 1 Nm, hip yaw under 1 Nm). Falls and impacts drive the design more than nominal torque: metal gears or a compliant stage matter.\n\nREFERENCE ACTUATORS (paper): ToddlerBot (0.56 m, 3.4 kg) uses Dynamixel XM430-W210 stall 3.0 Nm (knee, ankle pitch), XC430-T240BB 1.9, 2XC430 1.8 (hip), XL430 1.5, XC330-T288 1.0, at 12 V, and walks with these.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    },
+    {
+     "name": "Foot size and balance",
+     "data": "ESTIMATE: foot about 90 to 100 mm long x 45 to 55 mm wide (about 40 to 50% of hip height long, about 20% wide), 3 to 4 mm sole rubber. Ankle torque to shift the centre of pressure with 30 mm half foot length: 0.29 Nm per ankle in double support at 2 kg, 0.44 at 3 kg, 0.59 at 4 kg (single support 0.59 / 0.88 / 1.18 Nm), so the ankle pitch servo must hold at least about 1 Nm. Longer feet add margin but hit the other foot while stepping. Not from a source: ToddlerBot's foot size was not stated in the paper text fetched.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    },
+    {
+     "name": "Battery and power",
+     "data": "ESTIMATE: average electrical power about 20 W (2 kg), 27 W (3 kg), 34 W (4 kg), from cost of transport 1.0 at 0.3 m/s plus idle/compute 6 + 4*M W. For 30 min that is 10 to 17 Wh; a 3S/4S pack of 2000 mAh is about 22 to 30 Wh, enough. Paper: ToddlerBot uses a 2000 mAh LiPo (215 g) or a 4-cell 21700 5000 mAh pack (330 g), 14.8 V x 25 A = 370 W peak, run time about 2 h (3 to 5 h intermittent). Size for peak current, not energy: 20 to 30 A with little sag (3S to 4S, 20C+). UK purchasing and LiPo carriage rules not researched.",
+     "sources": [
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    },
+    {
+     "name": "Onboard computer",
+     "data": "The policy is a small MLP at 50 Hz; ONNX on a CPU is enough. Builder report: Open Duck Mini runs its policy on a Raspberry Pi Zero 2 W. Paper: ToddlerBot runs its 50 Hz RL walking policy on the CPU of a Jetson Orin NX 16 GB, far more than needed except for vision/diffusion policies at 10 Hz. ESP32-S3: estimate that a 3x256 MLP (about 150k MACs) fits at 50 Hz in float; no source checked. Recommended: Pi Zero 2 W or Pi 5 first (known to work), ESP32-S3 later for low power. A Jetson adds 60 to 100+ g and 10 to 25 W (estimate): skip for the first robot.",
+     "sources": [
+      "https://github.com/apirrone/Open_Duck_Mini",
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    },
+    {
+     "name": "IMU, control rate and sensing",
+     "data": "Policy rate 50 Hz (ToddlerBot paper). Servo position loop runs on the servo; bus at 1 Mbps reads 12 to 20 joints at 100 to 200 Hz (estimate). Policy observation: IMU gyro + orientation (Open Duck Mini uses an absolute-orientation IMU per search summary; BMI088/ICM-42688 at 200 Hz+ are alternatives), joint positions and velocities, previous action, command. Foot contact sensors are optional (estimate). Action delay and PD-gain randomization are the main sim-to-real items (15-minute paper randomizes action delay, PD gain, mass, friction). Open Duck Mini identifies its actuators with Rhoban BAM for sim accuracy.",
+     "sources": [
+      "https://arxiv.org/html/2512.01996v1",
+      "https://github.com/apirrone/Open_Duck_Mini"
+     ]
+    },
+    {
+     "name": "RL walking and sim-to-real best practice 2026",
+     "data": "MuJoCo Playground (arXiv 2502.08844): open source, single GPU, most tasks need minutes of training, covers Berkeley Humanoid, Unitree H1/G1, Booster T1, Robotis OP3, joystick locomotion sim-to-real, runs in a Colab. Open Duck Mini has moved its RL to MuJoCo Playground (README). mjlab (arXiv 2601.22074): Isaac Lab manager-based API on MuJoCo Warp, needs an NVIDIA GPU for training, example G1 task with 4096 envs, no Omniverse needed (Isaac Lab itself needs Omniverse per the mjlab report). Newton: nothing found, status unverified. FastSAC/FastTD3: humanoid locomotion for G1/T1 in 15 min on one RTX 4090 with strong randomization (arXiv 2512.01996, code in Holosoma); FastTD3 solves HumanoidBench in under 3 h on one A100 (arXiv 2505.22642). ToddlerBot walking: MJX/Brax, 1024 envs, 3e8 steps (wall-clock not reported). Recipe for this robot: MuJoCo model of the identified servo (backlash, latency), PD-position actions, randomize mass/friction/gains/delay/pushes, gait-phase or reference-motion reward, PPO or FastSAC, ONNX, 50 Hz. Recommendation: MuJoCo Playground first (project already uses MuJoCo; Open Duck Mini proves it at 42 cm), mjlab for the 1.60 m robot.",
+     "sources": [
+      "https://arxiv.org/html/2502.08844v1",
+      "https://arxiv.org/html/2601.22074",
+      "https://github.com/mujocolab/mjlab",
+      "https://arxiv.org/html/2512.01996v1",
+      "https://arxiv.org/html/2505.22642v3",
+      "https://github.com/apirrone/Open_Duck_Mini",
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    },
+    {
+     "name": "Training hardware: GTX 1060 6 GB, 24-thread CPU, rented GPU",
+     "data": "GTX 1060 (Pascal, sm_61): Warp 1.20 wheels use CUDA 13.4 and need Turing (sm_75) or newer; CUDA 12.x wheels or a source build support sm_52+, driver 525+ (Warp compatibility docs). So mjlab / MuJoCo Warp on a 1060 needs a +cu12 Warp build; MuJoCo Warp's own support statement not found. JAX/MJX on Pascal unverified. Speed: estimate 5 to 10x slower than a 4090 (about 4.4 vs 82 FP32 TFLOPS, from memory) and 6 GB caps envs at a few thousand for a small biped; estimate several hours for a walking policy on the 1060 vs 15 to 60 min on a 4090, uncertain. 24-thread CPU: plain MuJoCo, estimate 15k to 40k steps/s for a 12 to 20 DOF biped (not measured), so 3e8 steps takes about 2 to 6+ h: fine for reward iteration. Rental of RTX 4090 (aggregator/vendor blogs, mixed dates): $0.15 to 0.90/h; Vast.ai median about $0.48 to 0.49/h (Oct 2026), floors $0.13 to 0.31; RunPod community about $0.34, secure $0.69 to 0.89 (uncertain). Estimate: 100 runs of 30 min at $0.5/h is about $25.",
+     "sources": [
+      "https://nvidia.github.io/warp/latest/user_guide/compatibility.html",
+      "https://github.com/mujocolab/mjlab",
+      "https://vast.ai/blog/how-much-does-it-cost-to-rent-a-gpu-in-the-cloud",
+      "https://www.runpod.io/gpu/4090",
+      "https://www.synpixcloud.com/blog/vast-ai-vs-runpod-rtx-4090-pricing",
+      "https://arxiv.org/html/2512.01996v1"
+     ]
+    },
+    {
+     "name": "Closest existing robots and what to copy",
+     "data": "Open Duck Mini v2: about 42 cm, Pi Zero 2 W, hobby servos, absolute-orientation IMU, BOM under $400, Apache 2.0, MuJoCo sim-to-real, ONNX policies provided, mechanics finalised Jan 2025 (README, builder; BOM spreadsheet inaccessible). XGO-Duck: 15 Feetech HD1910M serial servos, 3D printed (news article). ToddlerBot: 0.56 m, 3.4 kg, 30 DoF, Dynamixel, under $6000, zero-shot sim-to-real walking (paper). A 45 cm, 2 to 3 kg humanoid sits between these two, so the actuator choice (Feetech/Dynamixel class vs miniature Knuckle) is the decision to study.",
+     "sources": [
+      "https://github.com/apirrone/Open_Duck_Mini",
+      "https://circuitdigest.com/news/this-3d-printed-robot-duck-learned-to-walk-with-a-neural-network-and-now-it-kicks-a-ball",
+      "https://arxiv.org/html/2502.00893v3"
+     ]
+    }
+   ],
+   "recommendation": "Size the first robot at 45 cm, 2.5 to 3 kg, 10 to 12 leg DoF (arms optional). Design leg actuators for about 1.5 Nm continuous, 4 to 5 Nm peak, 12 to 15 rad/s at 7.4 to 12 V, hip height about 0.24 m, feet about 95 x 50 mm. Take smart servos (Feetech STS3250/HD-1910 class or Dynamixel XC330/XL430) as the baseline and judge a miniature Knuckle joint against that, since the current joint (90 mm, 640 g) is 5 to 10 times too heavy. Use a 3S/4S pack of about 2000 mAh, a Pi Zero 2 W or Pi 5, and a BNO055/BMI088-class IMU, at a 50 Hz policy. Train with MuJoCo Playground on the 24-thread CPU for reward design and rent an RTX 4090 (about $0.5/h) for final runs; do not invest in the GTX 1060. Before committing, verify servo torque, speed and backlash from datasheets and on the bench, and time one real training run on a 4090.",
+   "gaps": [
+    "No servo datasheets or UK prices researched (Feetech, Dynamixel, UK stock): the next step.",
+    "Torque numbers come from my own quasi-static model with assumed dynamic factors (1.3 to 1.5); no multibody simulation was run.",
+    "No measured training speeds: GPU/CPU steps/s and 1060 timings are estimates, not benchmarks.",
+    "Newton physics engine status not found; Isaac Lab hardware needs not checked beyond mjlab's statement.",
+    "Open Duck Mini servo model, mass, battery, IMU and control rate were not stated on the README page fetched (BOM spreadsheet inaccessible).",
+    "ToddlerBot foot size and wall-clock training time are not in the paper text fetched.",
+    "GPU rental prices come from aggregator and vendor blogs with mixed dates; verify live prices.",
+    "JAX/MJX support on Pascal GPUs and ESP32-S3 MLP throughput were not verified.",
+    "UK battery shipping rules and 3D-printed structure stiffness at 0.4 mm were not researched."
+   ]
+  }
+ ]
+}

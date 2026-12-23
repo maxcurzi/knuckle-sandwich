@@ -1,0 +1,31 @@
+{
+ "mass_g": 565,
+ "backlash_deg": 0.52,
+ "interference": [],
+ "kinematics": {
+  "type": "planetary",
+  "ratio": 7.0,
+  "zs": 12,
+  "zp": 30,
+  "zr": 72,
+  "planet_axes_mm": [
+   [
+    21.0,
+    0.0
+   ],
+   [
+    -10.5,
+    18.1865
+   ],
+   [
+    -10.5,
+    -18.1865
+   ]
+  ],
+  "encoder_axis_mm": [
+   44,
+   0
+  ],
+  "encoder_ratio": 3
+ }
+}

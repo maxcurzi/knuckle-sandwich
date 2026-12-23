@@ -1,0 +1,24 @@
+[
+ {
+  "design": "knuckle-one",
+  "title": "Knuckle One",
+  "head": "v1",
+  "fixture": true,
+  "variants": [
+   {
+    "id": "v1",
+    "title": "First complete joint",
+    "parent": "",
+    "created": "2026-12-23T15:02:00Z",
+    "status": "head"
+   },
+   {
+    "id": "v2",
+    "title": "Wider gears: 13 to 16 mm",
+    "parent": "v1",
+    "created": "2026-12-23T15:41:00Z",
+    "status": "proposed"
+   }
+  ]
+ }
+]

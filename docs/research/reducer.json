@@ -1,0 +1,162 @@
+{
+ "summary": "Measured evidence says torque capacity is not the problem at 1.5-4 Nm: printed PLA/PA-CF planetary and cycloidal reducers have been run at 12-100 Nm in 80-114 mm housings. The real trade is ratio vs feature size vs backlash/wear. In an 80 mm housing a single-stage planetary reaches about 5-6:1 at module 1.0, and 8:1 only at module about 0.8 (with profile shift). COMPAct's m0.5 print lost much of its predicted efficiency, so I treat m<0.8 as a risk. Cycloidal reaches 10-19:1 with large, FDM-friendly features, with measured stiffness 319-1468 Nm/rad, play 0.2-0.7 deg and about 90% efficiency (BHL, measured on its dyno) over a 60 h run at about 2.5 Nm. Cycloidal discs wear unevenly: play doubled after 10 h at 15 Nm (Roozing, 104 mm). Compound/Wolfrom planetary tested worst (2.6 deg backlash, 60% efficiency, COMPAct) and is not recommended. Recommendation: choose by required ratio R = T_peak / (0.75 x T_motor_peak). R <= 6 (strong motor, about 0.6 Nm or more peak) gives a single-stage planetary, 5-6:1, m1.0, 25-30 deg pressure angle, PETG first then PA-CF. R of 8-16 (typical drone/gimbal motor, about 0.2-0.4 Nm peak) gives a single-stage non-pinwheel cycloidal, 11-13:1, two discs 180 deg apart, PA6-CF discs and ring, with the first prints in PETG. Both go in the CAD generator. Default for Knuckle is cycloidal 11:1 unless the motor selection supplies at least 0.6 Nm.",
+ "items": [
+  {
+   "name": "COMPAct (IISc) printed planetary actuators - measured",
+   "data": "SSPG single-stage planetary 7.2:1: Ns/Np/Nr = 25/65/155, module 0.5, 3 planets; MN8014 motor (87.8 mm OD). Measured: mechanical efficiency 60-80% (optimiser predicted 96%), no-load backlash 0.59 deg (0.010 rad), stiffness 242.7 Nm/rad (fwd 238.4, bwd 247.0). Dyno tested to 18 Nm; stiffness ramp +/-20 Nm.\nCPG compound planetary 14:1: stage1 18/66/0 m0.6; stage2 0/33/117 m0.6, 3 planets; M6C12 motor (72 mm OD). Measured: efficiency about 60% (predicted 93.8%), backlash 2.6 deg (0.046 rad), stiffness 201.6 Nm/rad (fwd 211.0, bwd 192.2).\nDSPG 22.05:1 (35/52/139 m0.5 and 23/28/79 m1.0) and Wolfrom 16.36:1 were designed, not tested.\nPrint: PLA, Bambu X1C, 100% infill, identical settings. Authors attribute the efficiency gap to print-resolution deviation from the involute and extra friction.\nPaper's comparison: PA-CF cycloidal has higher stiffness than PLA planetary.\nAuthors' interpretation: stiffness gap vs cycloidal comes from contact area and material.\nUnknown: wear life; grease; clearances.",
+   "sources": [
+    "https://arxiv.org/html/2510.07197v2",
+    "https://arxiv.org/abs/2510.07197"
+   ],
+   "confidence": "measured (own-lab results in the paper; efficiency/backlash/stiffness values read from the paper text)"
+  },
+  {
+   "name": "Berkeley Humanoid Lite (BHL) printed cycloidal actuators (RSS 2025)",
+   "data": "Cycloidal gearbox, PLA FDM. Actuators 6512 (M6C12 150KV motor, 6811ZZ bearing defines size) and 5010 (5010 drone motor). Driver B-G431B-ESC1, encoder AS5600.\nMeasured mechanical (gearbox) efficiency about 90% over most conditions, dropping at high torque+speed due to heat. Total efficiency also reported (Fig 8).\nStiffness 319.49 Nm/rad (linear fit 4-10 Nm of a 0-20 Nm ramp); lower than Roozing's 1468 Nm/rad, which the authors attribute to PLA vs PA-CF.\nDurability: 60 h, 0.5 kg pendulum at 0.5 m (about 2.5 Nm gravity torque), -45 to +90 deg at 0.5 Hz. Efficiency dipped then returned to near its original level; backlash rose gradually from wear but stayed in limits.\nConsistency: 6 units printed on 2 printers; max backlash 0.0229 rad (1.31 deg), std 0.0042 rad (0.24 deg).\nBOM 6512 actuator: US$188 (motor 129, driver 19, AS5600 3, bearings 23, fasteners 5, printed parts 4, misc 5); 5010: US$136 (motor 84, bearings 18).\nUnknown from the fetched text: gear ratio, peak torque, disc count, clearances, lubricant.",
+   "sources": [
+    "https://arxiv.org/html/2504.17249v1",
+    "https://lite.berkeley-humanoid.org"
+   ],
+   "confidence": "measured (own-lab results in the paper)"
+  },
+  {
+   "name": "Roozing & Roozing: pinwheel vs non-pinwheel PA6-CF cycloidal (2023)",
+   "data": "n = 11:1, 104 mm dia x 23 mm thick, 28 rad/s, nominal 36.4 Nm (40 A), mass about 360-377 g, BOM EUR 98 (pinwheel) / EUR 65 (non-pinwheel). ODrive v3.6, 40 V.\nGeometry (Table I): base circle R=41.5 mm, N=12 rollers (n=N-1), roller radius Rr=4.5 mm (bearing), eccentricity E=2.025 mm, 6 output pins Ro=4.5 mm (bearing) at Lo=26.05 mm, output hole radius 6.525 mm, eccentric shaft radius 16 mm. Derived: E*N/R=0.59 (estimate).\nMaterial: PA6-CF (Fibertree F3 PA-CF Pro, 15% carbon fibre) printed FDM; an SLS prototype showed no benefit over FDM. The previous version in PLA had too little stiffness, wear and temperature resistance.\nMeasured stiffness: pinwheel 1271 Nm/rad, non-pinwheel 1468 Nm/rad.\nPlay typically 0.20-0.25 deg, max 0.35 (pinwheel) / 0.30 (non-pinwheel).\nCoulomb friction after run-in: 0.62 / 0.53 Nm (about 1.5-1.7% of 36.4 Nm nominal, estimate from the two figures).\nRun-in: 90 min at 8 rad/s, most change in first 30 min.\nEndurance: 10 h, 1390 cycles, peaks above 15 Nm; behaviour very consistent, but play about doubled afterwards. Microscope showed uneven wear: the disc faces had an elephant's-foot deviation, so only the outer edge contacted.\nNon-pinwheel (internal cycloid profile in the housing, double-enveloping method) removes roller bearings and has more contact area, with no performance penalty found.",
+   "sources": [
+    "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf"
+   ],
+   "confidence": "measured"
+  },
+  {
+   "name": "Volbeda (U. Twente 2024): anti-backlash printed cycloidal QDD",
+   "data": "13:1 non-pinwheel cycloidal inside a frameless motor stator, FDM. Profile: N=14, R=34 mm, Rr=3.5 mm, E=1.5 mm (E*N/R=0.62, estimate). Cost about US$327 (motor 171, moteus 79, bearings 47).\nMaterials: housing PC-CF (Prusament PC Blend Carbon Fiber) on Bambu X1C (4 walls, 37% infill, 0.2 mm layers); discs and pinwheel PA6-CF (Markforged Onyx). PC-CF reducer parts wore excessively; Alloy 910 (PC-PA) lost stiffness at temperature.\nFinding: 3D printing needs more clearance, which means more play. Seams in the disc output holes affected motion, so the holes were printed 0.1 mm undersize and reamed.\nBaseline example curve: play 0.71 deg; stiffness in the 200-350 Nm/rad range (Fig 14 axis).\nAnti-backlash: conic disk (3.5 deg cone, 3 mm adjustment, 0.16 mm max radial offset, two wave springs 27 N each) and a split pinwheel (two stacked rings rotated relative to each other). Both reduced play at the cost of higher friction. Steady temperature about 55 C at 21 RPM.\nOverload: with a PC-CF disc and Onyx pinwheel, 100 Nm reached; then the disc jammed and the Onyx pinwheel lobes were flattened.",
+   "sources": [
+    "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf"
+   ],
+   "confidence": "measured (thesis)"
+  },
+  {
+   "name": "Urs et al. (Michigan) 3D-printed open-source QDD actuators",
+   "data": "Planetary 7.5:1 and Wolfrom/bilateral 15.04:1; RI50 motor; moteus r4.5 driver. Size 90 x 70 mm, mass 482 g (7.5:1).\nPeak torque 7.5 Nm (20 s) / 19.1 Nm (2 s); continuous 4.4 Nm. Cost under US$200.\nMaterials: FDM PLA gears (Hatchbox on Prusa MK3S+) plus SLA High-Temp resin near the motor.\nDesign rules from the paper: 30 deg pressure angle involute; gear axis along Z so tooth load stays in the strong XY layer plane; steel pins to stop delamination; compression preload via the carrier screws; nut pockets preferred over heat-set inserts near edges; two housings registered on an annular boss with 8 screws.\nLife test: 57 h / 420k strides: efficiency fell about 3.5% in the first 8-10 h (plastic dust), then recovered to near-original; backlash grew about 250 +/- 30 microrad/h per actuator (about 13 mrad = 0.75 deg per actuator by 57 h; 26 mrad total across the two).\nDamping 76 mNms/rad at 2.5 rad/s, 41 at 5 rad/s. Position loop bandwidth 11-30 Hz.\nWolfrom variant is lower efficiency than multistage planetary of the same ratio.",
+   "sources": [
+    "https://arxiv.org/pdf/2202.12395"
+   ],
+   "confidence": "measured"
+  },
+  {
+   "name": "Yoshida et al. (Science Tokyo, 2023): modified OpenTorque single-stage planetary",
+   "data": "Single-stage planetary 8:1, spur, module 1.5, 20 deg PA; sun/planet/ring = 9/27/63. Actuator 114 mm dia x 116.5 mm; X8318S motor (48 V, about 4.7 Nm rated). Theoretical rated 37.6 Nm / max 80 Nm for the gears.\nMaterials: Markforged Onyx (PA-CF) and POTICON (potassium-titanate-fibre). Table II: tensile 37 / 100 MPa, bending 71 / 167 MPa (ABS 38/61, PLA 45/92 MPa).\nStatic efficiency above 80% at 20 Nm or less, falling above 20 Nm. A7075 sun was better than the plastic sun. Onyx and POTICON were similar.\nStiffness: POTICON worse than POM gears, attributed to backlash from modelling accuracy and layer stiffness. Creep seen at 14.7 Nm over 45 min; reducer about 55 C.\nFailure: sun gears broke at the flange-to-tooth boundary. A POTICON sun broke in about 2 h (sinusoidal +/-90 deg, 10 s period, 19.6 Nm, about 50% of rated). With the POM sun, the printed ring gear broke at about 46 h because teeth were sparsely filled at 37% infill: slicer toolpath and internal fill mattered more than filament properties.\nOpenTorque original: 8:1, single cross-roller bearing in v2, GPU-fan cooling replaced by a centrifugal blower. Cycloidal was rejected by its author for QDD, citing Kalouche's thesis max ratio of about 10:1 for QDD.",
+   "sources": [
+    "https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/",
+    "https://hackaday.io/project/159404-opentorque-actuator/log/156019-opentorque-v2"
+   ],
+   "confidence": "measured (paper); OpenTorque ratio from the project log"
+  },
+  {
+   "name": "Hrdlicka: small two-stage printed PLA planetary (PLA, FDM) - tolerance and failure data",
+   "data": "2 stages of 5:1 each = 25:1, double-herringbone teeth, module 0.75, sun/planet/ring = 15/22/60, 3 planets per stage, face width 10 mm (ring halves 5 mm so the herringbone planets can be slid in). Module correction (profile shift) 0.1656 (sun/planet), 0.1582 (ring). Pitch circle: sun 11.647, planet 17.082, ring 46.587 mm.\nPrinter Artillery Sidewinder X1, PLA, 0.1 mm layers for gears with 30% gyroid and a 2-layer raft (to get gear width accurate); 0.2 mm layers elsewhere.\nTolerances used: printed parts about 0.2 mm smaller than nominal (shrinkage); bolt holes +0.3 mm; nut pockets +0.15 mm; bearing seats +0.1 mm.\nMeasured: backlash after assembly 0.57 deg (34 arcmin); over 300,000 sun revolutions run; first deformation/crackling at 23.54 Nm, failure at 25.9 Nm (output flange cracked at bearing seat because of sparse infill). Temperature stabilised 44-45 C after 2 h. Sources compare it with a metal-gearbox ratio of 20-25:1 whose max backlash is 19-51 deg in the paper table.",
+   "sources": [
+    "https://web.uni-miskolc.hu/dms/docs/DMS_vol12_nr1_2022/04_Hrdlicka.pdf"
+   ],
+   "confidence": "measured (journal article, student build)"
+  },
+  {
+   "name": "Hobby builds with numbers (cycloidal)",
+   "data": "S. Ferro 3D-printed cycloidal quadruped actuator: 19:1 (highest ratio still easily backdrivable), 5008 BLDC, dia 80 mm x 67 mm, 454 g, est. cost under US$60. Static capacity over 12 Nm; dynamic lower, blamed on controller tuning. Tolerance on cam/lobes: too tight = hard to backdrive, too loose = imprecise; there is a break-in where the gearbox loosens (print slightly tight, run in). AS5045B encoder PCB, ODrive.\nHowToMechatronics: 25:1 PLA cycloidal vs 25:1 PLA harmonic, NEMA17. Output about 4.8 Nm (32 N at 15 cm), about 16x torque gain vs ideal 25x = about 65% efficiency (video author's estimate). First run broke the printed output shaft at 22 N; reprint with higher infill and temperature held. Play at 15 cm radius: about 6.5 mm (cycloid) vs 8 mm (harmonic). Used negative horizontal expansion in the slicer so parts print smaller for clearance fits.\nHackster (sci123): 15:1 printed cycloidal, 1.67 Nm vs ideal 3 Nm = about 55% efficiency.\nOpenQDD V1: Eaglepower 8308 + 9:1 planetary + ODrive S1, PLA, reported 16.36 Nm (secondary, press), about US$247, 13 printed parts, no full specs published.",
+   "sources": [
+    "https://scferro.github.io/projects/03-actuator",
+    "https://howtomechatronics.com/how-it-works/harmonic-vs-cycloidal-drive-designing-3d-printing-testing",
+    "https://www.hackster.io/sci123/3d-printed-cycloidal-gear-box-4276f7",
+    "https://www.instructables.com/OpenQDD-V1-3D-Printed-Robotic-Actuator",
+    "https://hackster.io/news/3d-print-your-own-actuator-for-robots-ee594207abcf"
+   ],
+   "confidence": "measured (hobby, uncontrolled) for Ferro / HowToMechatronics / Hackster; vendor/press for OpenQDD"
+  },
+  {
+   "name": "Material evidence (PLA vs PETG vs PA-CF vs PC-CF)",
+   "data": "Wear of printed spur gears (ABS, PLA, PETG against a steel gear; per Hackaday's summary of the 2022 Polymers paper): PETG most wear resistant; run to destruction in hundreds of thousands of rotations at about 900 rpm, about 1.4-1.5 Nm. No lubricant. Exact cycles not extracted (see gaps).\nPA6-CF: used for the discs/rollers/gears in Roozing (1271-1468 Nm/rad, 10 h at 15 Nm) and Volbeda (Onyx pinwheel survived to 100 Nm with a deformed pinwheel after).\nPC-CF: rigid but wore excessively as reducer parts (Volbeda); fine for housing.\nPC-PA (Alloy 910): stiffness dropped with temperature (Volbeda).\nPLA: works (BHL 60 h; Urs 57 h; COMPAct) but is rated lower on stiffness (319 vs 1468 Nm/rad) and warps above glass transition (Urs used SLA High-Temp resin near the motor). PLA tensile 45 / bending 92 MPa in Tokyo's table.\nPOM sun gears better than POTICON (Tokyo), but slicer fill pattern dominated: use solid walls/100% infill on teeth.\nNo published head-to-head of ASA or PA-CF vs PETG wear for planetary reducers found.",
+   "sources": [
+    "https://hackaday.com/2025/07/17/this-service-life-study-really-grinds-our-gears",
+    "https://mdpi.com/2073-4360/14/10/2064",
+    "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf",
+    "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf",
+    "https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/"
+   ],
+   "confidence": "measured (Roozing, Volbeda, Tokyo); secondary summary for the PETG ranking"
+  },
+  {
+   "name": "Lubricant evidence",
+   "data": "No controlled wear test of greases on printed gears found. Vendor and forum guidance: silicone or PTFE-based grease is the inert default for PLA/PETG/nylon; mineral-oil lithium greases are contested because of possible stress-cracking; nylon often run dry. Urs/Roozing/BHL do not report lubricant in the extracted text. Hackaday commenters note the PETG gear study used none.\nProposal: PTFE/silicone grease (Super Lube-type) lightly on teeth and bearings, as an estimate; test with a 90 min run-in (Roozing: most change in first 30 min).",
+   "sources": [
+    "https://reprap.org/wiki/Lube",
+    "https://3dinsider.com/plastic-gear-lubricants",
+    "https://thewearify.com/?p=173783"
+   ],
+   "confidence": "vendor / forum (not measured)"
+  },
+  {
+   "name": "Design rules with numbers (derived from the sources; items marked estimate are my calculation)",
+   "data": "R1 Ratio from motor: R = T_out_peak / (eta x T_motor_peak), eta = 0.8 planetary, 0.85 cycloidal (estimate: COMPAct 0.6-0.8, BHL 0.9, Tokyo >0.8). Example: 4 Nm / (0.75 x 0.3 Nm) = 17.8:1 (estimate); 4 / (0.75 x 0.7) = 7.6:1.\nR2 Planetary geometry (estimate, 80 mm housing): ratio = 1 + Nr/Ns; Nr = Ns + 2Np; ring PD about 72 mm at m1.0 (housing OD about 80 with 3 mm wall). 5:1: 18/27/72 m1.0. 6:1: 15/30/75 (needs m0.96 -> use 16/32/80? no; use 12/30/72 with profile shift, 6:1). 8:1 needs Ns 12, Np 36, Nr 84, m0.8, ring PD 67 mm, with profile shift on the 12T sun (undercut). m below 0.8 is outside the evidence (COMPAct m0.5 efficiency 60-80%).\nR3 Tooth stress check (estimate, Lewis): sun T=0.6 Nm at PD 14.4 mm (Ns 12-18) -> Ft 83 N total, 28 N per planet with 3 planets; at m1.0, b=12, Y=0.32 gives sigma about 7 MPa, which is 1/6 of PLA bending strength 92 MPa: safe even in PLA. The weak spots in the data are the sun-gear flange (Tokyo), the ring/flange infill and delamination.\nR4 Pressure angle 25-30 deg (Urs 30 deg) and herringbone/spur: gear axis on Z; tooth walls solid, 100% infill on gears (COMPAct 100%; Tokyo failure from sparse fill). Herringbone needs split rings or a split planet carrier (Hrdlicka halves).\nR5 Clearances (PLA, FDM, evidence): parts print about 0.2 mm small (Hrdlicka); bearing seats +0.1 mm, nuts +0.15, bolt holes +0.3 mm; cam/lobes: print slightly tight and run in (Ferro); undersize output holes by 0.1 mm and ream (Volbeda). Start with tooth thinning 0.10-0.15 mm per flank (estimate, tune on a test strip).\nR6 Cycloidal: n = Nr-1 (one-tooth difference); keep E*N/R about 0.6 (Roozing 0.59, Volbeda 0.62: estimate); Rr: R about 0.11 (Roozing 4.5/41.5); E/R about 0.05. Scaled to R=30 mm: N=12, Rr about 3.3 mm, E about 1.5 mm gives 11:1 (estimate). Use two discs 180 deg apart; 6 output pins at about 0.63 R; stiffening ring on the output pins; disc faces flat (elephant's foot wear, Roozing: first-layer chamfer/brim off the working faces).\nR7 Break-in is real: efficiency dips 3.5% in 8-10 h then recovers (Urs); cycloid play can double in the first 10 h at 4x our load (Roozing). Plan a 90 min run-in and recheck play.\nR8 Thermal: keep reducer under 55 C (Tokyo, Volbeda); creep appears under constant load at temperature; PLA is below PETG/ASA/PC on heat resistance.\nR9 Housing rule: main bearings sized to the output stage; BHL sized the whole actuator around the 6811ZZ bearing.",
+   "sources": [
+    "https://arxiv.org/html/2510.07197v2",
+    "https://arxiv.org/pdf/2202.12395",
+    "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf",
+    "https://web.uni-miskolc.hu/dms/docs/DMS_vol12_nr1_2022/04_Hrdlicka.pdf",
+    "https://scferro.github.io/projects/03-actuator",
+    "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf"
+   ],
+   "confidence": "estimate (calculation) combined with measured values from the sources"
+  },
+  {
+   "name": "UK bearings: dimensions and prices (vendor snapshots, check live)",
+   "data": "MR105-2RS 5x10x4 sealed: Wych Bearings GBP 1.50 ex VAT (1.80 inc), 1.17 each at 10+, 0.98 at 20+.\n623-2RS 3x10x4: Wych Bearings GBP 1.41 ex VAT (1.69 inc), 1.10 at 10+, 0.92 at 20+.\n624-2RS 4x13x5: GBP 1.41 ex VAT (1.69 inc), 1.10 at 10+, 0.92 at 20+.\n685-2RS 5x11x5: GBP 1.50 ex VAT (1.80 inc), 1.17 at 10+, 0.98 at 20+.\n61806-2RS (6806-2RS) 30x42x7: Codex budget GBP 7.44 ex VAT at Simply Bearings (search snippet); SKF 61806-2RS1 GBP 25.32 ex VAT (about 20.76 at 30+) at Simply Bearings, RS GBP 27.38-27.88; NSK 6806DD GBP 21.70 ex VAT.\n61808-2RS (6808-2RS) 40x52x7: ZEN GBP 6.84 ex VAT (8.21 inc) Bearing Boys (page said not currently available); Simply Bearings budget GBP 8.14 ex VAT (9.77 inc); RS PRO GBP 14.18 ex VAT; NSK 6808DD GBP 37.93 inc VAT.\nBHL's 6811ZZ is 55x72x9 (standard series dims, not on the fetched page). Used in BHL as the main bearing that sets the actuator size.\nTypical mapping (estimate): output main bearing 61806-2RS (30x42) for 60 mm housing, 61808-2RS (40x52) for 70-80 mm housing; eccentric/disc bearings 61805 / 6803-class (not priced); pinwheel rollers 623-2RS (OD 10) or 624-2RS (OD 13); output-pin bearings 623/624/MR105.",
+   "sources": [
+    "https://wychbearings.co.uk/mr105-2rs_miniature_bearing_sealed.html",
+    "https://wychbearings.co.uk/624-2rs_miniature_bearing_sealed.html",
+    "https://wychbearings.co.uk/623-2rs_miniature_bearing_sealed.html",
+    "https://wychbearings.co.uk/685-2rs_miniature_bearing_sealed.html",
+    "https://simplybearings.co.uk/shop/p20102136/Codex-618062RS-Rubber-Sealed-Thin-Section-Deep-Groove-Ball-Bearing-30x42x7mm/product_info.html",
+    "https://www.bearingboys.co.uk/Dunlop-and-Budget-Ball-Bearings/618082RS-ZEN-Sealed-Deep-Groove-Ball-Bearing-40mm-x-52mm-x-7mm-516737-p",
+    "https://uk.rs-online.com/web/p/ball-bearings/2076959"
+   ],
+   "confidence": "vendor (Wych pages read directly; the others from search snippets)"
+  },
+  {
+   "name": "UK dowel/roller pins",
+   "data": "Franks Fasteners 4 mm DIN 6325 hard-ground steel dowel pin: from GBP 0.66 (snippet; page prices not extracted); lengths include 20 mm.\nRS PRO 4 x 20 mm parallel pin, DIN 6325, mild steel hardness C58-63: price POA/unavailable at snapshot.\nCromwell Kennedy 4 x 12 mm hardened precision-ground DIN 6325: GBP 7.19 ex VAT, out of stock (pack size not confirmed). Cromwell notes 3 mm pins are non-hardened silver steel; 4 mm+ are through-hardened mild steel.\nB&Q/Screws City 3 x 8 mm A1 stainless DIN 7 dowels, pack of 10: GBP 5.60 (m6 tolerance). Xpress Components M3 x 20 mm A2 stainless dowels, pack of 10: GBP 2.85 (hardness not stated).\nUse: output pins, ring pins, steel pin through the printed sun/rotor interface (Urs used a steel dowel in the rotor-sun gear), and optional sliding rollers (not tested in the evidence).",
+   "sources": [
+    "https://www.franksfasteners.co.uk/products/4mm-dowel-pin-din-6325-hard-ground-steel",
+    "https://uk.rs-online.com/web/p/products/270580",
+    "https://cromwell.co.uk/shop/fasteners/dowel-pins/4x12mm-metric-plain-dowelpin/p/KEN6501120K",
+    "https://www.diy.com/departments/3mm-x-8mm-pack-of-10-din-7-stainless-steel-a1-dowel-pins-for-precision-alignment-b04b/5059629654199_BQ.prd",
+    "https://www.diy.com/departments/m3-x-20mm-steel-dowel-parallel-pins-stainless-steel-a2-din-7-pack-of-10/5056747722502_BQ.prd"
+   ],
+   "confidence": "vendor (search snippets; not verified live)"
+  },
+  {
+   "name": "Topology comparison table for 1.5-4 Nm in 60-80 mm (synthesis)",
+   "data": "Single-stage planetary 5-9:1: eff 60-80% (COMPAct, m0.5 PLA) to >80% (Tokyo, m1.5 PA-CF, below 20 Nm); backlash 0.59 deg (COMPAct), 0.57 deg (Hrdlicka 25:1, 2 stage), 0.75 deg growth/actuator over 57 h (Urs); stiffness 242.7 Nm/rad (COMPAct, PLA, 87.8 mm motor); capacity: 19.6 Nm for 46 h (Tokyo, 114 mm), 23.5-25.9 Nm (Hrdlicka, 46 mm ring PD, PLA); ratio limit in 80 mm about 6:1 at m1.0, 8:1 at m0.8; failure: sun-gear flange, sparse-fill ring, thermal creep.\nTwo-stage planetary 25:1: backlash 0.57 deg, 23.5-25.9 Nm (Hrdlicka, PLA, 46 mm ring), efficiency not measured; ratio too high for QDD-style backdrivability (Kalouche limit about 10:1 per OpenTorque log).\nCompound/Wolfrom: efficiency about 60%, backlash 2.6 deg (COMPAct CPG 14:1); Urs Wolfrom 15:1 peak 15 Nm, 536 g, 90x90 mm; avoid.\nCycloidal 10-25:1: eff about 90% (BHL), 65% (HowToMechatronics 25:1), 55% (hackster 15:1); play 0.2-0.35 deg after run-in (Roozing PA6-CF), 0.71 deg (Volbeda baseline), up to 1.31 deg (BHL max over 6 units); stiffness 319 (PLA, BHL), 1271-1468 (PA6-CF, Roozing); friction about 0.53-0.62 Nm at 36.4 Nm nominal (1.5-1.7%); 10-100 Nm shown; failure modes: uneven disc/housing wear, output-hole seam, lobe flattening under overload, play x2 in 10 h at 15 Nm.\nFriction/backdrive: Ferro found 19:1 the highest ratio easily backdrivable.",
+   "sources": [
+    "https://arxiv.org/html/2510.07197v2",
+    "https://arxiv.org/html/2504.17249v1",
+    "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf",
+    "https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/",
+    "https://arxiv.org/pdf/2202.12395",
+    "https://web.uni-miskolc.hu/dms/docs/DMS_vol12_nr1_2022/04_Hrdlicka.pdf",
+    "https://scferro.github.io/projects/03-actuator"
+   ],
+   "confidence": "synthesis of measured data (individual rows carry their own confidence)"
+  }
+ ],
+ "gaps": [
+  "Gear ratio, disc count, clearances and lubricant for the BHL 6512 actuator not in the fetched text (the BHL repo/docs were not read).",
+  "Exact cycle counts per material (ABS/PLA/PETG) from the Polymers 2022 gear wear paper not extracted; PETG ranking is from Hackaday's summary plus the paper highlights (PMC9147857 not read in full).",
+  "No measured PETG-vs-PA-CF-vs-ASA wear data for planetary or cycloidal reducers; no controlled lubricant test on printed gears.",
+  "Whether the X1C's shipped nozzle handles PA-CF/PC-CF (needs hardened nozzle) was not verified; check before buying filament.",
+  "Motor peak torque for candidate gimbal/drone motors not in my scope: ratio recommendation depends on the motor chosen by the other agents (R = T_out / (eta x T_motor)).",
+  "UK prices are snapshots (several from search snippets, one page marked unavailable); dowel pin pack sizes/prices for exact 3/4 mm x 20 mm hardened-ground pins were not confirmed; 6811ZZ dimensions and miniature-bearing roller sizing for the 60-80 mm class are from standard series knowledge and my own scaling, not from a fetched source.",
+  "Backlash and efficiency definitions differ per paper (dyno mechanical efficiency vs static torque ratio; input-side vs output-side play), so cross-paper comparison is approximate.",
+  "Roozing 2022 low-reduction cycloidal paper (earlier PLA design) and Kalouche thesis were not read directly.",
+  "Tooth-thinning values (0.10-0.15 mm per flank) and E*N/R rule are estimates to be confirmed on test prints."
+ ]
+}

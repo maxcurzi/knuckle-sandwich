@@ -1,0 +1,389 @@
+{
+ "motors": {
+  "verdicts": [
+   {
+    "claim": "Rotor inertia is not published for any motor; estimates are GL60 ~9.2e-5 (range 6.4e-5 to 1.3e-4) and GL80 ~2.0e-4 kg m^2 (range 1.4e-4 to 2.9e-4).",
+    "status": "wrong",
+    "correction": "CubeMars publishes it on the pages the researcher cited: GL60 355 g cm^2 = 3.55e-5 kg m^2, GL80 650 g cm^2 = 6.5e-5 kg m^2 (GL40 74 g cm^2 = 7.4e-6). [datasheet] The estimates are 2.6x and 3.1x too high, outside their own error bands. Cross-check: J/Km^2 gives 0.964 ms (GL60) and 0.923 ms (GL80), matching the published mechanical time constants of 0.96 and 0.92 ms. The cause is the assumed 45-50% rotor mass fraction. Berkeley weighed a MAD 5010 rotor at 47 g, about 29% of the 162.9 g listed for the 200KV motor. Treat every other inertia in the table as biased high. My rescale at 29% rotor mass gives MN5008 ~2.5e-5 and M8108 at most ~1.2e-4 kg m^2 [estimate].",
+    "source": "https://www.cubemars.com/goods.php?id=1133 ; https://www.cubemars.com/goods.php?id=1134 ; https://berkeley-humanoid-lite.gitbook.io/docs/in-depth-contents/motor-characterization"
+   },
+   {
+    "claim": "M8108 Light peak torque is Kt x Imax = 2.0 / 2.8 / 1.5 Nm (85/100/150 KV).",
+    "status": "wrong",
+    "correction": "This multiplies a phase-amplitude Kt by the ESC's DC input current, which mixes conventions. Hobbywing's load table gives torque at 100% throttle directly: 2.37 Nm at 20.7 A (85KV), 3.11 Nm at 33.8 A (100KV, 29x9.5 prop), 1.84 Nm at 27.8 A (150KV). [datasheet] The ratio 3.11/33.8 = 0.092 Nm/A fits the DC constant 9.55/KV = 0.0955 once the 1.19 A no-load current is removed. In FOC terms 3.11 Nm needs about 37.6 A phase amplitude (3.11/0.0827) [estimate]. The same error affects the M5208 and MN5008 peak estimates, which are about 15% low.",
+    "source": "https://www.hobbywing.com/en/uploads/file/20251229/49321ae0f4c894c3374ce9c142676d38.pdf"
+   },
+   {
+    "claim": "M8108 rated power 330 W in / 280.5 W out (implies 85% efficiency); M5208 rated output 127.5 W.",
+    "status": "wrong",
+    "correction": "The figures are printed, but the output power is not a measurement. In the four 100%-throttle rows I checked, 'Power Output' is exactly 0.8500 x input. Torque x speed gives much less: 3.11 Nm x 3480 rpm = 1133 W, not the listed 1322.9 W, so real motor+ESC efficiency is 72.8% with 423 W lost. 280.5 is also 0.85 x 330, and 127.5 equals 0.85 x 150. Do not derive efficiency or losses from Hobbywing output power; use its torque and rpm columns.",
+    "source": "https://www.hobbywing.com/en/uploads/file/20251229/49321ae0f4c894c3374ce9c142676d38.pdf ; https://www.hobbywing.com/en/uploads/file/20260706/2b213be4033ab686a947ed01cf03868b.pdf"
+   },
+   {
+    "claim": "For bench use without airflow, derate drone motors to 30-40% of maximum current.",
+    "status": "wrong",
+    "correction": "Too optimistic. For the M8108 100KV, 30-40% of 3.11 Nm is 0.93-1.24 Nm. Hobbywing's own 330 W rated point falls at about 1.1 Nm (between the 305 W/1.05 Nm and 352 W/1.16 Nm rows), and that is with full propeller airflow. In still air [estimate]: copper loss = (T/Km)^2, Km 0.235, so 1.1 Nm is about 22 W cold; with ~0.019 m^2 of surface at 10 W/m^2K that is over 100 K rise, which softens a printed housing. Limit continuous copper loss to about 10 W instead: ~0.74 Nm for the M8108 (about 24% of max), ~0.47 Nm for the MAD 5010, ~0.34 Nm for the MN5008 KV170. CubeMars' rated points also imply only 10-14 W (GL60 0.6 Nm = 9.8 W, GL80 1.0 Nm = 14.2 W).",
+    "source": "https://www.hobbywing.com/en/uploads/file/20251229/49321ae0f4c894c3374ce9c142676d38.pdf ; https://www.cubemars.com/goods.php?id=1133 ; calculation"
+   },
+   {
+    "claim": "M8108 Light mechanical data: OD 87.1 x 25.4 mm, stator 4xM4 on D36, rotor 4xM3 on D20 plus 4xM4 on D23, 36N42P, mass 237-243 g, R 239.5/165.2/82.8 mOhm.",
+    "status": "confirmed",
+    "correction": "I opened the STEP file as well as the drawing. Its axial extent is exactly 25.4 mm. It has four 3.3 mm (M4 tap) holes on PCD 36.0, 8 mm deep, on the mount side, and on the rotor side four 2.5 mm (M3 tap) holes on PCD 20.0 and four 3.3 mm holes on PCD 23.0. The 100 mm leads leave at the rim. Allow for the 6.9 mm mounting boss behind the rotor.",
+    "source": "https://www.hobbywing.com/en/uploads/file/20240617/0c0c1040208ba585f3c6e1526e10e08d.zip ; https://www.hobbywing.com/en/uploads/file/20240617/527419a4044d10f8d9dd4be07cb70898.pdf"
+   },
+   {
+    "claim": "M8108 resistance is probably line-line, giving Km of about 0.235 Nm/sqrt(W).",
+    "status": "unverifiable",
+    "correction": "No independent resistance measurement found. The 100% throttle rows imply an effective series resistance of 0.33 Ohm (100KV) and 0.465 Ohm (85KV), about 2x the listed value, which could mean phase-neutral. However, the MAD 5010 200KV, whose convention is confirmed as line-line, shows a 2.7x ratio in the same test (hot winding, ESC and iron losses). So line-line is the likelier reading, with Km bracketed at 0.166-0.235. Measure before relying on it.",
+    "source": "https://www.hobbywing.com/en/uploads/file/20251229/49321ae0f4c894c3374ce9c142676d38.pdf ; https://mad-motor.com/products/mad-components-5010-eee ; calculation"
+   },
+   {
+    "claim": "M8108 Light 100KV should be the primary motor, with a 2.5-3:1 reducer.",
+    "status": "wrong",
+    "correction": "Rejected on driver current, sourcing and size, not on drawing quality. At 3:1 and 90% efficiency, 4 Nm needs 1.48 Nm at the motor = 17.9 A phase amplitude. An 8 A driver gives only 0.66 Nm at the motor, about 1.8 Nm output. That is poor for a carrier with 0.5 mm copper wire (0.196 mm^2, ~86 mOhm/m). I found no retail price or stock in two searches, and it is 87 mm across for a compact joint. [estimate]",
+    "source": "https://www.hobbywing.com/en/products/m8108u ; calculation"
+   },
+   {
+    "claim": "CubeMars' published Km matches Kt = 8.27/KV and the line-line resistance, but not their published Kt.",
+    "status": "wrong",
+    "correction": "Published Km is exactly published Kt / sqrt(R line-line): 0.450/sqrt(5.5) = 0.19188, 0.205/sqrt(1.2) = 0.18714, 0.356/sqrt(1.8) = 0.26535, all matching the page. The vendor Kt is self-consistent as a DC/six-step constant (about 9.55/KV per DC amp). The two conventions give nearly the same Km by algebra, so the match proves nothing. The practical advice still holds: use Kt = 8.27/KV with phase-amplitude current in FOC (GL60 0.385/0.174, GL80 0.306/0.152 Nm/A), and use the vendor Kt only with vendor ADC currents.",
+    "source": "https://www.cubemars.com/goods.php?id=1133 ; https://www.cubemars.com/goods.php?id=1134"
+   },
+   {
+    "claim": "GL60 through bore is 20 mm (drawing).",
+    "status": "wrong",
+    "correction": "The drawing says 21 mm and the STEP bore cylinder is 21.00 mm; only the web spec table says 20 mm. Use 21 mm for CAD, but design any through-tube to 19.5 mm or less until measured.",
+    "source": "https://www.cubemars.com/data/cms/202602/gl60-gimbal-motor-2d-drawing.pdf ; https://www.cubemars.com/data/cms/202602/gl60-gimbal-motor-3d-drawing.zip"
+   },
+   {
+    "claim": "GL60/GL80 stator and rotor faces are not labelled; the wiring-pad side is probably the stator.",
+    "status": "confirmed",
+    "correction": "The STEP geometry supports it. The running gap is at 5.7-6.3 mm from the wiring-pad face. The 5.7 mm plate carrying the pads is the stator: GL60 4xM3 on D50 and 4xM2.5 on D63; GL80 4xM3 on D55 and 4xM2.5 on D80. The bell from 6.3 to 22.3 mm is the rotor: GL60 4xM3 on D40, GL80 4xM4 on D50, holes only 2.3 mm deep in the model. Neither part is labelled; this rests on the fixed solder pads having to be stationary.",
+    "source": "https://www.cubemars.com/data/cms/202602/gl60-gimbal-motor-3d-drawing.zip ; https://www.cubemars.com/data/cms/202602/gl80-gimbal-motor-3d-drawing.zip"
+   },
+   {
+    "claim": "GL80 4xM2.5 holes on D80 are 5 mm deep.",
+    "status": "unverifiable",
+    "correction": "CubeMars contradicts itself: the 2D drawing says 5 mm, the STEP model has 2.5 mm. Design for no more than 2.5 mm of thread engagement there or use the M3 holes on D55 (6 mm in both sources).",
+    "source": "https://www.cubemars.com/data/cms/202602/gl80-gimbal-motor-2d-drawing.pdf ; https://www.cubemars.com/data/cms/202602/gl80-gimbal-motor-3d-drawing.zip"
+   },
+   {
+    "claim": "GL60 electrical data (R 5.5/1.2 Ohm line-line, L 2720/900 uH, 0.6 Nm rated, 1.75 Nm peak, 230/226 g, 14 pole pairs), price USD 108.99, no GBP price found.",
+    "status": "confirmed",
+    "correction": "Electrical figures match the page and are physically consistent: 0.6 Nm needs 9.8 W of copper loss, 1.75 Nm needs 83 W (short bursts only). At 24 V the KV25 stalls at about 1.94 Nm, so its peak uses almost all the bus voltage. A UK price does exist: GBP 133.99 inc VAT, 10 in stock, at 3DXR [vendor, from a search extract; the shop returned HTTP 429 when I tried to open it]. That exceeds the GBP 100 whole-joint budget. No independent torque or Kt measurement was found.",
+    "source": "https://www.cubemars.com/goods.php?id=1133 ; https://www.3dxr.co.uk/products/cubemars-gl60-kv25"
+   },
+   {
+    "claim": "GM4108H-120T Kt is about 0.08-0.12 Nm/A.",
+    "status": "wrong",
+    "correction": "Impossible given its no-load speed. 513-567 rpm at 20 V is about 27 rpm/V, so Kt = 0.306 Nm/A (phase amplitude) or 0.354 per DC amp. The listed 'load torque' at 1.5 A is not a stall-torque measurement and must not be divided by current. The 11.1 Ohm figure must be line-line: at 22 Ohm line-line, 20 V could not drive the listed 1.5 A. Km is then about 0.106 Nm/sqrt(W). [estimate from vendor data]",
+    "source": "https://shop.iflight.com/ipower-motor-gm4108h-120t-brushless-gimbal-motor-pro217 ; calculation"
+   },
+   {
+    "claim": "GM5208-24 Kt is about 0.18-0.25 Nm/A, so it needs 10:1 or more; price USD 37.83; no hole pattern published.",
+    "status": "wrong",
+    "correction": "Kt is about 0.40 Nm/A phase amplitude (396-436 rpm at 20 V, ~20.8 rpm/V), roughly double the claim. 13.7 Ohm must be line-line, since 27 Ohm could not pass the listed 1 A at 20 V. That gives Km ~0.124, ~0.39 Nm at 10 W, and ~0.80 Nm stall at 24 V drawing 2.0 A and 42 W, in line with the 40 W limit. [estimate] RobotShop UK lists 4 kg cm (0.39 Nm). An 8:1 ratio would do; output speed would be only ~62 rpm. Price and the missing hole pattern are confirmed; UK price is GBP 40.62, on backorder. [vendor]",
+    "source": "https://shop.iflight.com/ipower-motor-gm5208-24-brushless-gimbal-motor-pro1347 ; https://uk.robotshop.com/products/ipower-motor-gm5208-24-brushless-gimbal-motor"
+   },
+   {
+    "claim": "MN5008 mechanical and electrical data: OD 55.6, H 32, stator 4xM3 on D25, rotor 8xM3 on D12/D18, R 270/55/50 mOhm; the T-Motor page does not state slot/pole count.",
+    "status": "confirmed",
+    "correction": "All dimensions and electrical values match the drawing and table. One error: T-Motor's page does state 24N28P (14 pole pairs). Its Km for the KV170 (~0.108 Nm/sqrt(W)) is about 28% below the MAD 5010's, and at about GBP 90 it costs more. No independent Kt or R measurement was found.",
+    "source": "https://store.tmotor.com/goods.php?id=999 ; https://store.tmotor.com/images/202408/161723791516281923.jpg"
+   },
+   {
+    "claim": "Use 20-40 uH as a placeholder phase inductance for Hobbywing/T-Motor 50xx and 80xx motors.",
+    "status": "wrong",
+    "correction": "Not valid for low-KV windings. Berkeley measured a MAD 5010 110KV (24N28P, same class) with an LCR meter at 168-172 uH line-line, so 85 uH per star-equivalent phase. [measured] Inductance scales roughly with 1/KV^2, so choose per winding: ~36 uH for an MN5008 KV170 by that scaling [estimate], far less at 320-400KV.",
+    "source": "https://berkeley-humanoid-lite.gitbook.io/docs/in-depth-contents/motor-characterization"
+   },
+   {
+    "claim": "The candidate set covers the best motors for this joint (MAD was noted as not researched).",
+    "status": "wrong",
+    "correction": "It misses the MAD 5010 EEE V2.0 110KV, used in the Berkeley Humanoid Lite's 3D-printed cycloidal 5010 actuator. Independently measured: R 0.4129 Ohm line-line, 99.4 rpm/V (label 110), L 170 uH line-line, rotor 47 g, inertia 3.30e-5 kg m^2 (thin-shell approximation, likely slightly high). MAD's own 200KV figure (106 mOhm, 1.086 Nm at 22.3 A) gives Km 0.147 against 0.149 from Berkeley's 110KV measurements: two independent sources agree. Mechanical [datasheet]: OD 56, overall H 32.7 (3.5 stub + 27.9 body + 1.3 rear), stator 4xM3 on D25 plus 4xM3 on D30 (45 degrees apart), rotor 2xM3 on D12 plus 2xM3 on D18 at 90 degrees, 4 mm front stub, 14 pole pairs, ~163 g (200KV).",
+    "source": "https://mad-motor.com/products/mad-components-5010-eee ; https://ueeshop.ly200-cdn.com/u_file/UPAZ/UPAZ594/2402/29/photo/MAD-5010-EEE-02.jpg ; https://berkeley-humanoid-lite.gitbook.io/docs/in-depth-contents/motor-characterization ; https://arxiv.org/pdf/2504.17249"
+   }
+  ],
+  "overall": "Design around the MAD Components 5010 EEE V2.0, 110KV winding. It is not in the researcher's list.\n\nWHY THIS MOTOR\n- It is the only candidate where I found independently measured R, L, KV and rotor inertia plus a manufacturer drawing with hole patterns. Berkeley Humanoid Lite uses it in a 3D-printed cycloidal actuator, and that paper reports roughly 90% gearbox mechanical efficiency.\n- Torque fit at 8:1 and 90% efficiency (my calculation): 4 Nm output needs 0.556 Nm at the motor, 6.7 A phase amplitude and about 14 W copper loss cold. 1.5 Nm needs 2.5 A and about 2 W. No-load output speed at 24 V is about 298 rpm.\n- That stays under 8 A, which suits a small driver and 0.5 mm wire channels. The M8108 at 3:1 would need about 18 A for the same 4 Nm.\n\nSIMULATION AND FIRMWARE VALUES (star-equivalent, phase-neutral)\n- R = 0.206 Ohm, L = 85 uH, Kt = 0.0832 Nm per A of phase amplitude, 14 pole pairs, J = 3.3e-5 kg m^2.\n- Trap: Berkeley's summary table lists 0.6193 Ohm and 0.1176 Nm/A. Those are the delta-winding resistance and a per-A-rms constant. Using them directly as phase-neutral/amplitude values makes R 3x and Kt 1.41x too high.\n\nBUYING IT\n- 110KV: USD 84 from the maker, matching Berkeley's BOM price. The maker's page data showed negative stock (-74) for this winding, so expect a wait. Import VAT and shipping are extra.\n- 200KV: GBP 49.90 at Unmanned Tech Shop in the UK (SKU M5010EEE200). Search extracts disagree on whether it is in stock, and the site rate-limited me, so check first. The maker shows one drawing for all windings, so the CAD should carry over. It has the same Km, but Kt is 0.041, so 4 Nm at 8:1 needs about 13.4 A and a bigger driver such as the B-G431B-ESC1.\n\nRUNNERS-UP\n- CubeMars GL60 KV55 is technically better (Km 0.184, hollow bore, STEP file, published inertia), but the GL60 KV25 is GBP 133.99 in the UK, over the whole-joint budget. I did not find a UK price for the KV55.\n- iPower GM5208-24 is a good cheap option at GBP 40.62 and only 2 A, but slow, with no published hole pattern or inductance.\n\nWHAT TO DISTRUST IN THE ORIGINAL REPORT\n1. All rotor inertias: 2.6-3.1x too high where they can be checked.\n2. Gimbal-motor Kt values: 2-3x too low.\n3. Peak torques computed as FOC Kt times DC current: about 15% low.\n4. The 30-40% derating rule: too generous without airflow.\n5. Hobbywing output power: simply 85% of input, not measured.\nThe drawing dimensions mostly held up. The exceptions are the GL60 bore (21 mm, not 20 mm) and the GL80 M2.5 hole depth (the maker's files disagree: 5 mm or 2.5 mm).\n\nSTILL UNVERIFIED\n- Any independent Kt or R for the M8108, GL60, GL80 or MN5008.\n- 110KV mass and no-load current for the MAD motor.\n- Still-air continuous torque for every motor here: all are estimates, so do a heat-soak test on the first unit.\n\nThe CubeMars and Hobbywing STEP files are unpacked under scratch/chk/dl/x, and the MAD drawing is scratch/chk/dl/mad/MAD-5010-EEE-02.jpg"
+ },
+ "electronics": {
+  "verdicts": [
+   {
+    "claim": "XIAO ESP32-S3 physical pin order (USB at top): left D0-D6, right 5V, GND, 3V3, D10, D9, D8, D7. The researcher marked this unverified.",
+    "status": "confirmed",
+    "correction": "Checked at net level in Seeed's own board file, its KiCad footprint and datasheet Fig 3-1. Top view, USB up, origin at the top-left board corner:\n- Left header holes at x=1.27 mm, right at x=16.51 mm.\n- First row at y=2.92 mm, then every 2.54 mm.\n- Left, top to bottom: D0, D1, D2, D3, D4, D5, D6.\n- Right, top to bottom: VBUS(5V), GND, 3V3, D10, D9, D8, D7.\nD-to-GPIO map also confirmed: D0=1, D1=2, D2=3, D3=4, D4=5, D5=6, D6=43, D7=44, D8=7, D9=8, D10=9.\nTRAP: datasheet Fig 7-2 is a mirrored BOTTOM view (5V on the left). Its X coordinates must be converted with x_top = 17.78 - x.\nConfidence: datasheet.",
+    "source": "https://github.com/Seeed-Studio/OPL_Kicad_Library (Seeed Studio XIAO ESP32S3/ESP32S3.kicad_pcb and XIAO-ESP32-S3-DIP.kicad_mod); https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf p.27, p.74"
+   },
+   {
+    "claim": "XIAO ESP32-S3 dimensions: 21.0 x 17.8 x 5.0 mm, 2.54 mm pitch, header rows 15.24 mm (15.44 at the end rows), hole dia 0.95 mm",
+    "status": "confirmed",
+    "correction": "All correct, but these were left out and CAD needs them:\n- The USB-C shell protrudes 1.80 mm past the board edge, so real length is 22.8 mm. The connector body is 8.98 mm wide.\n- Enclosure opening should be 11 x 8 mm, with 15 mm of plug clearance.\n- The back has exposed pads. Keep-out is 13.21 x 8.24 mm.\n- Mounting holes: none are listed, so clamp the board or hold it by its solder joints.\nConfidence: datasheet.",
+    "source": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf Tables 7-2, 7-3, 7-5, 7-8"
+   },
+   {
+    "claim": "Suggested XIAO pin plan: PWM D8/D9/D10, EN D3, SSI on D6/D7 with CSN on D1, I2C D4/D5, CAN on D0/D1, ADC on D2/D3; 'uses 11/11 pins'",
+    "status": "wrong",
+    "correction": "The plan double-books two pins: D1 is both encoder CSN and CAN RX, and D3 is both EN and an ADC input. A joint with current sense, EN control, two encoders and CAN needs 13 GPIO, and the XIAO headers have 11.\nWorkable XIAO map:\n- D8 (GPIO7) = IN1, D9 (GPIO8) = IN2, D10 (GPIO9) = IN3.\n- D3 (GPIO4) = EN.\n- D0 (GPIO1) = CS1, D1 (GPIO2) = CS2. CS3 is left open and the third phase is computed.\n- D2 (GPIO3) = MT6701 CSN, D6 (GPIO43) = CLK, D7 (GPIO44) = DO.\n- D4 (GPIO5) = SDA, D5 (GPIO6) = SCL.\n- CAN TX/RX go to back pads MTDO (GPIO40) and MTDI (GPIO41). In top-view coordinates these are at (10.16, 1.905) and (7.62, 1.905) mm.\nDo not put CAN TX on D6: it is UART0 TX and prints boot logs. No ADC pin is left for bus voltage.\nConfidence: my design from datasheet pin data (estimate), not bench tested.",
+    "source": "https://github.com/Seeed-Studio/OPL_Kicad_Library (ESP32S3.kicad_pcb test-pad nets); https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf Table 3-3"
+   },
+   {
+    "claim": "The Mini stacks directly on a XIAO, with IN1-IN3 on pins 8, 9, 10 and EN tied to 3V3",
+    "status": "wrong",
+    "correction": "This is an official wiring option, but it has two traps for this build.\n(1) The Mini's row is IN1, IN2, IN3, EN, GND, GND. Aligned to D8, D9, D10, 3V3, GND, the SIXTH pin (GND) lands on the XIAO 5V pin and shorts 5 V to ground. Fit only five pins.\n(2) With EN tied to 3V3 the driver can never be disabled. EN is the DRV8316 nSLEEP pin, and on the hardware variant an overcurrent fault latches until nSLEEP gets a 20-40 us low pulse. nFAULT is not on the v2.3 header, only on an LED.\nSo EN must go to a GPIO. Confidence: datasheet and board file.",
+    "source": "https://docs.simplefoc.com/mini_v23_connect_hardware; https://github.com/simplefoc/SimpleFOCMini (EasyEDA PCB file); https://www.ti.com/lit/ds/symlink/drv8316c.pdf sections 8.3.14.5-8.3.14.6"
+   },
+   {
+    "claim": "SimpleFOC Mini v2.3 physical pin order, pitch and hole positions are unknown (images only)",
+    "status": "wrong",
+    "correction": "They are fully defined in the GitHub board, drill and Gerber files. Component side up, input header along the top edge, origin at the lower-left corner, in mm. Outline 25.02 x 23.88 with chamfered corners.\nTop row, y=21.59:\n- IN1 x=7.62, IN2 10.16, IN3 12.70, EN 15.24, GND 17.78, GND 20.32\nSecond row, y=19.05:\n- VM/11 x=7.62, CS1 10.16, CS2 12.70, CS3 15.24, 3V3 OUTPUT 17.78\nMotor pads, y=1.40, 2.54 pitch, 1.0 mm holes:\n- M1 x=12.70, M2 15.24, M3 17.78\nPower terminal, x=2.54, 5.0 mm pitch, 1.5 mm holes:\n- GND (-) y=13.97, VM (+) y=8.97\nMounting holes at (2.29,1.91), (23.24,1.91), (2.29,21.84), (23.24,21.84); spacing 20.96 x 19.94.\nHeader holes are 1.10 mm dia. PCB thickness and assembled height: unknown. Confidence: datasheet (manufacturer board files).",
+    "source": "https://github.com/simplefoc/SimpleFOCMini (EasyEDA/PCB_simplefocmini_v2_2026-08-14.json, Gerber/Drill_PTH_Through.DRL, Gerber_BoardOutlineLayer.GKO)"
+   },
+   {
+    "claim": "Mini v2.3 has 4 plated 2 mm holes on 21 x 20 mm for M2, connected to GND",
+    "status": "confirmed",
+    "correction": "Exact spacing is 20.955 x 19.939 mm. The drill is exactly 2.000 mm and plated, so an M2 screw has almost no clearance. Use printed 1.8 mm locating pegs plus a clamp, or ease the holes by hand. The hole rings are GND, so keep motor phases and VM channels away from them. Confidence: datasheet (board file).",
+    "source": "https://github.com/simplefoc/SimpleFOCMini (Gerber/Drill_PTH_Through.DRL); https://docs.simplefoc.com/simplefocmini"
+   },
+   {
+    "claim": "Mini v2.3 keeps the v1.1 pinout",
+    "status": "wrong",
+    "correction": "Only the first row (IN1, IN2, IN3, EN, GND, GND) is compatible. The second row is different, left to right:\n- v1.1: nFT, nSP, nRT, GND, 3V3.\n- v2.3: VM/11, CS1, CS2, CS3, 3V3.\nPosition 4 is GND on v1.1 but the CS3 amplifier output on v2.3, so a v1.1 carrier would short CS3 to ground. The v1.0 first row is in yet another order. The carrier generator must key on the board revision printed on the silkscreen. Confidence: datasheet (board files).",
+    "source": "https://github.com/simplefoc/SimpleFOCMini (tag v1.1 and main, EasyEDA PCB files); https://docs.simplefoc.com/mini_v11_connect_hardware"
+   },
+   {
+    "claim": "SimpleFOC Mini v1.1 is 20 x 26 mm, mounting hole pattern unknown",
+    "status": "wrong",
+    "correction": "The v1.1 README gives 26 x 21 mm. The hole pattern is in the board file: four 2.0 mm GND-connected holes, 22.61 mm apart in one direction. In the other direction it is not a true rectangle: 17.65 mm on one side, 17.40 mm on the other. That differs from v2.3 (20.96 x 19.94), so mounts are not interchangeable. Confidence: datasheet (board file).",
+    "source": "https://github.com/simplefoc/SimpleFOCMini (commit 7a67ab2, EasyEDA/PCB_simplefocmini_2024-04-26.json and README.md)"
+   },
+   {
+    "claim": "Mini v2.3 / DRV8316 limits: 4.5-35 V, 40 V abs max, 8 A peak, 95 mohm HS+LS, 150 mV/A, VM/11, about 16 A OCP, 3PWM mode",
+    "status": "confirmed",
+    "correction": "Correct, with important small print:\n- The part fitted is DRV8316CTRGFR, so use the DRV8316C datasheet, not DRV8316.\n- 95 mohm is typical at 25 C. It is 140 typ / 185 max at 150 C.\n- OCP is 10 min / 16 typ / 22 A max.\n- Overvoltage protection is fixed at 34 V typ (32.5 min) and turns the outputs off, so regeneration must not pump the bus that high.\n- Current-sense linear range is 0.25 to VREF-0.25 V, i.e. (1.65-0.25)/0.15 = +/-9.3 A. The ESP32-S3 ADC is only specified to 2.9 V, which cuts the positive side to about +8.3 A (estimate).\n- Supply is quoted as 5-35 V in the README but 8-35 V on the silkscreen and wiring page. Fine at 12-24 V.\nConfidence: datasheet.",
+    "source": "https://www.ti.com/lit/ds/symlink/drv8316c.pdf; https://github.com/simplefoc/SimpleFOCMini (BOM and schematic); https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf"
+   },
+   {
+    "claim": "The DRV8316 Mini comfortably covers a 1.5-4 Nm joint because it is rated 8 A peak",
+    "status": "unverifiable",
+    "correction": "No measured continuous rating for this board was found. My estimate, conduction only, using 70 mohm per hot FET and P = 3 x Irms^2 x R:\n- 3 A rms gives 1.9 W, about 49 C rise at TI's 25.7 C/W.\n- 5.7 A rms (8 A peak) gives 6.8 W, about 175 C rise, which would trip thermal shutdown.\nTI's 25.7 C/W is for its test board; a 24 x 25 mm board will be worse, and switching loss comes on top. Design for about 3 A rms continuous, treat 8 A as a burst of well under a second, and add airflow or a heatsink. SimpleFOC also says the board is meant for motors above about 1 ohm. Confidence: estimate.",
+    "source": "https://www.ti.com/lit/ds/symlink/drv8316c.pdf (thermal table, RDS(ON)); https://docs.simplefoc.com/mini_v23_connect_hardware"
+   },
+   {
+    "claim": "DRV8313 loses about 2.3 W at 2 A rms per phase, about 70 C rise",
+    "status": "wrong",
+    "correction": "The arithmetic is low by a third. One FET conducts in each of the three phases at all times, so P = 3 x 2^2 x 0.29 = 3.5 W, and 3.5 x 31.6 C/W = about 110 C rise. The conclusion stands even more firmly: do not use the DRV8313 Mini v1.1 for this joint. The chip figures quoted (0.24 ohm at 25 C, 0.29 typ / 0.39 max at 85 C, OCP 3-5 A, 2.5 A peak) are correct. Confidence: datasheet inputs, estimate result.",
+    "source": "https://www.ti.com/lit/ds/symlink/drv8313.pdf"
+   },
+   {
+    "claim": "ESP32-S3 low-side current sensing in SimpleFOC is not confirmed",
+    "status": "wrong",
+    "correction": "It is supported. The SimpleFOC microcontroller table lists ESP32/ESP32-S3 with low-side sensing, and library v2.4.0 has an ESP32-S3 ADC path. It needs the MCPWM driver (not LEDC), ESP-IDF 5.x / Arduino-esp32 3.x, and ADC pins. One ADC read takes about 10 us and one phase is sampled per PWM period, with PWM about 20 kHz max. So PWM should be planned around MCPWM, which the GPIO matrix can route to D8-D10, not the '8 LEDC channels' in the brief. Confidence: datasheet (library source and docs).",
+    "source": "https://docs.simplefoc.com/microcontrollers; https://docs.simplefoc.com/low_side_current_sense; https://github.com/simplefoc/Arduino-FOC (src/current_sense/hardware_specific/esp32)"
+   },
+   {
+    "claim": "MT6701 SOP-8 pins: 1 VDD, 2 MODE, 3 OUT, 4 GND, 5 'programming/NC', 6 A/SDA/DO, 7 B/SCL/CLK, 8 Z/CSN; MODE tie not stated",
+    "status": "wrong",
+    "correction": "Pins 1-4 and 6-8 are right. Pin 5 is PUSH, a push-button digital OUTPUT, so leave it open and never ground it. MODE must be HIGH (tied to VDD) for I2C/SSI; low selects ABZ. It has an internal 200k pull-up in datasheet Rev 1.8. For SSI: DO = pin 6, CLK = pin 7, CSN = pin 8. Confidence: datasheet.",
+    "source": "https://voltiq.ru/datasheets/MT6701.pdf (Rev 0.1, Fig 23); https://github.com/ZhiliangMa/MT6701_Encoder_STM32 (MT6701_Rev.1.8_EN.pdf)"
+   },
+   {
+    "claim": "MT6701 magnet: dia 8 x 2.5 mm, 300-800 gauss, air gap up to 2.0 mm, 30,000 rpm; 6 x 2.5 mm is 'not datasheet'",
+    "status": "wrong",
+    "correction": "Those come from the obsolete Rev 0.1 (2020). Rev 1.8 (Dec 2022) recommends a dia 6 x 2.5 mm diametric magnet, 200-1000 gauss, air gap 0.5 min / 1.0 typ / 2.0 max mm, 55,000 rpm. Off-axis limit is still 0.3 mm. Use dia 6 x 2.5 mm diametric NdFeB for both encoders and design a 1.0 mm gap from magnet face to chip surface. Confidence: datasheet.",
+    "source": "https://github.com/ZhiliangMa/MT6701_Encoder_STM32 (MT6701_Rev.1.8_EN.pdf, section 6)"
+   },
+   {
+    "claim": "MT6701 SSI uses SPI mode 0, up to 15.6 MHz",
+    "status": "wrong",
+    "correction": "The clock limit is right (64 ns minimum period), but mode 0 is an espp library choice that conflicts with the datasheet. Data is driven on the CLK rising edge, must be captured on the falling edge, and CLK idles high. SimpleFOC's driver uses SPI_MODE2 at 1 MHz with one dummy bit first. Read 25 clocks for the full frame: 1 dummy, 14 angle, 4 status, 6 CRC (polynomial X6+X+1). Give this sensor its own SPI bus; the driver author reports trouble sharing it. EEPROM programming needs VDD of 4.5-5.5 V. Confidence: datasheet and library source.",
+    "source": "https://github.com/ZhiliangMa/MT6701_Encoder_STM32 (MT6701_Rev.1.8_EN.pdf section 7.8); https://github.com/simplefoc/Arduino-FOC-drivers (src/encoders/mt6701)"
+   },
+   {
+    "claim": "MT6701 hobby modules can be used over SSI, with only outline and pin order unknown",
+    "status": "wrong",
+    "correction": "Module choice decides whether SSI works at all. Photos show at least three incompatible boards sold as 'MT6701':\n(a) Black board with one 5-pin header. CSN is not brought out, and a forum helper judged that chip pin 8 is wired to VCC, so it is I2C only without rework.\n(b) Yellow 'YYC-MT6701' (listed as MT6701-22). A 4-pin header is marked Z, B, A, PUSH (= CSN, CLK, DO, PUSH) and a 3-pin header VCC, OUT, GND. This is the SSI-capable type.\n(c) Purple 'YYC-MT6701CT' (listed as MT6701-42). It ships in ABZ mode, so MODE must be pulled high.\nBuy (b), check continuity from Z to chip pin 8 before soldering, and measure the board with calipers. No manufacturer drawing was found, so size and hole pattern remain unknown. Confidence: vendor/forum photos.",
+    "source": "https://community.simplefoc.com/t/mt6701-compatibility-question/5345"
+   },
+   {
+    "claim": "AS5600: 12-bit, I2C address 0x36, 3.3 V or 5 V supply; air gap and magnet not found; Adafruit board dimensions unknown",
+    "status": "wrong",
+    "correction": "The electrical figures hold. The missing data exists.\nChip pins: 1 VDD5V, 2 VDD3V3, 3 OUT, 4 GND, 5 PGO, 6 SDA, 7 SCL, 8 DIR. In 3.3 V mode pins 1 and 2 must be tied together. Air gap 0.5-3 mm typ, max off-axis 0.25 mm with a 6 mm magnet.\nAdafruit AS5600 board, from its board file, component side up, header at the bottom, origin lower-left:\n- 25.40 x 17.78 mm, chip centred at (12.70, 8.89).\n- Four 2.5 mm holes at (2.54, 2.54), (22.86, 2.54), (2.54, 15.24), (22.86, 15.24).\n- Header y=2.54, x=6.35 to 19.05: VIN, 3.3V out, GND, SCL, SDA, OUT.\nIts 10k pull-ups are too weak for 1 MHz I2C; run 400 kHz or add about 2.2k (estimate). Confidence: datasheet and manufacturer board file.",
+    "source": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-as5600-datasheet-en.pdf; https://github.com/adafruit/Adafruit-AS5600-Magnetic-Angle-Sensor-PCB"
+   },
+   {
+    "claim": "MP1584 module (28 V max) is a safe buck choice for 24 V / 6S",
+    "status": "wrong",
+    "correction": "28 V is the operating limit and 30 V the absolute maximum (mirror copies of the MPS datasheet), while the joint's bus can rise towards the driver's 34 V cut-off during regeneration. Trimpot modules can also be mis-set and put too much voltage on the MCU.\nUse the fixed 5 V Pololu D45V5F5: 5.2-65 V in, 500 mA typ.\n- Size 7.6 x 11.4 x 2.8 mm, no mounting holes.\n- Three 1.02 mm holes, 2.54 pitch, 1.27 mm from the edges.\n- Component side up with pins along the bottom edge, left to right: VIN, GND, VOUT. The order is mirrored from the back.\n- No reverse-polarity protection. Pololu saw input spikes near 65 V with a supply near 30 V, so fit a capacitor of at least 33 uF at its input.\nGBP 5.40, in stock at The Pi Hut on 2026-12-23. Confidence: datasheet; vendor for price.",
+    "source": "https://www.pololu.com/product/5433; https://www.pololu.com/file/0J2119/d45v5fx-step-down-voltage-regulators-dimensions.pdf; https://cdn.eicom.ru/media/PDF24/6516.pdf; https://thepihut.com/products/pololu-5v-500ma-step-down-voltage-regulator-d45v5f5"
+   },
+   {
+    "claim": "An external 5 V supply into the XIAO 5V pin needs a series Schottky",
+    "status": "confirmed",
+    "correction": "Correct, and it applies equally to the Waveshare ESP32-S3-Zero, whose 5V pad is wired straight to USB VBUS with no diode. Fit it anode to the buck, cathode to the board's 5V pin. Otherwise plugging in USB for flashing back-feeds the computer. The Mini's 3V3 pin is a 20 mA output: do not join it to the MCU 3V3 rail. Confidence: datasheet.",
+    "source": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf section 4; https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-Sch.pdf; https://docs.simplefoc.com/mini_v23_connect_hardware"
+   },
+   {
+    "claim": "SN65HVD230 chip pins 1 D, 2 GND, 3 VCC, 4 R, 5 Vref, 6 CANL, 7 CANH, 8 Rs; module header order unknown",
+    "status": "wrong",
+    "correction": "The chip pins are correct. The Waveshare header order is known. Component side up, header on the left, screw terminal on the right, top to bottom: 3.3V, GND, CAN RX, CAN TX. The terminal is CANL (top), CANH (bottom). A 120 ohm terminator is permanently fitted, so remove it on mid-bus joints.\nLabels are from the MCU's side: wire TX to TX and RX to RX, do not cross them.\nFor exact CAD use the Adafruit CAN Pal (TJA1051T/3, 3.3 V logic): 20.32 x 20.32 mm, 2.5 mm holes at (2.54, 17.78) and (17.78, 17.78). Its header at y=2.54, x=2.54 to 17.78, reads VCC, GND, RX, TX, SLNT, CANH, CANL. Termination is switchable. Confidence: datasheet and manufacturer board files; the Waveshare outline is still unknown.",
+    "source": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf; https://files.waveshare.com/upload/c/c5/SN65HVD230-CAN-Board-Schematic.pdf; https://www.waveshare.com/wiki/SN65HVD230_CAN_Board; https://github.com/adafruit/Adafruit-CAN-Pal-PCB"
+   },
+   {
+    "claim": "Waveshare ESP32-S3-Zero physical pin order is unknown",
+    "status": "wrong",
+    "correction": "The order is confirmed by Waveshare's pinout image and by schematic connector P15. Top view, USB up:\n- Left, top to bottom: 5V, GND, 3V3, GP1, GP2, GP3, GP4, GP5, GP6.\n- Right, top to bottom: TX (GP43, via 499 ohm), RX (GP44), GP13, GP12, GP11, GP10, GP9, GP8, GP7.\nBoard 23.50 x 18.00 mm, inner holes 15.24 mm apart, 2.54 pitch. That gives 15 GPIO on through-holes, against 11 on the XIAO.\nPin map that fits everything:\n- GP1/2/4 = CS1/2/3, GP5 = VM/11\n- GP6 = SDA, GP3 = SCL\n- GP7/8/9 = IN1/2/3, GP10 = EN\n- GP11 = CSN, GP43 = CLK, GP44 = DO\n- GP12 = CAN TX, GP13 = CAN RX\nThickness and height: unknown. Out of stock at The Pi Hut on 2026-12-23. Confidence: datasheet for pins and size; the map is my own design, untested.",
+    "source": "https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-Sch.pdf; https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-2D-size.jpg; https://www.waveshare.com/wiki/ESP32-S3-Zero"
+   },
+   {
+    "claim": "Generic INA226 module can monitor joint supply current",
+    "status": "wrong",
+    "correction": "With the stock 0.1 ohm (R100) shunt, full scale is 81.92 mV / 0.1 ohm = 0.82 A, far below this joint's supply current. It would need a shunt of about 5-10 mohm. Leave it out: the Mini already provides VM/11 and phase currents. The chip pins quoted are right. The module header order (IN+, IN-, VBS, ALE, SDA, SCL, GND) could not be verified. Confidence: datasheet, my calculation.",
+    "source": "https://www.ti.com/lit/ds/symlink/ina226.pdf"
+   },
+   {
+    "claim": "SimpleFOC Mini v2.3 needs no extra power parts; UK price unknown",
+    "status": "wrong",
+    "correction": "The v2.3 BOM has only one 10 uF ceramic and one 100 nF on the motor supply. The v1.1 electrolytic is gone. The carrier must add a bulk capacitor right at the power pads: I suggest 220-470 uF, 50 V, plus a TVS clamping below 40 V (sizes are my judgement, not a datasheet value). Price is USD 9.90 at Makerfabs, in stock; no UK seller found. Confidence: datasheet for the BOM, vendor for price.",
+    "source": "https://github.com/simplefoc/SimpleFOCMini (BOM_SimpleFOCMini-v2_2026-05-09.csv); https://www.makerfabs.com/simplefocmini.html; https://www.ti.com/lit/ds/symlink/drv8316c.pdf section 10"
+   },
+   {
+    "claim": "UK stock: AS5600 boards at The Pi Hut for GBP 5.00-5.80; XIAO ESP32-S3 GBP 7.10",
+    "status": "wrong",
+    "correction": "On 2026-12-23 The Pi Hut's product search shows all three AS5600 boards out of stock (Adafruit 5.90, Soldered 5.00, Grove 6.10). Also out of stock there: Adafruit CAN Pal (3.60), Waveshare SN65HVD230 board (4.70) and ESP32-S3-Zero (5.30). Pimoroni also shows its Adafruit AS5600 (4.50) and CAN Pal (3.29) as unavailable. The XIAO ESP32-S3 is listed at GBP 7.20; its stock state was not readable. Neither shop's search returned an MT6701 board at The Pi Hut. Check other sellers before fixing the BOM. Confidence: vendor.",
+    "source": "https://thepihut.com/search/suggest.json (queries AS5600, SN65HVD230, CAN Pal, ESP32-S3-Zero, MT6701); https://thepihut.com/products/seeed-studio-xiao-esp32s3; https://shop.pimoroni.com"
+   }
+  ],
+  "overall": "The chip-level data mostly holds up. The researcher's wiring advice does not: several items would have killed a board or left it unusable. Most of the \"unknown\" pin orders and hole patterns do exist in manufacturer files, and they are now in the verdicts.\n\nSET I WOULD DESIGN AROUND\n1. MCU: Seeed XIAO ESP32-S3. It has the best first-party CAD, and its pin order is confirmed at net level. CAN has to use two back pads (GPIO40/41), and there is no ADC pin left for bus voltage. If you want CAN and bus-voltage sensing on through-holes only, use the Waveshare ESP32-S3-Zero. It has the same 15.24 mm row spacing, 15 GPIO and a confirmed pin order, but its thickness is unknown.\n2. Driver: SimpleFOC Mini v2.3 (DRV8316CT). Every hole coordinate comes from the board file. Budget about 3 A rms continuous and treat 8 A as a short burst (my estimate). Do not use v1.1.\n3. Motor encoder: MT6701 over SSI on the yellow YYC-MT6701 board that brings out Z/B/A. MODE must be high.\n4. Output encoder: Adafruit AS5600 over I2C. Its board file gives exact geometry.\n5. Magnets: dia 6 x 2.5 mm diametric NdFeB for both encoders, 1.0 mm gap. Centre within 0.3 mm (MT6701) and 0.25 mm (AS5600).\n6. 5 V supply: Pololu D45V5F5 (65 V input, fixed output) through a Schottky. This replaces the MP1584 and Mini360 modules.\n7. CAN (optional): Adafruit CAN Pal, or the Waveshare SN65HVD230 board.\n8. Add to the carrier: bulk capacitor and TVS at the driver's power pads.\n\nFIVE MISTAKES THAT WOULD RUIN A BOARD\n- Fitting the Mini's sixth header pin when stacking on a XIAO shorts 5 V to ground.\n- Using v1.1 second-row wiring on a v2.3 shorts the CS3 output to ground.\n- Tying EN to 3V3 means a latched overcurrent fault cannot be cleared without cycling power.\n- Buying the wrong MT6701 module: one common type has no CSN pin, another ships in ABZ mode.\n- Reading the XIAO back-pad drawing or the Pololu back silkscreen as a top view mirrors the pinout.\n\nSTILL UNKNOWN, MEASURE ON ARRIVAL\n- MT6701 module outline and hole pattern\n- Mini v2.3 PCB thickness and assembled height\n- ESP32-S3-Zero thickness\n- Waveshare CAN board outline\nKeep these as CAD parameters, with the sensor chip centre as the datum. The carrier generator should also require a continuity check of each module against its silkscreen before soldering.\n\nFALLBACK\nSimpleFOC microspora, USD 26.80 at Makerfabs: 33 x 34 mm with STM32G431, DRV8316C, MT6701 and CAN on one board. It replaces items 1, 2, 3 and 7 if the printed carrier proves troublesome, at the cost of the printed-circuit showpiece.\n\nNOT INDEPENDENTLY CHECKED\nXIAO ESP32-C3, RP2040 and RP2350 data, Mini360 figures, and B-G431B-ESC1 price and connector pinout. The ESC's headline specs do match ST's data brief. For the AS5047P, the chip pin order, 35-70 mT field range and 90-110 us SPI delay match its datasheet. All pin maps here are paper designs, not bench tested."
+ },
+ "reducer": {
+  "verdicts": [
+   {
+    "claim": "Torque capacity is not the problem at 1.5-4 Nm; a printed cycloidal stage is strong enough.",
+    "status": "confirmed",
+    "correction": "Could not refute it. My load model at 3 Nm (R=33, Rr=3.5, E=1.6, N=12, 11:1, two 7 mm discs):\n- Ideal sharing: Fmax = 4T/(N*E*(N-1)) = 28 N per disc. Hertz 21 MPa in PETG Basic, 36 MPa in dry PA6-CF.\n- As printed, one lobe per disc carrying: 85 N, 33 / 57 MPa.\n- One lobe and one disc carrying everything: 170 N, 47 / 81 MPa.\n- Limit used: 0.5 x tensile = 24 MPa PETG, 51 MPa PA6-CF (an estimate, not a datasheet figure).\nShared load passes. Single-lobe contact exceeds the limit until run-in, so expect wear and growing play rather than fracture. Tests support this: Roozing's 40 A static ramp (36.4 Nm at R=41.5) scales by R^2 to about 19 Nm at R=30 (estimate). HowToMechatronics' 25:1 PLA unit only deformed its discs at 21.5 Nm. That unit's first disc set broke at the eccentric-bearing web at 15 Nm, so that web is the part to protect. Confidence: estimate (my calculation) plus measured.",
+    "source": "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf ; https://howtomechatronics.com/how-it-works/harmonic-vs-cycloidal-drive-designing-3d-printing-testing"
+   },
+   {
+    "claim": "Printed reducers have been run at 12-100 Nm in 80-114 mm housings.",
+    "status": "wrong",
+    "correction": "The 100 Nm unit (Volbeda) is 125 mm diameter x 62 mm and 1.35 kg, not 114 mm or less. Its author says sustained torque above 70 Nm plastically deformed the disc and ring. The only 80 mm unit is Ferro's, at just over 12 Nm static. Use '12 Nm static at 80 mm, 36 Nm nominal at 104 mm, about 70 Nm at 125 mm'. Confidence: measured.",
+    "source": "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf (Table I, conclusions) ; https://scferro.github.io/projects/03-actuator"
+   },
+   {
+    "claim": "Cycloidal play is 0.2-0.7 deg; Volbeda's baseline is 0.71 deg.",
+    "status": "wrong",
+    "correction": "0.71 deg is only the worked example curve in Volbeda's Fig 12. His results plot (Fig 14, read by eye) shows the baseline at about 1.25 deg new and 1.55 deg after the 90 min run-in. BHL new units reach 1.31 deg maximum. In BHL's 60 h test play rose from about 0.009 to 0.029 rad (0.53 to 1.65 deg). Realistic range: 0.2-1.6 deg. Only Roozing's 104 mm PA6-CF units reached 0.20-0.35 deg, and that doubled after 10 h. Confidence: measured (plot readings).",
+    "source": "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf (Figs 12, 14) ; https://arxiv.org/pdf/2504.17249 (Fig 10, section IV-E)"
+   },
+   {
+    "claim": "BHL's backlash 'rose gradually but stayed in limits' over 60 h at about 2.5 Nm.",
+    "status": "wrong",
+    "correction": "This is the paper's wording, but it hides the size of the change. Fig 10 shows play roughly tripling, 0.53 to 1.65 deg, in PLA at 0.5 kg x 9.81 x 0.5 m = 2.45 Nm peak. That is Knuckle's own load, over about 108,000 cycles (0.5 Hz x 60 h). The efficiency in that figure is total electrical-to-mechanical (about 0.29, falling to 0.17, recovering to 0.26), not gearbox efficiency. Plan for play to triple over life and put an encoder on the output. Confidence: measured (plot readings).",
+    "source": "https://arxiv.org/pdf/2504.17249 (Fig 10, section IV-C)"
+   },
+   {
+    "claim": "Cycloidal gearbox efficiency is about 90% (BHL, measured on its dyno), so design with eta = 0.85.",
+    "status": "wrong",
+    "correction": "The 90% is quoted correctly, but it does not support 0.85 at our load:\n- BHL's 'mechanical efficiency' is measured output over COMMANDED torque x speed. Input torque was never measured, and several plotted points exceed 100%.\n- In our range the Fig 8 curves are lower and scattered: about 0.61 at 2.2 Nm / 2 rad/s, and about 0.77-0.85 near 3 Nm at 1-2 rad/s.\n- For a non-pinwheel ring (pure sliding) my model gives eta = 1/(1 + 2.1*mu): 0.90 at mu 0.05, 0.82 at 0.10, 0.76 at 0.15, 0.70 at 0.20.\n- Roozing lists loaded friction and efficiency as future work, so there is no measured loaded efficiency for the recommended type.\nUse T_out = 11*T_motor*0.82 - 0.5 Nm, which is about 0.70 overall at 3 Nm, with 0.6-0.9 as the simulation range. Confidence: estimate plus measured.",
+    "source": "https://arxiv.org/pdf/2504.17249 (Fig 8, section IV-A) ; https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf (conclusions)"
+   },
+   {
+    "claim": "Cycloidal friction is negligible: 0.53-0.62 Nm, only 1.5-1.7% of nominal.",
+    "status": "wrong",
+    "correction": "The Nm values are right, but the percentage is against 36.4 Nm. Coulomb friction does not shrink with load. At Knuckle's 3 Nm, 0.53 Nm is 18% of output, and at 1 Nm it is 53%. The evidence also omits Volbeda's baseline friction, about 2.8 Nm after run-in (Fig 14). I infer that is output-referred because the same rig's torque axis runs to +/-35 Nm. His unit is the closest PA6-CF match to our ring size (R=34), and that friction would consume nearly all of a 3 Nm joint. Friction, not strength, is the main risk for this design. Confidence: measured; percentages are my calculation.",
+    "source": "https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf (Table IV) ; https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf (Fig 14)"
+   },
+   {
+    "claim": "Cycloidal stiffness is 319-1468 Nm/rad, with PA6-CF giving 1271-1468.",
+    "status": "wrong",
+    "correction": "The quoted numbers are real but do not transfer to our size or load. Volbeda's PA6-CF baseline at R=34 measured only about 310-340 Nm/rad, so the material alone does not deliver 1468. BHL's 319 is a fit over 4-10 Nm only. Through a torque reversal its Fig 9 shows about 0.07 rad (4 deg) of lost motion between 0 and +2.5 Nm, including friction hysteresis. Model backlash, hysteresis and about 300 Nm/rad (range 150-600), not a single linear spring. Confidence: measured (plot readings).",
+    "source": "https://essay.utwente.nl/fileshare/file/103595/103595_Volbeda_MA_EEMCS.pdf (Fig 14) ; https://arxiv.org/pdf/2504.17249 (Fig 9)"
+   },
+   {
+    "claim": "Scaled cycloid R=30 mm, N=12, Rr 3.3, E 1.5, output pins at 0.63R, with 623/624/MR105 output rollers and 61805/6803 eccentric bearings.",
+    "status": "wrong",
+    "correction": "It cannot be built with those bearings. Disc root radius = R-Rr-E = 25.25 mm.\n- 10 mm OD rollers (623, MR105) need a 6.6 mm radius hole at 18.9 mm, reaching 25.5 mm. The hole breaks through the disc edge by 0.25 mm. The 13 mm OD 624 overshoots by 1.75 mm.\n- 61805 (37 mm OD) overlaps the output holes by 6.2 mm with 10 mm rollers. 6803 (26 mm OD) overlaps by 0.7 mm.\nWhat fits an 80 mm housing: R=33, Rr=3.5, E=1.6, pins at 20.0 mm, 8 mm OD rollers (MR84ZZ 4x8x3), 6802 (15x24x5) eccentric bearings. That leaves 2.2 mm outside the holes, 2.3 mm to the bearing seat and 8.6 mm between holes. Confidence: estimate (my geometry check, 0.1 mm hole clearance).",
+    "source": "Calculation from the Table I geometry in https://files.energiazero.org/cartelle/meccanica/riduttori/2023_cycloidal_drive_nonpinwheel.pdf ; bearing size https://wychbearings.co.uk/mr84zz_miniature_bearing_shielded.html"
+   },
+   {
+    "claim": "Roozing Table I: eccentric shaft radius 16 mm.",
+    "status": "wrong",
+    "correction": "The paper does label it that, but the authors' own generator sets Re from 'bearing_lg_outer = 32/2', commented 'Eccentric bearing outer radius'. So 16 mm is the bearing seat radius in the disc, not the printed shaft. CAD must cut a 32 mm seat in their disc and size the shaft to the bearing bore. The other Table I values (R 41.5, N 12, Rr 4.5, E 2.025, Lo 26.05, Roh 6.525) match the paper. Confidence: datasheet (authors' source code).",
+    "source": "https://github.com/geez0x1/2023-cycloidal-drive-nonpinwheel (design_tools/nonpinwheel/cycloidal_nonpinwheel_Fusion360.py)"
+   },
+   {
+    "claim": "In an 80 mm housing a single-stage planetary reaches only 5-6:1 at module 1.0; 12/30/72 is 6:1.",
+    "status": "wrong",
+    "correction": "12/30/72 is 1 + 72/12 = 7:1, not 6:1. It is valid at m1.0: coaxial, (12+72)/3 = 28 so it assembles with 3 planets, planet tip gap 4.4 mm, ring pitch diameter 72 mm. At 25 deg pressure angle the undercut limit is 11.2 teeth, so 12T is fine. At 3 Nm: 24 N per planet, about 10 MPa Lewis (b=12, Y=0.28, 1.4 load-sharing factor), against an estimated 9.6 MPa (0.2 x tensile) for PETG and 20 MPa for PA6-CF. True 6:1 is 15/30/75 or 16/32/80. The planetary option therefore covers up to 7:1, closing the 6-8 gap in the selection rule. Confidence: estimate (my calculation).",
+    "source": "Calculation; tooth counts taken from the supplied reducer evidence, item R2"
+   },
+   {
+    "claim": "R3: 7 MPa sun-tooth stress is 1/6 of PLA's 92 MPa bending strength.",
+    "status": "wrong",
+    "correction": "The stress is right: 28 N / (12 x 1 x 0.32) = 7.3 MPa. The ratio is 1/12.6 of 92 MPa; 1/6 is the ratio to the 45 MPa tensile value. The conclusion stands, but no load-sharing factor was applied; with 1.4 it is about 10 MPa. Confidence: estimate (calculation).",
+    "source": "Calculation; PLA 45 / 92 MPa from Table II, https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/"
+   },
+   {
+    "claim": "Start with 0.10-0.15 mm tooth thinning per flank.",
+    "status": "wrong",
+    "correction": "Too loose for the play target. On a planetary, thinning both gears 0.1 mm per flank gives about 0.4 mm backlash per mesh. For 12/30/72 m1.0 that is about 1.1 deg at the output, twice COMPAct's measured 0.59 deg. On the cycloid, play = 2c/(E*(N-1)) + 2c/Lo, so 0.10 mm everywhere gives 1.2 deg and 0.05 mm gives 0.6 deg. Start at 0.05 mm normal clearance per flank, print slightly tight and run in for 90 min. Confidence: estimate (calculation).",
+    "source": "Calculation; COMPAct reference value from https://arxiv.org/html/2510.07197v2"
+   },
+   {
+    "claim": "COMPAct single-stage planetary 7.2:1: 60-80% efficiency, 0.59 deg backlash, 242.7 Nm/rad; compound planetary 14:1: about 60%, 2.6 deg, 201.6 Nm/rad.",
+    "status": "confirmed",
+    "correction": "All values, the PLA material, 100% infill and the X1C printer match the paper. Caveat: its efficiency also uses commanded torque, not measured input, so it is comparable with BHL's 90% but neither is a true gearbox efficiency. Rejecting compound/Wolfrom is sound on backlash. Confidence: measured.",
+    "source": "https://arxiv.org/pdf/2510.07197"
+   },
+   {
+    "claim": "Urs et al. planetary 7.5:1: FDM PLA gears, peak 7.5 Nm (20 s) / 19.1 Nm (2 s), measured.",
+    "status": "wrong",
+    "correction": "Two corrections. The sun gear is part of an SLA High-Temp resin rotor with a steel dowel, not FDM PLA, so this is not evidence for an all-FDM planetary. The paper also states the peak torques are thermally derived and that maximum tested torques are lower. The life data are right: 57 h, +13 mrad (0.75 deg) per actuator. The evidence missed the planetary's best point: damping of 76 mNms/rad at 2.5 rad/s and 41 at 5 rad/s is a flat drag of about 0.19-0.21 Nm for two coupled actuators. That is roughly a third of Roozing's cycloid friction. Confidence: measured; drag product is my calculation.",
+    "source": "https://arxiv.org/pdf/2202.12395 (Table 2, sections 2, 3.5, 4.1)"
+   },
+   {
+    "claim": "Tokyo single-stage planetary shows 19.6 Nm for 46 h as printed-gear capacity.",
+    "status": "wrong",
+    "correction": "The detailed evidence row is correct, but the comparison table misleads. The 46 h run used a sun gear machined from solid POM, and it ended when the printed ring broke. With a printed POTICON sun the unit failed in about 2 h. Teeth were 37% infill and nearly hollow, so solid-filled teeth are mandatory. Confidence: measured.",
+    "source": "https://t2r2.star.titech.ac.jp/rrws/file/CTT100885960/ATD100000413/"
+   },
+   {
+    "claim": "Hrdlicka: gearbox temperature stabilised at 44-45 C, and comparable metal gearboxes have 19-51 deg backlash.",
+    "status": "wrong",
+    "correction": "The 44-45 C is the stepper MOTOR temperature, essentially the same with no gearbox fitted, so it says nothing about gear heating. The 19-51 figures are arcminutes; the paper's table prints a degree sign by mistake and lists its own 34 arcmin (0.57 deg) the same way. Commercial units are therefore 0.32-0.85 deg. The 0.57 deg, 23.54 Nm and 25.9 Nm figures are correct. Confidence: measured.",
+    "source": "https://web.uni-miskolc.hu/dms/docs/DMS_vol12_nr1_2022/04_Hrdlicka.pdf (section 4, Table 2)"
+   },
+   {
+    "claim": "BHL gear ratio unknown.",
+    "status": "wrong",
+    "correction": "It is 15:1. The project's published motor and robot configuration files set gear_ratio = -15.0 for all 22 joints. Scale BHL friction and efficiency from 15:1, not 11:1. Lubricant and clearances remain unknown. Confidence: datasheet (authors' configuration files).",
+    "source": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Lowlevel (robot_configuration.backup.json)"
+   },
+   {
+    "claim": "PA6-CF for discs and ring, first prints in PETG; whether the X1C nozzle handles PA-CF is unverified.",
+    "status": "confirmed",
+    "correction": "Direction is sound, with limits. Bambu's X1 page lists a hardened steel nozzle on the X1C, so that gap is closed. Bambu's PA6-CF page says it is not compatible with any AMS and advises drying before use. PETG Basic reaches the 24 MPa contact estimate with one lobe per disc carrying at about 1.5 Nm, so hold PETG prototypes to 1.5 Nm until run in. No fatigue or wear data exist for either material in this use. Confidence: vendor plus estimate.",
+    "source": "https://bambulab.com/en/x1 ; https://store.bambulab.com/products/pa6-cf ; https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PETG_Basic_Technical_Data_Sheet.pdf"
+   },
+   {
+    "claim": "PA6-CF properties: E 4430/2170 MPa, tensile 102/48 MPa (XY/Z), Tg 68 C.",
+    "status": "unverifiable",
+    "correction": "The cited PDF link returned a small web page instead of the datasheet for me too. The values are for dried, annealed specimens. Until the real sheet is read, design with half the dry modulus (my assumption for moisture) and never load teeth or pins across layers. PETG Basic values were checked against the datasheet and are correct.",
+    "source": "https://polyalkemi.no/wp-content/uploads/2024/01/Bambu_PA6-CF_Technical_Data_Sheet-v2.pdf (not retrievable)"
+   },
+   {
+    "claim": "A closed printed joint sees about 22 K/W to ambient, so continuous 5 W is not sustainable; radiation adds only about 1 W/m2K.",
+    "status": "wrong",
+    "correction": "Radiation is about 6 W/m2K for a plastic surface near 40 C (4 x 0.9 x 5.67e-8 x 313^3), not 1. The 60 cm2 area is also too small: an 80 mm x 50 mm joint has 226 cm2. Surface to air is then about 3.2-3.9 K/W, so 5 W gives roughly 16-20 K at the skin. Internal motor-to-case resistance comes on top and is unknown. The advice to give the stator a metal heat path still holds. Confidence: estimate (calculation).",
+    "source": "Calculation from standard convection and radiation formulas; no fetched source"
+   },
+   {
+    "claim": "UK miniature bearing prices (MR105 GBP 1.50, 623 GBP 1.41 ex VAT, with 10+ and 20+ breaks).",
+    "status": "confirmed",
+    "correction": "Both match the live Wych pages. The bearings that actually fit are MR84ZZ 4x8x3 at GBP 1.50 (1.17 at 10+) and 693ZZ 3x8x4 at GBP 1.60 (1.25 at 10+), ex VAT. 6802-2RS was about GBP 2 in search snippets only. I could not confirm the 61806 price; the page showed none. Confidence: vendor.",
+    "source": "https://wychbearings.co.uk/mr105-2rs_miniature_bearing_sealed.html ; https://wychbearings.co.uk/623-2rs_miniature_bearing_sealed.html ; https://wychbearings.co.uk/mr84zz_miniature_bearing_shielded.html ; https://wychbearings.co.uk/693zz_miniature_bearing_shielded.html"
+   }
+  ],
+  "overall": "VERDICT: the 11:1 cycloidal recommendation survives on strength. Its supporting numbers for friction, efficiency, play and stiffness are too optimistic at 1.5-4 Nm, and the proposed R=30 mm geometry cannot be built with the bearings it lists. Commit to a corrected 11:1 cycloid.\n\nCOMMIT TO (80 mm housing; dimensions are my calculation unless noted)\n- Topology: single-stage non-pinwheel cycloidal, 11:1, two discs 180 deg apart, internal cycloid ring printed into the housing.\n- Profile: ring radius R 33.0 mm, N = 12 ring lobes, 11 disc lobes, Rr 3.5 mm, eccentricity E 1.6 mm (E*N/R = 0.58). No undercut: minimum convex radius 9.9 mm against 3.5 mm needed. Disc root / tip radius 27.9 / 31.1 mm. The ring cavity must clear 32.7 mm.\n- Discs: 7 mm thick each, 0.5 mm gap, solid infill. Chamfer both face edges to remove elephant's foot.\n- Output: 6 steel pins, 4 mm diameter, on a 20.0 mm radius, supported at both ends by a stiffening ring. One MR84ZZ (4x8x3) per pin per disc, 12 in total. Disc holes 11.4 mm diameter, printed 0.1 mm under and reamed.\n- Pin load at 3 Nm: 50 N per disc. Worst-case cantilever bending is 143 MPa for a 4 mm pin and 340 MPa for 3 mm, so do not drop to 3 mm.\n- Eccentric bearings: 2 x 6802-2RS (15x24x5). Output bearing: 61806-2RS (30x42x7).\n- Clearance: start at 0.05 mm normal per flank, as a CAD parameter tuned from a test coupon. Grease it and run in for 90 min.\n- Material: PETG for the fit prototype, limited to 1.5 Nm. PA6-CF for discs and ring after that.\n- Bearings cost roughly GBP 30 inc VAT (estimate; the 6802 and 61806 prices are unconfirmed).\n\nNUMBERS FOR SIZING AND SIMULATION (estimates; randomise over the ranges)\n- T_out = 11 x T_motor x 0.82 - 0.5 Nm.\n- Motor peak torque needed: 0.39 Nm for 3 Nm out, 0.50 Nm for 4 Nm out.\n- Coulomb friction 0.5 Nm (0.2-1.5). Volbeda's 2.8 Nm shows how bad a poor build can be.\n- Mesh efficiency 0.82 (0.65-0.90).\n- Play 0.6 deg new, 1.8 deg worn (0.3-1.8).\n- Stiffness 300 Nm/rad (150-600), plus hysteresis.\n- An output-side encoder is mandatory, because play is likely to triple over life.\n\nWHEN TO SWITCH TO PLANETARY\nIf the chosen motor delivers about 0.57 Nm peak or more for 3 Nm out (0.75 Nm for 4 Nm), use a single-stage planetary instead: 12/30/72, module 1.0, 25 deg pressure angle, 7:1, 3 planets, 12-14 mm face width, solid teeth. The one drag figure available (Urs, about 0.2 Nm for two coupled units) is well below the cycloid's 0.5 Nm, which suits torque control and sim-to-real better. This is the strongest argument against a cycloidal default, so settle it once the motor is fixed.\n\nFIRST TESTS THAT COULD OVERTURN THIS\n1. No-load friction at the output after run-in. Above 1 Nm, change the ring to roller pins or go planetary.\n2. Play at 0, 1.5 and 10 h under a 2.5 Nm swinging load.\n3. Output torque from a load cell against motor current at 1-4 Nm. No source measured gearbox input torque directly.\n\nLIMITS OF THIS REVIEW\n- Contact limits (0.5 x tensile) are estimates; no printed-material fatigue data were found.\n- Several values were read by eye from published plots and are marked as such.\n- The PA6-CF datasheet could not be opened, and I did not recheck the other filament sheets apart from PETG Basic.\n- Not checked: dowel-pin listings, heat-set insert sizes and hole-compensation figures.\n- The load model is static and two-dimensional, with linear contact stiffness."
+ }
+}

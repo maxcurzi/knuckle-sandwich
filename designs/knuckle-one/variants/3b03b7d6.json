@@ -1,0 +1,139 @@
+{
+ "id": "3b03b7d6",
+ "design": "knuckle-one",
+ "title": "Knuckle One",
+ "parent": "",
+ "created": "2026-12-23T22:50:00Z",
+ "status": "accepted",
+ "changes": {},
+ "rationale": "",
+ "by": "engineer",
+ "intent": {
+  "requirements": {
+   "torque_peak_nm": 3.0,
+   "torque_peak_s": 2.0,
+   "torque_cont_nm": 1.2,
+   "speed_min_rad_s": 12.0,
+   "bus_v": 24.0,
+   "od_max_mm": 95.0,
+   "length_max_mm": 100.0,
+   "mass_max_g": 850.0,
+   "backlash_max_deg": 1.0,
+   "bom_max_gbp": 170.0,
+   "ambient_c": 25.0,
+   "arm_length_m": 0.2,
+   "payload_kg": 0.3,
+   "can_bus": true,
+   "output_encoder": true
+  },
+  "params": {}
+ },
+ "build": {
+  "state": "done",
+  "ok": true,
+  "seconds": 198.19,
+  "finished": "2026-12-23T23:02:01Z",
+  "error": "",
+  "release_ok": 0.0,
+  "stages": [
+   {
+    "name": "size",
+    "ok": true,
+    "cached": true,
+    "seconds": 2.982,
+    "error": ""
+   },
+   {
+    "name": "layout",
+    "ok": true,
+    "cached": true,
+    "seconds": 0.003,
+    "error": ""
+   },
+   {
+    "name": "electronics",
+    "ok": true,
+    "cached": false,
+    "seconds": 35.217,
+    "error": ""
+   },
+   {
+    "name": "carrier",
+    "ok": true,
+    "cached": false,
+    "seconds": 12.172,
+    "error": ""
+   },
+   {
+    "name": "mechanics",
+    "ok": true,
+    "cached": false,
+    "seconds": 8.917,
+    "error": ""
+   },
+   {
+    "name": "plant",
+    "ok": true,
+    "cached": false,
+    "seconds": 18.879,
+    "error": ""
+   },
+   {
+    "name": "control",
+    "ok": true,
+    "cached": false,
+    "seconds": 29.267,
+    "error": ""
+   },
+   {
+    "name": "print",
+    "ok": true,
+    "cached": false,
+    "seconds": 111.412,
+    "error": ""
+   },
+   {
+    "name": "bom",
+    "ok": true,
+    "cached": false,
+    "seconds": 0.008,
+    "error": ""
+   },
+   {
+    "name": "guide",
+    "ok": true,
+    "cached": false,
+    "seconds": 0.015,
+    "error": ""
+   },
+   {
+    "name": "stress",
+    "ok": true,
+    "cached": false,
+    "seconds": 113.048,
+    "error": ""
+   },
+   {
+    "name": "learn",
+    "ok": true,
+    "cached": false,
+    "seconds": 116.469,
+    "error": ""
+   },
+   {
+    "name": "firmware",
+    "ok": true,
+    "cached": false,
+    "seconds": 6.149,
+    "error": ""
+   },
+   {
+    "name": "pack",
+    "ok": true,
+    "cached": false,
+    "seconds": 0.036,
+    "error": ""
+   }
+  ]
+ }
+}

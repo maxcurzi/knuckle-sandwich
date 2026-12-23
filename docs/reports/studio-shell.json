@@ -1,0 +1,67 @@
+{
+ "status": "The studio shell, design system, pair-engineering system, data layer, charts, 3D stage, Overview, view registry and VIEWS.md are finished. `npm run build` ends clean with no type errors, and the browser test passes (14 of 14 steps). I also ran it against the real `knuckle/server.py` under /knuckle/ and against a real mechanics run (67 parts, 275,100 triangles), and both worked.\n\nLook: an exploded section drawing. The left rail is the sandwich: seven slabs whose height follows the real layer thickness in layout.json, each with a word set to fill it, and lines running from every slab to its layer on the 3D joint. The machine frame is green enamel. Pink is used only for conversation and selection, and red, amber and green only for checks. Cut faces are hatched per material.\n\nThere are no discipline views yet. Until view builders add them, every layer opens a working 'All numbers' tab built from the manifest. `studio/dist` currently holds the example data, and the studio says 'Example data, not a real design' on screen. Once build/index.json exists, rebuild so the example data drops out of dist.",
+ "files": [
+  "studio/VIEWS.md",
+  "studio/package.json",
+  "studio/package-lock.json",
+  "studio/vite.config.ts",
+  "studio/tsconfig.json",
+  "studio/index.html",
+  "studio/public/favicon.svg",
+  "studio/src/kit.ts",
+  "studio/src/main.tsx",
+  "studio/src/App.tsx",
+  "studio/src/data/ (schema.ts is generated; types, api, store, route, layers, metrics, format, consts)",
+  "studio/src/pair/ (entity, Commentable, Threads, Panel, KnockOn, BeforeAfter, bits, pair.css)",
+  "studio/src/shell/ (Stack, Band, Dock, Compare, shell.css)",
+  "studio/src/charts/ (core, LinePlot, Scope, BodePair, Scatter, Bars, StudyPlot, charts.css)",
+  "studio/src/stage/ (JointScene, JointStage, kinematics, materials, geom.worker, stage.css)",
+  "studio/src/styles/ (tokens.css, base.css)",
+  "studio/src/views/ (define.ts, registry.ts, overview/, _ledger/, kit/)",
+  "studio/scripts/gen_types.py",
+  "studio/scripts/shots.mjs",
+  "studio/scripts/smoke.mjs",
+  "studio/scripts/fps.mjs",
+  "studio/fixture/make_fixture.py",
+  "studio/fixture/geometry.py",
+  "studio/fixture/data/ (generated, 3.7 MB)",
+  "tests/test_studio.py",
+  "scratch/studio-shots/ (16 screenshots; real-* and live.png show the real mechanics parts)"
+ ],
+ "interfaces": "VIEW PLUG-IN: a folder studio/src/views/<name>/index.tsx that default-exports defineView({id, title, layer, order?, needs?, component, fill?}). It is found automatically. Import everything from '../../kit'. layer is one of load|output|reducer|motor|board|bay|cap (slabs Swing, Strength, Gears, Control, Wiring, Brain, Build). Several views on one layer become tabs. A crashing view is caught on its own. #/<design>/<variant>/kit shows every shared piece live.\n\nADDRESS: #/<design>/<variant>/<view or layer or layer.all>?sel=<entity id>&vs=<variant to compare with>.\n\nDATA FOLDER: `npm run dev` serves $KNUCKLE_DATA, else ../build if it has index.json, else studio/fixture/data. `npm run build` never copies ../build; it copies example data into dist/data only while ../build/index.json is missing. KNUCKLE_DATA=../build npm run build makes a static export with real data. KNUCKLE_DATA=none builds without data. KNUCKLE_API=http://127.0.0.1:<port> npm run dev proxies the API.\n\nindex.json, optional fields read beyond the contract: fixture (true shows 'Example data'), brief, draft; per variant built, by, rationale, changes. Variant status values known: building, proposed, accepted, rejected, previous, failed, head.\n\nmechanics.json 'kinematics' (the mechanics stage already writes this): {type, ratio, direction, zs, zp, zr, planet_axes_mm, e_mm, disc_phase_rad, encoder_axis_mm, encoder_ratio}. If absent, it is derived from sizing.json and layout.json.\n\nassembly.glb: node name = part id. mm with z up is expected; metres or y-up is detected and converted, but only the mm, z-up case has been tried with files. Bench-rig parts are hidden unless <JointStage rig>.\n\nSSE fields used: stage {stage,state,seconds,error}, log {stage,text}, agent {thread,kind:start|text|tool|tool_result|error,text,name}, thread {thread,what}, study {study,state,done,total}, variant {variant,status}, job {job,kind:build|new|agent,state,error}. This matches knuckle/server.py, store.py and agent/run.py as of 23 Dec.\n\nUndocumented endpoint used: GET api/designs/{d} for its current 'locks', because a manifest only knows the locks of its own build. If it is missing, the manifest's locks are shown.\n\nVERDICT RULE: red if any check fails or any stage did not finish; amber if anything is unknown, release_ok is not 1, or there are no checks; green otherwise. It is never greener than release_ok. check:pack.release is not counted twice.\n\nSCRIPTS: npm run types | typecheck | build | build:fixture | fixture | shots | smoke; node scripts/fps.mjs.",
+ "measured": [
+  "npm run build: tsc and vite clean, about 1 to 4 s. JS 369 kB (120 kB gzip) for the app plus 708 kB (180 kB gzip) for three.js; CSS 43 kB; dist 5.1 MB including example data",
+  "Frame rate with the limiter off, Radeon 890M integrated graphics, canvas 1412x1516, machine heavily loaded. Example joint (114k triangles): 312 fps turning and 136 fps cut open and turning in the last run (221 and 175 in an earlier one)",
+  "Real mechanics model (275,100 triangles, 67 parts), same conditions: 167 fps turning, 136 fps cut open and turning. At a phone-sized 780x1080 canvas on the same chip: 222 and 138 fps",
+  "Playwright browser test: 14 of 14 steps against a stand-in server: picking a part, comment pinned to a 3D point, knock-on list and map, streamed agent answer, live and failing build, compare/accept/refused reject, new joint from one prompt, keyboard, pinned plot comment, section cut, read-only mode, phone navigation",
+  "Run against the real FastAPI server with a temporary store: loads under /knuckle/, shows Live, locking a value and settling a thread both work",
+  "Screenshots taken at 1440 and 390 px in light and dark: no console errors and no sideways overflow in the runs of shots.mjs",
+  "Planetary kinematics checked with polygon overlap on the example gears: 0.000 mm2 between sun, planets and ring at 5 motor angles",
+  "Chart palettes checked with the dataviz validator against this studio's own light and dark surfaces: all hard checks pass (the first three colours also for scatter); one light slot is below 3:1 contrast, covered by printed labels and table views",
+  "tests/test_studio.py: 2 quick tests pass in under 1 s (generated types match schema.py, example data obey the schema); the browser test there is marked slow"
+ ],
+ "failures": [
+  "The agent was never exercised for real. I avoided posting comments or asks to the real server because that would start a paid claude run. Streaming answers, proposals and studies are proven only against the stand-in server and example files",
+  "No complete pipeline build existed to test with. The real-data test combined a temporary mechanics run with a separate sizing run, so the numbers in the real-* and live.png screenshots do not belong to one design",
+  "The automatic code review (opencode-go/subq-savant-1.4-free) timed out twice. A third run on four files (store.ts, metrics.ts, Band.tsx, JointStage.tsx) answered with 6 findings: 5 fixed, 1 declined (the slider position is meant to survive switching variants). The rest of the code has had no outside review",
+  "/tmp hit its quota several times (about 4 GB each in /tmp/opencode and /tmp/claude-1000, not mine). Shell heredocs fail there; setting TMPPREFIX to a folder under /var/tmp fixes it"
+ ],
+ "doubts": [
+  "Frame rates were measured only on a strong integrated chip (Radeon 890M). On weaker graphics the stage lowers its resolution by itself, but I had no such machine or real phone to test on",
+  "The cycloidal gear motion follows the formulas in mechanics.json but I have not watched it with real cycloidal parts",
+  "Hatched cut faces need watertight meshes. A leaky mesh from another tool would show wrong hatching",
+  "Which layer an element belongs to is decided by patterns on its id, then its domain (studio/src/data/layers.ts). New id styles may land on Gears by default",
+  "The studio shows amber 'Measure first' while any check is unknown, even when the pipeline sets release_ok = 1. The current sizing stage always has two informational checks with status unknown (part availability, gearbox friction), so a finished design will probably stay amber. That is honest, but decide whether you want it",
+  "Greek letters are not in the bundled fonts and fall back to a system font",
+  "Part prices, masses and print times in the example data are plausible round figures, not results"
+ ],
+ "needsFromOthers": [
+  "View builders: read studio/VIEWS.md first, stay inside your own folder and import from '../../kit'",
+  "Integrator: run `npm run build` in studio/ again after the views land and once build/index.json exists, so dist no longer carries example data",
+  "Server owner: keep GET api/designs/{design} returning 'locks', and add it to the API section of ARCHITECTURE.md",
+  "Sizing and other stages: use status 'unknown' only for things the engineer really has to find out; anything purely informational should be 'pass' with sense 'info', otherwise the studio's verdict stays amber",
+  "Mechanics: in the temporary run I used, two checks fail: thinnest wall 0.025 mm at the mount against a 0.8 mm limit, and a 7.48 MB GLB against a 6 MB limit. The studio handles the larger file, but the wall needs a look",
+  "Stress stage: name nodes in stress_<part>.glb with the part id so picking and comments work; vertex colours are used as they are",
+  "Whoever owns pyproject.toml: register the pytest marker 'slow' (it currently gives a warning)"
+ ]
+}

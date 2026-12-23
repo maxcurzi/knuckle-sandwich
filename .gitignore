@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+.cache/
+build/
+!studio/src/views/build/
+node_modules/
+target/
+.pio/
+dist/
+*.log
+.pytest_cache/
+.tools/
+.uvlock
+designs/*/.lock
+spooles.out
+
+# Private working notes, kept on the workstation only
+PROJECT_MEMORY.md
+CLAUDE.md
+.claude/
+docs/workflows/
+docs/reports/style-panel.json
+
+# Style explorations: large, and their fonts still need licence files next to them
+/design/
+
+# Made from vendor CAD files, which we may use but not republish
+robots/little/concept/parts/servo_*
+*.step.zip

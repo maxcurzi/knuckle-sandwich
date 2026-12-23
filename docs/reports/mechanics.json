@@ -1,0 +1,108 @@
+{
+ "status": "The layout and mechanics stages work for both reducer types and are registered with the engine. On a matching set of real upstream outputs (size, layout, electronics, carrier for a 7:1 planetary), every mechanics check passes or warns except two, interference and usb_plug. Both of those are caused by circuit-carrier placement (see needsFromOthers).\n\nThe default design is NOT buildable yet. Sizing now picks 12/36/84, which gives a 100.5 mm housing against the 95 mm limit, so check:layout.od fails. With sun 12, planet 30, ring 72 (7:1) the housing is 90 mm.\n\nThe bom, guide, plant and print stages ran on my output. stress does NOT run on it: it does not recognise the arm bolt holes.\n\nNo independent code review was obtained: I tried twice and got no answer.",
+ "files": [
+  "knuckle/stages/layout.py",
+  "knuckle/stages/mechanics.py",
+  "knuckle/mech/__init__.py",
+  "knuckle/mech/spec.py",
+  "knuckle/mech/shapes.py",
+  "knuckle/mech/assembly.py",
+  "knuckle/mech/profiles.py",
+  "knuckle/mech/hardware.py",
+  "knuckle/mech/meshes.py",
+  "knuckle/mech/build.py",
+  "knuckle/mech/verify.py",
+  "knuckle/mech/render.py",
+  "knuckle/mech/render_blender.py",
+  "tests/test_mech.py",
+  "scratch/mech/final/assembly.png",
+  "scratch/mech/final/section.png",
+  "scratch/mech/final/exploded.png",
+  "scratch/mech/final/rear.png",
+  "scratch/mech/final/rig.png",
+  "scratch/mech/final_cycloidal/exploded.png",
+  "scratch/mech/final_cycloidal/section.png"
+ ],
+ "interfaces": "LAYOUT\n- layout.json follows the Layout contract. Extra z keys: motor_magnet, bearing_rear, gears, bearing_front, front_housing, face_plate.\n- Each board_keepouts entry also has \"hole\" (3.5 mm).\n- The four posts are at 67.5, 157.5, 247.5 and 337.5 deg on radius 37 mm. This keeps them off the four directions a board's USB socket can face.\n- output_encoder also has teeth_output, teeth_pinion, module, wire_x, wire_y, wire_duct_d. The sensor ratio is chosen so it shares no factor with the gear ratio (4 for 7:1 and 11:1, 3 for 8:1).\n- layout/stack.json holds every solved dimension. mechanics builds from it.\n\nPARAMS\n- Listed with defaults and meaning in knuckle/mech/spec.py PARAMS and published as param: entities by layout.\n- Prefixes: housing. bay. board. fit. encoder. magnet. carrier. output. gears. rig.\n- Marked \"measure this\": encoder.motor_chip_height_mm, encoder.out_chip_height_mm, magnet.rear_shaft_mm.\n\nmechanics/assembly.json\n- mass_g is the total for the node, qty included.\n- Groups of identical screws, inserts and pins are one Part with qty and one node.\n- index is 0-based.\n- STL and STEP are in the part's local frame. Part.transform places them. Print direction is print.orientation {\"up\": [x,y,z]}.\n- Files of printed parts with qty > 1 hold ONE piece.\n- Electronics modules keep their module: ids (kind \"module\"). The output sensor is part:output_sensor.\n- The motor is split into part:motor (full mass) and part:motor_bell (mass 0, library_id \"comes-with-motor\", price 0).\n\nmechanics/mechanics.json\n- Always there: kinematics, backlash_deg, backlash, transmission_error_arcmin, mass_total_g, mass_by_kind, inertia, arm, payload, interference, min_gap_mm, insertion, access, plugs, walls_mm, tilting, vent_area_mm2, size, assembly_order, hardware, features, glb, test_rig, timing.\n- kinematics uses the studio Kinematics keys plus rate, planet_phase_rad, orbit_radius_mm and a plain \"how\" text.\n- assembly_order installs each part once, with note, needs and tools. Modules are separate items before part:carrier.\n- hardware lists items missing from library/hardware.json, with estimated prices.\n- features gives pin bore and arm bolt radii and circles for the output carrier.\n- test_rig lists the part ids that do not belong to the joint.\n\nmechanics/assembly.glb\n- Units mm, z = joint axis, z = 0 at the rear face, arm hangs towards -y at rest. No root transform.\n- three.js strips \":\" from node names, so match on userData.id. Extras hold id, role, index.\n- Normals are quantised: KHR_mesh_quantization, which three.js reads natively.\n\nCHECK IDS\n- check:layout.length, .od, .absolute_angle\n- check:mechanics.interference, solids, mesh_gap, bell_gap, backlash, transmission_error, assembly_condition, insertion, screw_access, usb_plug, tilting, min_wall, insert_wall, mass, motor_screws, rotor_screws, magnet_gap, lobe, model_size\n\nTOOLS\n- Pictures: python -m knuckle.mech.render <mechanics folder> [out] --size 1300x1000 --samples 72 --shots assembly,section,exploded,rear,rig. Needs system Blender. Not part of the build.\n- Per-part cache: .cache/mech-parts. A part rebuilds only if a dimension it actually read has changed.\n- knuckle.mech.build.pool() hides __main__ while workers start, so scripts without a __main__ guard are safe.",
+ "measured": [
+  "Cold build, real 7:1 upstream files, empty part cache: 14.4 s (parts 7.8 s, checks 3.3 s) at machine load about 30-40. Earlier cold runs at load about 50 took 25-28 s, and one took 38.8 s. Partly cached: 4-12 s.",
+  "Real 7:1 planetary (12/30/72, face 16, spur teeth): housing 90 mm across, 94 mm over the sensor lobe, 99.6 mm long (warn, limit 100), 635.8 g without test rig.",
+  "Fixture planetary: 90 mm, 96.6 mm long, 650 g. Reference cycloidal 11:1: 90 mm, 98.6 mm long, 693 g.",
+  "Play at the output from exact tooth outlines: 0.602 deg fixture planetary, 0.662 deg real 7:1, 0.631 deg cycloidal. Limit 1.0. The planetary formula was confirmed by brute force in the tests (within 6 %).",
+  "Transmission error of ideal teeth: 0.005 arcmin planetary, 0.064 arcmin cycloidal.",
+  "Smallest 3D tooth gap: 0.089 mm fixture planetary, 0.107 mm real 7:1, 0.043 mm cycloidal.",
+  "Interference: every part pair at 12 motor angles. Zero overlap between mechanics parts. The remaining overlaps are electronics modules against the circuit carrier. Heat-set inserts are the only modelled press fits.",
+  "10 assembly moves followed step by step on the planetary: no jams. A straight hex key reaches all 10 screw groups, including the sun screws through the hollow hub.",
+  "Tilting: 2.6 Nm worst case (weights, peak torque, 10 N side knock) against 43 Nm allowed on two 61808 bearings 29.7 mm or more apart.",
+  "Thinnest wall 0.844 mm (limit 0.8), preload shim excluded. Smallest wall at the insert holes the check covers: 1.65 mm.",
+  "assembly.glb 4.98 MB, 232,632 triangles, 67 nodes, including the real 62k-triangle circuit carrier. Loaded with three.js in Node.",
+  "mechanics folder about 70 MB, of which assembly.step is about 30 MB.",
+  "Real print stage: 23 parts sliced for X1C, 18 h, 406 g including coupon and test rig, no slicer warnings after one fix.",
+  "bom: 154 GBP on the real set (limit 170, sizing predicted 130), 2 lines without a price. guide: 0 issues. plant: ran, MuJoCo and OpenModelica agree within 0.25 mrad rms.",
+  "tests/test_mech.py: 23 pass in 21 s, including two whole-stage builds and tests that prove interference, insertion, key-access and wall checks can fail."
+ ],
+ "failures": [
+  "Default design: check:layout.od FAILS (100.5 mm, limit 95), because sizing picks an 84-tooth ring.",
+  "Real 7:1 set: check:mechanics.interference FAILS. Circuit-carrier retaining posts and ledges stand inside neighbouring boards: driver 10.0 mm3, xt30 2.1 mm3, canout 2.1 mm3.",
+  "Real 7:1 set: check:mechanics.usb_plug FAILS. The CAN terminal sits in front of the USB socket (24 mm3). The socket also points at the table when the joint is in its cradle.",
+  "The stress stage raises 'carrier features not recognised' on my planet_carrier.step.",
+  "Cycloidal candidate from sizing (R 40, N 21, 5 mm pins on R 27) builds, but fails wall thickness (0.24 mm) and length (about 101-102 mm): its pins lie outside the front bearing.",
+  "Independent review: two attempts with the free OpenCode model gave no answer. The first got stuck in a disk search, the second timed out. Treat the code as unreviewed.",
+  "The full engine chain ran through mechanics once (7:1). After that I changed the motor screw depth, a rear-plate rim, the sensor lip and texts. The changed code was run directly on the real upstream files, not again through the engine.",
+  "Motors whose holes or rear shaft are unknown (gm5208-24, mn5008, m8108) are refused with a plain message. No parts are drawn for them."
+ ],
+ "doubts": [
+  "Rear shaft of the MAD 5010: the library says 4 mm, but the maker's drawing scales to about 5 mm where it sticks out. Measure it. Only the magnet cup (under 1 g) changes.",
+  "Bell cone, base plate (4.05 mm) and bell front plate (3.0 mm) are scaled from the drawing. The rear bearing nests 0.88 mm from the bell, and M3x6 rotor screws use the full 3.0 mm (shown as warn). Check both on the real motor.",
+  "MT6701 board height is unpublished. mechanics follows the standoff in electronics/placement.json. If the real board is lower, reprint the magnet cup.",
+  "Heat: the motor still bolts to a printed plate. I added 2,161 mm2 of side vents and air slots through the mount, but did not compute temperatures. The motor note in library/motors.json warns of about 130 C on plain PETG.",
+  "Play, gap and transmission error are for perfect parts. Print tolerance and wear come on top.",
+  "Masses of printed parts are shell-plus-infill estimates, and module masses are density guesses. The print stage has the sliced weights.",
+  "The output sensor gear is glued to its cone, with three ribs carrying the torque. PETG and PC do not glue very well.",
+  "The cone under the front bearing shoulder prints at about 55 deg with a 0.9 mm flat ledge and no support. Bambu Studio accepts it, but it is not test-printed. Nothing has been printed.",
+  "Soft wires (phase leads, sensor cable) are left out of the interference check.",
+  "The cycloidal version was checked with a plain disc or an older circuit carrier, not with a carrier routed for it.",
+  "/tmp (RAM disk) reached its quota during the work because of files that are not from this project. zsh heredocs failed until TMPPREFIX pointed to /var/tmp. I deleted nothing there."
+ ],
+ "needsFromOthers": [
+  "SIZING, blocks the default design: the ring is clamped by M3 screws that pass outside its teeth. Housing diameter = 2 x (ring root radius + about 7.75 mm), or + about 6.85 mm at the tightest. knuckle/sizing/lib.py ring_wall_mm = 3.5 is too small. Largest module 1.0 ring in 95 mm is 78 teeth.",
+  "SIZING, length: planetary length = gear face + about 83.6 mm with 61808 bearings and the MAD 5010. Cycloidal = 2 x disc thickness + about 84.6 mm. The joint uses TWO output bearings plus one 6800-2RS. Real mass is about 636-650 g against 432 g predicted.",
+  "SIZING, cycloidal: keep pin_R + pin_d/2 + 1.3 mm inside the output bearing's outer radius. Sizing also chose helix_deg = 0 for the 7:1 set, although the concept says herringbone. Both build.",
+  "SIZING: publish param:bearing.planet. layout adds it when it is missing.",
+  "ELECTRONICS and CARRIER: retaining posts and ledges must stay clear of the bodies of OTHER modules, not only of channels.",
+  "ELECTRONICS: keep an 11 x 6.5 mm corridor free in front of the USB socket, all the way out through the wall, and avoid pointing it towards -y (the bench cradle and table).",
+  "ELECTRONICS: under the four motor screw heads (radius 15 mm at 0, 90, 180, 270 deg) only 3.4 mm is free on the front of the carrier. Elsewhere it is 5 mm. Rear side: 14.5 mm, and the XT30 passes through the cap.",
+  "STRESS: find the output carrier features through mechanics.json features[part id] (pin_bore_r_mm, pin_circle_r_mm, arm_bolt_bore_r_mm 2.1, arm_bolt_circle_r_mm 15). make/carrier.py classify() only accepts arm bolts outside the pin circle, and it counts the bearing contact rings as pins.",
+  "LIBRARY: add to hardware.json the items in knuckle/mech/hardware.py EXTRA: 5 mm dowels, 4x22 and 4x24 dowels, M3x10 male-female brass standoffs, countersunk M3. Prices there are my estimates.",
+  "PRINT: turn a non-empty slicer_warning into a warn check. A real 'floating cantilever' warning passed unnoticed before I fixed the part.",
+  "BOM: harness-i2c and motor-pads are solder pads, not things to buy. They show up as lines without a price.",
+  "STUDIO: match GLB nodes on userData.id, because three.js removes the colon from names.",
+  "INTEGRATOR: register the pytest marker 'slow' in pyproject.toml. No change to schema.py is needed."
+ ],
+ "round2": {
+  "state": "working, 22:06",
+  "requests": [
+   {
+    "to": "electronics",
+    "blocks": "check:mechanics.interference",
+    "what": "The surge clamp's lead at pin A or K (x -5.4, y 20.2, 1.3 mm thick, rising to z = 5.85 mm above the carrier) stands inside the bulk capacitor (outline to y 20.73): 2.9 mm3. Keep a circle of 0.9 mm radius round every bent lead of tvs and d5v (from the carrier up to half the body height + 1.2 mm) out of the other bodies, or move tvs 1.5 mm away from cap."
+   },
+   {
+    "to": "sizing",
+    "what": "spec.solve refuses with plain words, so stack.verify_exact sees it: (1) motor turns per output turn must be whole when output_encoder is on; (2) cycloidal disc_mm >= max(eccentric bearing width, roller width) + 1.2; (3) eccentric bearing bore >= 2 x (E + 5.62); (4) wall behind the ring lobes r_in = max(R + 0.1, R - Rr + 2 E + 0.3), which sets the housing diameter. Filter with these before scoring: with reducer.type=cycloidal the best 4000 candidates all have discs that are too thin."
+   },
+   {
+    "to": "stress",
+    "what": "part:heat_ring (kind bought, STEP and STL) lies between motor and mount. mechanics.json heat_path gives contact areas, air faces, vent slots, rise height and bell area."
+   },
+   {
+    "to": "firmware, plant",
+    "what": "Signs: mechanics.json kinematics.rotation and layout.json output_encoder.sign (-1) and reducer_sign (+1 planetary, -1 cycloidal)."
+   },
+   {
+    "to": "bom, guide",
+    "what": "Motor screws are now M3x5 (library_id M3x5). New bought part library_id heat-ring, priced in mechanics.json hardware. New printed part part:wire_grommet."
+   }
+  ]
+ }
+}

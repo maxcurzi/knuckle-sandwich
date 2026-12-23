@@ -1,0 +1,617 @@
+{
+ "modules": [
+  {
+   "id": "module:mcu",
+   "library_id": "xiao-esp32s3",
+   "side": "rear",
+   "x": 0.0,
+   "y": -27.0,
+   "rot_deg": 0.0,
+   "pins": {}
+  },
+  {
+   "id": "module:driver",
+   "library_id": "simplefoc-mini-v23",
+   "side": "rear",
+   "x": -19.0,
+   "y": 9.0,
+   "rot_deg": 0.0,
+   "pins": {}
+  },
+  {
+   "id": "module:can",
+   "library_id": "sn65hvd230",
+   "side": "rear",
+   "x": 18.0,
+   "y": -8.0,
+   "rot_deg": 0.0,
+   "pins": {}
+  },
+  {
+   "id": "module:buck",
+   "library_id": "buck-5v",
+   "side": "rear",
+   "x": 14.0,
+   "y": 17.0,
+   "rot_deg": 0.0,
+   "pins": {}
+  },
+  {
+   "id": "module:encoder",
+   "library_id": "mt6701",
+   "side": "front",
+   "x": 0.0,
+   "y": 0.0,
+   "rot_deg": 0.0,
+   "pins": {}
+  }
+ ],
+ "nets": [
+  {
+   "id": "net:VM",
+   "pins": [
+    "buck.VIN",
+    "driver.VM"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 2.2,
+   "kind": "power"
+  },
+  {
+   "id": "net:GND",
+   "pins": [
+    "buck.GND",
+    "driver.GND"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 2.2,
+   "kind": "ground"
+  },
+  {
+   "id": "net:PWM_A",
+   "pins": [
+    "mcu.D0",
+    "driver.IN1"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:PWM_B",
+   "pins": [
+    "mcu.D1",
+    "driver.IN2"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:PWM_C",
+   "pins": [
+    "mcu.D2",
+    "driver.IN3"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:EN",
+   "pins": [
+    "mcu.D3",
+    "driver.EN"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:CAN_TX",
+   "pins": [
+    "mcu.D6",
+    "can.TX"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:CAN_RX",
+   "pins": [
+    "mcu.D7",
+    "can.RX"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:5V",
+   "pins": [
+    "buck.5V",
+    "mcu.5V"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 2.2,
+   "kind": "power"
+  },
+  {
+   "id": "net:ENC_CS",
+   "pins": [
+    "mcu.D8",
+    "encoder.CS"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:ENC_CLK",
+   "pins": [
+    "mcu.D9",
+    "encoder.CLK"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:ENC_DO",
+   "pins": [
+    "mcu.D10",
+    "encoder.DO"
+   ],
+   "wire_mm": 0.5,
+   "current_a": 0.02,
+   "kind": "signal"
+  },
+  {
+   "id": "net:PH_A",
+   "pins": [
+    "driver.OUT1",
+    "motor.A"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 3.5,
+   "kind": "phase"
+  },
+  {
+   "id": "net:PH_B",
+   "pins": [
+    "driver.OUT2",
+    "motor.B"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 3.5,
+   "kind": "phase"
+  },
+  {
+   "id": "net:PH_C",
+   "pins": [
+    "driver.OUT3",
+    "motor.C"
+   ],
+   "wire_mm": 0.8,
+   "current_a": 3.5,
+   "kind": "phase"
+  }
+ ],
+ "wires": [
+  {
+   "id": "wire:W01",
+   "net": "net:VM",
+   "side": "rear",
+   "path": [
+    [
+     -10.0,
+     21.0
+    ],
+    [
+     -2.0,
+     27.0
+    ],
+    [
+     6.0,
+     27.0
+    ],
+    [
+     6.0,
+     21.0
+    ]
+   ],
+   "a": "buck.VIN",
+   "b": "driver.VM",
+   "cut_mm": 32.0,
+   "r_mohm": 1.09,
+   "rise_k": 4.8
+  },
+  {
+   "id": "wire:W02",
+   "net": "net:GND",
+   "side": "rear",
+   "path": [
+    [
+     -28.0,
+     21.0
+    ],
+    [
+     -28.0,
+     27.0
+    ],
+    [
+     -20.0,
+     32.0
+    ],
+    [
+     8.0,
+     32.0
+    ],
+    [
+     14.0,
+     26.0
+    ],
+    [
+     22.0,
+     26.0
+    ],
+    [
+     22.0,
+     21.0
+    ]
+   ],
+   "a": "buck.GND",
+   "b": "driver.GND",
+   "cut_mm": 72.9,
+   "r_mohm": 2.49,
+   "rise_k": 10.9
+  },
+  {
+   "id": "wire:W03",
+   "net": "net:PWM_A",
+   "side": "rear",
+   "path": [
+    [
+     -28.0,
+     -2.0
+    ],
+    [
+     -31.0,
+     -6.0
+    ],
+    [
+     -31.0,
+     -14.0
+    ],
+    [
+     -20.0,
+     -20.0
+    ],
+    [
+     -8.0,
+     -20.0
+    ]
+   ],
+   "a": "mcu.D0",
+   "b": "driver.IN1",
+   "cut_mm": 45.5,
+   "r_mohm": 3.99,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W04",
+   "net": "net:PWM_B",
+   "side": "rear",
+   "path": [
+    [
+     -24.0,
+     -3.0
+    ],
+    [
+     -26.0,
+     -8.0
+    ],
+    [
+     -19.0,
+     -23.0
+    ],
+    [
+     -8.0,
+     -23.0
+    ]
+   ],
+   "a": "mcu.D1",
+   "b": "driver.IN2",
+   "cut_mm": 40.9,
+   "r_mohm": 3.59,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W05",
+   "net": "net:PWM_C",
+   "side": "rear",
+   "path": [
+    [
+     -20.0,
+     -3.0
+    ],
+    [
+     -20.0,
+     -13.0
+    ],
+    [
+     -14.0,
+     -26.0
+    ],
+    [
+     -8.0,
+     -26.0
+    ]
+   ],
+   "a": "mcu.D2",
+   "b": "driver.IN3",
+   "cut_mm": 38.3,
+   "r_mohm": 3.36,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W06",
+   "net": "net:EN",
+   "side": "rear",
+   "path": [
+    [
+     -15.0,
+     -3.0
+    ],
+    [
+     -15.0,
+     -14.0
+    ],
+    [
+     -12.0,
+     -29.0
+    ],
+    [
+     -8.0,
+     -29.0
+    ]
+   ],
+   "a": "mcu.D3",
+   "b": "driver.EN",
+   "cut_mm": 38.3,
+   "r_mohm": 3.35,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W07",
+   "net": "net:CAN_TX",
+   "side": "rear",
+   "path": [
+    [
+     8.0,
+     -20.0
+    ],
+    [
+     11.0,
+     -17.0
+    ],
+    [
+     13.0,
+     -15.0
+    ]
+   ],
+   "a": "mcu.D6",
+   "b": "can.TX",
+   "cut_mm": 15.1,
+   "r_mohm": 1.32,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W08",
+   "net": "net:CAN_RX",
+   "side": "rear",
+   "path": [
+    [
+     8.0,
+     -23.0
+    ],
+    [
+     17.0,
+     -20.0
+    ],
+    [
+     17.0,
+     -15.0
+    ]
+   ],
+   "a": "mcu.D7",
+   "b": "can.RX",
+   "cut_mm": 22.5,
+   "r_mohm": 1.97,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W09",
+   "net": "net:5V",
+   "side": "front",
+   "path": [
+    [
+     9.0,
+     13.0
+    ],
+    [
+     4.0,
+     9.0
+    ],
+    [
+     4.0,
+     -9.0
+    ],
+    [
+     8.0,
+     -17.0
+    ]
+   ],
+   "a": "buck.5V",
+   "b": "mcu.5V",
+   "cut_mm": 41.3,
+   "r_mohm": 1.41,
+   "rise_k": 6.2
+  },
+  {
+   "id": "wire:W10",
+   "net": "net:ENC_CS",
+   "side": "front",
+   "path": [
+    [
+     -5.0,
+     -7.0
+    ],
+    [
+     -5.0,
+     -14.0
+    ],
+    [
+     -8.0,
+     -17.0
+    ]
+   ],
+   "a": "mcu.D8",
+   "b": "encoder.CS",
+   "cut_mm": 19.2,
+   "r_mohm": 1.69,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W11",
+   "net": "net:ENC_CLK",
+   "side": "front",
+   "path": [
+    [
+     -2.0,
+     -7.0
+    ],
+    [
+     -2.0,
+     -18.0
+    ]
+   ],
+   "a": "mcu.D9",
+   "b": "encoder.CLK",
+   "cut_mm": 19.0,
+   "r_mohm": 1.66,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W12",
+   "net": "net:ENC_DO",
+   "side": "front",
+   "path": [
+    [
+     1.0,
+     -7.0
+    ],
+    [
+     1.0,
+     -18.0
+    ]
+   ],
+   "a": "mcu.D10",
+   "b": "encoder.DO",
+   "cut_mm": 19.0,
+   "r_mohm": 1.66,
+   "rise_k": 0.0
+  },
+  {
+   "id": "wire:W13",
+   "net": "net:PH_A",
+   "side": "front",
+   "path": [
+    [
+     -9.0,
+     14.0
+    ],
+    [
+     0.0,
+     21.0
+    ],
+    [
+     18.0,
+     23.0
+    ],
+    [
+     24.0,
+     24.0
+    ]
+   ],
+   "a": "driver.OUT1",
+   "b": "motor.A",
+   "cut_mm": 43.6,
+   "r_mohm": 1.49,
+   "rise_k": 16.4
+  },
+  {
+   "id": "wire:W14",
+   "net": "net:PH_B",
+   "side": "front",
+   "path": [
+    [
+     -9.0,
+     9.0
+    ],
+    [
+     2.0,
+     15.0
+    ],
+    [
+     20.0,
+     17.0
+    ],
+    [
+     29.0,
+     18.0
+    ]
+   ],
+   "a": "driver.OUT2",
+   "b": "motor.B",
+   "cut_mm": 47.7,
+   "r_mohm": 1.63,
+   "rise_k": 18.0
+  },
+  {
+   "id": "wire:W15",
+   "net": "net:PH_C",
+   "side": "front",
+   "path": [
+    [
+     -9.0,
+     18.0
+    ],
+    [
+     -4.0,
+     26.0
+    ],
+    [
+     10.0,
+     29.0
+    ],
+    [
+     18.0,
+     29.0
+    ]
+   ],
+   "a": "driver.OUT3",
+   "b": "motor.C",
+   "cut_mm": 39.8,
+   "r_mohm": 1.36,
+   "rise_k": 15.0
+  }
+ ],
+ "pin_map": {
+  "PWM_A": "D0",
+  "PWM_B": "D1",
+  "PWM_C": "D2"
+ },
+ "drc": {}
+}

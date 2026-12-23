@@ -1,0 +1,150 @@
+{
+ "summary": "Researched MCU boards, 3-phase drivers, magnetic encoders, power/CAN parts. Strongest sourced data: XIAO ESP32-S3 (full Seeed datasheet), DRV8313, DRV8316/SimpleFOC Mini v2.3, MT6701, AS5600, AS5047P (chip datasheets), SN65HVD230, INA226, B-G431B-ESC1. Weak or missing: physical pin order and outlines for most third-party breakout modules (AS5600/MT6701/INA226/CAN/buck boards vary by seller and appear only as images), the SimpleFOC Mini v1.1 hole pattern, and exact UK prices. Key design findings: (1) DRV8313 (Mini v1.1) is a poor fit for a 1.5-4 Nm joint because the board is rated for gimbal motors above 10 ohm, with 2.5 A peak and 3-5 A OCP, and it has no current sense. SimpleFOC Mini v2.3 (DRV8316, 5-35 V, 8 A peak, 3x low-side sense, VIN/11 sense, 24x25 mm, 4x M2 holes on 21x20 mm) is the better driver, and it keeps the v1.1 PWM/EN pinout. (2) MT6701 over SSI (SPI mode 0, no MOSI) is the best primary encoder: 14-bit, ~1 us propagation delay, 15.6 MHz clock supported per the espp library. AS5600 over I2C (12-bit, 1 MHz) suits the second, output-side encoder. (3) A Mini360 (MP2307, 23 V max input) is unsafe on 6S/24 V, so use an MP1584 module (28 V max) or a fixed-5V module. (4) Xiao ESP32-S3 uses 2.54 mm pitch with a 15.24 mm header row spacing (15.44 mm at the end rows) and is 21x17.8x5.0 mm. It has 8 LEDC channels, but D0-D10 only; the 3 PWM + EN need 4 pins and are not hardware complementary or MCPWM-assigned by Seeed.",
+ "items": [
+  {
+   "name": "Seeed XIAO ESP32-S3 (base, Sense, Plus)",
+   "data": "Outline: 21.0 x 17.8 mm (tol +-0.10); board height 5.0 mm (+-0.20) excl. headers; Sense total 15.0 mm with camera board; weight 2.17 g (no antenna)\nPads: castellated + header holes, pitch 2.54 mm (+-0.05); castellated pad 2.15 x 1.75 mm; half-hole dia 0.70; header through-hole dia 0.95; header-hole row spacing 15.24 mm (15.44 at the two end rows); pad-row spacing 15.20 mm; bottom test pads dia 1.14; BAT pads 2.03 x 1.01 mm. Recommended carrier pad 2.75 x 2.00 mm. Mounting holes: none stated.\nPhysical order (14 pins, USB-C at top; standard XIAO layout, not text-verified, depicted only in a figure): left D0,D1,D2,D3,D4,D5,D6; right 5V(VBUS),GND,3V3,D10,D9,D8,D7. Pin list order in datasheet: 5V, GND, 3V3, D0-D10.\nPin map D->GPIO: D0=1, D1=2, D2=3 (JTAG-source strapping), D3=4, D4=5 (SDA), D5=6 (SCL), D6=43 (TX), D7=44 (RX), D8=7 (SCK), D9=8 (MISO), D10=9 (MOSI). Sense D11/D12=GPIO42/41 (pad-only, no ADC). BOOT=GPIO0 (button, do not force).\nADC: D0-D5 and D8-D10 (9 ADC pins). Sense/Plus extras exist.\nPWM: LEDC 8 independent channels, assignable to any of D0-D10 via GPIO matrix. MCPWM/TWAI exist in the ESP32-S3 silicon (GPIO matrix), TWAI not on a dedicated pin; any free GPIO works.\nElectrical: USB-C 5 V input; BAT 3.7 V nominal (no reverse protection); VBUS pin can take external regulated 5 V (needs Schottky to stop back-feed); 3V3 pin is an OUTPUT only, 3.3 V total load 1000 mA (USB-supplied), 3.3 V logic. Op. temp -20 to 65 C (wiki). Modem-sleep 35 mA.\nPrice: GBP 7.10 (The Pi Hut, sale); GBP 6.67 inc VAT (DigiKey UK, 5.56 ex VAT); GBP 7.29 (Unmanned Tech Shop). Sense GBP 12.91-13.50.\nSuggested joint pin plan (estimate, my design): PWM A/B/C = D8,D9,D10 (adjacent pads, SimpleFOC Mini stacks on 3 adjacent pins), EN = D3; MT6701 SSI on hardware SPI: SCK=D8 conflicts, so instead SPI via GPIO matrix: CLK=D7?; simpler: SSI CLK=D6(GPIO43), DO=D7(GPIO44), CSN=D2(GPIO3, strapping, avoid) -> use D1. Second encoder I2C: SDA=D4(GPIO5), SCL=D5(GPIO6). CAN TWAI: TX=D0 (GPIO1), RX=D1 (GPIO2) to SN65HVD230 D/R pins. ADC (current/voltage) = D2, D3 (GPIO3 strapping only matters at boot). This uses 11/11 pins, so INA226 on the I2C bus and a CAN TX/RX pair leave no free pin; consider Plus (D11-D19) if needed.",
+   "sources": [
+    "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+    "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+    "https://thepihut.com/products/seeed-studio-xiao-esp32s3",
+    "https://www.digikey.co.uk/en/products/detail/seeed-technology-co-ltd/113991114/19285530",
+    "https://www.unmannedtechshop.co.uk/product/seeed-xiao-esp32s3"
+   ],
+   "confidence": "datasheet for dimensions, pitch, pin map, power; estimate for physical order (figure not text-verified) and for the pin plan; vendor for price"
+  },
+  {
+   "name": "Seeed XIAO ESP32-C3",
+   "data": "Outline: 21 x 17.8 mm (wiki); thickness unknown (not extracted).\nPin map D->GPIO: D0=2 (ADC1_CH2), D1=3 (ADC1_CH3), D2=4 (ADC1_CH4), D3=5 (ADC2_CH0, unreliable with WiFi), D4=6 (SDA), D5=7 (SCL), D6=21 (TX), D7=20 (RX), D8=8 (SCK), D9=9 (MISO), D10=10 (MOSI). Pin list order: 5V, GND, 3V3, D0-D10, plus JTAG pads, reset, boot, U.FL.\nStrapping: GPIO2 (D0), GPIO8 (D8), GPIO9 (D9) - do not pull these hard at boot; GPIO9 is also BOOT.\nADC: 4 pins D0-D3. Peripherals per wiki: 1 I2C, 1 SPI, 11 PWM GPIO. Single-core RISC-V 160 MHz (my knowledge, not from fetched page). TWAI exists in C3 silicon but wiki does not mention it. Price: unknown (not extracted).\nVerdict: only 11 pins and strapping on D0/D8/D9 make it a worse FOC host than S3.",
+   "sources": [
+    "https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/"
+   ],
+   "confidence": "vendor (wiki); thickness, price unknown"
+  },
+  {
+   "name": "Waveshare ESP32-S3-Zero",
+   "data": "Outline: 23.5 x 18 mm (Waveshare/CNX); thickness unknown. Header row spacing 15.24 mm (FAQ), pitch 2.54 mm (mischianti), 2 x 9 pin castellated; exact physical pin order only in image (ESP32-S3-Zero-details-inter.jpg) - unknown.\nAvailable GPIO: Waveshare says 24 GPIO pins (CNX says 16 pads, mischianti 19 exposed) - sources disagree. GPIO33-37 not broken out (octal PSRAM); GPIO21 = WS2812 LED; GPIO0 = BOOT; GPIO43/44 = TX/RX. Pads 14, 15, 16 are solder/pogo pads.\nPower: ME6217C33M5G LDO, max 800 mA; external 3.7-6 V on the '5V' hole; native USB-C (no UART chip). No onboard antenna keep-out less than ceramic antenna, keep metal/plastic clear.\nPrice: GBP 5.30 (The Pi Hut, no headers); USD 5.49-7.99 Waveshare.\nVerdict: more GPIO than XIAO for a similar size and price, but 23.5 mm length and unknown pin order, hence need to look at the image before generating CAD.",
+   "sources": [
+    "https://www.waveshare.com/wiki/ESP32-S3-Zero",
+    "https://mischianti.org/waveshare-esp32-s3-zero-high-resolution-datasheet-pinout-and-specs/",
+    "https://thepihut.com/collections/waveshare/products/esp32-s3-zero-mini-development-board",
+    "https://www.cnx-software.com/2024/08/07/waveshare-esp32-s3-zero-is-a-tiny-wifi-and-ble-iot-module-with-a-usb-c-port-up-to-32-gpios/"
+   ],
+   "confidence": "vendor; pin order, thickness unknown"
+  },
+  {
+   "name": "Seeed XIAO RP2040 / RP2040 Plus / RP2350",
+   "data": "Outline: 21 x 17.8 mm for XIAO RP2040, RP2040 Plus and XIAO RP2350.\nRP2040 map D->GPIO: D0=26(ADC0), D1=27(ADC1), D2=28(ADC2), D3=29(ADC3), D4=6(SDA0), D5=7(SCL0), D6=0(TX), D7=1(RX), D8=2(SCK), D9=4(MISO), D10=3(MOSI). Pin list order 5V, GND, 3V3, D0-D10.\nADC: 4 pins; A3 shared with battery sense on the Plus. PWM: 11 on standard, 26 on Plus; all RP2040 pins are PWM-capable (8 slices). RGB LED on GPIO17/16/25 (standard), WS2812 on GPIO12 with enable GPIO11 (Plus).\nRP2350 (XIAO): D0-D10 GPIO map NOT given on the wiki; battery sense A3/GPIO29, LED GPIO25, RGB data GPIO22, power GPIO23.\n3V3 current: not specified. No CAN peripheral on RP2040/RP2350; would need an MCP2515 (SPI) - not researched. Price: unknown.\nVerdict: usable for SimpleFOC (RP2040 has no hardware FOC accelerator), but lacks TWAI and has only 4 ADC.",
+   "sources": [
+    "https://wiki.seeedstudio.com/XIAO-RP2040/",
+    "https://wiki.seeedstudio.com/getting-started-xiao-rp2350/"
+   ],
+   "confidence": "vendor (wiki); price, RP2350 pin map, 3V3 current unknown"
+  },
+  {
+   "name": "SimpleFOC Mini v1.1 (DRV8313)",
+   "data": "Outline: 20 x 26 mm (official); DFRobot gives 26 x 21.5 mm (conflict). Thickness, mounting holes, component height: unknown.\nIC: TI DRV8313, 3x half-bridge, 8-35 V per SimpleFOC (chip 8-60 V), 2.5 A peak per phase, board 'absolute max' 5 A, designed for gimbal motors R > 10 ohm. 3.3 V regulator output up to 10 mA (DRV8313 V3P3 3.1-3.52 V). No current sense, no supply sense. Max PWM 200 kHz (DFRobot), chip fPWM max 250 kHz.\nHeader (11 pins, v1.1 order as listed): required: GND, GND, EN, IN3, IN2, IN1; optional: 3.3V (OUTPUT only), GND, nRT (reset, active low), nSP (sleep, active low, <1 uA), nFT (fault, active low). Motor terminals M1, M2, M3 and power + / - screw pins. v1.1 reordered IN1/IN2/IN3/EN versus v1.0, so check the silkscreen. Physical row positions/pitch (assumed 2.54 mm): unknown.\nStack examples: Arduino UNO IN1..EN = pins 9,10,11,12; Qtpy/XIAO: IN1..IN3 = pins 8,9,10 with EN tied to 3V3.\nDRV8313 chip: 28-pin HTSSOP 9.7 x 4.4 mm; rDS(on) 0.24 ohm per FET at 25 C (0.29 typ, 0.39 max at 85 C); IOCP 3-5 A; UVLO 6.3-8 V; RthetaJA 31.6 C/W; TSD 160 C (150-180); VM supply current 1-5 mA; sleep 500-800 uA.\nEstimate: at 2 A rms per phase, conduction loss ~ 2 FETs in series per phase pair, roughly 2 x (2^2 x 0.29) = 2.3 W for three phases, i.e. well above what the 31.6 C/W board-less figure allows (about 70 C rise), so thermal limiting before 2.5 A without airflow (my calculation, not a datasheet value).\nPrice: GBP 4.54 ex VAT (5.45 inc) DigiKey UK DFRobot DRI0058 but 0 stock; GBP 9.48 clone (Desertcart UK).",
+   "sources": [
+    "https://docs.simplefoc.com/mini_v11_connect_hardware",
+    "https://docs.simplefoc.com/simplefocmini",
+    "https://wiki.dfrobot.com/dri0058/",
+    "https://www.ti.com/lit/ds/symlink/drv8313.pdf",
+    "https://www.digikey.co.uk/en/products/detail/dfrobot/DRI0058/28531114",
+    "https://www.desertcart.co.uk/products/553301930-lianxue-dc-motor-driver-board-svpwm-spwm-control-algorithm-foc.md"
+   ],
+   "confidence": "datasheet for chip; vendor for board outline/price; estimate for the thermal calculation; board pitch/thickness/holes unknown"
+  },
+  {
+   "name": "SimpleFOC Mini v2.3 (DRV8316)",
+   "data": "Outline: 24 x 25 mm (docs say 24x25 in one place and 25x24 in another); thickness/height unknown. Mounting: 4 plated holes dia 2 mm for M2, hole spacing 21 x 20 mm (rectangle), centres about 2 mm from the edges; holes are connected to GND.\nIC: TI DRV8316 (VQFN-40, 7.0 x 5.0 mm), 4.5-35 V operating (40 V abs max), 8 A peak, RDS(on) 95 mohm (HS+LS), PWM up to 200 kHz, 3xPWM mode (R_mode 47k), SPI only on R variant (board strapped in 3PWM, so no SPI). Onboard buck-to-3.3 V output up to 20 mA ('3.3 V buck output' 40 mA max per schematic note). Slew 200 V/us, OCP around 16 A, CS gain 150 mV/A (3 low-side shunt amps SOA/SOB/SOC), VIN divider 47k/4.7k = VIN/11 (range to 35 V ~3.2 V full scale). Over-temp and OCP flagged on nFault LED.\nPinout: PWM/EN identical to v1.1 (IN1, IN2, IN3, EN); other pin names/physical order not given in text (only on images).\nSource: open hardware (JLCPCB build about 5 EUR); sold by Makerfabs. BOM includes DRV8316CTRGFR, 10 uF/1210 VM cap C_VM2 etc.\nUK price: unknown (Makerfabs listing not extracted).\nNote: low-side current sensing needs ADC synchronised with the PWM (the docs warn some MCUs can't). ESP32-S3 low-side support in SimpleFOC: not confirmed.",
+   "sources": [
+    "https://docs.simplefoc.com/simplefocmini",
+    "https://github.com/simplefoc/SimpleFOCMini",
+    "https://www.ti.com/lit/ds/symlink/drv8316.pdf"
+   ],
+   "confidence": "datasheet (chip) and vendor/open-source docs (board); thickness, pin order, UK price unknown"
+  },
+  {
+   "name": "B-G431B-ESC1 (ST) integrated ESC alternative",
+   "data": "PCB: 30 x 41 mm including the ST-LINK daughterboard, 8-layer FR-4, weight 9.2 g. Power stage: 3-phase, discrete 60 V / 120 A STL180N6F7 N-MOSFETs with L6387 drivers; for up to 6S LiPo (about 25 V). Peak motor current 40 A tested with prop air cooling (no continuous figure in data brief). MCU STM32G431CB (Cortex-M4, 128 KB flash, 32 KB SRAM), ST-LINK V2-1 detachable, 3-shunt sensing, NTC temp, OCP/OVP, PWM/CAN/UART comms, Hall or encoder support. Price: unknown.\nNot hand-solderable level: SMD only; but it has connectors/pads. Supports CAN directly, so it removes the MCU, driver, transceiver and sense modules from the BOM. However ST FOC SDK is not the SimpleFOC/Python agent flow.",
+   "sources": [
+    "https://www.st.com/resource/en/data_brief/b-g431b-esc1.pdf"
+   ],
+   "confidence": "datasheet (data brief); price, continuous current, connector pinout unknown"
+  },
+  {
+   "name": "MT6701 magnetic encoder (chip and modules)",
+   "data": "Chip (MagnTek MT6701CT SOP-8 / QT QFN-16): 14-bit core resolution; supply 3.0-5.5 V (typ 3.3-5.0); Idd 10 mA; interfaces I2C, SSI, ABZ, UVW (QFN only), analog/PWM, push-button; propagation delay about 1 us at constant speed, output propagation delay under 2 us; INL +-0.5 deg (typ, ABZ mode); transition noise 0.01 deg rms (ABZ); power-up 1 ms max; max rotation 30,000 rpm; temp -40 to 125 C.\nSOP-8 pins: 1 VDD, 2 MODE, 3 (analog/PWM), 4 GND, 5 (programming/NC), 6 A / SDA / DO, 7 B / SCL / CLK, 8 Z / CSN. SSI wiring: DO=MISO, CLK=SCK, CSN=CS. MODE selects ABZ vs I2C/SSI (pin tie not stated in extract).\nMagnet: recommended diametrically magnetised cylinder dia 8 x 2.5 mm NdFeB (6 x 2.5 also commonly used, not datasheet); field 300-800 gauss (30-80 mT) at the IC surface; air gap up to 2.0 mm max (datasheet), off-axis misalignment max 0.3 mm. NdFeB drift -0.12 %/C, SmCo -0.035 %/C.\nSPI/SSI max clock 15.625 MHz (espp library comment, 64 ns period), mode 0, MOSI unused. I2C up to 1 MHz; default I2C address 0x06 (programmable 0x46). Field strength/tracking status only via SSI.\nModule: typical hobby breakout boards (eBay/AliExpress) sold at USD 2.8-13.8; board outline, pin order and hole pattern unknown (sellers do not publish them); verify on receipt. No UK retailer found (Pimoroni/Pi Hut do not appear to stock it).",
+   "sources": [
+    "https://voltiq.ru/datasheets/MT6701.pdf",
+    "https://esp-cpp.github.io/espp/encoder/mt6701.html",
+    "https://community.simplefoc.com/t/mt6701-magnetic-position-encoder-support/2618",
+    "https://www.lcsc.com/product-detail/C5451785.html"
+   ],
+   "confidence": "datasheet for chip; vendor/library for clock and I2C; module outline and UK price unknown"
+  },
+  {
+   "name": "AS5600 magnetic encoder (chip and modules)",
+   "data": "Chip (ams-OSRAM / Infineon AS5600, SOIC-8, 4.90 x 3.90 mm body): 12-bit resolution; I2C Fast-mode Plus up to 1 MHz, address 0x36; analog/PWM output; supply 3.0-3.6 V (3.3 V mode) or 4.5-5.5 V (5 V mode, internal LDO); required field Bz 30-90 mT at die surface; minimum magnet-detect 8 mT; sampling rate 150 us; system INL +-1 deg (no zero-programming); RMS noise 0.015 deg after 2.2 ms (slow filter) and 0.043 deg after 286 us (fast filter). Pins: 1 VDD5V, 2 VDD3V3, 3 OUT, 4 GND, 5 PGO (and SDA/SCL/DIR on the rest of the SOIC-8).\nMagnet: air gap and magnet diameter not extracted from the datasheet text (it specifies field range, not gap). Seeed/Adafruit pages do not give a gap either. Typical use 6 x 2.5 mm diametric NdFeB (estimate, common practice).\nModules: Soldered AS5600 breakout 22 x 22 mm, 2 x M3 holes (3.2 mm), pins VCC, GND, SDA, SCL, OUT, onboard 5 V-tolerant regulator, 3.3 V logic. Adafruit AS5600 (STEMMA QT): pins VIN, 3Vo (100 mA), GND, SCL, SDA (10k pull-ups), OUT; back jumper DIR (GND default = clockwise), LED jumper, PGO pad; address 0x36 fixed. Adafruit dimensions and hole spacing not extracted. Prices UK: Soldered GBP 5.00 and Adafruit GBP 5.80 at The Pi Hut; Mouser UK dev kit GBP 12.51.\nSystem note: AS5600 I2C at 1 MHz would take roughly 45 us per 16-bit read, 150 us sampling, so latency is too poor for the primary 10-20 kHz FOC loop but fine for an output-side joint encoder at hundreds of Hz (estimate).",
+   "sources": [
+    "https://www.infineon.com/assets/row/public/documents/24/49/infineon-as5600-datasheet-en.pdf",
+    "https://learn.adafruit.com/adafruit-as5600-magnetic-angle-sensor/pinouts",
+    "https://docs.soldered.com/as5600/hardware/",
+    "https://thepihut.com/products/soldered-position-sensor-as5600-breakout",
+    "https://thepihut.com/products/adafruit-as5600-magnetic-angle-sensor"
+   ],
+   "confidence": "datasheet for chip; vendor for modules; estimate for air gap and latency; hole spacing unknown"
+  },
+  {
+   "name": "AS5047P / AS5048A magnetic encoder",
+   "data": "AS5047P (ams-OSRAM/Infineon, TSSOP-14): 14-bit absolute, SPI up to 10 MHz (datasheet text), 4-wire SPI with parity, ABI up to 4096 steps (programmable to 100), UVW commutation, dynamic angle error compensation (DAEC); supply 5 V mode 4.5-5.5 V (LDO) or 3.3 V mode 3.0-3.6 V (VDD and VREG tied); Bz 35-70 mT at die along 1.1 mm circle (can run below 35 mT with more noise); reference magnet N35H dia 8 x 3 mm; propagation delay via SPI 90-110 us (core); with DAEC at ABI/UVW interface 1.5-1.9 us; INL (optimised) +-1 deg incl. temp, +-1.2 deg with 500 um displacement; temp -40 to 125 C.\nTSSOP-14 pins include MISO, MOSI, CLK, CSn, U/V/W-PWM, VDD (pin 11), VDD3V3 (pin 12), GND (pin 13).\nModules: ams adapter board AS5047P-TS_EK_AB (kit with AS5000-MD6H-2 D6 x 2.5 mm NdFeB magnet), 4.5-5.5 V, dual-row 2.54 mm 4-pin header footprint; DigiKey UK GBP 12.78 ex VAT. Outline unknown. Cheap AliExpress AS5047P modules exist but were not researched.\nAS5048A: not researched (gap).",
+   "sources": [
+    "https://www.infineon.com/row/public/documents/24/49/infineon-as5047p-datasheet-en.pdf",
+    "https://www.digikey.co.uk/en/products/detail/ams/AS5047P-TS-EK-AB/5452344"
+   ],
+   "confidence": "datasheet for chip; vendor for adapter; AS5048A, MA730, TLE5012B not researched"
+  },
+  {
+   "name": "INA226 / INA219 current-power monitor",
+   "data": "INA226 chip (TI, 10-pin VSSOP 3.00 x 4.90 mm): bus voltage 0-36 V, high or low side sensing, 16-bit ADC, gain error 0.1 % max, offset 10 uV max, supply 2.7-5.5 V, I2C/SMBus with 16 addresses (A0/A1 to GND/SCL/SDA/VS). Pins: A1(1), A0(2), VS(6), VBUS(8).\nBreakout boards (generic): about 21 x 20 x 2 mm (one JZK listing 2.1 x 2 x 0.2 cm), pins typically IN+, IN-, VBS, ALE, SDA, SCL, GND (and VCC; breakout labelling varies), 0.1 ohm (R100) shunt fitted, max about 0.8 A (sic: per one guide) for the stock shunt, some boards rated only 26 V. Price EU under 2 EUR; UK not extracted. INA219 and INA240 modules not researched.\nNote for the joint: INA226 on the supply side measures pack current and bus voltage at I2C polling rates only, not phase current; phase current sensing is better done with the DRV8316 low-side amps into the MCU ADC.",
+   "sources": [
+    "https://www.ti.com/lit/ds/symlink/ina226.pdf",
+    "https://www.beyondlogic.org/ina226-dc-voltage-current-power-monitor/",
+    "https://www.desertcart.sg/products/450030373-jzk-36v-bidirectional-i2c-ina226-monitor-module-for-voltage-current"
+   ],
+   "confidence": "datasheet for chip; vendor for module; module pin order, holes, UK price unknown"
+  },
+  {
+   "name": "MP1584EN and Mini360 buck modules",
+   "data": "Mini360 (MPS MP2307DN, 340 kHz): 17 x 11 x 3.8 mm; Vin 4.75-23 V; Vout 1.0-17 V by trimpot; 3 A surge, 1.8 A recommended continuous; thermal shutdown 160 C; operating -40 to 85 C; efficiency up to 95 percent (5 V in, 3.3 V out, 200 mA); pins IN+, IN-, OUT+, OUT- (solder pads). Not safe for 6S (25.2 V) - Vin max 23 V.\nMP1584 module: 22 x 17 x 4 mm (Soldered listing); Vin 4.5-28 V; Vout 0.8-20 V (trimpot; one fixed-5V variant with 3 A peak / 1.5 A sustained); 3 A max; frequency adjustable 100 kHz-1.5 MHz via FREQ resistor (chip); pins IN+, IN-, OUT+, OUT-; mounting holes not stated. Estimate: Vin max 28 V gives only ~10 percent margin above 24-25.2 V, so a TVS or 30 V-capable fixed 5 V part is wise.\nPrice: not extracted (Makerfabs and kunkune.co.uk appear in results; commonly a few GBP).",
+   "sources": [
+    "https://components101.com/modules/mini360-dc-dc-buck-converter-module",
+    "https://components101.com/modules/mini-mp1584-dc-dc-3a-adjustable-buck-module",
+    "https://www.mouser.com/catalog/specsheets/Soldered_109023 step down module mp1584 3a.pdf",
+    "https://makerfabs.com/super-mini-dc-dc-module-mini-360.html"
+   ],
+   "confidence": "vendor (components101/Soldered); chip frequency from vendor; price unknown"
+  },
+  {
+   "name": "SN65HVD230 CAN transceiver (chip and modules)",
+   "data": "Chip (TI, SOIC-8 4.90 x 3.91 mm): 3.3 V single supply, up to 1 Mbps, bus pin ESD over +-16 kV HBM, thermal shutdown, standby (low-current, 40 nA typ). Pin order: 1 D (TXD), 2 GND, 3 VCC, 4 R (RXD), 5 Vref (Vcc/2 output), 6 CANL, 7 CANH, 8 Rs (slope/standby).\nModules: Waveshare SN65HVD230 CAN Board (SKU 3945, GBP 3.75 Waveshare, GBP 4.95 Robotshop UK incl VAT); Pi Hut version GBP 4.80 (sold out) with screw terminal, 120 ohm pre-fitted termination (Core Electronics), ESD protection, 3.3 V, -40 to 85 C. Board dimensions, pin labels on header, mounting holes: unknown (Waveshare ships a STEP file in the FAQ).\nMCU side: ESP32-S3 TWAI needs only TX and RX GPIOs (no CAN controller chip). RP2040 and RP2350 have no CAN controller.",
+   "sources": [
+    "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+    "https://www.waveshare.com/wiki/SN65HVD230_CAN_Board",
+    "https://uk.robotshop.com/products/waveshare-can-board-sn65hvd230",
+    "https://thepihut.com/products/can-board-sn65hvd230"
+   ],
+   "confidence": "datasheet for chip; vendor for board price; outline and header pin order unknown"
+  }
+ ],
+ "gaps": [
+  "No source gave module outline, thickness, hole pattern or physical pin order for generic MT6701, AS5600, INA226, SN65HVD230 and buck breakouts. Only Soldered AS5600 (22x22 mm, 2xM3) and the Mini360 (17x11x3.8) / MP1584 (22x17x4) outlines are listed. Modules must be measured with calipers or modelled parametrically before CAD.",
+  "SimpleFOC Mini v1.1 and v2.3 physical pin order, header pitch, thickness and component height not found in text (images only). The v1.1 mounting hole pattern is unknown. UK price for v2.3 not found.",
+  "XIAO ESP32-S3 physical pin order comes from a datasheet figure I could not read as text; the order is the standard XIAO layout and should be confirmed from Seeed's KiCad footprint.",
+  "Waveshare ESP32-S3-Zero physical pin order, thickness not available in text (images only).",
+  "AS5600 air gap and magnet diameter not extracted from the datasheet text; AS5047P air gap not extracted; MT6701 SSI 24-bit frame layout (14-bit angle, 4-bit status, 6-bit CRC) not verified from my extraction.",
+  "Not researched: AS5048A, MA730, TLE5012B, INA219/INA240 modules, MKS DRV8302 boards, generic DRV8313 modules, XT30 connector dimensions and bulk capacitor sizes/prices, XIAO RP2350 pin map, Pimoroni stock/prices for most items, B-G431B-ESC1 price and connector pinout.",
+  "Real-world thermal limits are only chip-level (DRV8313 RthetaJA 31.6 C/W; TSD 160 C); no measured board-level continuous current data found for any driver board. My 2.3 W loss figure for the DRV8313 is an estimate.",
+  "Seeed wiki claims -20 to 65 C operating temperature for XIAO ESP32-S3; the datasheet text was not checked for the same figure."
+ ]
+}

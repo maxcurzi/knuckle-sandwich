@@ -1,0 +1,119 @@
+{
+ "summary": "Prior art confirms the concept (Johan von Konow's 3DPCB, 2019-20) and now has two brand-new web tools: Meteteq/wire-channel-designer (MIT, Nov 2026) and Te-Dua/grooveboard-api. Neither is KiCad-based, neither does power or phase wiring. The names PCB2Print3D, pcb-stl-generator (as a channel tool) and pcb2molex8878 returned nothing, so treat them as non-existent. Key engineering finding: 0.5 mm wire in PLA/PETG is a signal-and-logic conductor (about 2-3 A continuous), not a 24 V motor-phase conductor. Phases and VMOT need 0.8 mm (or several parallel) wires, silicone wire, or bus bars. KiCad 9.0.8, kicad-cli and the python pcbnew module are already installed on this machine and I verified the header, a DRC run, custom .kicad_dru rules and STEP export end to end. Unknown or paywalled: IEC 60664 creepage rows, primary IPC-2221 text, and von Konow's channel cross-section numbers (they are only in an image).",
+ "items": [
+  {
+   "name": "Prior art: 3DPCB (Johan von Konow)",
+   "data": "Concept: print board with wire channels, lay thin copper wire, solder component legs. Projects: 3DPCBoy (Arduboy clone), 3DPCB Keyboard, Wi-Fi Ducky, Colourful Connected Clock, 'Print a Synth'. Repos github.com/vonkonow/3DPCBoy (7 stars, NOASSERTION), 3DPCB-Keyboard, 3DPCB-Wi-Fi-Ducky (MIT). Blog licence CC BY-NC-SA 4.0 (non-commercial; fine for home use).\nFindings from his write-up: 0.5 mm tinned Cu wire in 2 mm wide open cut-outs = 'too spacious, wire tricky to bend'. Best result: 0.3 mm Cu wire (0.07 mm2, strands from RK cable). Best channel: diamond/rhombus cross-section, wide inside, narrow slot opening at top; wire snaps in and stays; constant-angle undercut prints without support, works printed either face down or up. Alternative 'sewing' (short straight channels alternating faces) works, slower. Melting wire into pins works but slow/unhealthy.\nPrint: 0.4 mm nozzle, 0.15 mm layer, PLA 205 C, no supports, about 40 min (small board) to 1 h (Arduboy). Soldering PLA: it softens but cools fast, OK for quick joints.\nRouting: topological/curvature-contingent routing (arcs and B-splines, no sharp 45 degree corners) keeps wires seated; 463 mm vs 509 mm total length. Avoid hidden bridges (threading unreliable); swap faces through a hole instead. Add chamfered solder cut-outs; bend component legs to lock them.\nHis own limits: through-hole only, large pitch, 'NEVER EVER USE 3DPCBs for high voltage or large currents', heat-sensitive, no routing tools (manual 3D CAD).",
+   "sources": [
+    "https://vonkonow.com/wordpress/developing-3dpcb-3d-printed-circuit-board-with-lots-of-potential/",
+    "https://hackaday.com/2020/02/08/3d-printing-for-wire-paths-yields-an-arduboy-minus-the-pcb",
+    "https://github.com/vonkonow/3DPCBoy"
+   ],
+   "confidence": "vendor/third-party project write-up (read directly; cross-section dimension drawing is an image I could not read -> unknown)"
+  },
+  {
+   "name": "Software: Meteteq/wire-channel-designer",
+   "data": "Browser single-file tool (index.html about 3.2 MB, offline), MIT, created 2026-11-24, 1 star, author 'Kris / Cerebral Meltdown Records'. three.js + Manifold for watertight booleans. Inputs: drag parts on a board or imported STL; 1,500+ parts (133 hand-checked incl. ESP32, Pico, STM32 Blue/Black Pill, Teensy 4.1, motor drivers). Auto-routes two-face channels with vias and crossovers (insulated wire laid over wire), DRC-like warning flags. Exports STL, OpenSCAD source, BOM CSV, layout JSON. Defaults: channel 1.8 mm wide x 1.2 mm deep for 22 AWG hookup wire (code: channelWidth 1.8, depth 1.2, pinHoleD 1.0), at least 0.8 mm plastic under channel, PETG 0.2 mm layers flat face down, pin hole dia 1.0 mm (adjustable).\nMissing for Knuckle: no KiCad import/export, no net-class current handling or wire-size per net, no phase/high-current handling, no component stack mechanics (motor, gearbox), no SMD/QFN pads, no thermal or noise analysis, no CLI/API (GUI only) so not agent-drivable without a headless port.",
+   "sources": [
+    "https://github.com/Meteteq/wire-channel-designer",
+    "https://meteteq.github.io/wire-channel-designer"
+   ],
+   "confidence": "vendor (README plus code grep); recently created, immature"
+  },
+  {
+   "name": "Software: Te-Dua/grooveboard-api (+ grooveboard-web)",
+   "data": "MIT, pushed 2026-11-25, 0 stars. Python + OpenSCAD engine behind FastAPI. POST /generate {spec: components + connections} returns zip: base.stl (tray with routed grooves, 'streets -> town roads -> highway' road-network routing, pin holes), clamp plugs that press wire into groove (solderless), lid (nest or pencil-box), wiring.md, pinmap.h. Endpoints /layout /preview_parts /components /examples. Needs trimesh, numpy, OpenSCAD. Closest to the 'agentic spec -> STL' flow we want (JSON in, STL out, firmware pin map out). Note unauthenticated /stats if STATS_KEY unset (do not deploy as is).\nMissing: KiCad interop, wire-size/current awareness, real component footprints from KiCad libs, no electrical checks, solderless clamp approach does not suit amps.",
+   "sources": [
+    "https://github.com/Te-Dua/grooveboard-api",
+    "https://github.com/Te-Dua/grooveboard-web"
+   ],
+   "confidence": "vendor (README only; code not audited)"
+  },
+  {
+   "name": "Software: hotswap_pcb_generator and others",
+   "data": "50an6xy06r6n/hotswap_pcb_generator: OpenSCAD, GPL-3.0, keyboard-specific, 22 AWG stranded wire in channels, params wire_diameter and pin diameters in parameters.scad; not KiCad. Names searched with zero GitHub hits: PCB2Print3D, pcb2molex8878 (0 repos), 'pcb-stl-generator' (only unrelated enclosure generators). Hamburg TAMS research: Slic3r extension for SMD placement and wire routing inside printed objects (2016), Blender-based routing paper; Voxel8/Autodesk Project Wire (planar only); Infinitum Electric patents on molded channels with electrolytic copper (industrial). Copper-tape method: QWZ Labs via Hackaday 2026-01-28: export KiCad 3D model, extrude traces 0.6 mm in Fusion, print, lay copper tape, cut with blade; suggested trace width about 2 mm; through holes at least 1 mm; PLA softens when soldering.\nGap summary: nobody converts a .kicad_pcb (nets, footprints, netclasses) into printable channel geometry with per-net wire gauge, DRC on printability, and an agent-callable API. That is Knuckle's differentiator.",
+   "sources": [
+    "https://github.com/50an6xy06r6n/hotswap_pcb_generator",
+    "https://hackaday.com/2026/01/28/using-3d-printing-and-copper-tape-to-make-pcbs",
+    "https://tams.informatik.uni-hamburg.de/publications/2016/sffs.pdf",
+    "https://patents.justia.com/patent/20250133654"
+   ],
+   "confidence": "vendor / third-party; searches for named tools verified negative via GitHub API 2026-12-23"
+  },
+  {
+   "name": "Wire resistance and ampacity (0.5 and 0.8 mm copper)",
+   "data": "Datasheet-class table (Wikipedia AWG): AWG24 dia 0.511 mm area 0.205 mm2 84.2 ohm/km; fusing current 29 A (10 s), 62 A (1 s), 348 A (32 ms). AWG25 0.455 mm 0.162 mm2 106.2 ohm/km, fusing 24/49/276 A. AWG22 0.644 mm 0.326 mm2 52.96 ohm/km, fusing 41/99/551 A. Chassis-wiring ampacity AWG24 listed 3.5 A (power transmission 2.1 A; the fetch tool mis-ordered the two columns, treat as 2.1 to 3.5 A).\nEstimates (mine): 0.5 mm solid Cu area 0.1963 mm2, rho 1.72e-8 -> 0.0876 ohm/m (tinning negligible). 0.8 mm: area 0.503 mm2 -> 0.0342 ohm/m. 5 cm run: 4.4 mOhm (0.5 mm), 1.7 mOhm (0.8 mm). Steady temperature rise in free air dT = I^2 R / (h pi d) per metre with h = 10 W/m2K assumed (convective only; sitting in a plastic channel adds some conduction, so this is conservative): 0.5 mm: 2 A -> 22 K, 3 A -> 50 K, 5 A -> 140 K. 0.8 mm: 5 A -> 34 K, 8 A -> 87 K. Rule: keep wire under about 40 K rise (ambient 25 C -> 65 C), above PLA Tg 60 C risk. => 0.5 mm: max about 2.5 A continuous; 0.8 mm: max about 6 A continuous; peak (seconds) much higher thermally (1 s fusing 62 A for 0.5 mm). Voltage drop at 24 V negligible (5 A over 5 cm 0.5 mm = 22 mV) but joints dominate: use solder pools or two parallel wires per phase.\nFor a 1.5-4 Nm joint, phase currents will likely exceed 2.5 A peak: use 0.8 mm single or 2x 0.8 mm or 1.0 mm for phases/VMOT/GND; reserve 0.5 mm (even 0.3 mm) for signals.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/American_wire_gauge",
+    "https://hyperphysics.gsu.edu/hbase/Tables/wirega.html"
+   ],
+   "confidence": "datasheet-class table for resistance/fusing; estimate for temperature rise (formula and h assumption stated)"
+  },
+  {
+   "name": "Channel and hole tolerances (design numbers)",
+   "data": "Observed/published: Wire Channel Designer 22 AWG (0.64 mm) channel 1.8 w x 1.2 d, min 0.8 mm floor, pin hole 1.0 mm (vendor). von Konow 2 mm open slot for 0.5 mm wire too loose; diamond channel + narrow slot works (dimensions not recoverable). Generic FDM guidance: min wall 1.2 to 1.5 mm (3 perimeters of 0.4 mm lines = 1.2 mm; 2 = 0.8 mm minimum for walls between channels), features under about 0.5 mm vanish; holes under about 1 mm unreliable, round on Z axis; typical clearance 0.1 mm (Bambu-class) to 0.2 mm (generic) per side; vertical holes print undersized, add 0.1 to 0.2 mm.\nEstimates for Knuckle starting values (to be validated with a test coupon on X1C, 0.4 mm nozzle, 0.16/0.2 mm layers): 0.5 mm wire: diamond channel inner width 0.9 mm, depth 0.9 mm, top slot 0.35 to 0.4 mm (slightly under wire dia so it snaps in; one line width), or simple open U-channel 0.6 mm wide x 0.6 deep (wire wedged) with 0.4 mm lid/clamps. 0.8 mm wire: U-channel 0.95 wide x 0.9 deep. Wall between channels: min 0.8 mm (2 perimeters), preferred 1.2 mm; channel pitch for 0.5 mm wires 1.4 to 2.0 mm centre to centre. Floor under channel >= 0.8 mm (4 layers at 0.2). Header hole for 0.64 mm square pin: diagonal = 0.64*sqrt2 = 0.905 mm, so round hole 1.0 to 1.1 mm (or square 0.75 mm, rotated 45 degrees optional); standard 2.54 mm header pins (0.64 mm square) press-fit in 0.9 mm; component legs 0.5 to 0.8 mm dia -> hole 0.9 to 1.0 mm; leave solder cut-out pockets 2.0 to 2.5 mm wide chamfered at joints. Never design on features that need 0.4 mm precise XY: slot opening of 0.4 mm equals one extrusion width.",
+   "sources": [
+    "https://github.com/Meteteq/wire-channel-designer",
+    "https://vonkonow.com/wordpress/developing-3dpcb-3d-printed-circuit-board-with-lots-of-potential/",
+    "https://formlabs.com/asia/blog/minimum-wall-thickness-3d-printing/",
+    "https://www.xometry.com/resources/3d-printing/mini-guide-fdm-3d-printing/",
+    "https://wiki.cci.arts.ac.uk/books/digital-fabrication-lab/page/design-the-clearance-and-tolerance"
+   ],
+   "confidence": "mix of vendor and generic guidance; the Knuckle-specific values are estimates and must be validated by a printed test coupon (recommended first print)"
+  },
+  {
+   "name": "Plastic heat limits (soldering and wire heating)",
+   "data": "Bambu Lab datasheets (ISO 75 HDT 1.8/0.45 MPa; Tg by DSC): PLA Basic Tg 60 C, HDT 54/57 C, melt 160 C. PETG-CF Tg 68 C, HDT 68/74 C. PAHT-CF Tg 70 C, HDT 170/194 C, melt 225 C. PETG HF (secondary source) Tg 66 C, HDT 62/69 C. So PLA is out for any carrier near warm FETs or phase wires; use PETG (HF) minimum, ASA/PAHT for hot spots. ASA and PA6-CF datasheet values not retrieved (unknown). Carbon-fibre filaments: formulation-dependent conductivity (ESD grades conductive/dissipative); PETG-CF generally not a deliberate conductor but must be tested before placing bare wires and pads in it -> use non-CF PETG for the carrier itself, CF only for structural gears/housing away from live copper.\nSoldering: von Konow reports PLA tolerates fast solder joints; use 300-330 C leaded tip, short dwell (under 3 s), pre-tin wire. Tinned wire suggested over bare for solderability.",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf",
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PETG-CF_Technical_Data_Sheet.pdf",
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PAHT-CF_Technical_Data_Sheet.pdf",
+    "https://device.report/manual/14128263",
+    "https://all3dp.com/4/static-in-check-prusas-new-petg-esd-keeps-charge-away-from-your-electronics/"
+   ],
+   "confidence": "datasheet (PLA, PETG-CF, PAHT-CF); vendor via secondary (PETG HF); soldering temp is my recommendation"
+  },
+  {
+   "name": "Creepage and clearance at 24 V",
+   "data": "IPC-2221 Table 6-1 (secondary source, 16-30 V row, mm): B1 internal 0.05, B2 external uncoated sea-level 0.1, B3 external uncoated above 3050 m 0.1, B4 external with permanent polymer coating 0.05, A5 coated assembly 0.13, A6 0.25, A7 0.13. IPC-9592B power-conversion figure 0.25 mm for 15-30 V (Altium cites). IEC 60664-1 Table F.4 values for 25/32 V PD2 material group III: unknown (paywalled, not retrieved); material group depends on CTI (IIIa 175-400, IIIb 100-175); CTI of PLA/PETG unknown, assume group III or worse.\nEstimates for Knuckle: electrical spacing is not the limiter; the printed wall between channels (0.8 to 1.2 mm of plastic, or 1.4 mm+ air/plastic gap) already exceeds 0.25 mm by 3x to 5x. Exposed solder pads at 24 V: keep at least 0.5 mm gap between different-net pads (derived from the IPC 0.25 mm figure with 2x margin for solder bridging/stray strands), 1.0 mm preferred. Dust/humidity tracking risk is low at 24 V DC; apply conformal coat optional. The real hazards are mechanical (stray strands, flexed wire) and thermal.\nKiCad DRC rule suggestion (verified syntax works): (rule min_net_gap (constraint clearance (min 0.5mm))) in <board>.kicad_dru.",
+   "sources": [
+    "https://philipmcgaw.com/creepage-and-clearance/",
+    "https://resources.altium.com/p/using-an-ipc-2221-calculator-for-high-voltage-design",
+    "https://www.ti.com/lit/pdf/slup419"
+   ],
+   "confidence": "third-party summary of IPC table (primary paywalled); IEC unknown; spacing recommendations are estimates"
+  },
+  {
+   "name": "PWM noise, 20-40 kHz motor phases over 5 cm of printed wire",
+   "data": "Switching frequency itself (20-40 kHz) is not the problem; edge rates are (switch-node dV/dt about 1 V/ns, i.e. hundreds of MHz content, ringing). Estimates (mine): straight 0.5 mm wire 50 mm in free space L = 2e-7*l*(ln(2l/r) - 0.75) = about 52 nH (about 1 nH/mm rule). Capacitive coupling of two parallel 0.5 mm wires 1.8 mm apart in plastic (eps_eff about 1.5): about 21 pF/m -> about 1 pF over 5 cm. Worst case a high-impedance victim (I2C 4.7k pull-up, about 10 pF load): capacitive divider injects about Cc/(Cc+CL)*24 V = about 2 V transient pulse (about 20 ns) at each phase edge, enough to cause glitches/NACKs on I2C/SPI lines running alongside; at 1 mm spacing worse. Inductive loop: phase current di/dt with 52 nH wire gives V = L di/dt: 5 A in 50 ns -> 5 V spike across a 5 cm wire, hence ringing at the MOSFET/driver if the bulk capacitor is not adjacent.\nMitigations (practices from TI SLVA959 and driver datasheets; numbers are mine): (1) put the inverter (3 half bridges), bulk electrolytic and 0.1/1 uF ceramics adjacent on a small SMD or perf-style module (e.g. integrated driver DRV8316/ MCF8316-class) so the fast loop is on real PCB, not printed wire; use printed wire only for the quasi-DC VMOT/GND feed and the phase leads to the motor (they carry current at edges but are driven by the driver's slew-rate controlled edges). (2) Use driver slew-rate setting (tens of V/us) and phase RC snubbers if ringing; gate resistors for discrete FETs. (3) Keep signal channels at least 5 mm (preferably on the opposite face) from phase wires, never in parallel for more than 10 mm; cross at 90 degrees; add a grounded guard wire (0.5 mm tinned) in a channel between phase and signal bundles. (4) Twist or run phase triplets adjacent to each other (equal currents sum to zero, field cancels), keep phase wires short. (5) I2C/SPI: lower pull-ups, 100-400 kHz, short (<10 cm), series 22-47 ohm termination, SPI mode with CS idle high; consider differential encoder interface (SPI at 1-2 MHz over 5 cm is fine). (6) Encoder analog outputs and current-sense lines: Kelvin-route as a parallel pair, away from phases (SLVA959 sense routing guidance).\nGround return practice: the return current sits right under the signal on a plane; wires have no plane, so every signal channel group must travel with its own ground wire (adjacent channel, gap about 1.5 mm); star ground at the driver PGND/bulk-cap negative; connect logic GND to PGND at ONE point near the driver (SLVA959: if split, join with low-impedance low-inductance connection near driver); put the encoder GND on the logic star, not on the phase-current path. Decoupling 100 nF at every IC (use SMD 0805 soldered to wire pads) plus 10 uF per module. No measured data on printed-wire noise exists in the literature found: unknown; plan a scope test (e.g. I2C error counter, ADC noise) with CAD-driven coupon.",
+   "sources": [
+    "https://ti.com/lit/SLVA959",
+    "https://www.ti.com/document-viewer/lit/html/SLVA959B/GUID-99F1F12E-1ABB-4641-85C6-3D0E395E6E91",
+    "https://www.ti.com/document-viewer/MCF8315C/datasheet/GUID-54BCCA43-004E-42DA-B646-4E067121F938",
+    "https://www.ti.com/document-viewer/lit/html/SLVSF16B/GUID-123C6D59-A1D9-4945-865B-634F03F7E44E"
+   ],
+   "confidence": "estimate (calculations shown) with TI datasheet-class layout guidance for the practices; no measurements of printed-wire boards found"
+  },
+  {
+   "name": "KiCad 9 file format facts for programmatic .kicad_pcb writing",
+   "data": "Installed locally: kicad 9.0.8 (apt), /usr/bin/kicad-cli (note: not found by 'which' in the agent shell PATH; call /usr/bin/kicad-cli), system python /usr/bin/python3 has pcbnew module 9.0.8 (venvs need --system-site-packages or PYTHONPATH=/usr/lib/python3/dist-packages). Footprint libs at /usr/share/kicad/footprints (155 .pretty folders), symbols in /usr/share/kicad/symbols, kicad-footprints/symbols 9.0.7.\nHeader measured by saving a blank board with pcbnew: (kicad_pcb (version 20241229) (generator \"pcbnew\") (generator_version \"9.0\") (general (thickness 1.6) (legacy_teardrops no)) (paper \"A4\") (layers ...) (setup ...)). Dev docs: third-party generators must NOT use 'pcbnew' as generator; header must be first; sections: general, paper, layers, setup, properties, nets, footprints, graphic items, tracks, zones, groups; section order not critical.\nLayer ordinals (KiCad 9, measured): F.Cu 0, B.Cu 2, F.Adhes 9, B.Adhes 11, F.Paste 13, B.Paste 15, F.SilkS 5, B.SilkS 7, F.Mask 1, B.Mask 3, Dwgs.User 17, Cmts.User 19, Eco1.User 21, Eco2.User 23, Edge.Cuts 25, Margin 27, B.CrtYd 29, F.CrtYd 31, B.Fab 33, F.Fab 35, User.1-4 39,41,43,45. Aliases e.g. (9 \"F.Adhes\" user \"F.Adhesive\"). Net list: (net 0 \"\") then (net 1 \"GND\"). Objects: (gr_rect (start x y) (end x y) (stroke (width 0.1) (type default)) (fill none) (layer \"Edge.Cuts\")), (segment (start) (end) (width 0.5) (layer \"F.Cu\") (net 1)), (footprint \"Lib:Name\" (layer \"F.Cu\") (at x y [rot]) (property \"Reference\" \"J1\" (at ..) (layer \"F.SilkS\") (effects ...)) (pad \"1\" thru_hole circle (at 0 0) (size 1.6 1.6) (drill 0.8) (layers \"*.Cu\" \"*.Mask\") (net 1 \"GND\"))). Y axis points down; units mm. Net referenced by (net N \"name\") inside pads, (net N) in segments (KiCad 9 uses numeric IDs). uuid tokens optional on load (my file without uuids loaded fine in 9.0.8 and kicad rewrites them). Net classes, min hole/via/track defaults, and custom rules live in the .kicad_pro (JSON) and .kicad_dru, not in .kicad_pcb.\nkicad-cli pcb drc (verified): usage 'kicad-cli pcb drc -o out.json --format json|report --severity-all|--severity-error|--severity-warning --units mm --exit-code-violations --all-track-errors --schematic-parity --define-var K=V FILE'. Exit code 5 when violations exist with --exit-code-violations (measured). JSON schema https://schemas.kicad.org/drc.v1.json with keys violations[{type,severity,description,items[{description,pos,uuid}]}], unconnected_items, schematic_parity, coordinate_units, kicad_version. Types seen: solder_mask_bridge, shorting_items, lib_footprint_issues (warning: unknown footprint library 'Conn' when lib not in config), track_dangling (warning), drill_out_of_range. Custom rules file named <boardname>.kicad_dru next to the board is picked up (verified): '(version 1) (rule \"hole_min\" (constraint hole_size (min 0.9mm)))' produced drill_out_of_range errors 'rule hole_min min hole 0.9 actual 0.8'; clearance rule with condition \"A.Type=='Track' && B.Type=='Track'\" syntax accepted. Wire-channel checks can therefore be expressed as DRC: min clearance between tracks (= wall thickness), min hole size, track width limits per netclass.\nOther kicad-cli exporters (verified list): brep, drill, dxf, gencad, gerber, gerbers, glb, ipc2581, ipcd356, odb, pdf, ply, pos, step, stl, svg, vrml, xao. 'kicad-cli pcb export step --subst-models -o o.step board.kicad_pcb' works headless (15 KB for a 2-footprint board). 'pos' gives pick-and-place centroid file useful for assembly guide.\nRecommended approach: generate the .kicad_pcb with plain s-expression text (as above) or pcbnew python API (BOARD, FOOTPRINT, PCB_TRACK, PAD) then run drc; mark my own generator via (generator \"knuckle_gen\"). Track-width in KiCad doubles as 'wire diameter' (0.5/0.8 mm), tracks on F.Cu/B.Cu map to the two printed faces; vias map to face-crossing holes; DRC clearance maps to printable wall.",
+   "sources": [
+    "https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/",
+    "https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html",
+    "https://schemas.kicad.org/drc.v1.json",
+    "local: kicad-cli 9.0.8 runs in scratchpad k/"
+   ],
+   "confidence": "measured (run locally on kicad-cli 9.0.8) plus datasheet-class docs"
+  }
+ ],
+ "gaps": [
+  "Von Konow's exact diamond-channel cross-section dimensions (they are only in an image in his post and the STL/SCAD in his repos was not inspected)",
+  "IEC 60664-1 Table F.4 creepage values at 24-32 V and CTI of printed PLA/PETG: not retrieved (paywalled), only IPC-2221 via secondary source",
+  "No measured noise/crosstalk data for wire-in-channel boards exists in anything I found; all coupling numbers are first-principles estimates and need a coupon test",
+  "Wire temperature rise estimates assume h = 10 W/m2K; real value inside a channel not measured",
+  "ASA and PA6-CF Bambu datasheet thermal values, and Bambu PETG HF primary datasheet, not retrieved",
+  "Hot-wire/wire-laying tolerance (diamond slot width for 0.5 and 0.8 mm) must be validated by printing a coupon on the X1C (0.4 mm nozzle)",
+  "Meteteq and Te-Dua code only skimmed via README; quality, maintenance (both about one month old, 0-1 stars) and reusability of their geometry kernels not audited",
+  "kicad-cli is not on the PATH in this agent shell (use /usr/bin/kicad-cli); I did not test a full clean-DRC board with real library footprints"
+ ]
+}

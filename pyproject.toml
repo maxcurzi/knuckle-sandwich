@@ -1,0 +1,42 @@
+[project]
+name = "knuckle"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "build123d>=0.15.0",
+    "control>=0.10.2",
+    "device-connect-edge==0.2.5",
+    "fastapi>=0.168.4",
+    "fmpy>=0.3.32",
+    "gmsh>=5.0.0",
+    "httpx>=0.29.0",
+    "manifold3d>=4.0.0",
+    "matplotlib>=3.11.2",
+    "mcp>=2.4.1",
+    "meshio>=5.3.5",
+    "mujoco>=4.2.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pyserial>=3.5",
+    "pytest>=9.2.0",
+    "rtree>=1.4.1",
+    "scipy>=1.18.1",
+    "shapely>=2.2.0",
+    "trimesh>=5.2.6",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.scripts]
+knuckle = "knuckle.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["knuckle"]
+
+[tool.pytest.ini_options]
+markers = ["slow: takes more than a few seconds"]

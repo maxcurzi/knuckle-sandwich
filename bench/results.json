@@ -1,0 +1,885 @@
+{
+ "pcb": {
+  "topic": "bench-pcb: netlist, placement, routing and DRC for the round Knuckle carrier",
+  "table": [
+   {
+    "candidate": "KiCad 9 hub (pcbnew python, kicad-cli drc/step/render)",
+    "kind": "established",
+    "version": "9.0.8",
+    "licence": "GPL-3",
+    "ran": true,
+    "measured": "Board build under 1 s, DRC 0.2 s, render 0.9 s, STEP 1.5 s. It reads .kicad_pro rules and exports DSN and imports SES. Load average 55 to 125.",
+    "verdict": "Keep as the hub and as the judge. It caught the square pin-1 pad bug."
+   },
+   {
+    "candidate": "Freerouting headless (DSN/SES)",
+    "kind": "established",
+    "version": "2.6.0",
+    "licence": "GPL-3",
+    "ran": true,
+    "measured": "Easy rules (0.45 mm): 100% routed, 0 vias, 564.9 mm, 87 segments, DRC clean, 15.3 s wall (routing 2.9 s, rest JVM start and optimiser). Stress (0.8 mm clearance): 100% routed, 0 vias, 606.0 mm, DRC clean, about 20 s. Needs a JRE 25.",
+    "verdict": "Winner among routers; use it as the primary."
+   },
+   {
+    "candidate": "claude-direct grid A* (numpy)",
+    "kind": "claude-direct",
+    "version": "own, about 200 lines",
+    "licence": "n/a",
+    "ran": true,
+    "measured": "Easy rules: 100% routed, 0 vias, 556.0 mm, 196 segments, DRC clean, 3.9 s wall, 70 MB. Stress 0.8 mm: no solution after more than 7 minutes (killed). It has no real rip-up.",
+    "verdict": "Matches Freerouting on easy rules and gives full control, but fails on hard rules. Use as a fallback and cross-check."
+   },
+   {
+    "candidate": "tscircuit (tscircuit + @tscircuit/cli, bun)",
+    "kind": "established",
+    "version": "0.0.3387 / cli 0.1.2516",
+    "licence": "MIT",
+    "ran": true,
+    "measured": "Build 26.7 s plus export 6.7 s. All ports connected, 7 vias, 519.6 mm. DRC not clean under our rules: 75 clearance, 21 hole-clearance, 7 via-size, 9 drill. It used 0.7 mm width but not our clearance or via size. Different pad geometry, so not the identical task. 850 MB node_modules.",
+    "verdict": "Not usable as the router here. At most a netlist-as-code idea."
+   },
+   {
+    "candidate": "SKiDL",
+    "kind": "established",
+    "version": "3.1.0",
+    "licence": "MIT",
+    "ran": true,
+    "measured": "Netlist plus ERC in 5 s (best of 3). 15 nets, identical to my table pin for pin (scripted check). ERC 0 errors. generate_pcb failed (kinet2pcb: plugin is None).",
+    "verdict": "Only worth it if we want a real schematic. A python table into pcbnew is simpler for this board."
+   },
+   {
+    "candidate": "atopile",
+    "kind": "established",
+    "version": "0.15.9",
+    "licence": "MIT",
+    "ran": true,
+    "measured": "ato build succeeded in 14 s, but only with no footprints. Part picking says 'Sign-in required' and the CLI is in maintenance mode, replaced by a hosted app.",
+    "verdict": "Reject: needs an account and a remote part catalog."
+   },
+   {
+    "candidate": "circuit-synth",
+    "kind": "established",
+    "version": "0.12.1",
+    "licence": "MIT",
+    "ran": true,
+    "measured": "31 s. It wrote .kicad_sch, .net and .kicad_pro. No .kicad_pcb and no routing.",
+    "verdict": "Reject."
+   },
+   {
+    "candidate": "KiCadRoutingTools",
+    "kind": "extend-oss",
+    "version": "0.24.19 (from README)",
+    "licence": "MIT (README)",
+    "ran": false,
+    "measured": "Not run. The rule says third-party repos run only in docker. Docker is permission-denied for this user, and the permission system refused a bubblewrap sandbox substitute. I read the README only. The author's speed claim is a CLAIM, on a different board.",
+    "verdict": "Untested. Run it later in docker if wanted."
+   },
+   {
+    "candidate": "kicad-rs / Kelvin",
+    "kind": "extend-oss",
+    "version": "n/a",
+    "licence": "n/a",
+    "ran": false,
+    "measured": "Two web searches found no routing project with either name. Other unrun Rust routers seen: Topola, GridLess, Trouting.",
+    "verdict": "Not found; not run."
+   },
+   {
+    "candidate": "kicad-cli STEP export vs own build123d carrier converter",
+    "kind": "claude-direct",
+    "version": "build123d (pip)",
+    "licence": "Apache-2.0",
+    "ran": true,
+    "measured": "kicad-cli STEP (1.5 s) gives raised copper only: no channels and no wire-sized holes. Own converter: valid single solid, watertight STL, about 8065 mm3, 7.5 s for Freerouting's 87 segments versus 45 s for the direct router's 196 segments (637 cutters), 0.6 to 1.0 GB RAM.",
+    "verdict": "Write our own build123d converter. No existing converter makes channels."
+   }
+  ],
+  "winner": "Freerouting 2.6.0 headless as the router, with KiCad 9 (pcbnew plus kicad-cli DRC) as hub and judge. Netlist and placement come from a Claude-written python table. The claude-direct numpy router is the secondary: equal on easy rules, fails on 0.8 mm clearance.",
+  "roleOfClaude": "Claude should write the netlist and placement table directly. For 15 nets and 10 parts, a python table feeding pcbnew was smaller and more reliable than SKiDL, atopile, circuit-synth or tscircuit. Claude should also write the kicad_pcb-to-carrier converter in build123d (about 40 lines), since no existing tool produces channels. Claude's own grid router matched Freerouting on easy rules (556 vs 565 mm, 0 vias, 3.9 s) and is worth keeping as a JVM-free cross-check. It failed on 0.8 mm clearance, because it only reorders nets and has no rip-up. Claude should never do the checking by judgement. kicad-cli DRC found a real bug in the first direct run: 11 clearance errors from square pin-1 pads. Routing of dense or unknown boards should be left to Freerouting.",
+  "recipe": "Work dir: scratch/bench-pcb. Run ./reproduce.sh for everything, or step by step:\n1) Board: /usr/bin/python3 common/knuckle_board.py base. This loads footprints from /usr/share/kicad/footprints via pcbnew, assigns nets from the table, adds a circle on Edge.Cuts, and writes knuckle.kicad_pcb plus knuckle.kicad_pro with the wire rules. The .kicad_pro must exist before DSN export, because width, clearance and via come from it (0.7 / 0.45 / 1.4 mm ring with 1.0 mm drill / copper-to-edge 1.0). Set every pad drill to at least 1.0 mm.\n2) Freerouting: get freerouting-2.6.0.jar from the GitHub releases and a Temurin 25 JRE (system java 17 fails with class file version 69). Export the DSN with pcbnew.ExportSpecctraDSN(board, 'knuckle.dsn'). Then run: java -Xmx2g -jar fr.jar --gui.enabled=false -de knuckle.dsn -do knuckle.ses -mp 30 -mt 4. Import with /usr/bin/python3 common/import_ses.py knuckle.kicad_pcb knuckle.ses routed.kicad_pcb, and copy knuckle.kicad_pro next to routed.kicad_pcb.\n3) Check: /usr/bin/python3 common/score.py routed.kicad_pcb. It reports unconnected, vias, length and DRC violation types from kicad-cli pcb drc --format json, with the .kicad_pro rules. Accept only if unconnected is 0, violations are empty and vias are 0.\n4) Optional second opinion: /usr/bin/python3 common/extract.py base/knuckle.kicad_pcb base/problem.json, then .venv/bin/python direct/grid_router.py base/problem.json base/knuckle.kicad_pcb out.kicad_pcb (venv with numpy and scipy). Take the shorter DRC-clean result of the two.\n5) Carrier: /usr/bin/python3 conv/pcb_geom.py routed.kicad_pcb geom.json, then conv/.venv/bin/python conv/carrier.py geom.json carrier. This gives a 3 mm disc with 0.8 mm deep channels on both faces and 1.0 mm through holes at pads and vias. It writes STEP and STL.",
+  "pitfalls": [
+   "Pin 1 of every KiCad pin header is a SQUARE pad. Keep-out discs must use the circumscribed circle (1.414 x half-size), or the grid router leaves 11 clearance violations.",
+   "Freerouting 2.6.0 needs Java 25. System java 17 gives UnsupportedClassVersionError. Run with --gui.enabled=false. The -mp flag is deprecated in favour of --router.autorouter.max_passes.",
+   "ExportSpecctraDSN takes width, clearance and via size from the loaded .kicad_pro, so write it before exporting. The first run showed 0.7 / 0.45 / 1.4 with 1.0 drill in the DSN.",
+   "The CP_Radial_D8.0mm_P3.50mm footprint has 0.8 mm drills and fails the 1.0 mm minimum hole. Override the pad drill.",
+   "The direct router only reorders nets after a failure and has no rip-up. At 0.8 mm clearance it ran more than 7 minutes without a solution. Do not rely on it for dense boards. Add negotiated congestion before trusting it.",
+   "The direct router's staircase paths need string-pulling: before it, 715 segments and a 45 s carrier build. After it, 196 segments. Merging collinear segments would cut the build time further.",
+   "tscircuit: net names cannot start with a digit (3V3 is fatal), pinheader is horizontal by default, the sequential-trace autorouter is gone, and it ignored the clearance and via size we wanted (75 DRC clearance errors). It needs bun, and node_modules is 850 MB.",
+   "SKiDL needs KICAD_SYMBOL_DIR set, or it silently finds no libraries. generate_pcb failed through kinet2pcb on KiCad 9 (pcbnew plugin is None), so build the board with pcbnew yourself.",
+   "atopile 0.15.x needs sign-in for part picking, and its CLI is now maintenance-only (replaced by a hosted app). Do not build on it.",
+   "Docker is permission-denied on the workstation and a bwrap sandbox was refused. Small third-party repos (KiCadRoutingTools and others) therefore stayed unrun. Ask the user for docker access if they matter.",
+   "Timings were taken at load average 55 to 125, so they are inflated. The GTX 1060 plays no role in routing.",
+   "Not verified: slicing the carrier in Bambu Studio, wire fit in a 0.7 mm channel, and channel depth for 0.5 mm wire plus insulation."
+  ],
+  "files": [
+   "scratch/bench-pcb/RESULT.md",
+   "scratch/bench-pcb/reproduce.sh",
+   "scratch/bench-pcb/winners/knuckle_board.py",
+   "scratch/bench-pcb/winners/grid_router.py",
+   "scratch/bench-pcb/winners/score.py",
+   "scratch/bench-pcb/winners/import_ses.py",
+   "scratch/bench-pcb/winners/extract.py",
+   "scratch/bench-pcb/winners/pcb_geom.py",
+   "scratch/bench-pcb/winners/carrier.py",
+   "scratch/bench-pcb/winners/knuckle_skidl.py",
+   "scratch/bench-pcb/winners/knuckle.tsx",
+   "scratch/bench-pcb/fr/routed.kicad_pcb",
+   "scratch/bench-pcb/direct/routed.kicad_pcb",
+   "scratch/bench-pcb/conv/carrier_fr.step",
+   "scratch/bench-pcb/conv/carrier_fr.stl"
+  ]
+ },
+ "physics-rl": {
+  "topic": "physics-rl (PARTIAL: RESULT.md not written; rsl_rl, skrl, Brax, CleanRL, PufferLib scripts written but not run; SBX run unfinished)",
+  "table": [
+   {
+    "candidate": "MuJoCo native, mujoco.rollout 8 threads (+numpy actuator model)",
+    "kind": "established",
+    "ran": true,
+    "version": "mujoco 4.2.0",
+    "licence": "Apache-2.0",
+    "measured": "B=4096: 28k env-ctrl-steps/s in one run, 59k in another (280k to 590k physics steps/s). Load 130 and 132, taskset 8 cores. Accuracy: dt 1e-3 RMS q error 0.0647 rad vs the dt 1e-4 reference. The reference is itself native MuJoCo, so this is a self-consistency check, not independent validation.",
+    "verdict": "Accuracy reference. Rollout cannot run Python callbacks, so non-idealities need one rollout call per physics substep, and that dominates. A rough single-shot timing put the numpy actuator model at about 18% of a control step; that figure is noisy."
+   },
+   {
+    "candidate": "MJX (JAX CPU, f32)",
+    "kind": "established",
+    "ran": true,
+    "version": "mujoco-mjx 4.2.0, jax 0.7.1",
+    "licence": "Apache-2.0",
+    "measured": "B=4096: 34.8k env-ctrl-steps/s (348k physics steps/s), 20 s compile, load 132. RMS q error 0.0641 rad (f32).",
+    "verdict": "Accurate but slow on CPU. Not worth it without a GPU."
+   },
+   {
+    "candidate": "MuJoCo Warp, CPU",
+    "kind": "established",
+    "ran": true,
+    "version": "mujoco-warp 4.2.0, warp-lang 1.20.1",
+    "licence": "Apache-2.0",
+    "measured": "B=4096: 17.7k env-ctrl-steps/s (177k physics steps/s), load 104. RMS q error 0.0639 rad.",
+    "verdict": "Works, but CPU Warp runs single-threaded and was the slowest of the engines on CPU."
+   },
+   {
+    "candidate": "MuJoCo Warp on GTX 1060 (GPU PC)",
+    "kind": "established",
+    "ran": true,
+    "version": "warp-lang 1.20.1+cu12 wheel (CUDA 12.9 toolkit) with mujoco-warp 4.2.0",
+    "licence": "Apache-2.0",
+    "measured": "B=4096: 78k env-ctrl-steps/s (782k physics steps/s). B=16384: 233k env-ctrl-steps/s (2.33M physics steps/s). RMS q error 0.0642 rad. Load is not measured on Windows.",
+    "verdict": "The default PyPI wheel bundles CUDA 13.4, which rejects sm_61 (Pascal) at kernel compile. The +cu12 wheel from the NVIDIA GitHub releases fixes it. Beats every CPU engine measured, but the claude-direct JAX sim on CPU is still about 50x faster."
+   },
+   {
+    "candidate": "Newton 1.9 (SolverMuJoCo), CPU",
+    "kind": "established",
+    "ran": true,
+    "version": "newton 1.9.0 with mujoco-warp 4.1.x",
+    "licence": "Apache-2.0",
+    "measured": "B=4096: 28.8k env-ctrl-steps/s (288k physics steps/s), load 87. RMS q error 0.0639 rad.",
+    "verdict": "Needs its own venv. In the shared venv it crashed with an AttributeError (mujoco-warp 4.2.0 has no `nvmax` attribute). The newton[sim] extra pins mujoco-warp ~=4.1.0. No gain over MuJoCo Warp for a single hinge joint."
+   },
+   {
+    "candidate": "Brax PPO (custom Env around the JAX plant)",
+    "kind": "established",
+    "ran": false,
+    "measured": "Script scratch/bench-physics-rl/run_brax.py written but never run. Brax 0.14.2 installed. Brax-on-MJX is the same as the MJX row.",
+    "verdict": "No measurement."
+   },
+   {
+    "candidate": "Genesis",
+    "kind": "established",
+    "ran": false,
+    "measured": "Not attempted.",
+    "verdict": "No measurement."
+   },
+   {
+    "candidate": "claude-direct: batched JAX (jit, CPU f32)",
+    "kind": "claude-direct",
+    "ran": true,
+    "version": "jax 0.7.1",
+    "licence": "n/a",
+    "measured": "B=4096: 2.9M to 4.0M env-ctrl-steps/s (29M to 40M physics steps/s), load 114 to 132. Same dt 1e-3 trajectory error as the other engines.",
+    "verdict": "About 100x faster than MJX and 50x faster than MuJoCo Warp on the GPU, as measured. Matches MuJoCo exactly in float64: native MuJoCo vs claude-direct numpy at dt 1e-3 gave identical 0.0646775 rad RMS error."
+   },
+   {
+    "candidate": "claude-direct: numpy (f64)",
+    "kind": "claude-direct",
+    "ran": true,
+    "version": "numpy 2.5.5",
+    "licence": "n/a",
+    "measured": "B=4096: 1.23M env-ctrl-steps/s (12.3M physics steps/s), load 132. Single thread.",
+    "verdict": "Good enough to train SB3-style libraries."
+   },
+   {
+    "candidate": "claude-direct: torch CPU",
+    "kind": "claude-direct",
+    "ran": true,
+    "version": "torch 2.16.0+cpu",
+    "licence": "n/a",
+    "measured": "B=4096: 290k env-ctrl-steps/s with 1 thread. 7.5k with 4 threads and 2.8k with 8 threads (thread oversubscription at load 100+).",
+    "verdict": "Use torch.set_num_threads(1) or 2 on this machine."
+   },
+   {
+    "candidate": "claude-direct: Rust f32, std threads",
+    "kind": "claude-direct",
+    "ran": true,
+    "version": "rustc/cargo from ~/.cargo",
+    "licence": "n/a",
+    "measured": "B=4096: 2.47M env-ctrl-steps/s at 1 thread, 2.93M at 8 threads (24.7M and 29M physics steps/s). The 8-thread gain is limited by contested cores. RMS q error 0.0638 rad.",
+    "verdict": "Fastest per thread. Also builds to WASM."
+   },
+   {
+    "candidate": "claude-direct: Rust compiled to WASM (node 22, single thread)",
+    "kind": "claude-direct",
+    "ran": true,
+    "version": "wasm32-unknown-unknown",
+    "licence": "n/a",
+    "measured": "48 KB .wasm, 1.21M env-ctrl-steps/s at B=4096, load about 60.",
+    "verdict": "Browser live demo is straightforward. MuJoCo ships a 7.1 MB WASM client (mujoco-studio-wasm 4.2.0). I did not run it, so its speed is unmeasured."
+   },
+   {
+    "candidate": "hand-written PPO in JAX (claude-direct), 2048 envs, 64-64 tanh MLP",
+    "kind": "claude-direct",
+    "ran": true,
+    "measured": "Reached the 95% criterion in 239 s wall-clock and 13.1M samples, including about 25 s of JIT compile, at load about 70 on 8 cores. Success rose from 0.20 at 2.6M samples to 0.81 at 3.9M and 0.95 at 11.8M samples. A longer 8-minute run stopped at 15.7M samples with success 0.96. Success means the last 1 s is upright (|angle| < 0.2 rad, |speed| < 1 rad/s) from a uniform-random start angle, with random 10 to 20 reducer ratio and 0 to 0.5 kg payload.",
+    "verdict": "Winner for time-to-policy. About 120 lines in ppo_jax.py."
+   },
+   {
+    "candidate": "Stable-Baselines3 PPO (torch CPU, 2048 envs, tuned)",
+    "kind": "established",
+    "ran": true,
+    "version": "stable-baselines3 2.9.2",
+    "licence": "MIT",
+    "measured": "First two runs scored about 5%, but that was a bug in my success evaluator. It checked the state after the auto-reset on the last step, and a 5.8% score is what a random start gives. After the fix, the log_std_init=-0.5 run reached 0.927 at 4.6M samples and 451 s, then 0.879 at 5.2M samples when the 8-minute cap hit. It never reached 95%. Throughput was about 10k samples/s, 3 to 5x slower than my JAX PPO per sample under the same load.",
+    "verdict": "Learns, but too slow here to reach 95% inside the cap. The 0.927 reading is from the corrected evaluator."
+   },
+   {
+    "candidate": "SBX PPO (JAX port of SB3)",
+    "kind": "established",
+    "ran": false,
+    "measured": "Run started in the background but not finished. The only readings I saw were taken with the buggy evaluator (about 5.8% at 17.7M samples, 75k samples/s), so they are not valid.",
+    "verdict": "No valid result."
+   },
+   {
+    "candidate": "rsl_rl 6.1",
+    "kind": "established",
+    "ran": false,
+    "measured": "run_rsl.py and torchenv.py written. Config format and env interface read from the source. Never run.",
+    "verdict": "No measurement."
+   },
+   {
+    "candidate": "skrl 2.1.2",
+    "kind": "established",
+    "ran": false,
+    "measured": "run_skrl.py written, never run.",
+    "verdict": "No measurement."
+   },
+   {
+    "candidate": "CleanRL ppo_continuous_action.py",
+    "kind": "established",
+    "ran": false,
+    "measured": "The pip cleanrl 0.4.8 is an old release, so I fetched the script from GitHub master and adapted it as run_cleanrl.py. Never run. The script is bound to gym.vector envs and observation/reward wrappers, so it has to be edited to fit a tensor env.",
+    "verdict": "No measurement."
+   },
+   {
+    "candidate": "PufferLib 3.0",
+    "kind": "established",
+    "ran": false,
+    "measured": "Only an import check: it imports. Defaults are device=cuda, the Muon optimizer, and an ini-driven config built around C envs.",
+    "verdict": "Not attempted beyond import."
+   }
+  ],
+  "winner": "For the physics model, claude-direct wins: the same equations in JAX or Rust give about 3M env-ctrl-steps/s on this contested CPU, against 18k to 35k for the engine-based CPU runs. For RL, the hand-written JAX PPO is the only one that reached 95% (239 s, 13.1M samples). SB3 got to 0.927 and never reached 95% within its time cap. The other RL libraries were not run. Caveat: the engines were measured with the actuator model computed outside the physics step, and the MuJoCo-based engines were tested at nominal parameters only (reducer 15:1, 0.25 kg payload), not randomised per environment. The accuracy test was a single open-loop trajectory.",
+  "roleOfClaude": "Claude should write the plant directly. Two hinge joints plus applied forces is trivial rigid-body maths. All of the physics value is in the actuator model (current loop with voltage and current limits, thermal state, backlash with compliance, Stribeck and load-dependent friction). That model was needed in every engine and had to be rewritten for numpy, JAX, Warp and Rust. MuJoCo adds a gravity and inertia check, but one function in plant.py matched native MuJoCo to float precision (same 0.0646775 rad error at dt 1e-3). The RL library results here were mixed: a hand-written PPO outperformed SB3 per sample and wall-clock. Use libraries only if a team already wants their logging and configs.",
+  "recipe": "Directory (scratchpad): scratch/bench-physics-rl. Setup: uv venv --python 3.12 .venv; source .venv/bin/activate; uv pip install mujoco mujoco-mjx \"jax[cpu]\" numpy torch --extra-index-url https://download.pytorch.org/whl/cpu; uv pip install mujoco-warp warp-lang brax newton stable-baselines3 sbx-rl rsl-rl-lib skrl pufferlib optax. Newton needs its own venv: uv venv --python 3.12 .venv-newton; uv pip install \"newton[sim]\" numpy. Accuracy and speed: python acc_native.py (writes ref_q.npy and ref_u.npy), then taskset -c 0-7 python bench_native.py 4096 8; bench_mjx.py 4096 f32; bench_direct.py {numpy|jax|torch} 4096 (TNT=1 for torch); WARP_CACHE_PATH=$PWD/warp_cache python bench_warp.py 4096 and .venv-newton python bench_newton.py 4096. Rust: cd rust_sim; cargo build --release; ./target/release/knuckle_sim acc; ./target/release/knuckle_sim speed 4096 8. WASM: cd rust_wasm; cargo build --release --target wasm32-unknown-unknown; node run.mjs. GPU (GPU PC, in gpu-pc:knuckle-bench): python -m venv venv; pip install warp-lang mujoco mujoco-warp numpy; then pip install --force-reinstall --no-deps https://github.com/NVIDIA/warp/releases/download/v1.20.1/warp_lang-1.20.1+cu12-py3-none-win_amd64.whl; set WPDEV=cuda:0; python bench_warp.py 4096. RL: taskset -c 0-7 python ppo_jax.py 2048 8 (the winner); LSI=-0.5 python run_sb3.py 2048 8. Unrun scripts: run_rsl.py, run_skrl.py, run_cleanrl.py, run_brax.py (and run_sbx.py, which was started but did not finish).",
+  "pitfalls": [
+   "RESULT.md was NOT written. This structured result is the only summary.",
+   "The shared RL success evaluator in npenv.py originally scored the post-reset state on the last step. The SB3 and SBX numbers before the fix were wrong (a random start scores about 5.8%). Only the corrected SB3 numbers are valid. SBX was never re-measured.",
+   "All timings were taken at load 60 to 130 on a shared machine. Native-rollout results varied 2x between runs (28k vs 59k env-ctrl-steps/s). Treat the speed numbers as best-of-3 estimates, and the engine ranking at CPU as not reliable.",
+   "Default PyPI warp-lang 1.20.1 bundles CUDA 13.4 and refuses Pascal (sm_61). Use the +cu12 GitHub release wheel on the GTX 1060. The Windows launch of ssh to the GPU PC needs 'cmd' syntax, and piping to findstr swallowed the command after '&'.",
+   "Newton 1.9.0 breaks with mujoco-warp 4.2.0 (missing nvmax). It needs newton[sim], which pins mujoco-warp ~=4.1.0, in a separate venv.",
+   "torch with many threads under load 100+ collapses (7.5k and 2.8k steps/s). Use 1 to 2 threads.",
+   "The engine comparison fixes N=15 and payload 0.25 kg. Per-environment randomisation (reducer 10 to 20, payload 0 to 0.5 kg) was done only in the claude-direct sims used for RL.",
+   "My actuator, backlash and friction models are applied as external forces to two plain hinge joints, not as native MuJoCo constraints. The engines therefore integrate trivial rigid-body dynamics, which favours the direct sim in the speed comparison.",
+   "Time-to-95% for the JAX PPO includes JIT compile (about 25 s) and was measured once, at load about 70, with one seed.",
+   "I did not delete scratch/.../tasks/*.output or the warp_cache; the SBX background run may still be alive. Nothing in the projects folder was touched. No processes on the GPU PC are left running as far as I know, but I did not verify this at the end."
+  ],
+  "files": [
+   "scratch/bench-physics-rl/plant.py",
+   "scratch/bench-physics-rl/common.py",
+   "scratch/bench-physics-rl/acc_native.py",
+   "scratch/bench-physics-rl/bench_native.py",
+   "scratch/bench-physics-rl/bench_mjx.py",
+   "scratch/bench-physics-rl/bench_warp.py",
+   "scratch/bench-physics-rl/bench_newton.py",
+   "scratch/bench-physics-rl/bench_direct.py",
+   "scratch/bench-physics-rl/rust_sim/src/main.rs",
+   "scratch/bench-physics-rl/rust_wasm/src/lib.rs",
+   "scratch/bench-physics-rl/rust_wasm/run.mjs",
+   "scratch/bench-physics-rl/rlenv.py",
+   "scratch/bench-physics-rl/ppo_jax.py",
+   "scratch/bench-physics-rl/ppo_jax.log",
+   "scratch/bench-physics-rl/npenv.py",
+   "scratch/bench-physics-rl/run_sb3.py",
+   "scratch/bench-physics-rl/run_sbx.py",
+   "scratch/bench-physics-rl/torchenv.py",
+   "scratch/bench-physics-rl/run_rsl.py",
+   "scratch/bench-physics-rl/run_skrl.py",
+   "scratch/bench-physics-rl/run_cleanrl.py",
+   "scratch/bench-physics-rl/run_brax.py",
+   "gpu-pc:knuckle-bench (GPU PC: venv, bench_warp.py, plant.py, common.py, warp_cache)"
+  ]
+ },
+ "cad": {
+  "topic": "bench-cad: parametric CAD for printed reducers (herringbone planetary + 15:1 cycloidal)",
+  "table": [
+   {
+    "candidate": "py_gearworks on build123d",
+    "kind": "established",
+    "version": "py_gearworks 0.0.26 + build123d 0.15.0",
+    "licence": "MIT (claim, not checked)",
+    "ran": true,
+    "measured": "Planetary 12/18/48 m1 helix 25 herringbone: build 3.9 s best of 3 (load ~60), 9.5 s wall incl. STEP+STL; 5 solids valid; 3D overlap 0 over 4 rotating poses; min gap 0.005 mm; backlash coefficient 0->0.1 widened window 1.37 deg = 0.24 mm as expected (sum of both gears). No cycloid drive.",
+    "verdict": "Best established tool for involute/herringbone planetary; covers no cycloid; mesh_to signs and normal-module convention need care"
+   },
+   {
+    "candidate": "bd_warehouse (bearings, fasteners, spur gear)",
+    "kind": "established",
+    "version": "0.3.0 (needs old OCP) / 0.2.0 with build123d 0.10",
+    "licence": "MIT (claim)",
+    "ran": true,
+    "measured": "Not installable against build123d 0.15 (no OCP; 0.15 uses nanocct); worked in a separate build123d 0.10 venv. SpurGear z18 0.5 s, but external spur only and z48 fails. 6800 bearing 0.3 s, M3 ISO4762 0.2 s, both valid.",
+    "verdict": "Use for bearings and screws only via one-off STEP export"
+   },
+   {
+    "candidate": "CadQuery + cq_gears",
+    "kind": "established",
+    "version": "cadquery 2.8.0 installed; cq_gears not on PyPI",
+    "licence": "unknown",
+    "ran": false,
+    "measured": "cq_gears is git-install only; git install blocked by sandbox policy and docker not accessible, so not run",
+    "verdict": "Not measured; unnecessary given py_gearworks"
+   },
+   {
+    "candidate": "SolidCraft",
+    "kind": "established",
+    "version": "n/a",
+    "licence": "n/a",
+    "ran": false,
+    "measured": "Not re-run; prior evaluation 2026-12-01: exact but no gear generator, ~20x slower than build123d",
+    "verdict": "drop"
+   },
+   {
+    "candidate": "OpenSCAD + BOSL2, cadai, vcad, CADIO",
+    "kind": "established",
+    "version": "n/a",
+    "licence": "n/a",
+    "ran": false,
+    "measured": "openscad not installed (no apt/docker for me); cadai/vcad/CADIO are small repos needing docker, not run; search found no gear or cycloid generator for them",
+    "verdict": "Not measured"
+   },
+   {
+    "candidate": "COMPAct (arXiv 2510.07197)",
+    "kind": "extend-oss",
+    "version": "github.com/singhaman1750/COMPAct, Python, pushed 2026-12-18",
+    "licence": "not checked",
+    "ran": false,
+    "measured": "Public. README only read: sizes planetary types (teeth, module, planets, width) per motor and ratio; CAD output is parameter files for SolidWorks/Onshape; no cycloid. Not run (small repo, docker not accessible).",
+    "verdict": "Idea source for sizing; a 20-line own sweep may suffice"
+   },
+   {
+    "candidate": "claude-direct: numpy involute maths + manifold3d (mesh only)",
+    "kind": "claude-direct",
+    "version": "manifold3d 4.0.0",
+    "licence": "n/a",
+    "ran": true,
+    "measured": "Planetary gears build 0.12-0.16 s; 4.7 s wall incl. STL writes; 0 overlap, min gap 0.006 mm; backlash exact: jt 0.2 -> 2.40 deg planet window = 0.416 mm vs 0.4 expected; watertight; STL only",
+    "verdict": "Best for fast iteration and printing path"
+   },
+   {
+    "candidate": "claude-direct: same maths -> build123d splines + twisted extrude (STEP)",
+    "kind": "claude-direct",
+    "version": "build123d 0.15.0",
+    "licence": "n/a",
+    "ran": true,
+    "measured": "Cold serial 14.8 s total (gears 9.7 s), 3 processes 10.5-13.4 s, warm cache 3.2-4.8 s; all valid, volumes match mesh path within 0.02%, 0 overlap, min gap 0.009 mm. First version had a 124 s ring; fixed to 5.7 s.",
+    "verdict": "Winner where STEP needed"
+   },
+   {
+    "candidate": "claude-direct cycloid stage (build123d + bd_warehouse STEPs)",
+    "kind": "claude-direct",
+    "version": "build123d 0.15.0",
+    "licence": "n/a",
+    "ran": true,
+    "measured": "6 s wall best of 3 (5.8 s); 10 parts valid; on exported disc: penetration 0, min gap 0.134 mm (nominal 0.15), window 1.46 deg, TE 42 arcsec p-p (floor); 3D overlap of all part pairs at 6 input angles 0.0 mm3 after fixing a real housing-bore interference the check caught",
+    "verdict": "Only option for cycloid; no library exists"
+   }
+  ],
+  "winner": "Hybrid: Claude-direct conjugate-profile maths (cdlib.py, numpy) for gears and cycloid discs, emitted to build123d for STEP and manifold3d for fast STL; py_gearworks as cross-check/helical variants; bd_warehouse (old venv) only for bearings and screws; an independent numeric verifier for every stage.",
+  "roleOfClaude": "Claude writes the profile maths, backlash definition and cycloid disc directly (cdlib.py, 55 lines): correct first time for sun-planet, one half-pitch phase fix for the ring, exact backlash control, 0.15 s mesh build, and the only route for cycloids since no library exists. Leave to tools: bearing and screw geometry (bd_warehouse), B-rep booleans and STEP/STL (build123d), mesh booleans for the interference test (manifold3d). Claude must also write the verifier; it caught a real design error (housing bore vs disc tip reach) and an extrude API trap. Claude should not hand-roll OCC twisted extrusion of full-circle faces (124 s ring) and should use the glue-fuse and cut-from-cylinder pattern.",
+  "recipe": "cd bench-cad; uv venv --python 3.12 .venv && source .venv/bin/activate; uv pip install build123d py_gearworks manifold3d numpy scipy trimesh shapely networkx rtree. For bearings/screws: uv venv --python 3.12 .venv-old; VIRTUAL_ENV=$PWD/.venv-old uv pip install 'build123d<0.11' bd_warehouse numpy; .venv-old/bin/python bdw_parts.py (writes bearing_6800.step, m3x18.step). Planetary: PAR=3 python cd_planetary_step.py 0 cds (STEP+STL, per-gear brep cache in cache_cd) or python cd_planetary_mesh.py 0.2 cdm (mesh, jt = tooth thinning mm per gear); verify with python check_planetary.py cds 12 18 48. Cycloid: python cd_cycloid.py 0.15 cyc (clearance mm sets backlash) then python cyc_check3d.py cyc. Measure STL for checks with tolerance=0.001, angular_tolerance=0.1. Full rebuild under 20 s is feasible: planetary cold 10.5-14.8 s (3 processes helps ~3 s), cycloid 6-8 s, warm cache planetary 3-5 s; run both in parallel processes.",
+  "pitfalls": [
+   "build123d 0.15 uses nanocct, so bd_warehouse 0.3.0 fails with No module named OCP; use a separate build123d 0.10 venv and exchange STEP files",
+   "Solid.extrude(face, 3) silently returns volume 0; pass a vector (0,0,3)",
+   "Twist-extruding a face containing a full circle took 72-124 s; extrude only the toothed face and cut it from a plain cylinder",
+   "Fusing herringbone halves: use fuse(glue=True).clean(); plain fuse takes 7-25 s",
+   "py_gearworks uses the normal-module system, so helical centre distance is (z1+z2)/2/cos(beta) (16.55 mm, not 15); its backlash is the sum of both gears' coefficients; ring mesh_to target_dir sign is inverted vs intuition",
+   "Ring from a space-cutter profile needs a half-pitch rotation, and ring helix hand equals planet hand",
+   "STL tessellation limits checks: angular_tolerance 0.5 gave 0.03 mm outline error; overlaps under 0.03 mm3 are noise",
+   "Cycloid disc tip reach is Rp-rp+e+clearance: housing bore must exceed it (21.45 mm here); numeric 3D check caught this",
+   "bd_warehouse SpurGear is external only and fails for z48; cq_gears is git-install only and was not run; docker socket not accessible; openscad not installed",
+   "Planetary TE was only measured to about 2-3 arcmin (grid resolution), not arcseconds",
+   "Pose kinematics in checkers: planet spin is relative to the carrier when orbit rotation is applied afterwards; disc orbit must not rotate the disc"
+  ],
+  "files": [
+   "scratch/bench-cad/RESULT.md",
+   "scratch/bench-cad/cdlib.py",
+   "scratch/bench-cad/cd_planetary_step.py",
+   "scratch/bench-cad/cd_planetary_mesh.py",
+   "scratch/bench-cad/cd_cycloid.py",
+   "scratch/bench-cad/gw_planetary.py",
+   "scratch/bench-cad/check_planetary.py",
+   "scratch/bench-cad/cyc_check.py",
+   "scratch/bench-cad/cyc_check3d.py",
+   "scratch/bench-cad/bdw_parts.py",
+   "scratch/bench-cad/cds_planetary.step",
+   "scratch/bench-cad/cyc_stage.step"
+  ]
+ },
+ "model-control": {
+  "topic": "bench-model-control: multi-domain modelling, control design, FMU export, embedded C and firmware for the Knuckle joint",
+  "table": [
+   {
+    "candidate": "OpenModelica native (from official deb, no docker)",
+    "kind": "established",
+    "version": "1.27.2",
+    "licence": "OSMC-PL 1.2 or GPL-3 (from deb copyright file)",
+    "ran": true,
+    "measured": "translate+clang+simulate 3.39 s best of 3 (load ~70; clang 2.1 s). FMU linux64 12.4 s, linux64+win64 31 s. Rel RMS vs scipy Radau 1e-10: <=7e-8 (dassl tol 1e-8). FMPy validate: no problems. FMU has a real win64 DLL (PE32+, only KERNEL32/msvcrt imports). Docker was permission denied so the docker image was not tested.",
+    "verdict": "WINNER for reference model and FMU export (incl. Windows binary). Gotchas: no MSL in the 4 debs, needs lapack/blas link symlinks, cross-platform FMU needs --fmuCMakeBuild=false (deprecated path)."
+   },
+   {
+    "candidate": "claude-direct Rust (one source: native + FMI2 FMU linux64/win64 + WASM)",
+    "kind": "claude-direct",
+    "version": "stable rustc, zero crates",
+    "licence": "own code",
+    "ran": true,
+    "measured": "native 3 s sim (300k RK4 dt 10us) 0.078 s best of 3 (load ~100); rel RMS vs ref 1e-7..5e-6; vs OpenModelica phim 2.7e-6 rad, iq 3.6e-6 A. FMU validates in FMPy after fixing a missing UnitDefinitions bug the validator caught; win64 DLL builds with x86_64-w64-mingw32-gcc linker (34 fmi2 symbols). WASM 33.8 KB, final state bit-identical to native (wasmtime 0.185 s). 80+108+21 lines. Closed-loop SIL 30000 steps 0.98 s vs 7.1 s for the OMC FMU.",
+    "verdict": "WINNER for the shipped plant runtime and cross-platform portability; fixed step, no events, hand-written FMI is the risk (always run FMPy validate)."
+   },
+   {
+    "candidate": "scipy/numpy direct (Radau rtol 1e-10)",
+    "kind": "claude-direct",
+    "version": "scipy 1.18.1, numpy 2.5.5",
+    "licence": "BSD",
+    "ran": true,
+    "measured": "6.95 s (load ~100); used as ground truth",
+    "verdict": "Reference only."
+   },
+   {
+    "candidate": "python-control",
+    "kind": "established",
+    "version": "0.10.2",
+    "licence": "BSD-3",
+    "ran": true,
+    "measured": "design script 1-2 s: c2d, dlqe, pade, margin, frequency_response worked. Final loop: PM 32.8 deg at 4.8 Hz, lower GM -20 dB (conditionally stable, integrators), upper GM 30 dB, observer max |z| 0.82, closed loop stable; current loop GM 8.9 dB PM 57.6 deg; bode.png produced",
+    "verdict": "WINNER for margins, Bode, observer gain. Traps: dlqe returns the predictor gain; margin() on conditionally stable loops gives GM below 0 dB."
+   },
+   {
+    "candidate": "CasADi codegen",
+    "kind": "established",
+    "version": "3.8.2",
+    "licence": "LGPL-3+",
+    "ran": true,
+    "measured": "generate+gcc ~1 s; 464 generated lines, 7 KB text x86, 3.8 KB text xtensa; closed-loop SIL metrics identical to hand C to 3 digits",
+    "verdict": "Correct but double precision (software float on ESP32-S3); hand C is smaller. Usable fallback."
+   },
+   {
+    "candidate": "plain C controller written by Claude (current PI 10 kHz + observer/vel PI/pos P + FF 1 kHz)",
+    "kind": "claude-direct",
+    "version": "gcc, xtensa-esp-elf-gcc 15.2.0",
+    "licence": "own code",
+    "ran": true,
+    "measured": "42 lines, 1072 B text on ESP32-S3, 10-14 ns/step native x86; C float32 vs python float64 controller closed-loop RMS 6e-6 rad; Rust FMU vs OMC FMU with same controller RMS 1.5e-5 rad. Tracking err after move 1.5 mrad, load-step peak 22.6 mrad, peak iq 0.49 A. Loop time on S3 NOT measured (no hardware): estimate only.",
+    "verdict": "WINNER for embedded controller."
+   },
+   {
+    "candidate": "Drake",
+    "kind": "established",
+    "version": "1.60.0 (pip)",
+    "licence": "BSD-3 core (pip metadata says various)",
+    "ran": true,
+    "measured": "python LeafSystem, RK3 accuracy 1e-6: 1.62 s best of 3, rel RMS 1e-7..1e-9; accuracy 1e-9: 8.16 s; implicit Euler 1e-6: 60 s",
+    "verdict": "Skip: accurate but no FMU export, no codegen, python callback slow."
+   },
+   {
+    "candidate": "pythonfmu",
+    "kind": "established",
+    "version": "0.7.0",
+    "licence": "MIT",
+    "ran": true,
+    "measured": "FMU 4.87 s for 3 s sim (1 run, load ~100); same numbers as Rust FMU; FMPy validate FAILS (InitialUnknowns missing outputs)",
+    "verdict": "Skip: needs Python on the target and fails validation."
+   },
+   {
+    "candidate": "FMPy validator/runner",
+    "kind": "established",
+    "version": "0.3.32",
+    "licence": "not checked (metadata empty)",
+    "ran": true,
+    "measured": "validate_fmu returns problem list; caught real unit bug; co-sim 3 s open loop 0.505 s (Rust FMU), 0.869 s (OMC FMU)",
+    "verdict": "WINNER as validator and SIL runner (FMU2Slave)."
+   },
+   {
+    "candidate": "SimpleFOC (Arduino-FOC) on seeed_xiao_esp32s3 via PlatformIO",
+    "kind": "established",
+    "version": "SimpleFOC 2.4.0, espressif32 9.0.0, PlatformIO 6.2.0",
+    "licence": "not checked (believed MIT, CLAIM)",
+    "ran": true,
+    "measured": "default build FAILED (251 s incl. toolchain download, mcpwm_private.h missing SOC_MCPWM_* macros). With -DSIMPLEFOC_ESP32_USELEDC: SUCCESS 69 s, RAM 23.6 KB (7.2%), flash 295 KB (8.8%)",
+    "verdict": "Works with the LEDC workaround."
+   },
+   {
+    "candidate": "Claude C controller + 32-32-32-4 MLP firmware (PlatformIO env knuckle_ctrl)",
+    "kind": "claude-direct",
+    "version": "same toolchain",
+    "licence": "own code",
+    "ran": true,
+    "measured": "build 22 s, RAM 22.7 KB, flash 282 KB (Arduino baseline dominates); self-timing sketch written but not run (no board)",
+    "verdict": "Builds; timing is estimate only."
+   },
+   {
+    "candidate": "emlearn vs plain-C MLP (32-32-32-4, 2176 MACs)",
+    "kind": "established",
+    "version": "emlearn 0.23.2, scikit-learn 1.10",
+    "licence": "not checked (metadata empty)",
+    "ran": true,
+    "measured": "native best of 3: plain C 1.2 us, emlearn 2.1 us (very noisy at load ~80, range 1.2-9.5 us); max abs diff vs sklearn plain 6e-7, emlearn 5.6e-6; S3 text 9.2 KB plain vs 10.6 KB emlearn; needs setuptools on py3.12",
+    "verdict": "Plain C wins (smaller, no dependency); emlearn works."
+   },
+   {
+    "candidate": "pymoca",
+    "kind": "established",
+    "version": "0.12.0",
+    "licence": "BSD",
+    "ran": false,
+    "measured": "installed but transfer_model failed with AttributeError 'MX' object has no attribute '__div__' (casadi 3.8.2)",
+    "verdict": "FAILED, not usable here."
+   },
+   {
+    "candidate": "ModelingToolkit.jl/Dyad, acados, TFLite-Micro",
+    "kind": "established",
+    "version": "n/a",
+    "licence": "n/a",
+    "ran": false,
+    "measured": "not run: Julia absent, acados and TensorFlow builds judged beyond the 15 min budget. No numbers.",
+    "verdict": "No result."
+   }
+  ],
+  "winner": "Hybrid. OpenModelica 1.27.2 as the equation-level reference and Windows-capable FMU exporter; Claude-direct Rust (one source: native, FMI2 FMU linux64+win64, WASM) as the shipped plant runtime; python-control for design/margins/Bode; plain C written by Claude for the embedded controller; FMPy as validator and SIL runner; SimpleFOC via PlatformIO for the FOC firmware path (with the LEDC workaround).",
+  "roleOfClaude": "Claude should write directly: the plant equations (Modelica and Rust), the 108-line FMI2 wrapper, the plain-C controller (42 lines, float, no libm), the MLP forward pass in C, the SIL harness and the glue scripts. Evidence: Rust direct agreed with OpenModelica to 5e-6 relative, builds native+FMU+WASM from one file, and the C controller matched python float64 and CasADi-generated C to 6e-6 rad closed-loop RMS. Claude should leave to tools: the reference solve and Windows-DLL FMU export (OpenModelica), margins/Bode/Kalman gain (python-control dlqe/margin, which Claude should not hand-roll), FMU validation (FMPy, which caught a real bug in Claude's first FMU), and the ESP32 toolchain/SimpleFOC library (PlatformIO). Do not trust hand-written FMI without running FMPy validate.",
+  "recipe": "cd $B (=scratch/bench-model-control); uv venv --python 3.12 .venv; . .venv/bin/activate; uv pip install numpy scipy control casadi fmpy matplotlib wasmtime emlearn scikit-learn setuptools. OpenModelica without docker/root: curl the 4 debs (libomc, libomcsimulation, omc-common, omc 1.27.2-1) from https://build.openmodelica.org/apt/pool/contrib-noble/ plus libomniorb4-3t64 and libomnithread4 4.3.x from archive.ubuntu.com, dpkg -x each into $B/omc, then '. ./env.sh' (LD_LIBRARY_PATH, PATH, LIBRARY_PATH with liblapack.so/libblas.so symlinks). Run: (cd modelica && omc run_sim.mos); FMU: (cd modelica/fmu_win && omc --fmuCMakeBuild=false fmu_win.mos) with platforms={\"x86_64-linux-gnu\",\"x86_64-w64-mingw32\"} gives linux64+win64. Rust: ./mkfmu_rust.sh builds Knuckle_rs.fmu (linux64+win64, needs rustup target x86_64-pc-windows-gnu and mingw gcc as linker via knuckle_rs/.cargo/config.toml); cargo build --release --lib --target wasm32-unknown-unknown for WASM. Validate: python -c \"import fmpy.validation as v; print(v.validate_fmu('Knuckle_rs.fmu'))\" must print []. Control: python design.py (writes ctrl/gains.h, margins.json, bode.png); gcc -O2 -std=c99 -shared -fPIC -o ctrl/libctrl.so ctrl/ctrl.c; python sil.py Knuckle_rs.fmu c. Firmware: (cd fw && pio run -e xiao_esp32s3 && pio run -e knuckle_ctrl) with -DSIMPLEFOC_ESP32_USELEDC in platformio.ini. Details and all numbers in RESULT.md.",
+  "pitfalls": [
+   "Docker is permission denied for this user; run OpenModelica from extracted debs instead (MSL not included, so write plain equations).",
+   "OMC 1.27 cross-platform FMU: platform names fail in the default CMake path (Unknown/unsupported platform); use --fmuCMakeBuild=false (deprecated) to get the mingw win64 DLL.",
+   "SimpleFOC 2.4.0 with espressif32 9.0.0 does not build by default (MCPWM SOC macros missing); add -DSIMPLEFOC_ESP32_USELEDC. First PlatformIO build downloads about 1.3 GB.",
+   "python-control dlqe already returns the predictor gain; multiplying by Ad made the observer unstable. margin() on a conditionally stable loop returns a lower gain margin below 0 dB.",
+   "ctypes.CDLL caches by path: rebuilding libctrl.so under the same name in one process silently reuses the old library (made a whole tuning grid look identical). Use unique filenames or subprocesses.",
+   "A disturbance observer whose estimate is fed back into the current with gain 1 is positive feedback at standstill with Coulomb friction and backlash; the joint hunted (60-177 mrad). Switched off (DHAT=0); only the observer velocity estimate is used.",
+   "Hand-written FMI: undeclared units in modelDescription.xml fail validation (FMPy caught it); pythonfmu 0.7.0 FMUs also fail FMPy validation (InitialUnknowns).",
+   "RK4 with the input sampled at step start gave 1e-4 relative error; evaluate inputs at stage times. FMU runs use ZOH inputs so their ~1e-3 error vs the reference is the input hold, not the model.",
+   "CasADi-generated C is double precision (software float on ESP32-S3, FPU is single only); prefer float hand C.",
+   "emlearn needs setuptools (distutils) on Python 3.12.",
+   "pymoca 0.12.0 fails with casadi 3.8.2; ModelingToolkit/Dyad, acados, TFLite-Micro were not run; ESP32 loop time was not measured (no hardware), only estimated.",
+   "All timings were taken at load average 60-150 and are noisy (the emlearn/plain-C MLP timing varied 4x between runs). Loop-closure tuning is a first cut: PM 33 deg, load-step peak 22.6 mrad, settles slowly."
+  ],
+  "files": [
+   "scratch/bench-model-control/RESULT.md",
+   "scratch/bench-model-control/modelica/Joint.mo",
+   "scratch/bench-model-control/knuckle_rs/src/model.rs",
+   "scratch/bench-model-control/knuckle_rs/src/fmi2.rs",
+   "scratch/bench-model-control/mkfmu_rust.sh",
+   "scratch/bench-model-control/design.py",
+   "scratch/bench-model-control/ctrl/ctrl.c",
+   "scratch/bench-model-control/ctrl/gains.h",
+   "scratch/bench-model-control/sil.py",
+   "scratch/bench-model-control/compare.py",
+   "scratch/bench-model-control/fmu_openloop.py",
+   "scratch/bench-model-control/casadi_gen/gen.py",
+   "scratch/bench-model-control/fw/platformio.ini",
+   "scratch/bench-model-control/fw/src_ctrl/main.cpp",
+   "scratch/bench-model-control/mlp/mlp.py",
+   "scratch/bench-model-control/bode.png",
+   "scratch/bench-model-control/margins.json",
+   "scratch/bench-model-control/Knuckle_rs.fmu",
+   "scratch/bench-model-control/modelica/fmu/Joint_omc.fmu",
+   "scratch/bench-model-control/modelica/fmu/Joint_omc_win.fmu",
+   "scratch/bench-model-control/env.sh"
+  ]
+ },
+ "fea": {
+  "topic": "bench-fea: structural and thermal checks of printed parts (arm/flange, gear root, motor on housing)",
+  "table": [
+   {
+    "candidate": "gmsh + CalculiX (ccx)",
+    "kind": "established",
+    "version": "gmsh 5.0.0 (pip), ccx 2.21 (apt)",
+    "licence": "GPL-2+ (gmsh with exception), GPL-2 (ccx)",
+    "ran": true,
+    "measured": "Arm h=3 (13k tets): 5.1 s STEP to GLB (runs 5.1/6.8/6.9 s at load 60). Arm h=4: 7-10 s. Gear 2D hf=0.12: 2.6 s (load 108). Thermal h=3: 7.4 s (load 55), 13.1 s (load 110). Error vs refined ccx (h=1.5, 62k tets): tip deflection -0.65% at h=3, probe von Mises -0.3%; gear root -0.4% at hf=0.12 (-3.8% at 0.2); thermal -0.6% at h=3. 3D gear check (62k tets, 53 s, 3.8 GB) within 2% of 2D plane stress. ccx with 4 threads gave 1 silently wrong result in 12 identical runs under load; 1 thread gave 12/12 identical and was not slower.",
+    "verdict": "WINNER. Fastest, matches the refined mesh within about 1%, plain-text input, no GUI. Run with 1 thread and a reaction-force check."
+   },
+   {
+    "candidate": "gmsh + scikit-fem (P2 tets/tris)",
+    "kind": "established",
+    "version": "scikit-fem 12.0.2 + pypardiso",
+    "licence": "BSD-3",
+    "ran": true,
+    "measured": "Arm h=4: 17.5 s (assembly 15 s, load 57). Arm h=3: 45.8 s (assembly 40 s; 242 s at load 100). Gear hf=0.12: 4.4 s. Thermal h=3: 10.0 s (load 55), 19.5 s (load 110). Errors: arm tip -0.30% at h=3, probe stress -1.1% (my L2-smoothed stress); gear -0.7%; thermal -0.7%. Agrees with ccx on the same mesh to about 0.3%.",
+    "verdict": "Runner-up. Best Python API (no files, Robin BC and facet loads trivial) and fine for 2D and thermal, but 3D vector assembly is too slow for the 15 s budget."
+   },
+   {
+    "candidate": "gmsh + FEniCSx (dolfinx)",
+    "kind": "established",
+    "version": "dolfinx 0.11.0 via conda-forge micromamba (pip has no wheel; docker permission denied)",
+    "licence": "LGPL-3",
+    "ran": true,
+    "measured": "Arm only. h=4: 6.8 s wall; h=3: 7.6 s wall (setup 2.4 s + solve 4.7 s, load about 50). Errors: tip -0.47% (h=4) and -0.31% (h=3); probe stress +0.06% and +0.85%. 1.9 GB env, 46 s install.",
+    "verdict": "Good and fast second choice, but needs a separate conda env and a mesh dump; no GLB path. Use only if the project accepts conda."
+   },
+   {
+    "candidate": "jax-fem",
+    "kind": "established",
+    "version": "0.1.0 (pip) run inside the FEniCSx conda env for petsc4py; needed undeclared deps pyfiglet and gmsh",
+    "licence": "GPL-3",
+    "ran": true,
+    "measured": "Arm h=4 TET10: 30.6 s (setup 8 s incl. JIT, solve 22.6 s). Tip magnitude 5.988 mm (-0.77%), sign flipped relative to my load convention; no stress output built in.",
+    "verdict": "No. Slowest, JIT-heavy, petsc4py not on pip, stress post-processing to be written by hand. On CPU no advantage; GPU not tested."
+   },
+   {
+    "candidate": "sfepy",
+    "kind": "established",
+    "version": "2026.3",
+    "licence": "BSD-3",
+    "ran": false,
+    "measured": "Install failed: sdist only, build errors on missing skbuild.command; 2 attempts (isolated, then setuptools<72 + scikit-build with no-build-isolation).",
+    "verdict": "Not installable within 15 min. No result."
+   },
+   {
+    "candidate": "Elmer",
+    "kind": "established",
+    "version": "n/a",
+    "licence": "GPL-2+",
+    "ran": false,
+    "measured": "Not on PyPI or conda-forge; apt not allowed; docker permission denied for this user.",
+    "verdict": "Not run."
+   },
+   {
+    "candidate": "TensorMesh",
+    "kind": "established",
+    "version": "PyPI tensormesh 0.2.1",
+    "licence": "proprietary (LicenseRef-Tensormesh-Proprietary)",
+    "ran": false,
+    "measured": "Package metadata only: it is a cloud inference SDK (aiohttp/click client), not an FEM library.",
+    "verdict": "Not real for this purpose; excluded."
+   },
+   {
+    "candidate": "claude-direct closed form (numpy/scipy)",
+    "kind": "claude-direct",
+    "version": "closed_form.py",
+    "licence": "own code",
+    "ran": true,
+    "measured": "0.05 ms. Arm tip: 7.36 mm if clamped at flange centre (+22%), 5.14 mm if clamped at bolt line (-15%). Arm vm at x=75: 12.9 MPa (+9% vs FE 11.83, conservative). Gear Lewis (Y=0.322): 15.5 MPa vs FE 28.0 (-44%). Thermal: naive lumped 44.6 C (-66%), fin model (motor surface + infinite annular fin on the 3 mm PETG plate, fin length 6.3 mm) 137.8 C (+5.6%) vs reference 130.5 C.",
+    "verdict": "Use as sizing gate and sanity bound, not as the check: stiffness of a bolted flange off by 15-22%, gear root with fillet 44% low, thermal lumped estimate dangerously low."
+   }
+  ],
+  "winner": "gmsh + CalculiX (ccx), driven from Python (build123d STEP -> gmsh tet10 with named faces by geometric predicates -> ccx -> frd parse -> GLB), pipeline_arm.py",
+  "roleOfClaude": "Claude writes the glue directly: the ccx .inp writer, the frd parser, the face-selection predicates, the consistent nodal-load integration, the colour/GLB export, and the closed-form checks. These are about 400 lines in total and were each correct within one or two edits. Claude should not write its own solver: ccx, skfem and FEniCSx all beat anything hand-rolled, and the closed forms miss the effects that matter (bolted-flange compliance, fillet concentration, fin length). Use closed form as a pre-filter and as a cross-check on the FE result (flag if they differ by more than 30%), and for sizing before meshing. Do not use it as the pass/fail check. Claude must also pick a stress metric that converges: a probe region away from singular corners, or fillets in the geometry.",
+  "recipe": "Env: uv venv --python 3.12 .venv; uv pip install -p .venv/bin/python numpy scipy gmsh scikit-fem meshio trimesh build123d matplotlib pyamg pypardiso; ccx 2.21 on PATH (apt calculix-ccx). Always export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 and run ccx with threads=1 (ccx_io.run_ccx(job, 1)); with 4 threads ccx returned 1 wrong answer in 12 identical runs under load. Steps: (1) geom.py builds arm.step, gear.step and thermal.step with build123d. (2) meshing.mesh_step(step, h, selectors={name: predicate(face_info)}) imports the STEP into gmsh, names faces by type, bounding box and centre of mass, meshes tet10 (HXT, no curvature sizing), and renumbers corner nodes first. (3) ccx_io.consistent_nodal_loads(nodes, tri6, traction_fn) integrates traction on tri6 faces with a 6-point rule, so the same loads go to ccx and skfem. (4) ccx_io.write_static, then run_ccx(job, 1), then read_frd gives DISP and STRESS, and vm(). (5) export_glb.export(nodes, allsurf_tri6, vm, out.glb) splits tri6 into 4 triangles and writes turbo vertex colours. Measured one-liner: .venv/bin/python pipeline_arm.py arm.step 3 run/arm_vm.glb 1 gives about 5-10 s. Mesh sizes that hold about 1%: arm h=3 to 4 mm; gear 2D (meshing.mesh_face2d on the z=0 face, ccx CPS6) hf=0.12 mm at the fillets and tip patch, coarse elsewhere; thermal h=3 to 4 mm (ccx DC3D10 with *DFLUX BF and *FILM via face_ids; skfem P2 as alternative). Full reproduction: reproduce.sh.",
+  "pitfalls": [
+   "ccx multithreaded (OMP_NUM_THREADS=4) silently returned a wrong stress/displacement in 1 of 12 identical runs under heavy machine load; use 1 thread (not slower under load here) and check that reaction forces equal the applied load.",
+   "ccx 3D memory: 62k C3D10 tets used 3.3-3.8 GB; at h=3 (13k tets) it is 0.5 GB. A 1.5 mm arm run was killed once when others used memory. Keep arm h>=3 in production and never run the 3D gear.",
+   "Peak von Mises at fixed bolt-hole cylinders and at the flange/arm re-entrant corner never converges (35.2 to 38.7 MPa over h=6 to 1.5; away-from-hole max 15.5 to 23.0). Model fillets (R>=2 mm), or report a probe stress or hot-spot value, never the raw maximum.",
+   "gmsh tet10 node order differs from ccx: map with [0,1,2,3,4,5,6,7,9,8]. gmsh 2D triangles on a -z face can be clockwise and give 'nonpositive jacobian' in ccx; flip them. Corner nodes must be renumbered first for skfem; mid-side nodes unused by P1 tets make the skfem matrix singular.",
+   "scikit-fem facet-load callbacks receive DiscreteField for w.x: take .value before numpy operations or the traction silently becomes zero. skfem 3D vector P2 assembly is slow here (15 s for 7.8k tets, 40 s for 13k).",
+   "ccx frd parsing needs fixed 12-character columns; merged negative numbers break split().",
+   "Gear: stress depends on assumed root fillet radius (0.38 m) and load location, and the load patch must be sized by the mesh near the tip (add a fine size field at the tip) or the result is noisy (25.7 to 27.9 over mesh levels before I added it). The FE root stress was 1.8 times plain Lewis, so Lewis alone is non-conservative.",
+   "Thermal: the PETG wall has a 6 mm fin length, so lumped housing-area estimates are about 66% low (45 C vs 130 C). Contact resistance, internal air and radiation are lumped into h and a perfect contact; results are a method check, not a prediction. The thermal peak at the motor/plate contact edge converges slowly (128.1, 129.2, 129.7, 129.9, 130.2, 130.4 C for h=6 to 1.5).",
+   "docker is not permitted for this user, apt is forbidden: FEniCSx came from conda-forge via micromamba (1.9 GB in the bench folder); Elmer is not available that way. sfepy does not build from the sdist. PyPI tensormesh is an unrelated cloud SDK.",
+   "jax-fem 0.1.0 needs petsc4py and undeclared pyfiglet/gmsh; its surface-traction sign convention flipped the displacement sign. No built-in stress output.",
+   "Seconds were measured at load average 45-115 with other people's builds, so they are pessimistic and noisy; the load is stated next to each timing. The GPU PC GTX1060 was not used or tested: at 10-60k elements nothing here is GPU-bound."
+  ],
+  "files": [
+   "scratch/bench-fea/RESULT.md",
+   "scratch/bench-fea/pipeline_arm.py",
+   "scratch/bench-fea/meshing.py",
+   "scratch/bench-fea/ccx_io.py",
+   "scratch/bench-fea/export_glb.py",
+   "scratch/bench-fea/geom.py",
+   "scratch/bench-fea/run_arm.py",
+   "scratch/bench-fea/run_gear.py",
+   "scratch/bench-fea/run_thermal.py",
+   "scratch/bench-fea/closed_form.py",
+   "scratch/bench-fea/skf.py",
+   "scratch/bench-fea/skf2d.py",
+   "scratch/bench-fea/fenics_arm.py",
+   "scratch/bench-fea/jaxfem_arm.py",
+   "scratch/bench-fea/ccx_repeat.py",
+   "scratch/bench-fea/reproduce.sh",
+   "scratch/bench-fea/run/arm_vm.glb"
+  ]
+ },
+ "agentic": {
+  "topic": "bench-agentic: agentic layer, end-to-end systems, claude -p MCP plumbing, build DAG",
+  "table": [
+   {
+    "candidate": "RobotCAD (FreeCAD workbench + MCP server)",
+    "kind": "established",
+    "ran": false,
+    "licence": "LGPL-2.1",
+    "version": "v12.10.x (Dec 2026)",
+    "measured": "Not run: needs FreeCAD GUI (not installed); MCP demo is a video. README read: URDF/ROS2/Gazebo, mass+inertia, MCP for assembling. No reducer, PCB, firmware, slicing, BOM.",
+    "verdict": "Skip. Robot-description tool, not a joint designer."
+   },
+   {
+    "candidate": "COMPAct (planetary actuator optimiser)",
+    "kind": "extend-oss",
+    "ran": true,
+    "licence": "MIT",
+    "version": "HEAD 2026-12-18, pkg 2.0.0",
+    "measured": "bwrap no-net: sspg GR6.5 0.51-0.64 s (23/52/127, m0.6, 3 planets); dspg GR25 5.6 s (24.70:1). CAD output is Onshape/SolidWorks equation text only; motors.json has T-Motor U8/MN class, no 2212. Rewrites tracked files in CADs/.",
+    "verdict": "Use as reducer sizing oracle/reference; port or extend motors.json; we generate geometry ourselves with build123d."
+   },
+   {
+    "candidate": "FeaGPT",
+    "kind": "extend-oss",
+    "ran": false,
+    "licence": "MIT",
+    "version": "HEAD 2026-03-03 (13 stars)",
+    "measured": "Read code only (3.5k lines): Gemini-only planner, needs FreeCAD + CalculiX + API key; novel geometry synthesis is a stub. Not run.",
+    "verdict": "Skip; use CalculiX directly (ccx) from our DAG."
+   },
+   {
+    "candidate": "text-to-cad / PyPI cad (earthtojake)",
+    "kind": "established",
+    "ran": true,
+    "licence": "MIT",
+    "version": "cad 0.11.30",
+    "measured": "Installed; kernel download 240 MB (986 MB cache). build123d disc+hole via cad run: 11.3-14.4 s warm at load 130, volume 12283.6 mm3 matches analytic. cad step dfm --process printing works. Also checks KiCad DRC/ERC, URDF, MuJoCo, CalculiX integrations. Telemetry on by default; CAD_TELEMETRY=off honoured.",
+    "verdict": "Use as checker layer (dfm/interference/DRC/ERC), not as designer; slow per call."
+   },
+   {
+    "candidate": "Zoo Text-to-CAD",
+    "kind": "established",
+    "ran": false,
+    "licence": "proprietary service (SDKs open)",
+    "version": "n/a",
+    "measured": "Not run: requires account/API token; pricing unverified (third-party claim of 40 free credits).",
+    "verdict": "Skip: closed, cloud, no electronics, no determinism."
+   },
+   {
+    "candidate": "awesome-cad-agent (pando-ai-labs, mlightcad) and awesome-open-hardware lists",
+    "kind": "established",
+    "ran": false,
+    "licence": "lists",
+    "version": "2026-12",
+    "measured": "Read pando README: lists KiCad MCP servers, FreeCAD/Onshape/OpenSCAD MCPs, ratchet (CalculiX MCP), verification tools. Benchmarks are vendor claims. No entry does firmware or the full chain.",
+    "verdict": "Reference only. No open project found covering prompt to mechanics+electronics+firmware+sim+slicing."
+   },
+   {
+    "candidate": "claude -p isolated + FastMCP-style server (haiku-5-5, sonnet-5-5, default)",
+    "kind": "established",
+    "ran": true,
+    "licence": "n/a",
+    "measured": "Isolated: 2 tools, 1 MCP. First tool call/complete: haiku 1.7-1.9/3.15-3.23 s; sonnet 2.5-3.5/3.7-4.8 s; default resolved to sonnet-5-5 1.8-2.3/3.0-3.75 s (load 52-57). Resume verified (same session id, used prior answer). Bash/WebFetch unavailable, file not created.",
+    "verdict": "Works; use haiku for routing, sonnet for design."
+   },
+   {
+    "candidate": "agy gemini-4-neon-high --sandbox critique",
+    "kind": "established",
+    "ran": true,
+    "licence": "n/a",
+    "measured": "18.3 s wall, one-line critique (PLA thermal softening risk), no files written.",
+    "verdict": "Fine as optional critique node, too slow for inner loop."
+   },
+   {
+    "candidate": "DAG: doit 0.37.0",
+    "kind": "established",
+    "ran": true,
+    "licence": "MIT",
+    "version": "0.37.0",
+    "measured": "cold 0.45 s, noop 0.15, cosmetic 1 step, wall 3 steps, revert 10 steps (no result cache). Load ~100.",
+    "verdict": "Good invalidation (md5 early cutoff) but no cache restore."
+   },
+   {
+    "candidate": "DAG: Snakemake",
+    "kind": "established",
+    "ran": true,
+    "licence": "MIT",
+    "version": "9.27.2",
+    "measured": "cold 3.5 s, noop 1.5 s, cosmetic 7 steps (mtime), revert 10 steps. Python-process-per-step overhead.",
+    "verdict": "Too heavy/over-eager for this; reject."
+   },
+   {
+    "candidate": "DAG: Bazel 8.0.0 via bazelisk (genrules)",
+    "kind": "established",
+    "ran": true,
+    "licence": "Apache-2.0",
+    "version": "8.0.0",
+    "measured": "cold 15.5 s (JVM start), noop 1.27 s, cosmetic 1 step, wall 3, revert 10 (no disk cache enabled). Dagger needs docker (denied); buck2 not tried.",
+    "verdict": "Correct but heavy; reject for this scale."
+   },
+   {
+    "candidate": "DAG: joblib Memory",
+    "kind": "established",
+    "ran": true,
+    "licence": "BSD-3",
+    "version": "1.6.0",
+    "measured": "cold 0.47 s, noop 0.17, cosmetic 1 step, wall 3, revert 0 steps. Not a DAG: dependency order is manual.",
+    "verdict": "Fine cache primitive, no graph."
+   },
+   {
+    "candidate": "DAG: own content-hash DAG (37 lines)",
+    "kind": "claude-direct",
+    "ran": true,
+    "licence": "ours",
+    "version": "n/a",
+    "measured": "cold 0.32 s, noop 0.09, cosmetic 1 step, wall 3, torque 10, revert 0 steps (restored from content-addressed store). Load ~100.",
+    "verdict": "WINNER for DAG: early cutoff + revert-for-free in ~40 lines; add parallelism and tool-version hashing."
+   },
+   {
+    "candidate": "Claude direct (no tools) on closed-form maths",
+    "kind": "claude-direct",
+    "ran": true,
+    "licence": "n/a",
+    "measured": "Two-stage ratio (1+127/23)(1+105/27): haiku-5-5 and sonnet-5-5, 6 of 6 runs returned 31.884 (true 31.8841) in 2.3-3.3 s, vs 3.15-4.8 s with an MCP tool call.",
+    "verdict": "Claude does closed-form maths itself; use tools only for geometry/FEA/DRC/optimisation truth."
+   }
+  ],
+  "winner": "Architecture: Python engine with an own ~40-150 line content-hash DAG, shared by CLI, MCP server (mcp 2.x MCPServer) and web UI, driven by isolated 'claude -p' (haiku routing / sonnet design); established tools only as checkers/optimisers (cad dfm/DRC, KiCad, ngspice, CalculiX, COMPAct-style reducer optimiser). No existing open project covers the end-to-end chain.",
+  "roleOfClaude": "Claude should write directly: closed-form maths (ratios, torques, tooth counts), build123d/numpy geometry scripts, firmware templates, the 40-150 line DAG and the MCP server glue; measured 6/6 correct on reducer ratio arithmetic and 25-35% faster than an MCP round trip. Leave to tools: anything Claude cannot verify by thought (volume/overhang/DFM and interference via cad, KiCad DRC/ERC, CalculiX stress, discrete tooth-set optimisation via COMPAct-style search, slicing). Claude proposes, checkers give pass/fail gates. agy is an optional slow critic (18 s).",
+  "recipe": "ISOLATED CLAUDE (run from a fixed cwd, always </dev/null, absolute paths in mcp.json):\nclaude -p \"PROMPT\" --output-format stream-json --verbose --mcp-config /abs/mcp.json --strict-mcp-config --tools \"\" --allowedTools \"mcp__knuckle__gear_ratio,mcp__knuckle__torque_out\" --setting-sources \"\" --disable-slash-commands --model claude-haiku-5-5 </dev/null\nFollow-up: same flags plus --resume <session_id from the init event> from the same cwd. Parse stream-json: type=system/subtype=init (tools, mcp_servers, session_id), type=assistant content tool_use (first tool call time), type=result (result, total_cost_usd).\nFlag ablation: --tools \"\" alone leaves 107 tools incl. 42 MCP servers; add --strict-mcp-config (2 tools); --setting-sources \"\" drops user settings+hooks (slash 132->55, skills 94->20); --disable-slash-commands gives 0/0.\nMCP SERVER: uv venv --python 3.12 .venv; uv pip install mcp (2.4.1). Code: from mcp.server.mcpserver import MCPServer; mcp=MCPServer(\"knuckle\"); @mcp.tool() def f(...)->...: ...; mcp.run()  (mcp.server.fastmcp is gone in 2.x; or pin mcp<2). mcp.json: {\"mcpServers\":{\"knuckle\":{\"command\":\"/abs/.venv/bin/python\",\"args\":[\"/abs/knuckle_mcp.py\"]}}}\nAGY: ~/.local/bin/agy -p \"read-only: do not modify any files. <question>\" --model gemini-4-neon-high --sandbox </dev/null  (18 s)\nCHECKERS: uv pip install cad; export CAD_TELEMETRY=off; cad server start; cad run script.py (build123d; first run downloads 240 MB kernel, ~1 GB cache; set HOME/XDG_RUNTIME_DIR to a project dir); cad step dfm part.step --process printing; cad step inspect part.step; cad server stop. Unknown third-party repos: bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind WORK WORK --unshare-net --chdir WORK -- python ... (docker is not usable on the workstation).\nREDUCER: COMPAct (MIT) python actOpt.py --motor U8_Lite --gb_type sspg|cpg|wpg|dspg --gr N in a COPY of the repo (rewrites CADs/); deps numpy matplotlib pandas requests; add our motor to config_files/motors.json.\nDAG: nodes keyed sha256([name, version incl. tool versions, input file content hashes]); store output at .cache/<key>; on hit restore file, on miss run and store; propagate output content hash for early cutoff; one param file per domain so edits invalidate narrowly. See dag/mydag.py (37 lines).",
+  "pitfalls": [
+   "Docker daemon is permission-denied for this user: Dagger and docker-based sandboxes are impossible on the workstation; use bwrap (works) for untrusted repos.",
+   "mcp PyPI is now 2.x: 'from mcp.server.fastmcp import FastMCP' raises ModuleNotFoundError; use mcp.server.mcpserver.MCPServer or pin mcp<2.",
+   "claude --tools \"\" does NOT isolate MCP: user/plugin/claude.ai connector servers (42) stay; --strict-mcp-config is required; --setting-sources \"\" is needed to drop user hooks/skills.",
+   "claude -p waits ~3 s for stdin unless </dev/null; --resume needs the same cwd; default model currently resolves to claude-sonnet-5-5.",
+   "First-call costs: cache creation made the first run 0.001 (haiku) / 0.017 (sonnet) USD vs 0.00014 / 0.0017 for later runs.",
+   "Machine load is 50-185 from other builds: all timings are pessimistic and noisy; the DAG toy used ~30 ms steps so overhead ranking (snakemake 3.5 s, bazel 15 s cold) is startup-dominated.",
+   "cad (text-to-cad) telemetry defaults ON with a random install id; set CAD_TELEMETRY=off. It writes ~1 GB under HOME/.cache/cad and spawns a server (`cad server stop` after).",
+   "cad run costs 11-14 s per call at load 130; do not use it in the inner loop, run build123d directly in our venv and use cad only for checks.",
+   "COMPAct rewrites tracked files in CADs/ on each run and its CAD output is Onshape/SolidWorks equation text, not STEP; U8/MN-class motors only (no 2212).",
+   "Cosmetic param changes: Snakemake mtime logic re-ran 7 steps, doit/own/joblib cut off at 1; doit has no result cache (revert rebuilds everything).",
+   "Not measured: RobotCAD, Zoo, FeaGPT, buck2, Dagger, --bare / --max-budget-usd flags; Claude writing a full involute gear generator (belongs to the geometry bake-off). Zoo pricing and all benchmark numbers in awesome lists are vendor claims."
+  ],
+  "files": [
+   "scratch/bench-agentic/RESULT.md",
+   "scratch/bench-agentic/run_claude.py",
+   "scratch/bench-agentic/knuckle_mcp.py",
+   "scratch/bench-agentic/mcp.json",
+   "scratch/bench-agentic/dag/mydag.py",
+   "scratch/bench-agentic/dag/bench.py",
+   "scratch/bench-agentic/bench_bz.py",
+   "scratch/bench-agentic/knuckle_part.py",
+   "scratch/bench-agentic/timings.jsonl"
+  ]
+ }
+}

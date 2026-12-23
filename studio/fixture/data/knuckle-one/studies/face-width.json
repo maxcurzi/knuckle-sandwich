@@ -1,0 +1,110 @@
+{
+ "id": "face-width",
+ "title": "How wide should the gears be?",
+ "question": "Which gear width brings tooth bending under the limit without passing 100 mm of length?",
+ "entity": "param:reducer.face_mm",
+ "params": [
+  {
+   "id": "param:reducer.face_mm",
+   "values": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ ],
+ "columns": [
+  {
+   "key": "face",
+   "label": "Gear width",
+   "unit": "mm"
+  },
+  {
+   "key": "bending",
+   "label": "Tooth bending",
+   "unit": "MPa"
+  },
+  {
+   "key": "mass",
+   "label": "Total mass",
+   "unit": "g"
+  },
+  {
+   "key": "length",
+   "label": "Length",
+   "unit": "mm"
+  },
+  {
+   "key": "ok",
+   "label": "All limits met",
+   "unit": ""
+  }
+ ],
+ "rows": [
+  {
+   "face": 11,
+   "bending": 12.24,
+   "mass": 559.0,
+   "length": 94,
+   "ok": false
+  },
+  {
+   "face": 12,
+   "bending": 11.22,
+   "mass": 562.0,
+   "length": 95,
+   "ok": false
+  },
+  {
+   "face": 13,
+   "bending": 10.35,
+   "mass": 565.0,
+   "length": 96,
+   "ok": false
+  },
+  {
+   "face": 14,
+   "bending": 9.61,
+   "mass": 568.0,
+   "length": 97,
+   "ok": false
+  },
+  {
+   "face": 15,
+   "bending": 8.97,
+   "mass": 572.0,
+   "length": 98,
+   "ok": false
+  },
+  {
+   "face": 16,
+   "bending": 8.41,
+   "mass": 575.0,
+   "length": 99,
+   "ok": true
+  },
+  {
+   "face": 17,
+   "bending": 7.92,
+   "mass": 578.0,
+   "length": 100,
+   "ok": true
+  },
+  {
+   "face": 18,
+   "bending": 7.48,
+   "mass": 582.0,
+   "length": 101,
+   "ok": false
+  }
+ ],
+ "best": 5,
+ "note": "15 mm passes with 7 % to spare. 16 mm is the first width with more than 8 %, which leaves room for wear, and it still fits the length.",
+ "seconds": 0.8,
+ "evaluated": 8
+}

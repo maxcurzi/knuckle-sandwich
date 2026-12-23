@@ -1,0 +1,21 @@
+[package]
+name = "knuckle_core"
+version = "0.1.0"
+edition = "2021"
+description = "Knuckle joint: plant, batched environments, PPO trainer, FMI 2.0 wrapper. No dependencies."
+
+[lib]
+name = "knuckle_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+strip = "debuginfo"
+
+# Tests run optimised too: the plant takes 50 substeps per millisecond.
+[profile.test]
+opt-level = 3

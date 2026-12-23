@@ -1,0 +1,147 @@
+{
+ "summary": "Printed (not bulk) mechanical and thermal data for the Bambu Lab filaments came from Bambu technical data sheets (TDS) that I fetched and parsed. Mirrors were used for PA6-CF and for the PLA Tough fatigue-free figures. Not found: any fatigue data, any thermal conductivity, the PA6-CF 1.8 MPa HDT and Z tensile strength, and PLA Tough / ASA UK prices. Those entries are marked estimate or unknown. Headline findings:\n- Z-direction tensile strength is only 45-70% of XY for the stiff materials (PA6-CF 47%, PET-CF 47%, PC 62%, ASA 67%). It is 80-90% for PLA and PETG Basic.\n- PET-CF and PA6-CF are the only materials with real stiffness (4.4-4.7 GPa XY), but the Z modulus is about 2.2 GPa.\n- Only PC (Tg 145 C), PET-CF (Tg 75 C, HDT 182 C at 1.8 MPa) and PA6-CF are suitable for a printed carrier that sits near an outrunner or is soldered.\n- A printed wall is an insulator. A 3 mm PETG wall under a 30 mm motor face is about 21 K/W, so a 10 W motor loss cannot be rejected through it. Mount motors through metal or an air gap.\n- X1C holes print 0.15-0.4 mm undersize unless compensated. XY hole compensation acts on the radius.",
+ "items": [
+  {
+   "name": "PLA Basic (Bambu) - TDS V3.0",
+   "data": "density 1.24 g/cm3 (ISO1183)\nTg 60 C; HDT 54 C @1.8MPa, 57 C @0.45MPa\nE XY 2580+-220 MPa, Z 2060+-170 MPa\nTensile XY 35+-4 MPa, Z 31+-3 MPa (Z/XY=0.89)\nBending strength XY 76+-5, Z 59+-6 MPa\nwater abs 0.43% (25C,55%RH)\nnozzle 190-230 C, bed 35-45 C\n(V2.0 sheet gave E 2680/2160, tensile 39/35: revisions shift ~10%)\nspecimens printed 220C/35C/100% infill\nprice GBP: unknown\ncreep: Tg 60 C so unusable above ~45 C; creeps under sustained load at room temp (estimate)",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf",
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf"
+   ],
+   "confidence": "datasheet"
+  },
+  {
+   "name": "PLA Tough (Bambu) - TDS V1.0",
+   "data": "density 1.26 g/cm3\nTg 57 C (DSC); Vicat 58 C; HDT 53 C @1.8MPa, 55 C @0.45MPa; Tm 158 C\nE XY 2330+-240 MPa, Z 2110+-170 MPa\nTensile XY 44+-2, Z 39+-2 MPa (Z/XY=0.89)\nElongation at break XY 8.2%, Z 5.6%\nBending modulus XY 2730, Z 2490 MPa; bending strength XY 92+-3, Z 71+-4 MPa\nImpact XY 11.5 kJ/m2 (notched figure also listed 31.2), Z 12.3 kJ/m2\nwater abs 0.45%\nnozzle 190-230 C, bed 35-45 C, max overhang 55 deg, anneal 50-60 C\nprice GBP: unknown",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Tough_Technical_Data_Sheet.pdf"
+   ],
+   "confidence": "datasheet"
+  },
+  {
+   "name": "PETG Basic (Bambu) - TDS V2.0",
+   "data": "density 1.25 g/cm3\nTg 68 C; Vicat 78 C; HDT 65 C @1.8MPa, 69 C @0.45MPa\nE XY 1460+-190 MPa, Z 1120+-130 MPa\nTensile XY 48+-5, Z 39+-3 MPa (Z/XY=0.81)\nBending strength XY 81+-4, Z 64+-3 MPa\nwater abs 0.32%\nnozzle 240-270 C, bed 65-75 C, chamber 35-50 C\nprice GBP: unknown\ncreep: Tg 68 C; keep sustained-load parts below ~40 C (estimate)",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PETG_Basic_Technical_Data_Sheet.pdf",
+    "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PETG_Basic_Technical_Data_Sheet.pdf"
+   ],
+   "confidence": "datasheet"
+  },
+  {
+   "name": "PETG HF (Bambu) - TDS V1.0",
+   "data": "density 1.28 g/cm3\nTg 66 C; HDT 62 C @1.8MPa, 69 C @0.45MPa\nE XY 1810+-190 MPa, Z 1540+-130 MPa\nTensile XY 34+-4, Z 23+-4 MPa (Z/XY=0.68). Weaker than PETG Basic\nBending strength XY 64+-3, Z 48+-4 MPa\nImpact Z 10.6+-1.2 kJ/m2\nwater abs 0.40%\nnozzle 230-260 C, chamber 35-50 C; specimens 255 C/70 C/200 mm/s\nprice GBP: 7.79 per roll at 10+ rolls, MSRP 12.99 per 1 kg (Bambu UK store)\nTDS says do not anneal PETG HF",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG_HF_Technical_Data_Sheet.pdf",
+    "https://store.bambulab.com/products/petg-hf"
+   ],
+   "confidence": "datasheet (properties); vendor (price)"
+  },
+  {
+   "name": "ASA (Bambu) - TDS V2.0 and V3.0",
+   "data": "density 1.05 g/cm3 (lightest of the set)\nTg: N/A (amorphous, not reported); HDT 92 C @1.8MPa, 100 C @0.45MPa\nE XY 2450+-270, Z 2120+-260 MPa\nTensile V2.0: XY 52+-5, Z 35+-4 MPa (Z/XY=0.67). Tensile V3.0: XY 37+-3, Z 31+-4 MPa (Z/XY=0.84). The two revisions differ a lot, so use the lower V3.0 values for design.\nBending strength V2.0 XY 74, Z 42 MPa; V3.0 XY 65, Z 40 MPa\nwater abs 0.45%\nnozzle 240-270 C, bed 80-100 C, chamber 45-60 C (enclosed X1C, door shut)\nprice GBP: unknown (a Bambu UK price of 8.39 per roll at 10+ rolls, MSRP 13.99 appeared in a crawl but I could not tell which product it belonged to)",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_ASA_Technical_Data_Sheet.pdf",
+    "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/612/product_id/2399"
+   ],
+   "confidence": "datasheet (properties); unknown (price)"
+  },
+  {
+   "name": "PC (Bambu) - TDS V2.0 and V3.0",
+   "data": "density 1.20 g/cm3\nTg 145 C; HDT 117 C @1.8MPa, 112 C @0.45MPa (the 0.45 value is lower than the 1.8 value in both revisions, probably a typo in the TDS; Bambu's comparison table gives 117 C at 0.45 MPa)\nE XY 2110+-40, Z 1450+-60 MPa\nTensile V3.0: XY 55+-4, Z 34+-3 MPa (Z/XY=0.62). V2.0: XY 62+-2, Z 56+-2 MPa. The revisions conflict, so use the V3.0 values for Z.\nBending strength XY 108+-4, Z 55+-2 MPa\nImpact Z 9.0+-0.4 kJ/m2\nwater abs 0.25%\nnozzle 260-280 C, bed 90-110 C, chamber 45-60 C; dry 80 C for 8 h\nprice GBP: 22.19 per 1 kg (was 36.99) at Bambu UK store\nX1C notes: warps; needs the enclosure, glue stick and a high-temp plate; hard to print without a hardened nozzle swap only if CF (plain PC works with stainless)",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PC_Technical_Data_Sheet.pdf",
+    "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/591/product_id/2340",
+    "https://store.bambulab.com/products/pc-filament"
+   ],
+   "confidence": "datasheet (properties); vendor (price)"
+  },
+  {
+   "name": "PA6-CF (Bambu) - TDS v2",
+   "data": "density 1.09 g/cm3; Tg 68 C (DSC)\nE XY 4430+-310 MPa, Z 2170+-230 MPa\nTensile XY 102+-7 MPa, Z 48+-6 MPa (Z/XY=0.47)\nHDT 186 C @0.45 MPa (from Bambu's comparison table); HDT @1.8 MPa: unknown\nSpecimens were annealed and dried, so as-printed damp parts are weaker. PA6 absorbs water, which cuts stiffness and dimensional stability.\nprice GBP: from 22.79 (was 37.99), 0.5 kg or 1 kg sizes. The exact price per size is unknown.\nX1C notes: needs the hardened-steel nozzle (stainless steel not recommended); 0.2 mm nozzle not compatible; not for the AMS; dry before use.\nThe Bambu TDS PDF could not be fetched directly (blocked mirror). Values come from a search summary of the sheet, not from my own parse.",
+   "sources": [
+    "https://polyalkemi.no/wp-content/uploads/2024/01/Bambu_PA6-CF_Technical_Data_Sheet-v2.pdf",
+    "https://store.bambulab.com/products/pa6-cf"
+   ],
+   "confidence": "datasheet (secondary quote, not parsed by me); vendor (price)"
+  },
+  {
+   "name": "PET-CF (Bambu) - TDS V3.0 and V1.0",
+   "data": "density 1.29 g/cm3\nTg 75 C; Tm 250 C; Vicat 226 C; HDT 182 C @1.8MPa, 205 C @0.45MPa\nE XY 4730+-260 MPa, Z 2160+-170 MPa\nTensile V3.0: XY 74+-6, Z 35+-5 MPa (Z/XY=0.47). V1.0: XY 76+-5, Z 38+-4 MPa.\nBending modulus XY 5320, Z 2210 MPa; bending strength XY 131+-6, Z 49+-5 MPa (V1.0: 149/51)\nImpact XY 8.6, Z 4.5 kJ/m2\nwater abs 0.37%\nnozzle 260-290 C, bed 80-100 C, chamber 45-60 C; dry 80 C for 8-12 h\nprice GBP: from 25.19 (was 41.99), 0.5 kg or 1 kg. Exact price per size unknown.\nX1C notes: hardened-steel nozzle needed, no AMS, 0.2 mm nozzle not compatible.\nBest candidate for a carrier near hot motors. HDT is 182 C even though Tg is only 75 C, because the fibre-filled part stays stiff above Tg (estimate).",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0224/5205/files/Bambu_PET-CF_Technical_Data_Sheet.pdf",
+    "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/593/product_id/2342",
+    "https://store.bambulab.com/products/pet-cf"
+   ],
+   "confidence": "datasheet; vendor (price)"
+  },
+  {
+   "name": "Fatigue, creep and gear allowable stress (Lewis) guidance",
+   "data": "No fatigue (S-N) data were found in the Bambu datasheets. All figures below are my own estimates.\nLewis bending: sigma = Wt / (b * m * Y), Wt = tangential force N, b = face width mm, m = module mm, Y = Lewis form factor (about 0.32 for 20 teeth at 20 deg pressure angle, about 0.36 for 30 teeth, estimate).\nAllowable bending stress, estimate: sigma_allow ~ 0.20-0.25 x XY tensile for continuous duty (about 10^6 cycles) on a dry gear, and ~0.3 x tensile for intermittent duty. Because of the XY/Z ratios above, give a gear that is printed flat (teeth in the XY plane, load along the layers) the XY value. Never rely on interlayer strength: for roots loaded through Z layers use the Z value x 0.2.\nWorked example, PLA Tough XY 44 MPa: 0.22 x 44 = 9.7 MPa allowable. For m=1, b=8 mm, Y=0.32: Wt = 9.7*8*1*0.32 = 25 N. At a 10 mm pitch radius that is 0.25 Nm per gear mesh, so 1.5-4 Nm outputs need a planetary/cycloidal sharing load, PA6-CF/PET-CF, or both.\nWith PA6-CF XY 102 MPa: 0.22 x 102 = 22 MPa, so ~57 N for the same gear, about 2.3x the PLA value.\nContact (Hertz) stress: no datasheet limit. Guidance estimate: keep the Hertz stress below ~0.5-0.6 x XY tensile for printed spur and planetary gears; with E_eff ~2.3 GPa and 8 mm face width this limits the line load to a few N/mm.\nCreep: PLA/PETG are poor (Tg 57-68 C); do not hold sustained preload above ~40 C. PC (Tg 145 C), PET-CF and PA6-CF are better but PA6 loses stiffness as it absorbs moisture. Use a metal shaft/bearing seat, not plastic, for bearing preload.",
+   "sources": [
+    "estimate: calculated here from the datasheet tensile values above (listed per material)"
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "Thermal conductivity and outrunner thermal resistance",
+   "data": "Thermal conductivity of unfilled printed polymers: not given in any Bambu datasheet. Estimate (typical literature range, not sourced): ~0.15-0.25 W/mK for PLA/PETG/ASA/PC, ~0.25-0.5 W/mK for CF-filled PA6/PET (not measured here).\nWall resistance, R = t / (k * A). Example: 3 mm PETG wall, k=0.2 W/mK, 30 mm dia contact face (A = 7.1e-4 m2): R = 0.003/(0.2*7.1e-4) = 21 K/W. With a 10 W motor loss that would be a 210 K rise, so the plastic cannot carry heat. Even with k=0.5 it is 8.5 K/W.\nDesign rule: the motor stator should touch a thin aluminium plate or the output metal, and the carrier should only hold it mechanically. Keep carrier surfaces below HDT; for PETG/PLA the stator contact should stay under ~50 C.\nContact resistance at a bolted joint: add another ~1-5 K/W unless there is thermal paste (estimate).",
+   "sources": [
+    "estimate: R = t/(kA) with assumed k; no manufacturer figure exists"
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "Natural convection coefficient",
+   "data": "h ~ 5-10 W/m2K for a warm vertical surface in still indoor air; this includes radiation to ~1 W/m2K (estimate).\nCorrelation used: h = 1.42*(dT/L)^0.25 (laminar vertical plate, SI units). Example: dT=40 K, L=0.05 m gives h = 1.42*(800)^0.25 = 7.6 W/m2K.\nEnclosed joint with 60 cm2 of external area: 7.6 * 0.006 = 0.046 W/K, which means ~22 K/W to ambient. A 5 W loss therefore means roughly a 110 K rise unless the case is bigger or has airflow, so continuous 5 W is not sustainable in a closed printed joint without metal fins or forced air (estimate).",
+   "sources": [
+    "estimate: standard natural-convection correlation (not fetched); calculation shown"
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "Soldering at 320-350 C near PETG / ASA / PC",
+   "data": "Tg values (datasheets): PETG 66-68 C, PET-CF 75 C, PA6-CF 68 C, PLA 57-60 C, PC 145 C; ASA Tg is N/A, HDT 92-100 C.\nTip temperature (320-350 C) is far above every Tg, so any plastic touched by the tip, or a hot wire, melts or sags within seconds.\nPractical guidance (estimate, no source): solder only on pads on a heat-sink area or with a PC or PET-CF carrier and a thermal break; use a copper plate or heat sink under the joint; keep contact below ~2 s per joint; use tinned wire and flux so the joint takes <2 s; consider low-melt solder (Sn42Bi58, 138 C) if the carrier is PETG/ASA; never solder wires that sit directly on PLA/PETG.\nPrinted channels holding 0.5 mm tinned wire: PC and PET-CF are best, PETG is the worst.",
+   "sources": [
+    "estimate: based on the datasheet Tg values above"
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "Heat-set inserts: dimensions and hole sizes",
+   "data": "CNC Kitchen insert drawing values (mm):\nM2 x 3: insert length 3.0, outer diameter 3.6, recommended hole 3.2\nM3 x 5.7: length 5.7, outer diameter 4.6, recommended hole 4.0\n(M4 x 8.1: 8.1, 6.3, 5.7; M5 x 9.5: 9.5, 7.1, 6.5)\nM2.5: no source value found; Prusa sells an M2.5 x 4.0 insert but gave no hole diameter. Interpolating between the two, estimate: outer diameter ~4.0, hole ~3.6.\nPrinted-hole advice: a printed hole comes out smaller than the CAD value, so test a CAD hole of 4.0-4.3 mm for the M3 insert (4.2 mm was convenient in a published test). Make the hole depth at least insert length + 1 mm, e.g. 6.7 mm for the M3 x 5.7 insert.\nInstall temperature: print temperature +10 C (Prusa) up to +20 C for PETG/ASA; PLA ~220-230 C iron tip.\nWall around the insert: keep >= 1.5 mm of plastic; thread strength falls sharply in PLA above ~40 C.",
+   "sources": [
+    "https://qidi3d.com/blogs/guides/heat-set-inserts-3d-prints",
+    "https://www.prusa3d.com/product/heat-set-inserts-m2-5-standard-100-pcs/"
+   ],
+   "confidence": "vendor (secondary guide quoting CNC Kitchen); M2.5 estimate"
+  },
+  {
+   "name": "Screw head and clearance dimensions (ISO 4762 / ISO 7380)",
+   "data": "From standard tables I recalled, not fetched, so check against the screws you buy.\nISO 4762 socket head: M2 head dia 3.8, head height 2.0, hex key 1.5; M2.5 dia 4.5, height 2.5, hex 2.0; M3 dia 5.5, height 3.0, hex 2.5 (mm).\nISO 7380 button head: M2 dia 3.8, height 1.3; M2.5 dia 4.7, height 1.5; M3 dia 5.7, height 1.65 (mm).\nClearance holes (printed, FDM tolerance): M2 2.4-2.6, M2.5 2.9-3.1, M3 3.4-3.6 (mm). Counterbore for M3 socket head: dia ~6.2, depth ~3.2 mm.\nThread engagement: ~5 turns into an insert at least.",
+   "sources": [
+    "estimate: from ISO 4762/7380 tables (recalled, not fetched this session)"
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "X1C print accuracy: hole undersize and XY compensation",
+   "data": "Concave arcs / holes print 0.15-0.2 mm too small in diameter on an X1C with compensation at 0 (one owner's measurement).\nSmall holes shrink by a bigger percentage than large ones. On a different printer, 2-10 mm holes were ~0.4 mm undersize and 11-30 mm holes ~0.2 mm undersize; I did not find an X1C-specific table.\nBambu Studio/Orca XY hole compensation acts on the radius, so a 0.1 mm setting changes the diameter by 0.2 mm.\nBambu says that on the H2D the XY geometric compensation is largely unnecessary, which implies the X1C still needs manual calibration.\nDesign rules (estimate): add +0.2 to +0.3 mm to the diameter of 3-10 mm holes, +0.15 mm to holes above 10 mm; use a calibration coupon of holes 2-12 mm and fit a curve; for press-fit bearing seats print a test ring first; overall XY dimensions ~+-0.1-0.15 mm.",
+   "sources": [
+    "https://forum.bambulab.com/t/dimensionally-inaccurate-parts-being-produced-by-x1c/47984",
+    "https://forum.bambulab.com/t/improving-dimensional-accuracy-on-bambu-lab-h2d-with-petg-hf/159931",
+    "https://community.ultimaker.com/topic/19986-um3um3e-holes-printing-under-size/"
+   ],
+   "confidence": "measured (forum posts, third-party); rules are estimates"
+  }
+ ],
+ "gaps": [
+  "No fatigue (S-N) data for any printed material was found; the Lewis allowables are my estimates.",
+  "Printed thermal conductivity: no manufacturer value found; the 0.15-0.5 W/mK range is my estimate, not sourced.",
+  "PA6-CF TDS PDF could not be fetched directly; its numbers are secondary (search summary). PA6-CF HDT at 1.8 MPa and Z-direction bending data are unknown.",
+  "PC TDS revisions disagree (V2.0 Z tensile 56 MPa vs V3.0 34 MPa; HDT 0.45 MPa 112 C is below the 1.8 MPa value 117 C, probably a typo). ASA V2.0 and V3.0 also differ.",
+  "Prices: only PETG HF, PC, PA6-CF and PET-CF were found (Bambu UK store). PLA Basic, PLA Tough and ASA prices are unknown. The PA6-CF and PET-CF prices are 'from' prices for 0.5 kg or 1 kg and the exact price per size is unknown. Third-party filament prices were not searched.",
+  "M2.5 heat-set insert hole size has no sourced value; ISO 4762/7380 screw-head figures are from memory and were not fetched.",
+  "No X1C-specific hole-compensation table was found; the undersize figures come from forum posts and one other printer.",
+  "No PETG-HF-specific or ASA-specific creep data; the creep guidance is an estimate based on Tg."
+ ]
+}

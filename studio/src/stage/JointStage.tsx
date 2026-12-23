@@ -1,0 +1,203 @@
+/** The joint as a React component. Loads the variant's model, wires it to selection and comments, and draws the usual controls.
+ *  For anything it does not cover, take the JointScene from `onReady` and drive it directly. */
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { DesignPoint, Kinematics, Layout, Part, Thread } from "../data/types";
+import { fileUrl, hasFile, useArtifact, useDesign, useStore, useThreads } from "../data/store";
+import { withUnit } from "../data/format";
+import { hoverEntity, select, useEntity, useHovered, useKnockOn, useSelected } from "../pair/entity";
+import { JointScene, type Pick } from "./JointScene";
+import { readKinematics } from "./kinematics";
+import "./stage.css";
+
+export interface ExtraModel {
+  /** artefact name, e.g. "wires.glb" */
+  file: string;
+  /** move with this part when the joint comes apart */
+  follow?: string;
+}
+export type StageControl = "explode" | "section" | "xray" | "spin" | "zoom";
+export interface JointStageProps {
+  /** another variant than the one on screen */
+  variant?: string;
+  /** more GLB files next to assembly.glb; missing ones are skipped. Default: the carrier's wires */
+  extra?: ExtraModel[];
+  /** starting values; the built-in controls change them from there. "auto" pulls the joint apart as far as looks good */
+  explode?: number | "auto"; section?: number | null; xray?: boolean; spinning?: boolean;
+  /** start assembled and come apart once, when the model has loaded */
+  intro?: boolean;
+  /** controls to show; [] hides the strip */
+  controls?: StageControl[];
+  /** only these ids stay solid, the rest becomes an outline */
+  focus?: string[] | null;
+  /** also show the bench rig (test arm, cradle, payload cup) when the model has it */
+  rig?: boolean;
+  /** draw the arm and payload from the requirements */
+  load?: boolean;
+  /** let the plain wheel zoom: only when the stage fills the view */
+  wheel?: boolean;
+  /** free space at top and bottom as a share of the height; by default the controls get theirs */
+  padding?: [number, number];
+  onReady?: (s: JointScene) => void | (() => void);
+  onPick?: (p: Pick | null) => void;
+  className?: string; style?: CSSProperties; label?: string;
+  /** drawn over the canvas */
+  children?: ReactNode;
+}
+const WIRES: ExtraModel[] = [{ file: "wires.glb", follow: "part:carrier" }];
+const ALL: StageControl[] = ["explode", "section", "xray", "spin", "zoom"];
+const NOTHING: Part[] = [];
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function JointStage(p: JointStageProps) {
+  const { variant, extra = WIRES, controls = ALL, focus = null, load, rig, wheel, padding, onReady, onPick, className = "", style, label = "The joint in 3D", children } = p;
+  const here = useDesign();
+  const v = variant ?? here.variantId;
+  const manifest = useStore((s) => s.manifests[`${here.design}/${v}`]);
+  const has = hasFile(manifest, "assembly.glb");
+  const asm = useArtifact<{ parts: Part[] }>("assembly.json", variant), layout = useArtifact<Layout>("layout.json", variant);
+  const mech = useArtifact<{ kinematics?: Kinematics }>("mechanics.json", variant), size = useArtifact<DesignPoint>("sizing.json", variant);
+  const box = useRef<HTMLDivElement>(null), holder = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState<JointScene | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "none" | string>("loading");
+  const [explode, setExplode] = useState(typeof p.explode === "number" ? p.explode : 0), [section, setSection] = useState<number | null>(p.section ?? null), [xray, setXray] = useState(!!p.xray), [spin, setSpin] = useState(!!p.spinning);
+  const wish = useRef(explode), opened = useRef(false);
+  wish.current = explode;
+  useEffect(() => { if (typeof p.explode === "number") setExplode(p.explode); }, [p.explode]);
+  useEffect(() => { if (p.section !== undefined) setSection(p.section); }, [p.section]);
+  useEffect(() => { if (p.xray != null) setXray(p.xray); }, [p.xray]);
+  useEffect(() => { if (p.spinning != null) setSpin(p.spinning); }, [p.spinning]);
+
+  // one WebGL context per mounted stage
+  useEffect(() => {
+    // the canvas is made here, not by React: a canvas whose context was given back cannot be used again
+    const cv = document.createElement("canvas");
+    holder.current!.append(cv);
+    let s: JointScene;
+    try { s = new JointScene(cv); } catch { cv.remove(); setState("This browser could not start 3D graphics. Everything else still works."); return; }
+    setStage(s);
+    const ro = new ResizeObserver(() => { const b = box.current; if (b) s.resize(b.clientWidth, b.clientHeight); });
+    ro.observe(box.current!);
+    s.resize(box.current!.clientWidth, box.current!.clientHeight);
+    const mo = new MutationObserver(() => s.setTheme()), mq = matchMedia("(prefers-color-scheme: dark)"), th = () => s.setTheme();
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    mq.addEventListener("change", th);
+    return () => { ro.disconnect(); mo.disconnect(); mq.removeEventListener("change", th); s.dispose(); cv.remove(); setStage(null); };
+  }, []);
+  useEffect(() => { if (!stage || !onReady) return; const off = onReady(stage); return typeof off === "function" ? off : undefined; }, [stage]);
+
+  const parts = asm.data?.parts ?? NOTHING;
+  const settled = !asm.loading && !layout.loading;
+  useEffect(() => {
+    if (!stage || !manifest || !settled) return;
+    if (!has) { setState("none"); return; }
+    let gone = false;
+    setState((s) => (s === "ready" ? s : "loading"));
+    const url = fileUrl(manifest, "assembly.glb");
+    stage.setExplode(p.intro && !calm() ? 0 : explode, true);
+    stage.setModel(url, parts, layout.data, { name: "assembly", rig }).then(async () => {
+      for (const x of extra) if (!gone && hasFile(manifest, x.file)) await stage.setModel(fileUrl(manifest, x.file), parts, layout.data, { follow: x.follow, name: x.file }).catch(() => {});
+      if (gone) return;
+      // the person may have moved the slider while the model was loading: read it now, not when the load began
+      const want = p.explode === "auto" && !opened.current ? stage.autoExplode() : wish.current;
+      opened.current = true;
+      setExplode(want); setState("ready"); stage.setExplode(want, calm());
+    }).catch((e) => { if (!gone) setState(`The 3D model could not be read: ${e instanceof Error ? e.message : e}`); });
+    return () => { gone = true; };
+  }, [stage, manifest, settled, has, rig]);
+  const kin = useMemo(() => readKinematics(mech.data, size.data, layout.data), [mech.data, size.data, layout.data]);
+  useEffect(() => { stage?.setKinematics(kin); }, [stage, kin]);
+  useEffect(() => { if (state === "ready") stage?.setExplode(explode, calm()); }, [stage, explode]);
+  useEffect(() => { stage?.setSection(section); }, [stage, section]);
+  useEffect(() => { stage?.setXray(xray); }, [stage, xray]);
+  useEffect(() => { stage?.setFocus(focus); }, [stage, focus?.join("|"), state]);
+  useEffect(() => { stage?.enableWheel(!!wheel); }, [stage, wheel]);
+  const pad0 = padding?.[0] ?? 0.04, pad1 = padding?.[1] ?? (controls.length ? 0.19 : 0.04);
+  useEffect(() => { stage?.setPadding(pad0, pad1); }, [stage, pad0, pad1]);
+  const req = manifest?.intent.requirements;
+  useEffect(() => { stage?.setLoad(load && req ? { length_mm: req.arm_length_m * 1000, payload_kg: req.payload_kg } : null); }, [stage, load, req, state]);
+  useEffect(() => {
+    if (!stage || !spin || !kin) return;
+    // slow enough to follow a tooth with the eye: one output turn in eight seconds
+    const speed = ((2 * Math.PI) / 8) * kin.ratio, f = (dt: number) => stage.setAngles(stage.motor + speed * dt);
+    stage.onTick.add(f); stage.run(0);
+    return () => { stage.onTick.delete(f); };
+  }, [stage, spin, kin]);
+
+  // ---- selection, hover, knock-on
+  const sel = useSelected(), hover = useHovered(), knock = useKnockOn();
+  useEffect(() => { stage?.setTint((id) => (id === sel ? "selected" : id === hover ? "hover" : knock.has(id) ? "affected" : "none")); }, [stage, sel, hover, knock, state]);
+  const down = useRef<[number, number] | null>(null), wait = useRef(0);
+  const [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
+  const at = (e: { clientX: number; clientY: number }) => { const r = holder.current!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; };
+
+  return (
+    <div className={`stage ${className}`} style={style} ref={box} role="group" aria-label={label}>
+      <div className="stage-cv" ref={holder} role="img" aria-label={`${label}. Drag to turn it, click a part to talk about it.`}
+        onPointerDown={(e) => { down.current = [e.clientX, e.clientY]; }}
+        onPointerMove={(e) => {
+          if (e.pointerType === "touch" || e.buttons || !stage) { setTip(null); return; }
+          const now = performance.now(); if (now - wait.current < 40) return; wait.current = now;
+          const [x, y] = at(e), h = stage.pick(x, y);
+          setTip(h ? { id: h.id, x, y } : null); hoverEntity(h?.id ?? null);
+        }}
+        onPointerLeave={() => { setTip(null); hoverEntity(null); }}
+        onPointerUp={(e) => {
+          const d = down.current; down.current = null;
+          if (!d || !stage || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
+          const h = stage.pick(...at(e));
+          onPick?.(h);
+          if (h) select(h.id, { point: h.point });
+        }} />
+      {stage && state === "ready" && <StagePins stage={stage} />}
+      {tip && !down.current && <PartTip {...tip} />}
+      {children}
+      {state !== "ready" && <div className="stage-say" role="status">{state === "loading" ? "Loading the joint…" : state === "none" ? "The 3D model has not been built for this variant yet." : state}</div>}
+      {controls.length > 0 && stage && state === "ready" && (
+        <div className="stage-ctl">
+          {controls.includes("explode") && <label className="ctl-wide"><span>Pull apart</span><Slider value={explode} min={0} max={1} step={0.01} onChange={setExplode} label="Pull apart" /></label>}
+          <div className="ctl-row">
+            {controls.includes("section") && <button aria-pressed={section != null} onClick={() => setSection(section == null ? 0 : null)}>Cut open</button>}
+            {controls.includes("xray") && <button aria-pressed={xray} onClick={() => setXray(!xray)}>See through</button>}
+            {controls.includes("spin") && kin && <button aria-pressed={spin} onClick={() => setSpin(!spin)}>{spin ? "Stop gears" : "Turn gears"}</button>}
+            {controls.includes("zoom") && <span className="ctl-zoom"><button aria-label="Closer" onClick={() => stage.zoomBy(1.25)}>+</button><button aria-label="Further away" onClick={() => stage.zoomBy(0.8)}>−</button><button onClick={() => stage.resetView()}>Reset</button></span>}
+          </div>
+          {section != null && <label className="ctl-wide"><span>Cut at</span><Slider value={section} min={-44} max={44} step={0.5} onChange={setSection} label="Where to cut, mm from the axis" /><output>{section > 0 ? "+" : section < 0 ? "−" : ""}{Math.abs(section)} mm</output></label>}
+        </div>
+      )}
+    </div>
+  );
+}
+export function Slider({ value, min, max, step, onChange, label }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; label: string }) {
+  return <input className="k-range" type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ ["--v" as string]: `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(Number(e.target.value))} />;
+}
+
+function PartTip({ id, x, y }: { id: string; x: number; y: number }) {
+  const e = useEntity(id);
+  return <div className="stage-tip" style={{ left: x, top: y }}><b>{e.title}</b>{e.entity?.value != null && <span>{withUnit(e.entity.value, e.entity.unit)}</span>}</div>;
+}
+
+/** Comment pins that ride on their parts. Positions are written straight to the DOM after each drawn frame. */
+function StagePins({ stage }: { stage: JointScene }) {
+  const threads = useThreads(), sel = useSelected(), anchor = useStore((s) => s.anchor);
+  const pins = useMemo(() => {
+    const out: { key: string; id: string; p: [number, number, number]; n?: number; t?: Thread }[] = threads.filter((t) => t.anchor.point && t.status !== "resolved" && stage.nodes.has(t.entity)).map((t) => ({ key: t.id, id: t.entity, p: t.anchor.point!, n: t.messages.length, t }));
+    if (sel && anchor.point && stage.nodes.has(sel) && !out.some((o) => o.id === sel && o.p.every((c, i) => c === anchor.point![i]))) out.push({ key: "new", id: sel, p: anchor.point });
+    return out;
+  }, [threads, sel, anchor, stage]);
+  const refs = useRef(new Map<string, HTMLButtonElement>());
+  useEffect(() => {
+    let n = 0;
+    const place = () => {
+      const check = n++ % 6 === 0;
+      for (const q of pins) {
+        const el = refs.current.get(q.key); if (!el) continue;
+        const { x, y } = stage.project(q.p, q.id);
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, calc(-100% - 7px))`;
+        if (check) el.dataset.hidden = String(stage.hidden(q.p, q.id));
+      }
+    };
+    stage.onDraw.add(place); place();
+    return () => { stage.onDraw.delete(place); };
+  }, [stage, pins]);
+  return <>{pins.map((q) => <button key={q.key} ref={(el) => { if (el) refs.current.set(q.key, el); else refs.current.delete(q.key); }} className={`pin pin3 ${q.t ? "" : "live"}`} onClick={() => select(q.id, { point: q.p })} aria-label={q.t ? `Comment on ${q.id}` : "New comment here"}>{q.n ?? "+"}</button>)}</>;
+}

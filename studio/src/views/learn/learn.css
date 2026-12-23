@@ -1,0 +1,45 @@
+/* The arena. The field is the loud thing: full width, no frame. */
+.ar { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ar-field { position: relative; height: min(64vh, 660px); min-height: 380px; margin-inline: -38px -24px; background: var(--sheet-down); overflow: hidden; border-block: 3px solid var(--ink); cursor: crosshair; }
+.ar-field > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ar-say { position: absolute; left: 38px; top: 14px; pointer-events: none; display: grid; gap: 4px; justify-items: start; } .ar-say .ar-big { pointer-events: auto; cursor: pointer; }
+.ar-big { font: 900 clamp(44px, 7.4cqw, 92px)/.84 var(--display); font-stretch: 62%; text-transform: uppercase; font-variant-numeric: tabular-nums; paint-order: stroke; -webkit-text-stroke: 6px var(--sheet-down); }
+.ar-big small { font: inherit; font-size: .42em; }
+.ar-sub { font: 650 14px/1.3 var(--text); font-variant-numeric: tabular-nums; background: var(--sheet-down); padding: 1px 6px 1px 0; }
+.ar-labels > span { position: absolute; left: 0; bottom: 10px; display: flex; justify-content: center; gap: 7px; align-items: center; font: 650 14px/1 var(--text); pointer-events: none; white-space: nowrap; }
+.ar-ring { position: absolute; left: 0; top: 0; border: 3px solid var(--ink); pointer-events: none; }
+.ar-labels span i { width: 13px; height: 13px; } .ar-labels em { font: 900 20px/1 var(--display); font-stretch: 78%; font-variant-numeric: tabular-nums; }
+.ar-labels > span > * { background-clip: padding-box; }
+.ar-loupe { position: absolute; right: 24px; top: 14px; width: 164px; background: var(--sheet); border: 2px solid var(--ink); padding: 7px 8px 6px; display: grid; gap: 2px; font-size: 12px; cursor: default; }
+.ar-loupe b { font-size: 13px; } .ar-loupe span { color: var(--ink-2); }
+.ar-loupe canvas { width: 100%; height: 178px; display: block; }
+.ar-desk { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.ar-desk .k-seg { margin-left: 8px; } .ar-desk .k-seg > button { min-height: 36px; }
+.ar-what { max-width: 92ch; }
+.ar-curves { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
+.ar-wait { min-height: 270px; }
+.ar-grad { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; background: var(--slab-ink); color: var(--on-slab-ink); padding: 14px 18px; }
+.ar-grad p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 15px; }
+.ar-grad p b { font: 900 40px/1 var(--display); font-stretch: 70%; }
+.ar-grad .k-btn { border-color: var(--on-slab-ink); color: var(--on-slab-ink); } .ar-grad .k-btn.solid { background: var(--on-slab-ink); color: var(--slab-ink); }
+.ar-grad .k-btn:hover:not(:disabled) { background: var(--pink); color: var(--on-pink); border-color: var(--pink); } .ar-grad .k-btn:disabled { background: transparent; color: inherit; opacity: .55; }
+
+.ar-exam, .ar-again, .ar-brain, .ar-worst { display: grid; gap: 22px 36px; grid-template-columns: minmax(0, 1fr); }
+.ar-exam-l, .ar-exam-r, .ar-again-l, .ar-hard { display: grid; gap: 14px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.ar-hard { gap: 6px; }
+.ar-marks td[data-win] { font-weight: 800; box-shadow: inset 0 -3px 0 var(--ink); }
+.ar-marks td, .ar-marks th { padding-block: 7px; } .ar-marks .n { padding-left: 14px; }
+.ar-again { border-top: 1.5px solid var(--ink); padding-top: 16px; } .ar-again .k-btn { justify-self: start; }
+.ar-warn { display: grid; gap: 4px; margin-top: 14px; border-left: 6px solid var(--ink); padding-left: 12px; }
+.ar-brain .mo-facts > li { padding-right: 0; } .ar-brain code { color: var(--ink-2); }
+
+@container view (min-width: 760px) { .ar-curves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container view (min-width: 1000px) {
+  .ar-exam { grid-template-columns: 6fr 6fr; } .ar-again { grid-template-columns: 6fr 6fr; } .ar-brain { grid-template-columns: 5fr 7fr; }
+  .ar-worst { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container view (min-width: 760px) and (max-width: 999.9px) { .ar-worst { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .ar-field { margin-inline: -16px; height: 470px; } .ar-say { left: 16px; right: 16px; } .ar-loupe { right: 12px; top: auto; bottom: 34px; width: 112px; padding: 5px; } .ar-loupe canvas { height: 122px; } .ar-loupe span { display: none; } .ar-loupe b { font-size: 12px; }
+  .ar-desk .k-seg { margin-left: 0; } .ar-big { font-size: 50px; }
+}

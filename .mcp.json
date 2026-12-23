@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "knuckle": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "knuckle.agent.mcp_server"],
+      "env": {"PYTHONPATH": "."}
+    }
+  }
+}

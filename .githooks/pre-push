@@ -1,0 +1,3 @@
+#!/bin/sh
+# Last gate before anything becomes public: every new commit, message, author and file.
+exec python3 "$(git rev-parse --show-toplevel)/tools/guard/guard.py" push

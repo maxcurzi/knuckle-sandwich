@@ -1,0 +1,142 @@
+/* The live joint and its loops. The stage is the loud thing; everything around it is a printed form. */
+.mo-origin { font: 650 12px/1.3 var(--text); color: var(--ink-2); display: inline-block; }
+.mo-origin.live { background: var(--slab-ink); color: var(--on-slab-ink); padding: 3px 8px; }
+.mo-origin:not(.live)::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1.5px solid currentColor; background: var(--hatch); vertical-align: -1px; }
+.mo-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.mo-tr { cursor: pointer; } .mo-tr:not([data-selected]):hover > td { background: color-mix(in oklab, var(--pink) 22%, transparent); }
+.mo-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.mo-wide { grid-column: 1 / -1; }
+.mo code { font: 400 12px/1.4 var(--mono); font-stretch: 80%; }
+
+.mo-live { display: grid; gap: 18px 24px; grid-template-columns: minmax(0, 1fr); }
+.mo-a, .mo-b { min-width: 0; display: grid; gap: 10px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.mo-stage { position: relative; height: min(55vh, 560px); min-height: 360px; background: var(--sheet-up); border-top: 3px solid var(--ink); overflow: hidden; }
+.mo-stage[data-held], .mo-stage[data-held] * { cursor: grabbing !important; }
+.mo-stage .stage { min-height: 0; }
+.mo-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.mo-grip, .mo-flag { position: absolute; left: 0; top: 0; z-index: 3; touch-action: none; }
+.mo-grip { width: 60px; height: 60px; cursor: grab; border: 2px dashed transparent; }
+.mo-grip:hover, .mo-grip:focus-visible { border-color: var(--ink); }
+.mo-flag { width: 44px; height: 44px; cursor: grab; display: grid; place-items: center; }
+.mo-flag::before { content: ""; width: 18px; height: 18px; background: var(--ink); clip-path: polygon(50% 100%, 0 0, 100% 0); transform: rotate(var(--turn, 0)) translateY(-11px); }
+.mo-flag:hover::before { background: var(--s2); }
+.mo-tag { position: absolute; left: 0; top: 0; z-index: 2; }
+.mo-hint, .mo-banner { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; background: var(--sheet); border: 2px solid var(--ink); padding: 7px 12px; font-size: 14px; line-height: 1.3; }
+.mo-hint { pointer-events: none; }
+.mo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.mo-clock { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mo-clock .k-seg { margin-left: auto; }
+.mo-clock .k-btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.mo-desk { display: grid; gap: 8px; }
+.mo-desk > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; gap: 8px; }
+.mo-lab { font: 650 13px/30px var(--text); }
+.mo-desk .k-note { min-height: 2.8em; }
+.mo-scopes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px 18px; }
+.mo-scopes .fig { gap: 3px; }
+.mo-scopes .fig-legend { gap: 0 12px; font-size: 12px; }
+.mo-scopes .fig-btn { min-height: 22px; padding: 4px 6px; }
+
+.mo-nums { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; border-block: 1.5px solid var(--ink); }
+.mo-nums > li { display: grid; gap: 2px; padding: 7px 24px 8px 0; }
+.mo-nums span { font-size: 13px; color: var(--ink-2); }
+.mo-nums b { font: 900 25px/1 var(--display); font-stretch: 72%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-nums b span { display: inline-block; min-width: 2.2ch; font: inherit; color: inherit; }
+.mo-nums small { font: 650 14px/1 var(--text); color: var(--ink-2); }
+
+.mo-knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 24px; }
+.mo-knobs.one { grid-template-columns: minmax(0, 1fr); }
+.mo-knob { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: baseline; gap: 0 10px; }
+.mo-knob-n { font-size: 14px; }
+.mo-knob output { font: 750 15px/1.3 var(--text); }
+.mo-knob-s, .mo-knob > .k-note { grid-column: 1 / -1; }
+.mo-knob-s { position: relative; display: block; }
+.mo-knob-s > i { position: absolute; top: 1px; bottom: 1px; width: 2px; margin-left: -1px; background: var(--rule-strong); }
+.mo-knob-s input { position: relative; display: block; }
+
+/* ---------------- block diagram ---------------- */
+.mo-diagram { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.mo-dia-scroll { background: var(--sheet-up); }
+.mo-dia { display: block; width: 100%; min-width: 860px; }
+.mo-dia text { font: 500 11.5px/1 var(--text); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.mo-block { cursor: pointer; }
+.mo-block rect:first-child { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.mo-block.plant rect:first-child { fill: var(--slab-ink); }
+.mo-block.plant text { fill: var(--on-slab-ink); }
+.mo-block .t { font: 750 13px/1 var(--text); }
+.mo-block .k { fill: var(--ink-2); }
+.mo-block.plant .k { opacity: .8; fill: var(--on-slab-ink); }
+.mo-block .hatch { visibility: hidden; }
+.mo-block.busy .hatch { visibility: visible; }
+.mo-block.rest rect:first-child { stroke-dasharray: 5 3; }
+.mo-block:hover rect:first-child, .mo-block[data-on] rect:first-child { stroke-width: 4; }
+.mo-block[data-selected] rect:first-child { fill: var(--pink); }
+.mo-block[data-selected] text { fill: var(--on-pink); }
+.mo-block[data-affected]:not([data-selected]) rect:first-child { stroke: var(--pink-ink); stroke-width: 4; }
+.mo-block .n { fill: var(--pink); } .mo-block .nt { fill: var(--on-pink); font-weight: 800; }
+.mo-wire { cursor: pointer; }
+.mo-wire path { fill: none; }
+.mo-wire .hit { stroke: transparent; stroke-width: 14; }
+.mo-wire .ln { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.mo-wire:hover .ln, .mo-wire:focus-visible .ln { stroke-width: 3.2; }
+.mo-wire[data-selected] .ln { stroke: var(--pink-ink); stroke-width: 4; }
+.mo-wire[data-affected]:not([data-selected]) .ln { stroke: var(--pink-ink); stroke-width: 2.6; }
+.mo-wire text { font-weight: 700; paint-order: stroke; stroke: var(--sheet-up); stroke-width: 4px; stroke-linejoin: round; }
+.mo-sheet { display: grid; gap: 10px 28px; }
+.mo-eq { display: grid; gap: 6px; align-content: start; }
+.mo-eq code { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.mo-facts > li { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0 12px; padding: 7px 26px 7px 0; border-bottom: 1px solid var(--rule); }
+.mo-facts .k-note { grid-column: 1 / -1; }
+
+/* ---------------- gains ---------------- */
+.mo-tune { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
+.mo-tune-l, .mo-tune-r, .mo-verdict { display: grid; gap: 14px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mo-shout { font: 900 19px/1.1 var(--display); font-stretch: 80%; background: var(--slab-ink); color: var(--on-slab-ink); padding: 10px 12px; text-wrap: balance; }
+
+/* ---------------- race ---------------- */
+.mo-race { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
+.mo-code, .mo-track, .mo-result { display: grid; gap: 12px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mo-track .k-btn { justify-self: start; }
+.mo-go { min-height: 46px; font-size: 16px; }
+.mo-editor { display: grid; grid-template-columns: max-content minmax(0, 1fr); background: var(--sheet-up); border: 2px solid var(--ink); }
+.mo-editor pre, .mo-editor textarea { font: 400 12.5px/19px var(--mono); font-stretch: 80%; padding: 10px; margin: 0; }
+.mo-editor pre { color: var(--ink-3); text-align: right; background: var(--sheet-down); overflow: hidden; height: 0; min-height: 100%; user-select: none; }
+.mo-editor textarea { border: 0; background: transparent; resize: vertical; width: 100%; white-space: pre; overflow: auto; tab-size: 2; outline-offset: -3px; }
+.mo-lawerr { color: var(--fail-ink); font-weight: 650; font-size: 14px; line-height: 1.35; }
+.mo-win { font: 900 clamp(28px, 4vw, 44px)/.9 var(--display); font-stretch: 70%; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.mo-win small { font: 500 15px/1.3 var(--text); text-transform: none; }
+.mo-dials { width: 100%; height: 210px; display: block; }
+.mo-chip { display: inline-block; width: 11px; height: 11px; margin-right: 8px; }
+.mo-race tr.me td { font-weight: 700; }
+.mo-race .k-table td, .mo-race .k-table th { padding-right: 16px; }
+
+.mo-rec { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
+.mo-rec-l, .mo-rec-r { display: grid; gap: 14px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mo-big { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px; align-items: center; font-size: 14px; line-height: 1.35; }
+.mo-big b { font: 900 44px/1 var(--display); font-stretch: 70%; }
+
+/* one column: what you choose, what you see, what you turn, what you measure */
+@container view (max-width: 899.9px) {
+  .mo-a, .mo-b { display: contents; }
+  .mo-live { gap: 14px; } .mo-stage { order: 2; } .mo-desk { order: 1; } .mo-clock { order: 3; } .mo-live > .mo-knobs { order: 4; } .mo-nums { order: 5; } .mo-scopes { order: 6; } .mo-honest { order: 7; }
+}
+@container view (min-width: 560px) { .mo-scopes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-scopes > .fig:first-child { grid-column: 1 / -1; } }
+@container view (min-width: 820px) {
+  .mo-sheet { grid-template-columns: 3fr 4fr; }
+  .mo-race { grid-template-columns: 7fr 5fr; }
+}
+@container view (min-width: 900px) {
+  .mo-live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mo-knobs:not(.one), .mo-honest { grid-column: 1 / -1; }
+}
+@container view (min-width: 900px) and (max-width: 1080px) { .mo-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; } .mo-stage { height: min(48vh, 500px); } .mo-hint span { display: none; } }
+@container view (min-width: 1000px) {
+  .mo-tune { grid-template-columns: 5fr 7fr; } .mo-tune-w { grid-column: 1 / -1; }
+  .mo-rec { grid-template-columns: 7fr 5fr; }
+}
+@media (max-width: 560px) {
+  .mo-stage { height: 350px; min-height: 0; margin-inline: -16px; } .mo-desk .k-note { min-height: 0; } .mo-hint span { display: none; }
+  .mo-desk > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } .mo-lab { line-height: 1.3; }
+  .mo-clock .k-seg { margin-left: 0; }
+  .mo-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
+  .mo-dials { height: 170px; }
+}

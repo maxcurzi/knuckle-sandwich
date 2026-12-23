@@ -1,0 +1,52 @@
+.ov { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 470px); }
+.ov-stage { min-width: 0; min-height: 0; position: relative; }
+.ov-stage .stage { position: absolute; inset: 0; }
+.ov-text { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 24px 48px 8px; display: grid; gap: 30px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.ov-head { display: grid; gap: 14px; }
+.ov-brief { padding: 2px 0; }
+
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.leaders path { fill: none; stroke: var(--ink); stroke-width: 1.25; opacity: .55; }
+.leaders circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.75; }
+.leaders g.on path { stroke-width: 4; stroke: var(--pink); opacity: 1; }
+.leaders g.on circle { fill: var(--pink); }
+
+/* ---------------- the rating plate ---------------- */
+.plate { position: relative; border: 3px solid var(--ink); padding: 14px 20px 8px; background: var(--sheet-up); }
+.plate > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--sheet-down) 0 22%, var(--ink) 26%); }
+.plate > i:nth-child(1) { left: 5px; top: 5px; } .plate > i:nth-child(2) { right: 5px; top: 5px; } .plate > i:nth-child(3) { left: 5px; bottom: 5px; } .plate > i:nth-child(4) { right: 5px; bottom: 5px; }
+.plate-top { display: flex; gap: 4px 16px; align-items: baseline; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
+.plate-top b { font: 900 16px/1 var(--display); font-stretch: 100%; text-transform: uppercase; color: var(--ink); flex: 1; }
+/* the rules between the fields are the gaps, so any number of fields closes up neatly */
+.plate dl { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1px; background: var(--rule); }
+.plate-c { padding: 9px 6px 9px 8px; background: var(--sheet-up); }
+.plate-c:hover, .plate-c[data-hovered] { background: color-mix(in oklab, var(--pink) 22%, var(--sheet-up)); }
+.plate-c:last-child:nth-child(3n + 2) { grid-column: span 2; }
+.plate-c:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+.plate-c dt { font-size: 12px; line-height: 1.2; color: var(--ink-2); }
+.plate-c dd { font-size: 13px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; }
+.plate-c dd b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+
+.todo { display: grid; }
+.todo li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding: 11px 22px 11px 4px; border-bottom: 1px solid var(--rule); align-items: start; }
+.todo b { font-weight: 700; }
+.todo p { font-size: 14px; line-height: 1.4; color: var(--ink-2); max-width: 58ch; }
+.weak { display: grid; }
+.weak li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; padding: 9px 22px 9px 4px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.weak li > span:first-child { display: flex; gap: 3px 10px; flex-wrap: wrap; align-items: baseline; }
+.weak-v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.weak-n { font-size: 13px; font-weight: 500; justify-self: start; }
+
+@container view (max-width: 860px) {
+  .ov { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; height: 100%; }
+  .ov-stage { height: 560px; }
+  .ov-text { overflow: visible; padding: 8px 24px 40px 38px; }
+}
+@media (max-width: 860px) {
+  .ov-stage { height: min(66dvh, 540px); }
+  .ov-text { padding: 18px 16px 36px; }
+  .plate { padding: 14px 12px 8px; }
+  .leader-labels { position: absolute; right: 0; top: 0; }
+  .leader-labels a { position: absolute; right: 8px; top: 0; display: flex; gap: 6px; align-items: baseline; background: var(--ink); color: var(--sheet); padding: 0 8px; height: 24px; line-height: 24px; text-decoration: none; white-space: nowrap; font-size: 12px; }
+  .leader-labels b { font: 900 13px/24px var(--display); font-stretch: 88%; text-transform: uppercase; }
+}

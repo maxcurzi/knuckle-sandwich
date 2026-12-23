@@ -1,0 +1,151 @@
+[
+ {
+  "id": "t1",
+  "entity": "param:reducer.face_mm",
+  "anchor": {
+   "point": null,
+   "plot": null
+  },
+  "variant": "v1",
+  "status": "answered",
+  "messages": [
+   {
+    "author": "engineer",
+    "ts": "2026-12-23T15:20:00Z",
+    "text": "The sun tooth is over its limit. What do we gain if the gears get wider?",
+    "kind": "comment",
+    "ref": ""
+   },
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:21:00Z",
+    "text": "Bending drops in step with the width, because the same force spreads over more tooth. I swept 11 to 18 mm.",
+    "kind": "study",
+    "ref": "face-width"
+   },
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:41:00Z",
+    "text": "I built the 16 mm version. The tooth passes with reserve, the joint grows by 3 mm and stays under your 100 mm. Nothing in the electronics changes.",
+    "kind": "proposal",
+    "ref": "v2"
+   }
+  ]
+ },
+ {
+  "id": "t2",
+  "entity": "check:thermal.winding",
+  "anchor": {
+   "point": null,
+   "plot": null
+  },
+  "variant": "v1",
+  "status": "answered",
+  "messages": [
+   {
+    "author": "engineer",
+    "ts": "2026-12-23T15:08:00Z",
+    "text": "Why is the winding this warm when the driver is rated for more current?",
+    "kind": "comment",
+    "ref": ""
+   },
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:09:00Z",
+    "text": "The heat has nowhere to go. At 3.5 A the copper makes about **5 W** once it is warm, and it has to cross the mount plate and leave through still air.\n\n- The driver is not the limit, the housing is.\n- Opening the motor shell more helps. A thicker mount plate makes it worse.\n- The housing resistance is an estimate, so trust the trend more than the last few degrees.",
+    "kind": "explain",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "t3",
+  "entity": "module:encoder",
+  "anchor": {
+   "point": null,
+   "plot": null
+  },
+  "variant": "v1",
+  "status": "open",
+  "messages": [
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:03:00Z",
+    "text": "The seller gives no drawing for this board. I left a 16 x 16 mm pocket with 0.4 mm of play. Measure the board when it arrives, before you print the carrier.",
+    "kind": "flag",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "t4",
+  "entity": "param:reducer.friction",
+  "anchor": {
+   "point": null,
+   "plot": null
+  },
+  "variant": "v1",
+  "status": "open",
+  "messages": [
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:03:00Z",
+    "text": "0.12 Nm is a guess from similar gearboxes, and the controller, the learned policy and the heat model all lean on it. Hang a small weight on the arm, add mass until it just moves, and type in the number.",
+    "kind": "flag",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "t5",
+  "entity": "plot:bode.velocity",
+  "anchor": {
+   "point": null,
+   "plot": [
+    138.0,
+    0.0
+   ]
+  },
+  "variant": "v1",
+  "status": "answered",
+  "messages": [
+   {
+    "author": "engineer",
+    "ts": "2026-12-23T15:12:00Z",
+    "text": "Can we push the crossover higher?",
+    "kind": "comment",
+    "ref": ""
+   },
+   {
+    "author": "knuckle",
+    "ts": "2026-12-23T15:13:00Z",
+    "text": "A little. Each extra 10 Hz costs about 4 degrees of phase margin, from the sensor delay. Past 40 Hz the arm's own flexibility starts to matter, and that number is still an estimate.",
+    "kind": "explain",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "t6",
+  "entity": "part:ring",
+  "anchor": {
+   "point": [
+    31.8,
+    -31.8,
+    72.0
+   ],
+   "plot": null
+  },
+  "variant": "v1",
+  "status": "open",
+  "messages": [
+   {
+    "author": "engineer",
+    "ts": "2026-12-23T15:30:00Z",
+    "text": "Leave room here for a cable tie.",
+    "kind": "comment",
+    "ref": ""
+   }
+  ]
+ }
+]

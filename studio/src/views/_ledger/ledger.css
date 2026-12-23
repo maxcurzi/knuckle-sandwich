@@ -1,0 +1,18 @@
+.led-3d { height: 420px; position: relative; }
+.led-3d .stage { position: absolute; inset: 0; }
+.led-tables { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.led-note { display: block; font-weight: 400; white-space: normal; max-width: 52ch; }
+.n .led-note { white-space: nowrap; }
+.led-check { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; }
+.led-mark { width: 26px; text-align: right; }
+@container view (min-width: 960px) {
+  .led.with3d { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .led-3d { position: sticky; top: 0; height: 600px; }
+}
+.led-narrow { display: none; font-size: 13px; }
+/* phone: how sure and how much room move under the name, nothing scrolls sideways */
+@container view (max-width: 620px) {
+  .led-narrow { display: block; margin-top: 3px; }
+  .led-c :is(th, td):nth-child(3), .led-e :is(th, td):is(:nth-child(3), :nth-child(4)) { display: none; }
+  .led-3d { height: 340px; }
+}

@@ -18,7 +18,8 @@ export default defineView({
   order: 1,                              // first tab of the layer = what a click on the slab opens
   needs: ["electronics.json"],           // missing file: the shell says "not built yet" instead of opening you
   component: lazy(() => import("./View")),
-  // fill: true                          // you get the whole area and handle scrolling yourself
+  // fill: true                          // you get the whole area, without a sheet of paper, and handle scrolling yourself
+  // lead: "…"                           // only for tools without a layer: one sentence under the big title
 });
 ```
 
@@ -32,7 +33,7 @@ See every piece live at `#/<design>/<variant>/kit`.
 | `layer` | Slab | Physical layer | Views that belong here |
 |---|---|---|---|
 | `load` | Swing | Arm and payload | physics, live simulation |
-| `output` | Strength | Output flange and bearing | stress, stiffness |
+| `output` | Strength | Output flange and bearing | strength: stress, what breaks first |
 | `reducer` | Gears | Gearbox | mechanics, sizing, Pareto |
 | `motor` | Control | Motor | control loops, heat |
 | `board` | Wiring | Circuit carrier | electronics, wires |
@@ -44,15 +45,18 @@ part and wire of the layer from the manifest.
 
 ## The page you are given
 
-Default: a scrolling area. Start with `<div className="page">`, which sets the margins and a 28 px rhythm. The shell already prints the
-layer's name and purpose above you, so do not repeat it. It is a size container called `view`: respond to **its** width, not the window's,
-because the talk panel takes 360 px when it opens.
+A sheet of flat paper. Start with `<div className="page">`, which sets a 30 px rhythm; the sheet already has margins. The shell prints the layer's
+word, its part, three numbers and the tabs above you, so do not repeat them. All of it scrolls together; `position: sticky; top: 0` works.
+The sheet is a size container called `view`: respond to **its** width, not the window's, because the talk panel takes about 400 px when it opens.
 
 ```css
 @container view (min-width: 900px) { .el { grid-template-columns: 3fr 2fr; } }
 ```
 
-It must work at 390 px and at 1440 px, in both themes, with the panel open and closed.
+It must work at 390, 1280 and 1440 px, in both themes, in all three skins, with the panel open and closed, and with Quiet on. You get the skins for
+free if you use the pieces below and never write a colour, a clip path or a font name yourself.
+
+`useRoute().at` is a place inside your view (a symptom, a step), the fourth part of the address: set it with `go({ at: "…" })`.
 
 ## Data
 
@@ -91,6 +95,7 @@ const e = useEntity("part:sun");
 // e.select({ point: [x, y, z] })  e.hover(true)  e.dependsOn  e.usedBy
 ```
 
+- A row (`look="row"`) is hit from the left by a pink blade when somebody points at it. The numbers in it do not move: keep it that way.
 - Selection lives in the address bar, hover in the store: both are shared by all views and by the 3D stage. `hoverEntity(id)` lights an
   element up everywhere. `useKnockOn()` gives the ids that move with the selection while the knock-on panel is open; `Commentable` marks
   them by itself, in your own SVG use `e.affected != null`.
@@ -109,8 +114,8 @@ All of them have hover, keyboard reading, a table twin and pinned comments. Give
 | `Scope` + `ScopeBuffer` | live signals from a simulation, on canvas |
 | `BodePair` | `control.json` `bode[i]`; pass `before` for the previous variant |
 | `Scatter` | clouds with a Pareto edge (`better={["less", "more"]}`); a point with `entity` opens it |
-| `Bars` | ranked amounts; `limit` draws a tick |
-| `MarginBars` | room left before a limit, one scale for all units |
+| `Bars` | ranked amounts; `limit` draws a tick, `sense: "min"` if the value has to stay above it |
+| `MarginBars` | asked for, got, room left, one scale for all units. Sorts what fails to the top. `wanted` carries its direction: "at least 3 Nm" |
 | `Radar` | at most three things on 4 to 8 axes |
 | `Share` | parts of one whole, four at most |
 | `StudyPlot`, `StudyView` | a study file, chart chosen from its columns |
@@ -119,8 +124,24 @@ All of them have hover, keyboard reading, a table twin and pinned comments. Give
 Rules that keep the charts honest and alike:
 - Colour names a series (`seriesColor(0..5)`, fixed order, `slot` when series can be switched off). At most three groups in a scatter.
 - Never two y axes. Two units, two plots.
-- Pass/close/fail colours are for checks only, always with `StatusMark`. Pink is for talk and selection only.
+- Pass/close/fail colours are for checks only, always with `StatusMark`; an unknown is amber. Pink is for talk and selection only.
+- A limit always says which side is safe: `limitText(check)` gives "at most 9.6 MPa". The word "limit" next to a bare number is a bug, also on a chart
+  (`marks={[{ y: 80, label: "at most 80 °C" }]}`).
+- What fails is the first row of its table: `sortChecks(checks)`. A check that concerns two layers shows on both: `layersOf(check)`.
 - Text is `var(--ink)`, `--ink-2` or `--ink-3`, never a series colour. Keep a `ScopeBuffer` and the `series` array in `useMemo`.
+
+## Checks, long pages, and the bench
+
+| Piece | For |
+|---|---|
+| `<CheckMargins checks={…} />` | checks as people read them: asked for, got, room left. Failing first, then the tightest; the rest folds away (`first`). Yes-or-no checks become a short list, plain facts are left out, the methods are one press away. Use it instead of a table of your own |
+| `<LayerFails layer="board" />` | the first thing on a page: what fails on this layer or is past its own limit. Draws nothing when nothing does |
+| `<Jump items={[["el-nets", "Nets"], …]} />` | first child of a long `page`: a table of contents that stays in sight. The ids go on `<section className="k-section" id="el-nets">` |
+| `<Bench where title page done next onNext onBack onClose canBack>` | the whole screen for **one thing to do**, set as large as it fits, for a phone a metre away. The picture (a stage or a drawing that fills its box) is the child. It keeps the screen awake, takes swipes and arrow keys, reads aloud, and gives the focus back. A `BenchPage` is `{ key, say, text, figure?: { value, unit }, tone?: "warn" }` |
+| `thoughts(text)` | cuts an instruction into pages of one thought each, at sentence ends |
+
+A line on the bench is one action or one number. Warnings are pages of their own and come before the step they are about. See `views/build/Guide.tsx` and
+`views/electronics/Fitting.tsx`.
 
 ## The 3D stage
 
@@ -141,40 +162,110 @@ rear face. Put it in a box with a height. One stage per screen: each one is a We
 | `extra` | more GLB files, `[{ file: "stress_carrier.glb", follow: "part:planet_carrier" }]`; vertex colours are used as they are |
 | `load` | draws the arm and payload from the requirements |
 | `rig` | also shows the bench rig if the model has it |
+| `tones` | `(id) => "fail" \| "warn" \| "pass" \| "hover" \| "none"`: parts that have something to say. Default: parts of failing checks are red. Keep it in `useMemo` |
+| `cut` | lays the parts on scissor-cut paper with a hard shadow. For a stage on the ground, not on a sheet |
 | `variant`, `wheel`, `padding`, `children` | another version; wheel zooms; free space; overlay |
 
-From `onReady` you get the `JointScene`:
+| `onLoaded` | like `onReady`, but once the model is in the scene, and again after a change of version. For close-ups and for anything that measures parts. Keep it in `useCallback` |
+
+`onReady` runs before the model is there. You get the `JointScene`:
 
 ```ts
 s.setAngles(motorRad, outputRad)       // both, if your simulation has play or twist; the motor alone moves the gears exactly
 s.onTick.add(f); s.run(0)              // f(dt) before each frame, the loop then runs until you delete f
 s.onDraw.add(f)                        // after each frame: move your overlays here with s.project([x, y, z], "part:sun")
 s.extras.add(mesh); s.invalidate()     // your own three.js objects
-s.setTint(id => "none" | "hover" | "selected" | "affected"), s.setVisible(id => boolean), s.nodes, s.partsIn("reducer")
+s.closeUp([x, y, z], radiusMm, [dx, dy, dz])   // go near a point, seen from a direction; "Reset" comes back here. closeUp(null): the whole joint
+s.setTint(id => "none" | "hover" | "selected" | "affected" | "fail" | "warn" | "pass"), s.setVisible(id => boolean), s.nodes, s.partsIn("reducer")
 ```
 
 It draws only when something changes. Never push per-frame values through React state.
 
+- A selected part that cannot be seen from outside is pasted on top of the joint in its place, with the words "Sits inside, shown on top". You do nothing for it.
+- What fails stays red, whatever points at it. The hover of a slab lights a layer on the overview only, never on the layer's own page.
+- A scene hands its canvas and its graphics context on to the next one, because making or dropping a context stops the page. Heavy work of your own (a big matrix,
+  a second renderer) waits for `whenStill()` from `skins/engine/stillness`, so it never lands in a page change.
+
+Everything in the scene goes through the skin's photocopier (dots, toner, outline). You do nothing for it:
+- `MeshStandardMaterial` objects you add to `s.extras` are inked by themselves; their colour only decides how dark they print. Set
+  `material.userData.plain = true` for an object that must keep its colour.
+- GLB files other than the assembly and the wires keep their vertex colours untouched, because those are results (stress, heat). The stress stage paints
+  them with a rainbow that contains red and green; `views/strength/heat.ts` turns it back into numbers and draws bands of one colour.
+- Colours for your own objects: `readToken("var(--s1)")`, in an effect that depends on `useLookKey()`.
+- Do not read or write `mesh.material.color`; use `setTint` or `tones`. There is no `setTheme()` any more: the stage follows skin, theme and Quiet.
+
 ## Look
 
-Plain CSS in your folder, class names with your own short prefix (`el-…`). Use the tokens of `src/styles/tokens.css`; every colour there has a light
-and a dark value, so never write a hex colour. Shared classes: `k-h1 k-h2 k-h3 k-lead k-prose k-note k-id k-num k-section k-btn (solid, pink,
-small) k-link k-seg k-range k-table (.n for numbers) k-scroll k-empty`.
+Read `docs/STYLE.md` once. In a view it comes down to: **use roles and tokens, never looks.** Do not ask which skin is on, do not write
+`[data-skin=…]`, a hex colour, a `clip-path`, a font family or a rotation. Plain CSS in your folder, class names with your own prefix (`el-…`).
 
-- The character is a shop drawing with a loud voice: heavy display type, solid slabs, thick rules, hatching for cut faces. No cards, no
-  rounded corners, no shadows, no gradients, no icons for decoration. One loud thing per screen; the rest stays quiet.
-- Section heading: `<section className="k-section"><header><h2 className="k-h2">…</h2></header>…</section>`.
-- Numbers through `withUnit(value, unit)`, always with their confidence nearby (`<ConfidenceMark>`) when it is an estimate or unknown.
-- Words: name what people recognise ("Winding temperature", not `tw_max_c`). Short sentences, no hype, no invented numbers. An empty state
-  says what is missing and which step makes it.
+**Pieces**
+
+| Piece | For |
+|---|---|
+| `<Plate role="note">` | words somebody wrote |
+| `<Plate role="card">` | a boxed detail or a decision |
+| `<Plate role="dark">` | the loud opposite of the page. One per screen |
+| `<Plate role="shout" tone="fail">` | one result with its tone (`fail`, `warn`, `pass`, `unknown`) |
+| `<Plate role="tag" as="span">` | a small label |
+| `<Plate role="talk">` | conversation only |
+| `<LayerArt layer="motor" tone="fail" />` | the layer as a cut-out, printed from the model on screen. Decoration |
+| `<Word text face w h />`, `<JointName name />` | big lettering. The shell uses them; you hardly ever need to |
+| `k-h1 k-h2 k-h3 k-lead k-prose k-note k-id k-num` | type |
+| `k-section` with `<header><h2 className="k-h2">…</h2></header>` | a section. Prefer it to a plate: paper on paper on paper is noise |
+| `k-btn` (`solid`, `pink`, `small`), `k-link`, `k-seg`, `k-range` | controls. `pink` only for talking and deciding. `aria-pressed="true"` inks a button |
+| `k-table` (`.n` for numbers), `k-scroll`, `k-empty` | tables, wide things, nothing there yet |
+
+`Plate` takes `as`, `seed` (any string: the same seed gives the same cut), `hold={false}` (no tape, no staple), `aria` (the ARIA role) and the usual
+attributes. A plate has padding only for `note`, `card`, `dark`, `talk` and `tag`. Its paper is drawn behind the content, so the text stays level.
+
+**Colour tokens**
+
+| Token | Use |
+|---|---|
+| `--sheet`, `--sheet-up`, `--sheet-down` | the paper you are on, a plot area, a quiet box |
+| `--ink`, `--ink-2`, `--ink-3` | text: main, second, faint. All three are readable on all three papers |
+| `--rule`, `--rule-strong`, `--grid`, `--axis` | lines |
+| `--slab-ink` + `--on-slab-ink` | a solid block with text on it |
+| `--paint-deep` + `--on-deep` | the skin's own colour, when you need one that means nothing |
+| `--pink` + `--on-pink`, `--pink-ink` | talk and selection |
+| `--fail`, `--warn`, `--pass`, each with `--on-…` (text on it) and `--…-ink` (as text) | checks |
+| `--fail-wash`, `--warn-wash` | the background of a row or a note that fails or warns |
+| `--s1` … `--s6`, `--quiet` | chart series and references, through `seriesColor()` |
+| `--ground` + `--on-ground` | only outside a sheet |
+
+Fonts: `--display` (with `font-style: var(--display-style)`), `--text`, `--mono`. Easing: `--snap`.
+
+**Do**
+- Write numbers through `withUnit(value, unit)`, with their confidence nearby (`<ConfidenceMark confidence source>`) when it is an estimate or unknown. Pass the
+  `source`: a figure from the parts library reads "measured by others", because nothing here has run on our own hardware. Money goes through `money()` (pence
+  in a column that adds up: `money(x, true)`), long times through `hours(seconds)`.
+- A number that answers a requirement comes from `headline(manifest, "torque_peak_nm")`, not from `manifest.metrics`: several steps work out the same thing,
+  the last one counts, and every page has to show the same. If your page needs another one on purpose, say why next to it.
+- Counting checks is `release(manifest)`: `passed` of `total`, `fails`, `unknowns`, `over` (warnings past their own limit), `warns` (the other warnings).
+  A warning is never a pass. The pipeline's own release check repeats the others and is not counted.
+- How far a value is from its limit is `room(check)` or `roomText(check)`. Temperatures are told in degrees, never in per cent.
+- `<Plain c={check} />` is what a check asks of the reader, `<Explain c={check} />` adds the working, folded away. Sentences of a pipeline file you show
+  yourself go through `plainly(text)` first: it turns file names into places on the page and writes the units.
+- Name what people recognise ("Winding temperature", not `tw_max_c`). Short, plain English sentences.
+- Say in an empty state what is missing and which step makes it.
+- Check `calm()` before you animate anything for show; it is true for reduced motion and for Quiet.
+- Give buttons people use at the bench at least 40 px.
+
+**Don't**
+- No rounded corners, soft shadows, gradients or decorative icons. No texture, tilt or movement on anything a person has to read.
+- No jokes on gains, checks, units or instructions. The shell brings the attitude.
+- No red, amber or green for anything but a check. No pink for "nice".
+- No second loud thing: the head above you already shouts.
 
 ## Before you report
 
 ```
 npm run typecheck                     # your view must not break the build for the others
-npm run build:fixture && node scripts/shots.mjs /var/tmp/<you> mine=#/knuckle-one/v1/<your view>
+npm run build:fixture && SKINS=slash,poster,zine node scripts/shots.mjs /var/tmp/<you> mine=#/knuckle-one/v1/<your view>
+QUIET=1 ONLY=laptop-light node scripts/shots.mjs /var/tmp/<you> quiet=#/knuckle-one/v1/<your view>
 ```
 
-`shots.mjs` writes 1440 and 390 px in both themes and prints console errors and sideways overflow. **Look at the pictures.** The example data
+`shots.mjs` writes 1440 and 390 px in both themes (`ONLY=small-light` for 1280 x 720) and prints console errors and sideways overflow. **Look at the pictures.** The example data
 (`npm run fixture`) hold only what `studio/fixture/make_fixture.py` writes; to see real data run `KNUCKLE_DATA=../build npm run dev`, and with a
 server also `KNUCKLE_API=http://127.0.0.1:<port>`.

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { num, unitText } from "../data/format";
 import { useStore } from "../data/store";
 import { useSelected } from "../pair/entity";
-import { Figure, linear, Pin, pinTo, Tip, usePlotPins, useSize, type Scale } from "./core";
+import { Figure, linear, Pin, pinTo, Tip, twoTicks, usePlotPins, useSize, type Scale } from "./core";
 import { colorOf } from "./LinePlot";
 
 export class ScopeBuffer {
@@ -35,6 +35,8 @@ export interface ScopeProps {
   domain?: [number, number];
   height?: number; tools?: ReactNode;
 }
+/** Labels of one axis with as many decimals as its step needs: a zoomed-in axis must not read 0.8, 0.8, 0.8. */
+const tickText = (ticks: number[]) => { const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 0, d = step ? Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) : 0; return (t: number) => (Math.abs(t) >= 1000 ? num(t) : String(Number(t.toFixed(Math.min(6, d)))).replace("-", "−")); };
 export function Scope({ entity, title, sub, unit, buffer, series, window: span = 5, domain, height = 180, tools }: ScopeProps) {
   const [ref, w] = useSize<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -57,8 +59,8 @@ export function Scope({ entity, title, sub, unit, buffer, series, window: span =
     const css = (v: string) => getComputedStyle(cv).getPropertyValue(v.slice(4, -1)).trim();
     const paint = () => {
       raf = requestAnimationFrame(paint);
-      const th = `${document.documentElement.dataset.theme}${matchMedia("(prefers-color-scheme: dark)").matches}`;
-      if (th !== theme) { theme = th; pal = Object.fromEntries(["var(--grid)", "var(--axis)", "var(--ink-3)", "var(--ink)", "var(--sheet-up)", "var(--quiet)", ...colors].map((c) => [c, css(c)])); seen = -1; }
+      const look = document.documentElement.dataset, th = `${look.skin}/${look.theme}/${"quiet" in look}/${matchMedia("(prefers-color-scheme: dark)").matches}`;
+      if (th !== theme) { theme = th; pal = Object.fromEntries(["var(--grid)", "var(--axis)", "var(--ink-2)", "var(--ink)", "var(--sheet-up)", "var(--quiet)", ...colors].map((c) => [c, css(c)])); seen = -1; }
       if (buffer.version === seen) return;
       seen = buffer.version;
       const t1 = Math.max(buffer.last, span), t0 = t1 - span, i0 = Math.max(0, buffer.find(t0) - 1);
@@ -70,15 +72,16 @@ export function Scope({ entity, title, sub, unit, buffer, series, window: span =
         lo = a < lo ? a - pad : lo + (a - pad - lo) * 0.02; hi = b > hi ? b + pad : hi + (b + pad - hi) * 0.02;
       }
       if (!(lo < hi)) { lo = -1; hi = 1; }
-      const sx = linear(t0, t1, L, w - R, Math.max(3, Math.floor(w / 100)), false), sy = linear(lo, hi, H - B, T, Math.max(2, Math.floor(H / 48)), false);
+      const sx = linear(t0, t1, L, w - R, Math.max(3, Math.floor(w / 100)), false), sy = twoTicks(lo, hi, H - B, T, Math.max(2, Math.floor((H - T - B) / 26)));
       geo.current = { sx, sy, t0 };
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, H);
-      ctx.font = `11.5px Archivo, sans-serif`; ctx.fillStyle = pal["var(--ink-3)"]; ctx.lineWidth = 1; ctx.strokeStyle = pal["var(--grid)"];
+      ctx.font = `500 12px ${getComputedStyle(cv).fontFamily}`; ctx.fillStyle = pal["var(--ink-2)"]; ctx.lineWidth = 1; ctx.strokeStyle = pal["var(--grid)"];
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      for (const t of sy.ticks) { const y = Math.round(sy(t)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke(); ctx.fillText(num(t), L - 7, y); }
+      const yText = tickText(sy.ticks), xText = tickText(sx.ticks);
+      for (const t of sy.ticks) { const y = Math.round(sy(t)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke(); ctx.fillText(yText(t), L - 7, y); }
       ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-      for (const t of sx.ticks) if (sx(t) > L + 6 && sx(t) < w - R - 6) ctx.fillText(num(t), sx(t), H - B + 16);
+      for (const t of sx.ticks) if (sx(t) > L + 6 && sx(t) < w - R - 6) ctx.fillText(xText(t), sx(t), H - B + 16);
       ctx.strokeStyle = pal["var(--axis)"]; ctx.beginPath(); ctx.moveTo(L, H - B + 0.5); ctx.lineTo(w - R, H - B + 0.5); ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.rect(L, T - 4, w - L - R, H - T - B + 8); ctx.clip();
       ctx.lineJoin = "round"; ctx.lineCap = "round";

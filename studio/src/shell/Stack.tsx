@@ -1,105 +1,104 @@
-/** The sandwich as navigation. Every slab is one layer of the joint; its height follows the layer's real thickness and the word is set to fill it. */
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { bands, LAYERS, layerOf, type Layer, type LayerId } from "../data/layers";
-import type { Layout, Status } from "../data/types";
-import { useArtifact, useDesign, useStore } from "../data/store";
+/** The sandwich as navigation. Every slab is one layer of the joint; its height follows the layer's real thickness in the version on screen, and the word is
+ *  pulled to fill it. How the slabs are cut, leaned, torn and inked is the skin's `rail` recipe. */
+import { useMemo, type CSSProperties } from "react";
+import { useSize } from "../charts/core";
 import { num } from "../data/format";
+import { bands, LAYERS, layersNamed, layersOf, type Layer, type LayerId } from "../data/layers";
 import { routeHref } from "../data/route";
+import { useArtifact, useDesign, useStore } from "../data/store";
+import { isOver, type Layout, type Status } from "../data/types";
 import { StatusIcon } from "../pair/bits";
 import { useKnockOn } from "../pair/entity";
-import { useSize } from "../charts/core";
+import { d, tear, type Pt } from "../skins/engine/paper";
+import { hash, rng } from "../skins/engine/seed";
+import { useLook } from "../skins/look";
+import { Word } from "../skins/Word";
+import { useArt, type Art } from "../stage/press";
 
-// ------------------------------------------------------------------ type fitting: measure each word once, then it is arithmetic
-interface Metrics { cap: number; w: Record<string, [number, number, number]> }
-let metrics: Metrics | null = null;
-async function measureWords(words: string[]): Promise<Metrics> {
-  if (metrics) return metrics;
-  await document.fonts.load("900 100px Anybody", "GEARS").catch(() => []);
-  const box = document.createElement("span");
-  box.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:900 100px/1 Anybody,sans-serif;letter-spacing:0";
-  document.body.append(box);
-  const w: Metrics["w"] = {};
-  for (const word of words) { box.textContent = word; w[word] = [50, 100, 150].map((s) => { box.style.fontStretch = `${s}%`; return box.getBoundingClientRect().width / 100; }) as [number, number, number]; }
-  box.remove();
-  const ctx = document.createElement("canvas").getContext("2d")!;
-  ctx.font = "900 200px Anybody, sans-serif";
-  metrics = { cap: ctx.measureText("H").actualBoundingBoxAscent / 200 || 0.72, w };
-  return metrics;
-}
-/** Size, width axis and, for the tallest slabs, a plain stretch like type pulled on a photocopier: the word fills W x H. */
-function fit(m: Metrics, word: string, W: number, H: number) {
-  const [a, b, c] = m.w[word];
-  let size = H / m.cap;
-  if (a * size > W) size = W / a;
-  const t = W / size;
-  const stretch = t <= b ? 50 + (50 * (t - a)) / Math.max(1e-6, b - a) : t <= c ? 100 + (50 * (t - b)) / Math.max(1e-6, c - b) : 150;
-  const s = Math.max(50, Math.min(150, stretch));
-  const w = (s <= 100 ? a + ((b - a) * (s - 50)) / 50 : b + ((c - b) * (s - 100)) / 50) * size;
-  const cap = size * m.cap;
-  return { size, stretch: s, squeeze: Math.min(1.75, W / w), pull: Math.min(2.4, Math.max(1, H / cap)), cap };
-}
-export function FitWord({ word, W, H }: { word: string; W: number; H: number }) {
-  const [m, setM] = useState(metrics);
-  useEffect(() => { if (!m) void measureWords([...LAYERS.map((l) => l.word.toUpperCase()), "KNUCKLE", "SANDWICH"]).then(setM); }, []);
-  if (W < 8 || H < 6) return null;
-  const f = m ? fit(m, word, W, H) : null;
-  return (
-    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="fitword">
-      {f && <text fontSize={f.size} style={{ fontStretch: `${f.stretch}%` }} transform={`translate(0 ${(H / 2 + (f.cap * f.pull) / 2).toFixed(2)}) scale(${f.squeeze.toFixed(4)} ${f.pull.toFixed(4)})`}>{word}</text>}
-    </svg>
-  );
-}
-
+const ALL = LAYERS.map((l) => l.id);
+export interface LayerStatus { fail: number; warn: number; unknown: number; /** how many of the warnings are past their own limit */ over: number; moves: number }
+/** What every layer has to say. A check that concerns two layers shows on both. */
 export function useLayerStatus() {
-  const { manifest } = useDesign();
-  const knock = useKnockOn();
+  const { manifest } = useDesign(), knock = useKnockOn();
   return useMemo(() => {
-    const out = {} as Record<LayerId, { fail: number; warn: number; unknown: number; moves: number }>;
-    for (const l of LAYERS) out[l.id] = { fail: 0, warn: 0, unknown: 0, moves: 0 };
+    const out = {} as Record<LayerId, LayerStatus>;
+    for (const l of LAYERS) out[l.id] = { fail: 0, warn: 0, unknown: 0, over: 0, moves: 0 };
     if (manifest) {
-      for (const c of manifest.checks) if (c.status !== "pass") out[layerOf(c)][c.status]++;
-      if (knock.size) { const dom = new Map(manifest.entities.map((e) => [e.id, e])); for (const id of knock.keys()) { const e = dom.get(id); if (e) out[layerOf(e)].moves++; } }
+      for (const c of manifest.checks) if (c.status !== "pass" && c.id !== "check:pack.release") for (const l of layersOf(c)) { out[l][c.status]++; if (isOver(c)) out[l].over++; }
+      if (knock.size) { const dom = new Map(manifest.entities.map((e) => [e.id, e])); for (const id of knock.keys()) { const e = dom.get(id); if (e) for (const l of layersOf({ id: e.id, domain: e.domain as never, entities: [] })) out[l].moves++; } }
     }
     return out;
   }, [manifest, knock]);
 }
+/** Layers with something physical that fails. A bookkeeping check does not colour a part red. */
+export function useLitLayers(): Partial<Record<LayerId, "fail">> {
+  const { manifest: m } = useDesign();
+  return useMemo(() => Object.fromEntries((m?.checks ?? []).filter((c) => c.status === "fail").flatMap((c) => layersNamed(c).map((l) => [l, "fail" as const]))), [m]);
+}
+/** Everything a layer has to say, worst first. A warning past its own limit goes before an unknown, so it is never the one that is hidden. */
+export const marksOf = (s: LayerStatus): [Status, number][] => ([["fail", s.fail], ...(s.over ? [["warn", s.warn], ["unknown", s.unknown]] : [["unknown", s.unknown], ["warn", s.warn]])] as [Status, number][]).filter(([, n]) => n > 0);
+export const worstOf = (s: LayerStatus): [Status, number] | null => marksOf(s)[0] ?? null;
+const sayOf = (s: LayerStatus) => marksOf(s).map(([k, n]) => (k === "fail" ? `${n} failing` : k === "unknown" ? `${n} not known yet` : `${n} ${n === 1 ? "warning" : "warnings"}${s.over ? `, ${s.over} over the limit` : ""}`)).join(", ");
 
-function Slab({ layer, h, w, mm, on, compact, onPick }: { layer: Layer; h: number; w: number; mm: number | null; on: boolean; compact: boolean; onPick?: () => void }) {
-  const st = useLayerStatus()[layer.id];
-  const hot = useStore((s) => s.hover === `layer:${layer.id}`);
-  const mark: [Status, number] | null = st.fail ? ["fail", st.fail] : st.unknown ? ["unknown", st.unknown] : st.warn ? ["warn", st.warn] : null;
-  const cap = compact ? 0 : 19, pad = compact ? 6 : 9;
+interface SlabProps { layer: Layer; i: number; y: number; h: number; w: number; mm: number | null; on: boolean; compact: boolean; full: boolean; st: LayerStatus; art?: Art; onPick?: () => void }
+function Slab({ layer, i, y, h, w, mm, on, compact, full, st, art, onPick }: SlabProps) {
+  const { rail: R, lettering } = useLook((s) => s.skin), quiet = useLook((s) => s.quiet), hot = useStore((s) => s.hover === `layer:${layer.id}`);
+  const thin = h < (R.caption === "slip" ? 62 : 54), marks = marksOf(st).slice(0, compact || (thin && mm != null && !st.over) ? 1 : 2), tower = marks.length > 1 && h >= 96, mark = marks[0] ?? null, skin = on ? { ...R.slab[layer.id], ...R.open, hatch: false } : R.slab[layer.id], k = quiet ? 0.35 : 1;
+  const g = useMemo(() => {
+    const knife = R.knife * (full ? 0.35 : compact ? 0.22 : 1), tilt = Math.min(R.tilt, h * 0.12) * k * (compact ? 0.5 : 1), t = (n: number) => (n % 2 ? -1 : 1) * tilt * (0.7 + 0.3 * rng(hash(`t${n}`))());
+    const a = t(i), b = t(i + 1), out = on ? (full ? 6 : R.out) : 0, x0 = w - knife * y + out, x1 = w - knife * (y + h) + out, spike = on && !full && !compact ? R.spike * k : 0;
+    const q: Pt[] = [[0, a / 2], [x0, -a / 2], ...(spike ? [[(x0 + x1) / 2 + 1, h * 0.32], [x0 + spike, h * 0.45], [(x0 + x1) / 2, h * 0.62]] as Pt[] : []), [x1, h - b / 2], [0, h + b / 2]];
+    const kind = { flat: "k", knife: "k", torn: quiet ? "c" : "t", cut: "c" } as const, n = q.length;
+    const s = tear(q, `k${kind[R.right].repeat(n - 3)}k${kind[R.left]}`, rng(i * 13 + 4));
+    return { face: d(s.face), core: s.core && d(s.core), xr: Math.min(x0, x1) - out, a, b };
+  }, [R, h, w, y, on, compact, full, i, k, quiet]);
+  // the word gets what the caption, the mark and the knife leave over
+  const cap = compact || thin ? 0 : 18, padX = compact ? 7 : 14, ws = marks.map(([, n]) => (n > 1 ? 44 : 30)), mw = !mark || compact ? 0 : 2 + (tower ? Math.max(...ws) : ws.reduce((a, b) => a + b, 0)), W = g.xr - padX * 2 + (R.warp ? 4 : 0) - mw - (thin && !compact && mm != null ? (R.caption === "slip" ? 66 : 50) : 0), H = h - cap - (compact ? 14 : h > 90 ? 20 : 15), top = compact ? 7 : h > 90 ? 9 : 7;
+  const quad = R.warp && !compact ? ([[0, g.a * 0.42], [W, -g.a * 0.42], [W, H - g.b * 0.42], [0, H + g.b * 0.42]] as const) : undefined;
   return (
-    <a className={`slab t-${layer.tone}`} href={routeHref({ view: layer.id, vs: undefined })} data-slab={layer.id} aria-current={on ? "page" : undefined} data-hot={hot || undefined} style={{ height: h } as CSSProperties}
-      aria-label={`${layer.word}: ${layer.does}${st.fail ? `. ${st.fail} failing` : ""}`} title={compact ? `${layer.word}: ${layer.thing}` : undefined} onClick={onPick}
-      onMouseEnter={() => useStore.setState({ hover: `layer:${layer.id}` })} onMouseLeave={() => useStore.setState({ hover: null })}>
-      {/* in a thin slab the word makes room for the status mark, in a tall one the mark sits above it */}
-      <FitWord word={layer.word.toUpperCase()} W={w - pad * 2 - (mark && !compact && h < 100 ? 20 : 0)} H={h - cap - (compact ? 14 : 15)} />
-      {!compact && <span className="slab-cap"><span>{layer.thing}</span>{mm != null && <span>{num(mm)} mm</span>}</span>}
-      {mark && <span className={`slab-mark ${mark[0]}`}><StatusIcon status={mark[0]} size={11} />{mark[1] > 1 && mark[1]}</span>}
-      {st.moves > 0 && <span className="slab-moves">{st.moves}{!compact && (st.moves === 1 ? " moves" : " move")}</span>}
+    <a className="slab" href={routeHref({ view: layer.id, vs: undefined, at: undefined })} data-slab={layer.id} aria-current={on ? "page" : undefined} data-hot={hot || undefined} onClick={onPick} title={compact ? `${layer.word}: ${layer.thing}` : undefined}
+      style={{ top: y, height: h, width: g.xr, zIndex: on ? 6 : undefined, color: skin.ink, ["--k" as string]: i } as CSSProperties}
+      aria-label={`${layer.word}: ${layer.does}${mark ? `. ${sayOf(st)}` : ""}${mm != null ? `. ${num(mm)} mm thick` : ""}`}
+      // a finger does not hover: a tap would leave the layer lit for good
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") useStore.setState({ hover: `layer:${layer.id}` }); }} onPointerLeave={() => useStore.setState({ hover: null })} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) useStore.setState({ hover: `layer:${layer.id}` }); }} onBlur={() => useStore.setState({ hover: null })}>
+      {R.filling && art && !compact && <span className="slab-tuck" aria-hidden="true"><img className="slab-fill" src={art.url} alt="" draggable={false} style={{ width: w * 0.82, height: (w * 0.82 * art.h) / art.w }} /></span>}
+      <span className="slab-in">
+        <svg className="slab-paper" width={w} height={h} aria-hidden="true">
+          <path className="slab-sh" d={g.core ?? g.face} />
+          {g.core && <path d={g.core} style={{ fill: "var(--fibre)" }} />}
+          <path className="slab-fa" d={g.face} style={{ fill: skin.fill }} />
+          {skin.hatch && !quiet && <path d={g.face} fill="url(#ks-hatch)" />}
+        </svg>
+        <span className="slab-word" style={{ left: padX, top }}><Word text={layer.word} face={lettering.layer[layer.id]} w={W} h={H} quad={quad} ghost={quiet ? undefined : skin.ghost} off={[2.5, 2.5]} pull={compact ? 6 : undefined} /></span>
+        {!compact && (thin ? mm != null && <span className="slab-cap thin" style={{ right: 12 + mw }}>{num(mm)} mm</span>
+          : <span className={`slab-cap ${R.caption}`} style={{ left: padX, width: g.xr - padX * 2, background: skin.hatch ? skin.fill : undefined }}><span>{layer.thing}</span>{mm != null && <span>{num(mm)} mm</span>}</span>)}
+        {mark && <span className="slab-marks" data-tower={tower || undefined} style={compact ? { right: 2, top: 2 } : { right: 12, top: thin ? Math.max(3, (h - 28) / 2) : 8 }}>{marks.map(([s, n]) => <span key={s} className={`slab-mark ${s}`}><StatusIcon status={s} size={compact ? 11 : 15} />{n > 1 && <b>{n}</b>}</span>)}</span>}
+        {st.moves > 0 && <span className="slab-moves">{st.moves}{!compact && (st.moves === 1 ? " moves" : " move")}</span>}
+      </span>
     </a>
   );
 }
 
-/** `active` is the layer on screen, or null on the overview. */
-export function Stack({ active, onPick }: { active: LayerId | null; onPick?: () => void }) {
-  const layout = useArtifact<Layout>("layout.json");
-  const [ref, w, h] = useSize<HTMLDivElement>();
-  const B = useMemo(() => bands(layout.data), [layout.data]);
-  const compact = w > 0 && w < 150;
-  const heights = useMemo(() => {
-    const gap = 3, min = compact ? 40 : Math.min(52, (h - gap * 6) / 7), free = Math.max(0, h - gap * (LAYERS.length - 1) - min * LAYERS.length), sum = B.reduce((a, b) => a + (b.mm ?? 0), 0);
-    return B.map((b) => min + (sum ? ((b.mm ?? 0) / sum) * free : free / B.length));
-  }, [B, h, compact]);
+/** `active` is the layer on screen, or null on the overview. `full` is the whole-screen version on a phone. */
+export function Stack({ active, onPick, full = false }: { active: LayerId | null; onPick?: () => void; full?: boolean }) {
+  const layout = useArtifact<Layout>("layout.json"), [ref, w, h] = useSize<HTMLDivElement>(), R = useLook((s) => s.skin.rail), status = useLayerStatus();
+  const B = useMemo(() => bands(layout.data), [layout.data]), compact = w > 0 && w < 150;
+  const lit = useLitLayers(), arts = useArt(ALL, lit);
+  const at = useMemo(() => {
+    const gap = compact ? Math.min(3, R.gap) : R.gap, min = compact ? 40 : Math.min(46, (h - gap * 6) / 7), free = Math.max(0, h - gap * (LAYERS.length - 1) - min * LAYERS.length), sum = B.reduce((a, b) => a + (b.mm ?? 0), 0);
+    let y = 0;
+    return B.map((b) => { const height = min + (sum ? ((b.mm ?? 0) / sum) * free : free / B.length), r = { y, h: height }; y += height + gap; return r; });
+  }, [B, h, compact, R.gap]);
   return (
-    <nav className="stack" ref={ref} aria-label="Layers of the joint, output side first">
-      {w > 0 && LAYERS.map((l, i) => <Slab key={l.id} layer={l} h={heights[i]} w={w} mm={B[i].mm} on={active === l.id} compact={compact} onPick={onPick} />)}
+    <nav className={`stack ${compact ? "compact" : ""} ${full ? "full" : ""}`} ref={ref} aria-label="Layers of the joint, output side first"
+      onKeyDown={(e) => { if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return; const all = [...e.currentTarget.querySelectorAll<HTMLElement>(".slab")], i = all.indexOf(document.activeElement as HTMLElement); if (i < 0) return; e.preventDefault(); all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus(); }}>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}><defs><pattern id="ks-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 0V8" stroke="#10120e" strokeOpacity=".2" strokeWidth="3" /></pattern></defs></svg>
+      {w > 0 && h > 200 && LAYERS.map((l, i) => <Slab key={l.id} layer={l} i={i} y={at[i].y} h={at[i].h} w={w} mm={B[i].mm} on={active === l.id} compact={compact} full={full} st={status[l.id]} art={arts[l.id]} onPick={onPick} />)}
     </nav>
   );
 }
 
 export function Wordmark({ w, small }: { w: number; small?: boolean }) {
-  const h = small ? 13 : 17;
-  return <span className={`wordmark ${small ? "small" : ""}`}><FitWord word="KNUCKLE" W={w} H={h} /><i /><FitWord word="SANDWICH" W={w} H={h} /></span>;
+  const h = small ? 13 : 21, face = useLook((s) => s.skin.lettering.brand);
+  return <span className={`wordmark ${small ? "small" : ""}`}><Word text="Knuckle" face={face} w={w} h={h} /><i /><Word text="Sandwich" face={face} w={w} h={h} /></span>;
 }

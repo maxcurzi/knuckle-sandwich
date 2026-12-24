@@ -2,17 +2,22 @@
  *  Angles come straight from the trainers: these are the joints that are learning, at the speed they are being simulated. */
 import * as THREE from "three";
 import type { School } from "./school";
+import { lookStamp } from "../motion/bits";
+import { whenStill } from "../../skins/engine/stillness";
 
 const VERT = /* glsl */ `
-attribute float kind; attribute vec3 offset; attribute float angle; attribute float aim; attribute vec3 tone; attribute float pick;
+attribute float kind; attribute vec3 grow; attribute vec3 offset; attribute float angle; attribute float aim; attribute vec3 tone; attribute float pick;
 varying vec3 vN; varying float vUp; varying float vKind; varying vec3 vTone; varying float vFar; varying float vPick;
-uniform float uTrack, uNear, uFar;
+uniform float uTrack, uNear, uFar, uLine, uPx;
 void main() {
   // kind: 0 hub, 1 arm, 2 weight turn with the joint; 3 the mark of a moving target
   float a = kind > 2.5 ? aim : angle, turns = step(0.5, kind);
   float s = sin(a), c = cos(a);
-  vec3 p = position, n = normal;
-  if (turns > 0.5) { p = vec3(position.x * c - position.y * s, position.x * s + position.y * c, position.z); n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z); }
+  // the drawn outline is the same machine a little fatter: as wide on paper near the reader as far away, but never thicker than the far ones can carry
+  float deep = max(1.0, -(modelViewMatrix * vec4(offset, 1.0)).z);
+  vec3 q = position + grow * min(uLine * uPx * deep, 0.07);
+  vec3 p = q, n = normal;
+  if (turns > 0.5) { p = vec3(q.x * c - q.y * s, q.x * s + q.y * c, q.z); n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z); }
   float e = uTrack > 0.5 ? abs(atan(sin(angle - aim), cos(angle - aim))) : 0.0;
   vUp = uTrack > 0.5 ? 1.0 - smoothstep(0.02, 0.35, e) : smoothstep(0.55, 0.995, 0.5 - 0.5 * cos(angle));
   if (kind > 2.5 && uTrack < 0.5) p *= 0.0;
@@ -21,16 +26,18 @@ void main() {
   vFar = clamp((-v.z - uNear) / (uFar - uNear), 0.0, 1.0);
   gl_Position = projectionMatrix * v;
 }`;
+/** Paper cut-outs: white arms with an ink edge; one that does it right is printed in its class's colour. Two flat tones, no shine. */
 const FRAG = /* glsl */ `
 varying vec3 vN; varying float vUp; varying float vKind; varying vec3 vTone; varying float vFar; varying float vPick;
-uniform vec3 uInk, uQuiet, uSheet, uPink;
+uniform vec3 uInk, uPaper, uSheet, uPink; uniform float uLine;
 void main() {
   vec3 n = normalize(vN);
-  float l = 0.80 + 0.20 * n.z + 0.16 * n.y - 0.10 * n.x;            // three flat tones, like the printed drawings
-  vec3 c = vKind < 0.5 ? uInk : vKind > 2.5 ? uInk : mix(uQuiet, vTone, vUp);
+  float side = step(n.z, 0.55);
+  vec3 c = vKind < 0.5 || vKind > 2.5 ? uInk : mix(uPaper, vTone, smoothstep(0.35, 0.8, vUp));
   if (vPick > 0.5 && vKind > 0.5) c = uPink;
-  c *= l;
-  gl_FragColor = vec4(mix(c, uSheet, min(0.7, vFar * 1.1)), 1.0);
+  c = mix(c, uInk, side * (vKind < 0.5 ? 0.0 : 0.42));
+  if (uLine > 0.0) c = uInk;
+  gl_FragColor = vec4(mix(c, uSheet, min(0.78, vFar * 1.15)), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -42,15 +49,18 @@ function machine() {
     [new THREE.BoxGeometry(0.5, 0.46, 0.46).translate(0, -0.98, 0.14), 2],
     [new THREE.BoxGeometry(0.16, 0.34, 0.08).translate(0, -1.42, 0.1), 3],
   ];
-  const pos: number[] = [], nor: number[] = [], kind: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nor: number[] = [], kind: number[] = [], grow: number[] = [], idx: number[] = [], mid = new THREE.Vector3(), out = new THREE.Vector3();
   for (const [g, k] of parts) {
     const base = pos.length / 3, p = g.getAttribute("position"), n = g.getAttribute("normal");
-    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); kind.push(k); }
+    g.computeBoundingBox(); g.boundingBox!.getCenter(mid);
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); kind.push(k);
+      // away from the middle of the part along every edge, so that corners stay closed
+      out.fromBufferAttribute(p, i).sub(mid); out.set(Math.sign(out.x) * Math.min(1, Math.abs(out.x) * 1e3), Math.sign(out.y) * Math.min(1, Math.abs(out.y) * 1e3), Math.sign(out.z)); if (k === 0) { const r = Math.hypot(p.getX(i), p.getY(i)) || 1; out.x = p.getX(i) / r; out.y = p.getY(i) / r; } grow.push(out.x, out.y, out.z); }
     for (let i = 0; i < g.index!.count; i++) idx.push(g.index!.getX(i) + base);
     g.dispose();
   }
   const g = new THREE.InstancedBufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("kind", new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("kind", new THREE.Float32BufferAttribute(kind, 1)); g.setAttribute("grow", new THREE.Float32BufferAttribute(grow, 3)); g.setIndex(idx);
   return g;
 }
 const PI = Math.PI, wrap = (a: number) => a - 2 * PI * Math.round(a / (2 * PI));
@@ -62,7 +72,7 @@ export interface Watched { cls: number; joint: number }
 export class Field {
   readonly renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(44, 1, 1, 1500);
-  private geo = machine(); private mat: THREE.ShaderMaterial; private rails: THREE.LineSegments; private railMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
+  private geo = machine(); private mat: THREE.ShaderMaterial; private edge: THREE.ShaderMaterial; private rails: THREE.LineSegments; private railMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
   private angle!: THREE.InstancedBufferAttribute; private aim!: THREE.InstancedBufferAttribute; private pick!: THREE.InstancedBufferAttribute;
   private n = 0; private shape = ""; private reels: Reel[] = [];
   private w = 1; private h = 1; private raf = 0; private last = 0; private dead = false; private theme = "";
@@ -76,10 +86,12 @@ export class Field {
   constructor(readonly canvas: HTMLCanvasElement, readonly school: () => School | null, readonly task: () => string, readonly crew: () => [number, number]) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uInk: { value: new THREE.Color() }, uQuiet: { value: new THREE.Color() }, uSheet: { value: new THREE.Color() }, uPink: { value: new THREE.Color() }, uTrack: { value: 0 }, uNear: { value: 20 }, uFar: { value: 120 } } });
-    const m = new THREE.Mesh(this.geo, this.mat); m.frustumCulled = false;
+    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uInk: { value: new THREE.Color() }, uPaper: { value: new THREE.Color() }, uSheet: { value: new THREE.Color() }, uPink: { value: new THREE.Color() }, uTrack: { value: 0 }, uNear: { value: 20 }, uFar: { value: 120 }, uPx: { value: 0.002 }, uLine: { value: 0 } } });
+    // the edge shares every number with the faces but one: how fat it is
+    this.edge = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, uniforms: { ...this.mat.uniforms, uLine: { value: 1.7 } } });
+    const m = new THREE.Mesh(this.geo, this.mat), rim = new THREE.Mesh(this.geo, this.edge); m.frustumCulled = rim.frustumCulled = false;
     this.rails = new THREE.LineSegments(new THREE.BufferGeometry(), this.railMat); this.rails.frustumCulled = false;
-    this.scene.add(m, this.rails);
+    this.scene.add(rim, m, this.rails);
     this.raf = requestAnimationFrame(this.loop);
   }
   resize(w: number, h: number) { if (!w || !h) return; this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
@@ -117,9 +129,9 @@ export class Field {
   }
   private span = { width: 1, depth: 1, cols: 1, classes: 1, gap: 0, dx: 1 };
   private paint() {
-    const t = `${document.documentElement.dataset.theme}${matchMedia("(prefers-color-scheme: dark)").matches}`; if (t === this.theme) return; this.theme = t;
+    const t = lookStamp(); if (t === this.theme) return; this.theme = t;
     const css = getComputedStyle(this.canvas), col = (k: string) => new THREE.Color(css.getPropertyValue(k).trim()), u = this.mat.uniforms;
-    u.uInk.value = col("--ink"); u.uQuiet.value = col("--ink-3"); u.uSheet.value = col("--sheet-down"); u.uPink.value = col("--pink"); this.railMat.color = col("--rule-strong");
+    u.uInk.value = col("--ink"); u.uPaper.value = col("--sheet"); u.uSheet.value = col("--sheet-down"); u.uPink.value = col("--pink"); this.railMat.color = col("--rule-strong");
     const tone = this.geo.getAttribute("tone") as THREE.InstancedBufferAttribute | undefined; if (!tone) return;
     const per = this.n / this.span.classes;
     for (let c = 0; c < this.span.classes; c++) { const k = col(`--s${c + 1}`); for (let i = 0; i < per; i++) tone.setXYZ(c * per + i, k.r, k.g, k.b); }
@@ -135,7 +147,7 @@ export class Field {
     const down = Math.min(1.15, a + this.eased.y * 0.14), side = this.eased.x * 0.3, h = slant * Math.sin(down), d = slant * Math.cos(down), pitch = down - low;
     this.cam.position.set(Math.sin(side) * d, h, Math.cos(side) * d);
     this.cam.lookAt(-Math.sin(side) * 100 + this.cam.position.x, h - Math.tan(pitch) * 100, this.cam.position.z - Math.cos(side) * 100);
-    this.mat.uniforms.uNear.value = slant; this.mat.uniforms.uFar.value = slant + depth;
+    this.mat.uniforms.uPx.value = (2 * t) / this.h; this.mat.uniforms.uNear.value = slant; this.mat.uniforms.uFar.value = slant + depth;
   }
   /** Move every class's film on by dt and write the angles. */
   private play(dt: number) {
@@ -201,5 +213,5 @@ export class Field {
   }
   /** angle and target of one joint in the frame on screen */
   read(w: Watched): [number, number] { const i = w.cls * (this.n / this.span.classes) + w.joint; return [this.angle?.getX(i) ?? 0, this.aim?.getX(i) ?? PI]; }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.geo.dispose(); this.mat.dispose(); this.rails.geometry.dispose(); this.railMat.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.geo.dispose(); this.mat.dispose(); this.edge.dispose(); this.rails.geometry.dispose(); this.railMat.dispose(); const r = this.renderer; whenStill(() => { r.dispose(); r.forceContextLoss(); }); }
 }

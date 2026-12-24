@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { api, ApiError, dataUrl, files, type Health } from "./api";
 import { getRoute, go, subscribeRoute, useRoute } from "./route";
 import type { Anchor, Lock } from "./schema";
+import { tidy } from "./tidy";
 import type { DesignInfo, KnEvent, Manifest, Study, Thread } from "./types";
 
 export type Mode = "checking" | "live" | "read-only";
@@ -71,7 +72,7 @@ export function loadManifest(d: string, v: string, fresh = false) {
   if (!fresh && get().manifests[k]) return Promise.resolve();
   return once(`m:${k}`, async () => {
     try {
-      const m = await files.manifest(d, v);
+      const m = tidy(await files.manifest(d, v));
       set((s) => ({ manifests: { ...s.manifests, [k]: m }, manifestError: { ...s.manifestError, [k]: "" } }));
     } catch (e) { set((s) => ({ manifestError: { ...s.manifestError, [k]: why(e) } })); }
   }, fresh);

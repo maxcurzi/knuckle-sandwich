@@ -13,7 +13,7 @@ function Row({ e }: { e: Entity }) {
     <tr {...props}>
       <td><b style={{ fontWeight: 650 }}>{e.title}</b>{e.note && <span className="k-note me-pnote">{e.note}</span>}</td>
       <td className="n"><b>{e.value == null ? "" : withUnit(e.value, e.unit)}</b></td>
-      <td><ConfidenceMark confidence={e.confidence} /></td>
+      <td><ConfidenceMark confidence={e.confidence} source={e.source} /></td>
       <td className="me-try" onClick={(ev) => ev.stopPropagation()}>
         {num && e.id.startsWith("param:reducer.") && <form onSubmit={(ev) => { ev.preventDefault(); go(); }}><input className="me-in" inputMode="decimal" aria-label={`New value for ${e.title}`} placeholder="try" value={v} onChange={(ev) => setV(ev.target.value)} />
           <button className="k-btn small" disabled={!live || v === ""} title={live ? "Build a new version with this value" : READ_ONLY}>Try</button></form>}

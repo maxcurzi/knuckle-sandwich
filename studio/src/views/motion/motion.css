@@ -1,13 +1,16 @@
 /* The live joint and its loops. The stage is the loud thing; everything around it is a printed form. */
 .mo-origin { font: 650 12px/1.3 var(--text); color: var(--ink-2); display: inline-block; }
 .mo-origin.live { background: var(--slab-ink); color: var(--on-slab-ink); padding: 3px 8px; }
+.mo canvas { font-family: var(--text); }
 .mo-origin:not(.live)::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1.5px solid currentColor; background: var(--hatch); vertical-align: -1px; }
 .mo-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .mo-tr { cursor: pointer; } .mo-tr:not([data-selected]):hover > td { background: color-mix(in oklab, var(--pink) 22%, transparent); }
+.mo-concern { background: var(--warn-wash); border-left: 8px solid var(--warn); padding: 2px 16px; } .mo-concern[data-tone="fail"] { background: var(--fail-wash); border-color: var(--fail); } .mo-concern > .chk:first-child { border-top: 0; }
 .mo-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .mo-wide { grid-column: 1 / -1; }
 .mo code { font: 400 12px/1.4 var(--mono); font-stretch: 80%; }
 
+.mo > section { scroll-margin-top: 66px; }
 .mo-live { display: grid; gap: 18px 24px; grid-template-columns: minmax(0, 1fr); }
 .mo-a, .mo-b { min-width: 0; display: grid; gap: 10px; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .mo-stage { position: relative; height: min(55vh, 560px); min-height: 360px; background: var(--sheet-up); border-top: 3px solid var(--ink); overflow: hidden; }
@@ -18,12 +21,14 @@
 .mo-grip { width: 60px; height: 60px; cursor: grab; border: 2px dashed transparent; }
 .mo-grip:hover, .mo-grip:focus-visible { border-color: var(--ink); }
 .mo-flag { width: 44px; height: 44px; cursor: grab; display: grid; place-items: center; }
-.mo-flag::before { content: ""; width: 18px; height: 18px; background: var(--ink); clip-path: polygon(50% 100%, 0 0, 100% 0); transform: rotate(var(--turn, 0)) translateY(-11px); }
-.mo-flag:hover::before { background: var(--s2); }
+.mo-flag svg { width: 18px; height: 18px; fill: var(--ink); transform: rotate(var(--turn, 0)) translateY(-11px); }
+.mo-flag:hover svg { fill: var(--s2); }
 .mo-tag { position: absolute; left: 0; top: 0; z-index: 2; }
-.mo-hint, .mo-banner { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; background: var(--sheet); border: 2px solid var(--ink); padding: 7px 12px; font-size: 14px; line-height: 1.3; }
-.mo-hint { pointer-events: none; }
-.mo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.mo-stage .mo-hint, .mo-banner { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; font-size: 14px; line-height: 1.3; }
+.mo-stage .mo-hint { pointer-events: none; font-weight: 500; left: auto; right: 10px; bottom: auto; top: 10px; }
+.mo-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: var(--sheet); border: 2px solid var(--ink); padding: 7px 12px; }
+.mo-scene-bar { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; gap: 4px 14px; min-height: 36px; padding: 4px 12px; background: var(--slab-ink); color: var(--on-slab-ink); font-size: 14px; line-height: 1.2; } .mo-scene-bar span { margin-left: auto; white-space: nowrap; } .mo-scene-bar button { min-height: 28px; }
+.mo-banner.bad { border-color: var(--fail); background: linear-gradient(var(--fail-wash), var(--fail-wash)), var(--sheet); }
 .mo-clock { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mo-clock .k-seg { margin-left: auto; }
 .mo-clock .k-btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
@@ -36,8 +41,8 @@
 .mo-scopes .fig-legend { gap: 0 12px; font-size: 12px; }
 .mo-scopes .fig-btn { min-height: 22px; padding: 4px 6px; }
 
-.mo-nums { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; border-block: 1.5px solid var(--ink); }
-.mo-nums > li { display: grid; gap: 2px; padding: 7px 24px 8px 0; }
+.mo-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1.5px solid var(--ink); }
+.mo-nums > li { display: grid; gap: 2px; padding: 7px 20px 8px 0; }
 .mo-nums span { font-size: 13px; color: var(--ink-2); }
 .mo-nums b { font: 900 25px/1 var(--display); font-stretch: 72%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mo-nums b span { display: inline-block; min-width: 2.2ch; font: inherit; color: inherit; }
@@ -90,7 +95,38 @@
 /* ---------------- gains ---------------- */
 .mo-tune { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
 .mo-tune-l, .mo-tune-r, .mo-verdict { display: grid; gap: 14px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.mo-shout { font: 900 19px/1.1 var(--display); font-stretch: 80%; background: var(--slab-ink); color: var(--on-slab-ink); padding: 10px 12px; text-wrap: balance; }
+.mo .mo-shout { font: 750 15px/1.35 var(--text); padding: 18px 22px; text-wrap: pretty; }
+.mo-tr.mo-over > td { background: var(--fail-wash); }
+.mo-story { display: grid; gap: 14px 32px; grid-template-columns: minmax(0, 1fr); padding-top: 14px; border-top: 1px solid var(--rule); } .mo-story > div { display: grid; gap: 6px; align-content: start; }
+
+/* ---------------- the joint in miniature, once the big one is out of sight ---------------- */
+.mo-strip { position: sticky; top: 0; z-index: 6; height: 0; } .mo-strip + * { margin-top: -30px; }
+.mo-strip-in { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 4px 20px; padding: 6px 10px 6px 6px; background: var(--sheet); border-bottom: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--sheet); translate: 0 -120%; visibility: hidden; transition: translate .16s var(--snap), visibility 0s .16s; }
+.mo-strip[data-on] .mo-strip-in { translate: 0 0; visibility: visible; transition-delay: 0s; }
+.mo-strip canvas { width: 54px; height: 54px; flex: none; }
+.mo-strip-who, .mo-strip-n { display: grid; gap: 1px; cursor: pointer; } .mo-strip-who b { font-size: 14px; } .mo-strip small { font: 500 12px/1.2 var(--text); color: var(--ink-2); }
+.mo-strip-n b { font: 750 17px/1.1 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.6em; }
+.mo-strip-n[data-selected] { background: var(--pink); color: var(--on-pink); } .mo-strip-n[data-selected] small { color: inherit; }
+.mo-strip-do { margin-left: auto; display: flex; gap: 6px; }
+
+/* ---------------- known limits ---------------- */
+.mo-lim { display: grid; gap: 18px 36px; grid-template-columns: minmax(0, 1fr); }
+.mo-lim-l { display: grid; gap: 16px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mo-lims { display: grid; gap: 4px; }
+.mo-lims > li { position: relative; } .mo-lims > li > button { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0 12px; width: 100%; padding: 9px 12px 4px; align-items: start; }
+.mo-lims > li > button > svg { grid-column: 1 / -1; display: block; overflow: visible; }
+.mo-lims > li[data-on] > button { background: var(--sheet-down); box-shadow: inset 5px 0 0 var(--ink); } .mo-lims > li:not([data-on]) > button:hover { background: var(--sheet-up); box-shadow: inset 5px 0 0 var(--rule-strong); }
+.mo-lim-t { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: 15px; line-height: 1.2; }
+.mo-lim-v { display: grid; justify-items: end; gap: 1px; } .mo-lim-v b { font: 750 18px/1.1 var(--text); font-variant-numeric: tabular-nums; } .mo-lim-v small { font-size: 12.5px; color: var(--ink-2); }
+.mo-lims > li.fail .mo-lim-v b { color: var(--fail-ink); }
+.mo .mo-lim-ax { margin-left: 12px; background: none; overflow: visible; }
+.mo-scene { display: grid; gap: 10px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); } .mo-wait { min-height: 300px; }
+.mo-why { display: grid; gap: 8px; } .mo-why > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 2px 14px; font-size: 14px; line-height: 1.42; } .mo-why dt { font-weight: 700; } .mo-why dd { max-width: 68ch; text-wrap: pretty; }
+
+/* ---------------- can you trust it ---------------- */
+.mo-ref { display: grid; gap: 20px 36px; grid-template-columns: minmax(0, 1fr); } .mo-ref-l, .mo-ref-r { display: grid; gap: 14px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mo-ok { display: flex; gap: 8px; align-items: start; } .mo-ok .k-stat { flex: none; }
+.mo-more summary { cursor: pointer; font-weight: 650; min-height: 28px; } .mo-more li { padding: 3px 0 3px 14px; }
 
 /* ---------------- race ---------------- */
 .mo-race { display: grid; gap: 20px 32px; grid-template-columns: minmax(0, 1fr); }
@@ -102,8 +138,8 @@
 .mo-editor pre { color: var(--ink-3); text-align: right; background: var(--sheet-down); overflow: hidden; height: 0; min-height: 100%; user-select: none; }
 .mo-editor textarea { border: 0; background: transparent; resize: vertical; width: 100%; white-space: pre; overflow: auto; tab-size: 2; outline-offset: -3px; }
 .mo-lawerr { color: var(--fail-ink); font-weight: 650; font-size: 14px; line-height: 1.35; }
-.mo-win { font: 900 clamp(28px, 4vw, 44px)/.9 var(--display); font-stretch: 70%; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
-.mo-win small { font: 500 15px/1.3 var(--text); text-transform: none; }
+.mo-win { font: 900 clamp(28px, 4vw, 44px)/.92 var(--display); font-style: var(--display-style); font-stretch: 70%; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.mo-win small { font: 500 15px/1.3 var(--text); font-style: normal; text-transform: none; }
 .mo-dials { width: 100%; height: 210px; display: block; }
 .mo-chip { display: inline-block; width: 11px; height: 11px; margin-right: 8px; }
 .mo-race tr.me td { font-weight: 700; }
@@ -114,29 +150,34 @@
 .mo-big { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px; align-items: center; font-size: 14px; line-height: 1.35; }
 .mo-big b { font: 900 44px/1 var(--display); font-stretch: 70%; }
 
-/* one column: what you choose, what you see, what you turn, what you measure */
-@container view (max-width: 899.9px) {
+/* one column: the joint first, then who drives it, what it reads, what you can turn, and the traces */
+@container view (max-width: 819.9px) {
   .mo-a, .mo-b { display: contents; }
-  .mo-live { gap: 14px; } .mo-stage { order: 2; } .mo-desk { order: 1; } .mo-clock { order: 3; } .mo-live > .mo-knobs { order: 4; } .mo-nums { order: 5; } .mo-scopes { order: 6; } .mo-honest { order: 7; }
+  .mo-live { gap: 14px; } .mo-stage { order: 1; } .mo-clock { order: 2; } .mo-desk { order: 3; } .mo-nums { order: 4; } .mo-live > .mo-knobs { order: 5; } .mo-scopes { order: 6; } .mo-honest { order: 7; }
 }
 @container view (min-width: 560px) { .mo-scopes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-scopes > .fig:first-child { grid-column: 1 / -1; } }
 @container view (min-width: 820px) {
   .mo-sheet { grid-template-columns: 3fr 4fr; }
   .mo-race { grid-template-columns: 7fr 5fr; }
 }
-@container view (min-width: 900px) {
+@container view (min-width: 820px) {
   .mo-live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .mo-knobs:not(.one), .mo-honest { grid-column: 1 / -1; }
 }
-@container view (min-width: 900px) and (max-width: 1080px) { .mo-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; } .mo-stage { height: min(48vh, 500px); } .mo-hint span { display: none; } }
+@container view (min-width: 820px) and (max-width: 1080px) { .mo-stage { height: min(48vh, 500px); } .mo-stage .mo-hint { right: 2px; top: 4px; font-size: 12.5px; padding: 5px 12px 6px; } .mo-hint span { display: none; } }
 @container view (min-width: 1000px) {
   .mo-tune { grid-template-columns: 5fr 7fr; } .mo-tune-w { grid-column: 1 / -1; }
-  .mo-rec { grid-template-columns: 7fr 5fr; }
+  .mo-rec { grid-template-columns: 7fr 5fr; } .mo-story { grid-template-columns: 6fr 5fr; }
 }
+@container view (min-width: 860px) { .mo-lim { grid-template-columns: 5fr 7fr; } .mo-ref { grid-template-columns: 5fr 7fr; } }
+@container view (max-width: 859.9px) { .mo-strip-n[data-wide] { display: none; } }
 @media (max-width: 560px) {
-  .mo-stage { height: 350px; min-height: 0; margin-inline: -16px; } .mo-desk .k-note { min-height: 0; } .mo-hint span { display: none; }
+  .mo-stage { height: 350px; min-height: 0; } .mo-desk .k-note { min-height: 0; } .mo-hint span { display: none; }
   .mo-desk > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } .mo-lab { line-height: 1.3; }
   .mo-clock .k-seg { margin-left: 0; }
-  .mo-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
+  /* readable with the phone lying next to the joint */
+  .mo-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-nums b { font-size: 40px; } .mo-nums small { font-size: 17px; } .mo-nums span { font-size: 14px; }
+  .mo-strip-who, .mo-strip-do .k-btn:last-child { display: none; } .mo-strip-in { gap: 4px 16px; } .mo-strip-n b { font-size: 21px; min-width: 4em; } .mo-strip-do .k-btn { min-height: 44px; }
+  .mo-why > div { grid-template-columns: minmax(0, 1fr); } .mo-clock .k-btn, .mo-clock .k-seg > button, .mo-desk .k-seg > button { min-height: 40px; }
   .mo-dials { height: 170px; }
 }

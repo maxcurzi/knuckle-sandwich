@@ -51,6 +51,9 @@ const HIDDEN = 32;
 type Fn = (...a: number[]) => number;
 type Exports = Record<string, Fn> & { memory: WebAssembly.Memory };
 
+/** What an exam episode asked for. `move` false: three sine waves; true: one smooth move of `move_rad`. `push_nm`: the largest push from outside, signed, 0 for none, starting at `push_s`. */
+export interface EpisodeKind { move: boolean; move_rad: number; push_nm: number; push_s: number }
+
 /** Load the core. No argument: the wasm file next to this module (works with any base path and inside workers). */
 export async function loadCore(source?: string | URL | BufferSource | WebAssembly.Module): Promise<Core> {
   let module: WebAssembly.Module;
@@ -122,6 +125,16 @@ export class Core {
     const scores = Object.fromEntries(SCORE_NAMES.map((k, j) => [k, Float64Array.from({ length: n }, (_, i) => out[i * m + j])])) as Exam['scores'];
     const rms = scores.rms_err.slice().sort();
     return { episodes: n, scores, success: scores.success.reduce((a, b) => a + b, 0) / n, rms_median: rms[n >> 1], rms_p95: rms[Math.floor(n * 0.95)], rms_worst: rms[n - 1] };
+  }
+
+  /** What happened in each episode of `evaluate` with the same task, plant, number and seed. Swing-up episodes have neither moves nor pushes. */
+  kinds(o: { task: Task; plant: Plant; episodes?: number; seed?: number }): EpisodeKind[] {
+    const n = Math.ceil((o.episodes ?? 256) / 64) * 64, [lo, hi] = ranges(o.plant);
+    const v = this.with([vector(values(o.plant)), lo, hi, new Float64Array(n * 4)], (p, a, b, r) => {
+      if (this.x.kn_exam_kinds(p, a, b, KEYS.length, TASK_ID[o.task], n, o.seed ?? 1, r) !== n) throw new Error('the core rejected this exam');
+      return this.f64(r, n * 4).slice();
+    });
+    return Array.from({ length: n }, (_, i) => ({ move: v[i * 4] > 0, move_rad: v[i * 4 + 1], push_nm: v[i * 4 + 2], push_s: v[i * 4 + 3] }));
   }
 }
 

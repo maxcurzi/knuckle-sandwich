@@ -8,7 +8,7 @@ export interface Placement { radius: number; screws: { x: number; y: number; r: 
 export interface Bend { x: number; y: number; s_mm: number; turn_deg?: number; kind?: string; face: string }
 export interface Piece {
   piece: string; wire_ids: string[]; net: string; diameter_mm: number; cut_mm: number; faces: string[]; face: string; kind: string; step: number;
-  from: { node: string; pin: string | null; text: string }; to: { node: string; pin: string | null; text: string }; solder_at: string[];
+  from: { node: string; pin: string | null; text: string }; to: { node: string; pin: string | null; text: string }; solder_at: string[]; /** which part of the job it belongs to; older files leave it out */ phase?: string;
   path: { x: number; y: number; face: string }[]; bends: Bend[]; near_nets: string[]; notes: string[];
   check_after: { beep: [string, string][]; no_beep: [string, string][] };
 }
@@ -28,6 +28,8 @@ export interface SpiceTrace { t_ms: number[]; vd: number[] }
 
 export const KIND_COLOR: Record<string, string> = { power: "var(--s2)", ground: "var(--ink-3)", phase: "var(--s1)", signal: "var(--s3)" };
 export const KIND_WORD: Record<string, string> = { power: "Supply", ground: "Ground", phase: "Motor phase", signal: "Signal" };
+/** connectors.json: what plugs in, where, and which way round */
+export interface Plug { xy: [number, number]; mating?: string; keyed?: string; i_max_a?: number }
 /** Signals the netlist and the firmware pin map name differently. */
 export const PIN_MAP_ALIAS: Record<string, string> = { SSI_CSN: "ENC_CSN", SSI_CLK: "ENC_CLK", SSI_DO: "ENC_DO", SDA: "I2C_SDA", SCL: "I2C_SCL" };
 
@@ -68,3 +70,9 @@ export const moduleKey = (id: string) => id.slice(7);
 /** Pin names of the module that belong to the net. */
 export const pinsOnNet = (ix: Index, net: string, module: string) => (ix.net.get(net)?.pins ?? []).filter((p) => p.startsWith(`${moduleKey(module)}.`)).map((p) => p.split(".")[1]);
 export const netName = (id: string) => id.slice(4);
+/** What is printed beside the hole: the netlist calls it Z, the sensor board says CSN. */
+export const padLabel = (p: Placement | undefined, module: string, pin: string) => p?.modules.find((x) => x.key === module)?.pads.find((q) => q.pin === pin)?.label || pin;
+/** "enc.VCC" in a table: "U3 VCC", by the mark that is printed on the carrier and used in the drawings and on the bench. */
+export const pinRef = (node: string, p: Placement | undefined) => { const [m, pin] = node.split("."), mod = p?.modules.find((x) => x.key === m); return !pin || !mod?.ref ? node : `${mod.ref} ${padLabel(p, m, pin)}`; };
+/** "enc.VCC" as somebody at the bench reads it: "VCC on U3". Holes and junctions keep their mark. */
+export const spot = (node: string, p: Placement | undefined) => { const [m, pin] = node.split("."); if (!pin) return /^H/.test(m) ? `hole ${m}` : /^T/.test(m) ? `junction ${m}` : m; return `${padLabel(p, m, pin)} on ${p?.modules.find((x) => x.key === m)?.ref ?? m}`; };

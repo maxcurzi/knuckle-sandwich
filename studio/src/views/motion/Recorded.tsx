@@ -4,7 +4,7 @@ import { Commentable, LineBody, LinePlot, Figure, num, Scatter, seriesColor } fr
 import { Seg } from "./bits";
 import type { ControlFile } from "./Tuning";
 
-const NAMES: Record<string, string> = { "plot:step.position": "Move", "plot:step.current": "Current", "plot:step.disturbance": "Shove", "plot:step.extremes": "Other loads", "plot:step.rest": "Standing still", "plot:step.thermal": "Heat" };
+const NAMES: Record<string, string> = { "plot:step.position": "Move", "plot:step.current": "Current", "plot:step.disturbance": "Shove", "plot:step.extremes": "Other loads", "plot:step.rebound": "Rebound", "plot:step.rest": "Standing still", "plot:step.thermal": "Heat" };
 export function Recorded({ control }: { control: ControlFile }) {
   const cur = control.bode.find((b) => b.id === "plot:bode.current");
   const [id, setId] = useState(control.steps[0]?.id ?? ""), s = control.steps.find((x) => x.id === id) ?? control.steps[0], mc = control.robustness;
@@ -16,7 +16,7 @@ export function Recorded({ control }: { control: ControlFile }) {
           series={s.series.map((q, i) => ({ name: cap(q.name), y: q.y, quiet: /reference|limit|command/i.test(q.name) && s.series.length > 1, slot: s.series.slice(0, i).filter((r) => !/reference|limit|command/i.test(r.name)).length }))} />}
       </div>}
       {mc && mc.rows.length > 0 && <div className="mo-rec-r">
-        <Commentable entity="check:control.mc_success"><p className="mo-big"><b className="k-num">{num(mc.success_rate * 100)}%</b><span>of {mc.n} random joints meet the target: {mc.success_definition}.</span></p></Commentable>
+        <Commentable entity="check:control.mc_success"><p className="mo-big"><b className="k-num">{num(mc.success_rate * 100)}%</b><span>of {mc.n} random joints meet the target: {mc.success_definition.replace(/<=/g, "at most").replace(/>=/g, "at least")}.</span></p></Commentable>
         <Scatter entity="plot:control.monte_carlo" title="80 joints off the line" sub="One dot per joint, drawn from the ranges in the plant data" height={268} xAxis={{ label: "Settling time", unit: "s" }} yAxis={{ label: "Error at rest", unit: "mrad" }}
           points={mc.rows.filter((r) => r.settle_s != null).map((r, i) => ({ name: `Joint ${i + 1}`, x: r.settle_s!, y: Math.max(Math.abs(r.err_rest1_rad ?? 0), Math.abs(r.err_rest2_rad ?? 0)) * 1e3, more: [{ name: "payload", text: `${num(r.payload_m ?? 0)} kg` }, { name: "play", text: `${num(r.backlash_deg ?? 0)}°` }, { name: "friction", text: `${num(r.tc_out ?? 0)} Nm` }] }))} />
       </div>}

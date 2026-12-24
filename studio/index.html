@@ -6,9 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="One robotic joint, from the brief to the parts on your bench." />
     <title>KnuckleSandwich</title>
+    <meta name="theme-color" content="#b4c88f" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
-      try { var t = localStorage.getItem("ks-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+      // what this viewer chose last time, before anything is drawn
+      try { var h = document.documentElement.dataset, l = localStorage, t = l.getItem("ks-theme"), s = l.getItem("ks-skin"); if (t === "light" || t === "dark") h.theme = t; if (s) h.skin = s; if (l.getItem("ks-quiet")) h.quiet = ""; } catch (e) {}
     </script>
   </head>
   <body>

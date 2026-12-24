@@ -45,10 +45,13 @@ export const isRig = (id: string) => PART[0][0].test(id);
 export function layerOf(x: Pick<Entity, "id" | "domain"> | Pick<Check, "id" | "domain">): LayerId {
   const p = x.id.startsWith("part:") ? layerOfPart(x.id) : null;
   if (p) return p;
-  if (/^check:(stress|strength|stiffness|tilt|bearing)/.test(x.id)) return "output";
-  if (x.id.startsWith("req:")) return "cap";
+  if (/^check:(stress|strength|stiffness|tilt|bearing|repair\.fuse)/.test(x.id)) return "output";
+  if (x.id.startsWith("req:") || /^check:(pack|build|guide|bom|print|cost)\./.test(x.id)) return "cap";
   if (/^(net|wire|pin|module):/.test(x.id)) return x.id === "module:mcu" ? "bay" : "board";
   if (/^(param|check):(motor|driver|i_peak|i_cont|thermal|control|elec\.(current|voltage))/.test(x.id)) return "motor";
+  // the housing's plastic belongs to what gets hot in it, the fuse to the flange it sits in
+  if (/^param:material\.housing/.test(x.id)) return "motor";
+  if (/^param:fuse\./.test(x.id)) return "output";
   if (/^param:(reducer|friction|bearing|material|gears)/.test(x.id)) return "reducer";
   if (/^param:mcu/.test(x.id)) return "bay";
   return LAYERS.find((l) => l.domains.includes(x.domain))?.id ?? "reducer";
@@ -63,4 +66,19 @@ export function bands(l: Layout | undefined): Band[] {
     const z0 = Math.min(...zs.map((z) => z[0])), z1 = Math.max(...zs.map((z) => z[1]));
     return { layer: L.id, mm: z1 - z0, z0, z1 };
   });
+}
+
+/** Layers of the parts and numbers a check names, without the layer it is filed under. Empty when it names nothing physical. */
+export const layersNamed = (c: Pick<Check, "domain" | "entities">): LayerId[] => { const s = new Set(c.entities.filter((id) => /^(part|module|net|wire|param):/.test(id)).map((id) => layerOf({ id, domain: c.domain }))); return LAYERS.map((l) => l.id).filter((l) => s.has(l)); };
+
+/** Every layer a check speaks about: the one it is filed under and the layers of the parts and numbers it names. A tooth that is too weak shows on Strength and on Gears. */
+const seen = new WeakMap<object, LayerId[]>();
+export function layersOf(c: Pick<Check, "id" | "domain" | "entities">): LayerId[] {
+  let l = seen.get(c);
+  if (!l) {
+    const out = new Set<LayerId>([layerOf(c)]);
+    for (const id of c.entities) if (/^(part|module|net|wire|param):/.test(id)) out.add(layerOf({ id, domain: c.domain }));
+    seen.set(c, (l = LAYERS.map((x) => x.id).filter((x) => out.has(x))));
+  }
+  return l;
 }

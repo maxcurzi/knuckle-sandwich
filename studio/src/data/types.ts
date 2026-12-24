@@ -75,6 +75,14 @@ export const CONFIDENCE_LABEL: Record<Confidence, string> = {
   datasheet: "from the datasheet", measured: "measured", vendor: "seller's figure",
   calculated: "calculated", estimate: "estimate", unknown: "not known yet",
 };
-export const STATUS_LABEL: Record<Status, string> = { pass: "Pass", warn: "Close to the limit", fail: "Fail", unknown: "Not known yet" };
+export const STATUS_LABEL: Record<Status, string> = { pass: "Pass", warn: "Warning", fail: "Fail", unknown: "Not known yet" };
 export const STATUS_ORDER: Record<Status, number> = { fail: 0, unknown: 1, warn: 2, pass: 3 };
-export const sortChecks = (cs: Check[]) => [...cs].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || (a.margin ?? 9) - (b.margin ?? 9));
+type Measured = Pick<Check, "value" | "limit" | "sense">;
+/** Is the number on the wrong side of its own limit, whatever the pipeline calls the result? */
+export const beyond = (c: Measured) => c.value != null && c.limit != null && c.sense !== "info" && (c.sense === "min" ? c.value < c.limit : c.value > c.limit);
+/** Filed as a warning, but over its own limit. Never a pass, never "close": it is named wherever the unknowns are named. */
+export const isOver = (c: Measured & Pick<Check, "status">) => c.status === "warn" && beyond(c);
+/** The status in words. A warning is not always a near miss: some have no limit, some are past it. */
+export const statusText = (c: Measured & Pick<Check, "status">) => (c.status !== "warn" ? STATUS_LABEL[c.status] : beyond(c) ? "Over its own limit" : c.limit != null && c.sense !== "info" ? "Close to the limit" : "Take care");
+const rank = (c: Check) => (isOver(c) ? 0.5 : STATUS_ORDER[c.status]);
+export const sortChecks = (cs: Check[]) => [...cs].sort((a, b) => rank(a) - rank(b) || (a.margin ?? 9) - (b.margin ?? 9));

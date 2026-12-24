@@ -1,15 +1,25 @@
-import { Component, Suspense, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
+import { layerFacts } from "./data/facts";
 import { layerById, LAYERS, type LayerId } from "./data/layers";
-import { go, routeHref, useRoute } from "./data/route";
-import { hasFile, useDesign, useStore, useThreads } from "./data/store";
+import { getRoute, go, routeHref, useRoute } from "./data/route";
+import { hasFile, useArtifact, useDesign, useStore, useThreads } from "./data/store";
+import type { DesignPoint } from "./data/types";
 import { RichText } from "./pair/bits";
-import { Panel } from "./pair/Panel";
-import { KnockOnMap } from "./pair/KnockOn";
 import { select, useEntity, useSelected } from "./pair/entity";
-import { StatusBlock, VariantSwitch } from "./shell/Band";
+import { KnockOnMap } from "./pair/KnockOn";
+import { Panel } from "./pair/Panel";
+import { StatusBlock, VariantSwitch, verdict } from "./shell/Band";
 import { Compare } from "./shell/Compare";
 import { BuildStrip, PromptBar } from "./shell/Dock";
-import { Stack, Wordmark } from "./shell/Stack";
+import { Ground } from "./shell/Ground";
+import { LayerHead, ToolHead } from "./shell/Head";
+import { LookButton, LookSwitch } from "./shell/Look";
+import { play, skipMove } from "./shell/moves";
+import { Stack, useLitLayers, Wordmark } from "./shell/Stack";
+import { release } from "./data/metrics";
+import { calm } from "./skins/look";
+import { Plate, usePaper } from "./skins/Plate";
+import { useArt } from "./stage/press";
 import { Ledger } from "./views/_ledger/Ledger";
 import { viewById, viewsOf, type ViewDef } from "./views/registry";
 import "./shell/shell.css";
@@ -24,19 +34,6 @@ class Guard extends Component<{ name: string; children: ReactNode }, { error: st
   }
 }
 
-function useTheme(): [string, () => void] {
-  const [t, setT] = useState(() => document.documentElement.dataset.theme ?? "");
-  const sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  const now = t || sys;
-  const flip = () => {
-    const n = now === "dark" ? "light" : "dark", keep = n === sys ? "" : n;
-    if (keep) document.documentElement.dataset.theme = keep; else delete document.documentElement.dataset.theme;
-    try { if (keep) localStorage.setItem("ks-theme", keep); else localStorage.removeItem("ks-theme"); } catch { /* private window */ }
-    setT(keep);
-  };
-  return [now, flip];
-}
-
 /** Which slab and which tab an address means. Both "#/…/reducer" and "#/…/mechanics" work. */
 function resolve(view: string): { layer: LayerId | null; tab: ViewDef | "ledger" | null } {
   if (view === "overview") return { layer: null, tab: viewById("overview") ?? null };
@@ -46,38 +43,37 @@ function resolve(view: string): { layer: LayerId | null; tab: ViewDef | "ledger"
   const v = viewById(view);
   return v ? { layer: v.layer, tab: v } : { layer: null, tab: null };
 }
+const Lone = ({ children }: { children: ReactNode }) => <div className="view k-scrollbar"><div className="view-pad"><Plate className="view-sheet" hold={false}>{children}</Plate></div></div>;
 
-function Stage() {
-  const { view } = useRoute();
+function Stage({ view }: { view: string }) {
   const { manifest, error, info, variant } = useDesign();
   const indexError = useStore((s) => s.indexError), index = useStore((s) => s.index);
-  const { layer, tab } = resolve(view);
-  if (!info) return <div className="page"><div className="k-empty"><b>{index == null ? "Loading…" : indexError ? "No designs to show" : "No joint here yet"}</b><p className="k-prose">{indexError ? `${indexError}. The studio reads data/index.json next to this page.` : index != null && "Describe one in the bar below and choose “New joint”."}</p></div></div>;
+  const { layer, tab } = resolve(view), scroll = useRef<HTMLDivElement>(null);
+  if (!info) return <Lone><div className="page"><div className="k-empty"><b>{index == null ? "Loading…" : indexError ? "No designs to show" : "No joint here yet"}</b><p className="k-prose">{indexError ? `${indexError}. The studio reads data/index.json next to this page.` : index != null && "Describe one in the bar below and choose “New joint”."}</p></div></div></Lone>;
   if (!manifest && (info.draft || variant?.status === "building" || variant?.built === false)) return <InTheMaking />;
-  if (!manifest) return <div className="page">{error ? <div className="k-empty"><b>This version cannot be opened.</b><p className="k-prose">{error}</p></div> : <p className="k-note">Loading…</p>}</div>;
-  if (!tab) return <div className="page"><div className="k-empty"><b>There is no view called “{view}”.</b><a className="k-link" href={routeHref({ view: "overview" })}>Back to the joint</a></div></div>;
+  if (!manifest) return error ? <Lone><div className="page"><div className="k-empty"><b>This version cannot be opened.</b><p className="k-prose">{error}</p></div></div></Lone> : <div className="view" />;
+  if (!tab) return <Lone><div className="page"><div className="k-empty"><b>There is no view called “{view}”.</b><a className="k-link" href={routeHref({ view: "overview", at: undefined })}>Back to the joint</a></div></div></Lone>;
   const L = layer ? layerById(layer)! : null, tabs = layer ? viewsOf(layer) : [];
   const missing = tab !== "ledger" ? (tab.needs ?? []).filter((f) => !hasFile(manifest, f)) : [];
-  const Body = tab === "ledger" ? null : tab.component;
-  const key = tab === "ledger" ? `${layer}.all` : tab.id;
+  const Body = tab === "ledger" ? null : tab.component, key = tab === "ledger" ? `${layer}.all` : tab.id;
+  const body = (
+    <Guard name={key}>
+      <Suspense fallback={<div className="page"><p className="k-note">Loading…</p></div>}>
+        {missing.length > 0 ? <div className="page"><div className="k-empty"><b>Not built yet for this version.</b><p className="k-prose">This view needs {missing.join(", ")}. The strip at the bottom shows how far the pipeline got.</p></div></div>
+          : Body ? <Body /> : <Ledger layer={layer!} />}
+      </Suspense>
+    </Guard>
+  );
+  if (tab !== "ledger" && tab.fill) return <div className="view view-fill" key={key}>{body}</div>;
   return (
-    <div className="view">
-      {L && (
-        <header className="view-head">
-          <div><h1 className="view-word">{L.word}</h1><p>{L.does}</p></div>
-          {tabs.length > 0 && <nav className="k-seg" aria-label={`Inside ${L.word}`}>
-            {tabs.map((t) => <button key={t.id} aria-pressed={tab !== "ledger" && t.id === tab.id} onClick={() => go({ view: t.id })}>{t.title}</button>)}
-            <button aria-pressed={tab === "ledger"} onClick={() => go({ view: `${L.id}.all` })}>All numbers</button>
-          </nav>}
-        </header>
-      )}
-      <div className={`view-body ${tab !== "ledger" && tab.fill ? "fill" : "k-scrollbar"}`} key={key}>
-        <Guard name={key}>
-          <Suspense fallback={<div className="page"><p className="k-note">Loading…</p></div>}>
-            {missing.length > 0 ? <div className="page"><div className="k-empty"><b>Not built yet for this version.</b><p className="k-prose">This view needs {missing.join(", ")}. The build strip below shows how far the pipeline got.</p></div></div>
-              : Body ? <Body /> : <Ledger layer={layer!} />}
-          </Suspense>
-        </Guard>
+    <div className="view k-scrollbar" ref={scroll} key={layer ?? key}>
+      <div className="view-pad">
+        {L ? <LayerHead layer={L} /> : tab !== "ledger" && tab.lead && <ToolHead title={tab.title} lead={tab.lead} />}
+        {L && <nav className="view-tabs" aria-label={`Inside ${L.word}`}>
+          {tabs.map((t) => <button key={t.id} aria-pressed={tab !== "ledger" && t.id === tab.id} onClick={() => go({ view: t.id })}>{t.title}</button>)}
+          <button aria-pressed={tab === "ledger"} onClick={() => go({ view: `${L.id}.all` })}>All numbers</button>
+        </nav>}
+        <Plate className="view-sheet" hold={false} seed={key} key={key}><div className="view-in">{body}</div></Plate>
       </div>
     </div>
   );
@@ -89,14 +85,14 @@ function InTheMaking() {
   const job = useStore((s) => Object.values(s.jobs).filter((j) => j.design === design).at(-1));
   const working = useThreads().find((t) => t.status === "working"), draft = useStore((s) => (working ? s.drafts[working.id] : undefined));
   return (
-    <div className="view-body k-scrollbar"><div className="page making">
+    <Lone><div className="page making">
       <h1 className="k-h1">{info?.title || "New joint"}</h1>
       {info?.brief && <p className="k-lead">{info.brief}</p>}
       <div className="working" role="status">{draft?.doing || (job?.state === "running" ? (job.stages.findLast((s) => s.state === "running") ? "The pipeline is running" : "Knuckle is working on it") : "Waiting for the first build")}</div>
       {draft?.text && <div className="k-prose"><RichText text={draft.text} /></div>}
       {job && job.lines.length > 0 && <div className="joblog k-scrollbar" role="log">{job.lines.slice(-12).map((l, i) => <p key={i}><b>{l.from === "knuckle" ? "Knuckle" : l.from}</b> {l.text}</p>)}</div>}
       <p className="k-note">The layers fill up from the bottom strip as the steps finish. You can leave this page; the work goes on.</p>
-    </div></div>
+    </div></Lone>
   );
 }
 
@@ -112,52 +108,76 @@ function MapSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+const ALL = LAYERS.map((l) => l.id);
+/** The page on screen follows the address, but a new layer gets an entrance first. */
+function useShown(box: React.RefObject<HTMLElement | null>): string {
+  const r = useRoute(), [shown, setShown] = useState(r.view), { layer } = resolve(r.view), { manifest } = useDesign(), size = useArtifact<DesignPoint>("sizing.json").data;
+  const tones = useLitLayers(), arts = useArt(ALL, tones, layer), now = useRef({ shown, arts, manifest, size });
+  now.current = { shown, arts, manifest, size };
+  useEffect(() => {
+    const { shown: was, arts: a, manifest: m, size: s } = now.current;
+    if (r.view === was) return;
+    const from = resolve(was), to = resolve(r.view), el = box.current, view = el?.querySelector<HTMLElement>(":scope > .view") ?? null;
+    if (calm() || !el || !m || (from.layer === to.layer && !!to.layer) || document.visibilityState !== "visible") { skipMove(); setShown(r.view); return; }
+    void play({ layer: to.layer ? layerById(to.layer)! : null, from: from.layer ? layerById(from.layer)! : null, art: to.layer ? a[to.layer] : undefined, facts: to.layer ? layerFacts(to.layer, m, s) : [], box: el, view, swap: () => setShown(getRoute().view) });
+  }, [r.view]);
+  // whatever happens to an entrance, the address wins
+  useEffect(() => { if (shown === r.view) return; const t = setTimeout(() => setShown(getRoute().view), 1500); return () => clearTimeout(t); }, [r.view, shown]);
+  return shown;
+}
+
 export function App() {
-  const r = useRoute();
+  const r = useRoute(), main = useRef<HTMLElement>(null), shown = useShown(main);
   const { info, manifest } = useDesign();
   const panel = useStore((s) => s.panel), notice = useStore((s) => s.notice), sel = useSelected();
   const [map, setMap] = useState(false), [stack, setStack] = useState(false);
-  const [theme, flip] = useTheme();
-  const { layer } = resolve(r.view);
+  const { layer } = resolve(r.view), side = usePaper<HTMLDivElement>("side", 5);
   // a link with a selection opens its panel
   useEffect(() => { if (sel && !useStore.getState().panel) useStore.setState({ panel: "talk" }); }, [sel]);
   useEffect(() => { if (panel !== "knock") setMap(false); }, [panel]);
-  useEffect(() => { document.title = [layer ? layerById(layer)!.word : null, info?.title, "KnuckleSandwich"].filter(Boolean).join(", "); }, [layer, info?.title]);
+  useEffect(() => { document.title = [layer ? layerById(layer)!.word : r.view === "broke" ? "What broke?" : null, info?.title, "KnuckleSandwich"].filter(Boolean).join(", "); }, [layer, r.view, info?.title]);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.target as Element).closest("input,textarea,select") || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") { if (stack) setStack(false); else if (!map) select(undefined); }
       const n = Number(e.key);
-      if (e.key === "0") go({ view: "overview", vs: undefined }); else if (n >= 1 && n <= LAYERS.length) go({ view: LAYERS[n - 1].id, vs: undefined });
+      if (e.key === "0") go({ view: "overview", vs: undefined, at: undefined }); else if (n >= 1 && n <= LAYERS.length) go({ view: LAYERS[n - 1].id, vs: undefined, at: undefined });
     };
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
   }, [stack, map]);
+  const home = routeHref({ view: "overview", vs: undefined, at: undefined }), broke = routeHref({ view: "broke", vs: undefined, at: undefined });
+  const tone = manifest ? verdict(release(manifest)).tone : "idle";
   return (
-    <div className="app" data-panel={panel ? "" : undefined}>
+    <div className="app" data-panel={panel ? "" : undefined} data-view={shown === "overview" ? "overview" : layer ? "layer" : "tool"} data-tone={tone}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the content</a>
+      <Ground />
       <div className="rail">
-        <a className="rail-top" href={routeHref({ view: "overview", vs: undefined })} aria-label="KnuckleSandwich, back to the whole joint" aria-current={r.view === "overview" ? "page" : undefined}><RailMark /></a>
+        <a className="rail-top" href={home} aria-label="KnuckleSandwich, back to the whole joint" aria-current={r.view === "overview" ? "page" : undefined}><RailMark /></a>
         <Stack active={layer} />
-        <div className="rail-foot"><button onClick={flip}>{theme === "dark" ? "Light" : "Dark"}</button><button onClick={() => useStore.setState({ panel: panel ? null : "talk" })} aria-pressed={!!panel}>Talk</button></div>
+        <a className="broke" href={broke} aria-current={r.view === "broke" ? "page" : undefined}>What broke?</a>
+        <div className="rail-foot"><LookButton /><button className="foot-btn" onClick={() => useStore.setState({ panel: panel ? null : "talk" })} aria-pressed={!!panel}>Talk</button></div>
       </div>
       <header className="band">
-        <button className="band-stack" aria-label="Open the layers" aria-expanded={stack} onClick={() => setStack(!stack)}><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path d="M2 3h22v5H2zM2 18h22v5H2z" fill="currentColor" /><path d="M0 10.500h26v5H0z" fill="var(--pink)" /></svg></button>
+        <button className="band-stack" aria-label="Open the layers" aria-expanded={stack} onClick={() => setStack(!stack)}><svg viewBox="0 0 34 30" width="34" height="30" aria-hidden="true" fill="currentColor"><path d="M1 5 33 1l-1 6L2 10zM2 13l30-3-1 7-28 3zM3 23l27-2-1 6L4 30z" /></svg></button>
         <StatusBlock />
         {info?.fixture && <span className="example" title="Generated by studio/fixture/make_fixture.py so the studio can be tried without the pipeline">Example data, not a real design</span>}
         <VariantSwitch />
       </header>
-      <main className="main" id="main" tabIndex={-1}>
-        <Stage />
+      <main className="main" id="main" tabIndex={-1} ref={main}>
+        <Stage view={shown} />
         {r.vs && manifest && <Compare vs={r.vs} />}
         {map && <MapSheet onClose={() => setMap(false)} />}
       </main>
-      {panel && <div className="side"><Panel onMap={() => setMap(true)} /></div>}
-      <footer className="dock"><BuildStrip /><PromptBar /></footer>
+      <div className={`side pp pp-side ${panel ? "" : "shut"}`} ref={side}>{panel && <Panel onMap={() => setMap(true)} />}</div>
+      <footer className="dock"><PromptBar /><BuildStrip /></footer>
       {stack && (
         <div className="stack-full">
-          <div className="stack-full-top"><a href={routeHref({ view: "overview", vs: undefined })} onClick={() => setStack(false)}><Wordmark w={150} /></a><button onClick={flip} className="k-btn small">{theme === "dark" ? "Light" : "Dark"}</button><button className="k-btn small solid" onClick={() => setStack(false)}>Close</button></div>
-          <Stack active={layer} onPick={() => setStack(false)} />
+          <Ground />
+          <div className="stack-full-top"><a href={home} onClick={() => setStack(false)}><Wordmark w={170} /></a><button className="k-btn solid" onClick={() => setStack(false)}>Close</button></div>
+          <Stack active={layer} full onPick={() => setStack(false)} />
+          <a className="broke" href={broke} onClick={() => setStack(false)}>What broke?</a>
+          <LookSwitch />
         </div>
       )}
       {notice && <div className={`notice ${notice.bad ? "bad-n" : ""}`} role={notice.bad ? "alert" : "status"}>{notice.text}<button aria-label="Dismiss" onClick={() => useStore.setState({ notice: null })}>×</button></div>}
@@ -168,5 +188,5 @@ function RailMark() {
   const compact = useStore((s) => s.panel != null);
   const [narrow, setNarrow] = useState(() => matchMedia("(max-width: 1599px)").matches);
   useEffect(() => { const m = matchMedia("(max-width: 1599px)"), f = () => setNarrow(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  return <Wordmark w={compact && narrow ? 68 : 210} small={compact && narrow} />;
+  return <Wordmark w={compact && narrow ? 66 : 196} small={compact && narrow} />;
 }

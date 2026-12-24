@@ -1,7 +1,7 @@
 /** Before/after over metrics and checks of two variants. Used on proposal cards and on the full comparison sheet. */
 import type { Check, Manifest } from "../data/types";
 import { delta, num, unitText, withUnit } from "../data/format";
-import { metricInfo } from "../data/metrics";
+import { metricInfo, metricValue } from "../data/metrics";
 import { StatusMark } from "./bits";
 import { useCommentable } from "./Commentable";
 
@@ -12,7 +12,7 @@ export interface MetricChange { key: string; label: string; unit: string; a: num
 export function metricChanges(a: Manifest, b: Manifest): MetricChange[] {
   const keys = [...new Set([...Object.keys(a.metrics), ...Object.keys(b.metrics)])].filter((k) => !HIDE.has(k));
   return keys.map((key) => {
-    const i = metricInfo(key), x = a.metrics[key] ?? null, y = b.metrics[key] ?? null;
+    const i = metricInfo(key), x = metricValue(a, key), y = metricValue(b, key);
     const verdict = x == null || y == null ? "" : same(x, y) ? "flat" : !i.better ? "" : (y > x) === (i.better === "more") ? "good" : "bad";
     return { key, label: i.label, unit: i.unit, a: x, b: y, verdict };
   });
@@ -33,7 +33,7 @@ function MetricRow({ c }: { c: MetricChange }) {
       <td>{c.label}</td>
       <td className="was">{withUnit(c.a, c.unit)}</td>
       <td className="now">{withUnit(c.b, c.unit)}</td>
-      <td className={c.verdict || undefined}>{c.a == null || c.b == null ? "" : c.verdict === "flat" ? "same" : <>{delta(c.a, c.b, c.unit)}{c.verdict && <span className="sr-only">{c.verdict === "good" ? " better" : " worse"}</span>}</>}</td>
+      <td className={c.verdict || undefined}>{c.a == null || c.b == null ? "" : c.verdict === "flat" ? "same" : <>{delta(c.a, c.b, c.unit)}{c.verdict && <small>{c.verdict === "good" ? "better" : "worse"}</small>}</>}</td>
     </tr>
   );
 }
@@ -63,7 +63,7 @@ export function MetricsTable({ a, b, aName = "Now", bName = "Proposed", changedO
   );
 }
 export function ChecksTable({ a, b, aName = "Now", bName = "Proposed", changedOnly }: Props) {
-  const rank = (c: CheckChange) => (c.turned ? 0 : c.moved ? 1 : 2);
+  const rank = (c: CheckChange) => (c.b?.status === "fail" ? -1 : c.turned ? 0 : c.moved ? 1 : 2);
   const rows = checkChanges(a, b).filter((c) => !changedOnly || c.moved).sort((x, y) => rank(x) - rank(y));
   if (!rows.length) return <p className="k-note">No check moves.</p>;
   return (

@@ -1,5 +1,5 @@
 /** How numbers and units are written everywhere in the studio. */
-const UNIT: Record<string, string> = { C: "°C", degC: "°C", deg: "°", ohm: "Ω", GBP: "£", mm3: "mm³", "kg m2": "kg m²", "": "", Nm: "Nm" };
+const UNIT: Record<string, string> = { C: "°C", degC: "°C", deg: "°", ohm: "Ω", GBP: "£", mm3: "mm³", "kg m2": "kg m²", "": "", Nm: "Nm", x: "×" };
 export const unitText = (u?: string) => (u == null ? "" : UNIT[u] ?? u);
 
 const nf = new Map<string, Intl.NumberFormat>();
@@ -30,18 +30,32 @@ export function value(v: unknown): string {
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }
+/** Money looks like money: whole pounds from a hundred up, pence below. `exact` keeps the pence, for a column that adds up. */
+export function money(x: number | null | undefined, exact = false): string {
+  if (x == null || !Number.isFinite(x)) return "?";
+  const a = Math.abs(x), d = !exact && a >= 99.995 ? 0 : 2;
+  return `${x < 0 ? "−" : ""}£${fmt(a, d, d)}`;
+}
+/** A long time as people say it: "6 h 39 min". */
+export function hours(s: number): string {
+  const m = Math.floor(s / 60 + 1e-6), h = Math.floor(m / 60);
+  return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
+}
 /** "£142", "0.52°", "3.1 Nm", "7 : 1" */
 export function withUnit(v: unknown, unit?: string): string {
-  const s = value(v), u = unitText(unit);
+  const u = unitText(unit);
+  if (u === "£" && typeof v === "number") return money(v);
+  if (u === "s" && typeof v === "number" && v >= 600) return hours(v);
+  const s = value(v);
   if (!u || s === "–") return s;
   if (u === "£") return `£${s}`;
-  if (u === "°" || u === "%") return `${s}${u}`;
+  if (u === "°" || u === "%" || u === "×") return `${s}${u}`;
   return `${s} ${u}`;
 }
 export function delta(a: number, b: number, unit?: string): string {
   const d = b - a;
   const s = num(Math.abs(d)), u = unitText(unit);
-  const body = u === "£" ? `£${s}` : u === "°" || u === "%" ? `${s}${u}` : u ? `${s} ${u}` : s;
+  const body = u === "£" ? money(Math.abs(d)) : u === "°" || u === "%" ? `${s}${u}` : u ? `${s} ${u}` : s;
   return `${d > 0 ? "+" : "−"}${body}`;
 }
 export const pct = (x: number) => `${x < 0 ? "−" : ""}${Math.abs(x) < 0.0995 && x !== 0 ? fmt(Math.abs(x) * 100, 0, 1) : Math.round(Math.abs(x) * 100)}%`;

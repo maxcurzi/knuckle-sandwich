@@ -1,6 +1,7 @@
 /** The arm and the weight on the live joint. The real test arm is used when the model has it; the weight is always ours, because it changes size. */
 import * as THREE from "three";
 import type { JointScene } from "../../kit";
+import { lookStamp } from "./bits";
 
 const colour = (el: Element, k: string) => new THREE.Color(getComputedStyle(el).getPropertyValue(k).trim() || "gray");
 export class Arm {
@@ -24,7 +25,7 @@ export class Arm {
   /** Call now and then: follows the model, the theme and the payload. True when the camera should be set again. */
   check(kg: number): boolean {
     let moved = false;
-    const n = this.s.nodes, theme = this.s.theme;
+    const n = this.s.nodes, theme = lookStamp();
     if (n.size !== this.parts) {
       this.parts = n.size;
       let top = -Infinity;

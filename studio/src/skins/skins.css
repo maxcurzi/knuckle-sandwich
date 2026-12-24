@@ -1,0 +1,47 @@
+/* The engine's own rules: paper, lettering, tape, moves. Nothing here belongs to one skin; colours and shapes come in as tokens. */
+.pp { position: relative; isolation: isolate; }
+.pp-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; pointer-events: none; }
+.pp-sh { fill: var(--pp-shade, var(--under)); } .pp-co { fill: var(--fibre); } .pp-fa { fill: var(--pp-fill, var(--sheet)); }
+.pp-sheet { --pp-fill: var(--sheet); color: var(--ink); }
+.pp-note { --pp-fill: var(--note, var(--sheet)); color: var(--on-note, var(--ink)); padding: 18px 24px 20px; }
+.verdict-paper { --pp-fill: var(--tone); }
+.pp-shout { --pp-fill: var(--tone); color: var(--on-tone); }
+.pp-talk { --pp-fill: var(--pink); color: var(--on-pink); padding: 12px 18px 14px; }
+.pp-card { --pp-fill: var(--card, var(--sheet-down)); color: var(--ink); padding: 18px 20px 20px; }
+.pp-dark { --pp-fill: var(--shard); color: var(--on-shard); --ink: var(--on-shard); --ink-2: var(--on-shard-2); --ink-3: var(--on-shard-2); padding: 14px 20px 16px; }
+.pp-dark .k-btn:not(.pink) { background: var(--on-shard); color: var(--shard); } .pp-dark .k-btn:not(.pink):hover:not(:disabled) { background: var(--on-shard-2); color: var(--shard); }
+.pp-tag { --pp-fill: var(--tag, var(--slab-ink)); color: var(--on-tag, var(--on-slab-ink)); padding: 7px 14px 8px; font: 750 13px/1.2 var(--text); }
+.pp-side { --pp-fill: var(--sheet); }
+.pp-head { --pp-fill: var(--head, var(--shard)); color: var(--on-head, var(--on-shard)); }
+.pp-tape { position: absolute; z-index: 2; left: 38%; top: -12px; width: 92px; height: 25px; rotate: -3deg; pointer-events: none; background: color-mix(in srgb, var(--sheet-down) 78%, transparent); clip-path: polygon(0 0, 2% 12%, 0 25%, 3% 38%, 0 50%, 2% 63%, 0 75%, 3% 88%, 0 100%, 100% 100%, 98% 88%, 100% 75%, 97% 63%, 100% 50%, 98% 38%, 100% 25%, 97% 12%, 100% 0); }
+.pp-tape::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, #ffffff38 21% 24%, transparent 25% 70%, #00000012 71% 74%, transparent 75%); }
+.pp-staple { position: absolute; z-index: 2; left: 46%; top: 6px; width: 26px; height: 6px; border: 2px solid var(--rule-strong); border-bottom: 0; pointer-events: none; }
+[data-quiet] :is(.pp-tape, .pp-staple) { display: none; }
+.hand { font: 400 30px/1 var(--hand), cursive; }
+
+.word { display: block; overflow: visible; }
+.word text { fill: currentColor; }
+.jname { display: grid; justify-items: start; width: 100%; line-height: 1; white-space: nowrap; }
+.jname-l { display: flex; align-items: center; width: max-content; transform-origin: 0 100%; }
+.jname.ransom .jname-l + .jname-l { margin-top: -.12em; }
+.chip { position: relative; display: grid; place-items: center; margin-right: -.05em; filter: drop-shadow(3px 4px 0 var(--name-shade, var(--under))); }
+.chip > i { display: block; padding: .1em .14em .12em; line-height: 1; }
+.chip > i.dots { background: radial-gradient(circle, var(--rule-strong) 28%, transparent 32%) 0 0/5px 5px, var(--chip); }
+.chip > i.lines { background: repeating-linear-gradient(-45deg, var(--rule-strong) 0 1.5px, transparent 1.5px 6px), var(--chip); }
+[data-quiet] .chip > i { background: var(--chip); }
+
+/* ---- moves ---- */
+.move { position: absolute; inset: 0; z-index: 9; overflow: hidden; contain: strict; }
+.mv-half { position: absolute; inset: 0; will-change: transform; }
+.mv-half > .view { position: absolute; inset: 0; background: var(--ground); }
+.mv-blank { position: absolute; inset: 0; background: var(--sheet); }
+.mv-lip { position: absolute; inset: 0; overflow: visible; } .mv-lip polyline { fill: none; stroke: var(--fibre); stroke-width: 11; stroke-linejoin: bevel; }
+.mv-blade { position: absolute; left: 50%; top: 50%; height: 14px; background: var(--mv-blade, #fff); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.mv-dots { position: absolute; inset: 0; background: var(--mv-dots, var(--ground-2)); -webkit-mask: var(--ramp) repeat-x bottom / auto 100%; mask: var(--ramp) repeat-x bottom / auto 100%; }
+.mv-word, .mv-w { position: absolute; } .mv-w { inset: 0; }
+.mv-art { position: absolute; max-width: none; height: auto; }
+.mv-hand { position: absolute; font: 400 clamp(30px, 4.4vw, 60px)/1 var(--hand), cursive; white-space: nowrap; }
+.mv-facts { position: absolute; left: -1%; right: -1%; bottom: -1%; display: flex; justify-content: space-between; gap: 10px 40px; padding: 22px 4% 24px; background: var(--key, #14111c); color: #fff; font: 750 clamp(12px, 1.2vw, 16px)/1.15 var(--text); }
+.mv-facts b { display: block; font: 900 clamp(24px, 3.6vw, 50px)/.9 var(--display); font-stretch: 64%; } .mv-facts b span { font: 800 .5em/1 var(--text); }
+.mv-band { position: absolute; will-change: transform; background: var(--ground-2); } .mv-band > i { position: absolute; inset: 9% 0; background: var(--shard); }
+@media (max-width: 640px) { .mv-facts { flex-direction: column; } }

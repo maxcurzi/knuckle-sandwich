@@ -1,7 +1,10 @@
 /** The firmware's cascade, line by line after firmware/core/kn_core.c, with every constant read from the same generated ctrl_gains.h
- *  the ESP32 build compiles. Checked against the compiled C on the same physics core, 6 s with a move, a shove and a move back: the output
- *  angle never differs by more than 0.15 mrad on the nominal joint and 1.2 mrad on a worn one (one encoder step is 1.5 mrad; C uses 32-bit floats).
+ *  the ESP32 build compiles. Fed with the inputs the compiled C got (four joints, 6 s each: a move, a shove, a move back), it asks for the same
+ *  current to within 0.001 A in every tick, which is what 32-bit floats in the C explain. Left alone on the same simulated joint the two paths
+ *  do part, by up to 5 mrad: one encoder count (1.5 mrad) flips earlier or later. The browser parts from itself just as far when its current is
+ *  nudged by 0.0003 A, so that is the joint, not the law.
  *  Repeat it on any build: node studio/src/views/motion/check.mjs build/<design>/<variant>
+ *  BOOST_W (the speed below which the integral gain is boosted) came later: a header without it means the older, fixed 0.05 rad/s.
  *  Left out on purpose: the vernier start-up, the serial protocol and the encoder-loss faults. They need hardware the twin does not have. */
 
 export interface Gains { kpp: number; kpv: number; kiv: number }
@@ -17,6 +20,7 @@ export function readHeader(text: string): Firmware | null {
   };
   const nx = c.NX, A = arr("KN_OBS_AD"), B = arr("KN_OBS_BD"), G = arr("KN_OBS_L");
   const need = "N KT KPP KPV KIV DB WMAX_OUT FF_ACC FF_TC FF_B FF_W0 FF_G I_PEAK I_CONT I_HARD R_REF ALPHA_CU C_W R_WH C_H R_HA TW_MAX TH_MAX DERATE_W_K DERATE_H_K DRV_TAU_S T_REF T_AMB_DEFAULT MIS_BOUND STALL_TICKS KI_BOOST STICK_I STICK_E0 TS_S".split(" ");
+  c.BOOST_W ??= 0.05;
   if (!nx || A.length !== nx * nx || B.length !== nx || G.length !== nx * 2 || need.some((k) => !Number.isFinite(c[k]))) return null;
   return { c, nx, Ad: Array.from({ length: nx }, (_, i) => A.slice(i * nx, (i + 1) * nx)), Bd: B, L: Array.from({ length: nx }, (_, i) => G.slice(i * 2, i * 2 + 2)) };
 }
@@ -118,7 +122,7 @@ export class Cascade {
     const u = (this.i_unsat = g.kpv * ew + this.xi + ff), iq = clamp(u, -lim, lim);
     if (!hold) {
       let ki = g.kiv;
-      if (Math.abs(w) < 0.05 && Math.abs(move.w) < 0.02 && Math.abs(e) > c.DB) ki *= c.KI_BOOST;
+      if (Math.abs(w) < c.BOOST_W && Math.abs(move.w) < 0.02 && Math.abs(e) > c.DB) ki *= c.KI_BOOST;
       if (iq === u || (u > lim && ew < 0) || (u < -lim && ew > 0)) this.xi += ki * c.TS_S * ew;
       this.xi = clamp(this.xi, -lim, lim);
     }

@@ -1,5 +1,5 @@
 /** Plain names, units and "which way is better" for the headline numbers. Unknown keys still show, just without a judgement. */
-import type { Check, Manifest, Requirements } from "./types";
+import { isOver, type Check, type Manifest, type Requirements } from "./types";
 
 export interface MetricInfo { label: string; unit: string; better?: "more" | "less" }
 export const METRICS: Record<string, MetricInfo> = {
@@ -59,15 +59,28 @@ export function achieved(m: Manifest): Achieved[] {
   });
 }
 
-/** The pipeline's own summary of the release: true, but it repeats what the other checks say. */
+/** The number for a requirement that every page shows. Several steps work out the same thing, each with more detail; the last one counts, and `others` names the rest. */
+export function headline(m: Manifest, key: keyof Requirements): number | null { return achieved(m).find((a) => a.key === key)?.got ?? null; }
+/** The same question answered by other steps: same requirement, same limit, another number. */
+export function others(m: Manifest, c: Check): Check[] {
+  const req = c.entities.find((e) => e.startsWith("req:"));
+  return !req || c.limit == null ? [] : m.checks.filter((x) => x.id !== c.id && x.entities.includes(req) && x.limit === c.limit && x.sense === c.sense && x.unit === c.unit && x.value != null);
+}
+/** Metric names whose number is the answer to a requirement: they are read through `headline`, so no two pages can disagree. */
+const SAME: Partial<Record<string, keyof Requirements>> = Object.fromEntries(ROWS.flatMap((r) => r.metric.map((k) => [k, r.key])));
+export const metricValue = (m: Manifest, key: string): number | null => (SAME[key] ? headline(m, SAME[key]!) : null) ?? m.metrics[key] ?? null;
+
+/** The pipeline's own summary of the release: true, but it repeats what the other checks say. So it is never counted. */
 const GATE = "check:pack.release";
+export const gateOf = (m: Manifest) => m.checks.find((c) => c.id === GATE);
+export const counted = (m: Manifest) => m.checks.filter((c) => c.id !== GATE);
 const housekeeping = (c: Check) => /^check:(pack|build)\./.test(c.id);
-export interface Release { ok: boolean; fails: Check[]; unknowns: Check[]; warns: Check[]; broken: { name: string; error: string }[]; total: number }
+export interface Release { ok: boolean; fails: Check[]; unknowns: Check[]; /** warnings past their own limit, worst first */ over: Check[]; /** all other warnings */ warns: Check[]; broken: { name: string; error: string }[]; /** passes only: a warning is not a pass */ passed: number; total: number }
 export function release(m: Manifest): Release {
-  const all = m.checks.filter((c) => c.id !== GATE);
+  const all = counted(m);
   const by = (s: Check["status"]) => all.filter((c) => c.status === s).sort((a, b) => Number(housekeeping(a)) - Number(housekeeping(b)) || (a.margin ?? 0) - (b.margin ?? 0));
-  const fails = by("fail"), unknowns = by("unknown");
+  const fails = by("fail"), unknowns = by("unknown"), warns = by("warn");
   const broken = m.stages.filter((s) => !s.ok).map((s) => ({ name: s.name, error: s.error }));
   // never greener than the pipeline: release_ok must be 1 AND nothing may be failing here
-  return { ok: m.metrics.release_ok === 1 && !fails.length && !broken.length, fails, unknowns, warns: by("warn"), broken, total: all.length };
+  return { ok: m.metrics.release_ok === 1 && !fails.length && !broken.length, fails, unknowns, over: warns.filter(isOver), warns: warns.filter((c) => !isOver(c)), broken, passed: by("pass").length, total: all.length };
 }

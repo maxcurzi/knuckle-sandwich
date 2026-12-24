@@ -1,153 +1,162 @@
-/** The whole joint: pulled apart along its axis, with the stack of layers pointing at it, next to what was asked for and what came out. */
-import { useCallback, useEffect, useRef, useState } from "react";
+/** The whole joint, cut into its layers and lying on the page: what was asked for, what came out, and what stands between it and the bench. */
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  achieved, bands, clock, Commentable, ConfidenceMark, go, JointStage, LAYERS, MarginBars, num, plural, release, select, StatusMark, unitText, useArtifact, useDesign, useEntity,
-  useStore, useThreads, weakest, withUnit, type DesignPoint, type JointScene, type Layout, type LayerId, type Manifest,
+  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, useArtifact, useDesign, useEntity,
+  useManifest, useStore, useThreads, weakest, withUnit, type Check, type DesignPoint, type JointScene, type LayerId, type Manifest, type MarginRow,
 } from "../../kit";
+import { scribble } from "../../skins/engine/paper";
+import { useLook } from "../../skins/look";
+import { useLayerStatus, worstOf } from "../../shell/Stack";
+import { verdict } from "../../shell/Band";
 import "./overview.css";
 
 export function Overview() {
   const { manifest: m, info, variant } = useDesign();
-  const [stage, setStage] = useState<JointScene | null>(null);
+  const [stage, setStage] = useState<JointScene | null>(null), hero = useLook((s) => s.skin.hero);
   const ready = useCallback((s: JointScene) => { setStage(s); return () => setStage(null); }, []);
+  const before = useManifest(variant?.parent && variant.id === info?.head ? variant.parent : undefined);
   if (!m || !info) return null;
+  const rel = release(m), v = verdict(rel) as Omit<ReturnType<typeof verdict>, "tone"> & { tone: "fail" | "warn" | "pass" | "idle" }, waiting = info.variants.filter((x) => x.id !== info.head && x.status === "proposed"), worst = rel.fails[0], ask = rel.over[0] ?? rel.unknowns[0];
+  const proposal = waiting.length > 0 && <><b>{plural(waiting.length, "proposal")} waiting</b><span>{waiting[0].title}</span></>, look = () => { const t = waiting[0]; go({ variant: t.id, vs: t.parent || info.head }); };
   return (
     <div className="ov k-scrollbar">
-      <div className="ov-stage">
-        <JointStage explode="auto" intro onReady={ready} padding={[0.03, 0.15]} label={`${info.title}, pulled apart along its axis`}>{stage && <Leaders stage={stage} />}</JointStage>
-      </div>
-      <div className="ov-text k-scrollbar">
-        <header className="ov-head">
-          <h1 className="k-h1">{info.title}</h1>
-          <Commentable entity="req:brief" as="p" className="k-lead ov-brief">{m.intent.brief}</Commentable>
-        </header>
-        <Plate m={m} title={variant?.title || m.title} created={variant?.created || m.created} />
+      <section className={`ov-hero hero-${hero.stamp}`} aria-label={info.title}>
+        <h1 className="sr-only">{info.title}</h1>
+        <div className="ov-stage" style={{ ["--hero-turn" as string]: `${hero.turn}deg` } as CSSProperties}>
+          <JointStage hero rig explode={hero.explode} intro onReady={ready} padding={[hero.pad[0], hero.pad[1], hero.shift]} controls={["explode", "section", "xray", "spin"]} label={`${info.title}, cut into its layers`}>
+            {stage && <Marks stage={stage} fail={worst} />}
+          </JointStage>
+        </div>
+        <JointName name={info.title} className="ov-name" />
+        {v.tone !== "idle" && (hero.stamp !== "pass" || v.tone === "pass") && <Stamp tone={v.tone} say={v.word} strip={hero.stamp === "strip"} />}
+        {worst ? <Shout c={worst} more={rel.fails.length - 1} /> : v.tone === "warn" && ask && <Shout c={ask} more={rel.over.length + rel.unknowns.length - 1} />}
+        {proposal && <button className="ov-wait" onClick={look}><Plate as="span" role="talk" seed="wait" hold={false}>{proposal}</Plate></button>}
+      </section>
+      <div className="ov-text">
+        <Plate role="note" as="article" className="ov-brief" seed="brief"><Commentable entity="req:brief" as="p">{m.intent.brief}</Commentable></Plate>
+        {/* where the joint is small, nothing may lie on it: the proposal waits here instead */}
+        {proposal && <button className="ov-wait-row" onClick={look}><Plate as="span" role="talk" seed="wait2" hold={false}>{proposal}</Plate></button>}
+        <Plate as="section" seed="asked" className="ov-sheet ov-asked" hold={false}>
+          <header className="ov-h"><h2 className="k-h2">Asked for, and got</h2><p className="k-note">{variant?.title && variant.title !== info.title ? `${variant.title}. ` : ""}Worked out, not measured</p></header>
+          <MarginBars rows={rows(m, before)} />
+        </Plate>
         <Before m={m} />
-        <section className="k-section">
-          <header><h2 className="k-h2">Asked for, and got</h2></header>
-          <MarginBars rows={achieved(m).map((r) => ({ id: r.check?.id ?? r.id, label: r.label, wanted: `${r.sense === "max" ? "at most" : "at least"} ${withUnit(r.wanted, r.unit)}`, got: r.got == null ? "not known" : withUnit(r.got, r.unit), margin: r.margin, status: r.status }))} />
-        </section>
         <Weak m={m} />
+        <Facts m={m} created={variant?.created || m.created} />
       </div>
     </div>
   );
+}
+
+/** Failing checks first, whatever they are about, then the requirements in the order they were asked. */
+function rows(m: Manifest, before?: Manifest): MarginRow[] {
+  const old = before ? new Map(achieved(before).map((a) => [a.key, a])) : null, asked = achieved(m), named = new Set(asked.map((a) => a.check?.id));
+  const fails: MarginRow[] = release(m).fails.filter((c) => !named.has(c.id)).slice(0, 4).map((c) => ({ id: c.id, label: c.title, wanted: limitText(c), got: withUnit(c.value, c.unit), margin: c.margin, room: room(c)?.text, status: c.status }));
+  return [...fails, ...asked.map((r): MarginRow => {
+    const o = old?.get(r.key), was = o?.got != null && r.got != null && num(o.got) !== num(r.got) ? withUnit(o.got, r.unit) : undefined;
+    return { id: r.check?.id ?? r.id, label: r.label, wanted: `${r.sense === "max" ? "at most" : "at least"} ${withUnit(r.wanted, r.unit)}`, got: r.got == null ? "not known" : withUnit(r.got, r.unit), margin: r.margin, room: room({ value: r.got, limit: r.wanted, sense: r.sense, unit: r.unit, margin: r.margin })?.text, status: r.status, was, note: r.check?.confidence === "estimate" ? <ConfidenceMark confidence="estimate" /> : undefined };
+  })];
+}
+
+/** The one result that decides, as loud as it gets. */
+function Shout({ c, more }: { c: Check; more: number }) {
+  const known = c.value != null && c.limit != null;
+  return (
+    <button className="ov-shout" onClick={() => select(c.id)} aria-label={`${c.title}. Talk about it`}>
+      <Plate as="span" role="shout" tone={c.status} seed="shout" hold={false}>
+        <span className="ov-shout-t"><StatusMark status={c.status} bare /><span>{c.title}</span></span>
+        {known && <><b>{num(c.value!)}</b><span className="ov-shout-l">{withUnit(c.value, c.unit).replace(/^[−\d.,×⁰-⁹⁻]+\s?/, "")}{c.sense !== "info" && `, ${limitText(c)}`}</span></>}
+        {more > 0 && <span className="ov-shout-m">and {more} more</span>}
+      </Plate>
+    </button>
+  );
+}
+/** The verdict once more, for show. The one that counts is at the top of the screen, in plain words. */
+function Stamp({ tone, say, strip }: { tone: "pass" | "warn" | "fail"; say: string; strip: boolean }) {
+  const w = useLook((s) => s.skin.words.stamp[tone]);
+  return strip ? <Plate role="shout" tone={tone} className="ov-strip" seed="strip" hold={false} aria-hidden="true" cut={{ edges: "ctct", lean: [0, 0, 0, 0, 0, 0, 0, 0] }}><b>{w}</b><span>{say}</span></Plate> : <span className={`ov-stamp tone-${tone}`} aria-hidden="true">{w}</span>;
 }
 
 /** What stands between this version and a joint on the bench. */
 function Before({ m }: { m: Manifest }) {
-  const r = release(m);
-  const flags = useThreads().filter((t) => t.status !== "resolved" && t.messages.at(-1)?.kind === "flag");
-  const todo = [...r.fails, ...r.unknowns];
-  if (!todo.length && !r.broken.length && !flags.length) return null;
+  const r = release(m), flags = useThreads().filter((t) => t.status !== "resolved" && t.messages.at(-1)?.kind === "flag"), todo = [...r.fails, ...r.over, ...r.unknowns];
+  if (!todo.length && !r.broken.length && !flags.length && !r.warns.length) return null;
   return (
-    <section className="k-section">
-      <header><h2 className="k-h2">Before you build it</h2></header>
+    <Plate as="section" seed="before" className="ov-sheet" hold={false}>
+      <header className="ov-h"><h2 className="k-h2">Before you build it</h2></header>
       <ul className="todo">
         {r.broken.map((b) => <li key={b.name}><StatusMark status="fail" bare /><div><b>The step “{b.name}” did not finish</b><p>{b.error}</p></div></li>)}
-        {todo.map((c) => <Commentable as="li" look="row" key={c.id} entity={c.id}><StatusMark status={c.status} bare /><div><b>{c.title}</b><p>{c.status === "fail" ? <>{withUnit(c.value, c.unit)}, and the limit is {withUnit(c.limit, c.unit)}. {c.method}</> : c.method}</p></div></Commentable>)}
+        {todo.map((c) => <Todo key={c.id} c={c} loud={c.status !== "unknown"} />)}
         {flags.filter((t) => !todo.some((c) => c.entities.includes(t.entity))).map((t) => <Commentable as="li" look="row" key={t.id} entity={t.entity}><StatusMark status="unknown" bare /><FlagText entity={t.entity} text={t.messages.at(-1)!.text} /></Commentable>)}
       </ul>
-    </section>
+      {r.warns.length > 0 && <details className="todo-more"><summary>{todo.length ? `${plural(r.warns.length, "more warning")} worth reading` : `${plural(r.warns.length, "warning")} worth reading`}, all within limits</summary><ul className="todo">{r.warns.map((c) => <Todo key={c.id} c={c} />)}</ul></details>}
+    </Plate>
   );
 }
+/** `loud`: the number is on the wrong side of its limit, so it comes before the words. */
+const Todo = ({ c, loud }: { c: Check; loud?: boolean }) => <Commentable as="li" look="row" entity={c.id}><StatusMark status={c.status} bare /><div><b>{c.title}</b>{loud && c.value != null && c.limit != null && <p className="todo-n">{withUnit(c.value, c.unit)}, {limitText(c)}: {roomText(c)}</p>}<p><Plain c={c} /></p></div></Commentable>;
 function FlagText({ entity, text }: { entity: string; text: string }) { const e = useEntity(entity); return <div><b>{e.title}</b><p>{text}</p></div>; }
 
-/** The rating plate every motor carries, riveted on. */
-function Plate({ m, title, created }: { m: Manifest; title: string; created: string }) {
-  const size = useArtifact<DesignPoint>("sizing.json").data;
-  const got = Object.fromEntries(achieved(m).map((a) => [a.key, a]));
-  const ids = new Set(m.entities.map((e) => e.id));
-  const cell = (label: string, v: string | null, unit: string, id: string, wide = false) => v != null && ({ label, v, unit, id, wide });
-  const n = (k: string) => (got[k]?.got == null ? null : num(got[k].got!)), of = (k: string) => got[k]?.check?.id ?? `req:${k}`;
-  const cells = [
-    cell("Peak torque", n("torque_peak_nm"), "Nm", of("torque_peak_nm")), cell("Continuous torque", n("torque_cont_nm"), "Nm", of("torque_cont_nm")), cell("Speed under load", n("speed_min_rad_s"), "rad/s", of("speed_min_rad_s")),
-    cell("Diameter × length", n("od_max_mm") && n("length_max_mm") ? `${n("od_max_mm")} × ${n("length_max_mm")}` : null, "mm", of("length_max_mm")), cell("Mass", n("mass_max_g"), "g", of("mass_max_g")), cell("Supply", num(m.intent.requirements.bus_v), "V", "req:bus_v"),
-    cell("Gearbox", size ? `${num(size.ratio)} : 1` : null, size?.reducer_type ?? "", "param:reducer.ratio"), cell("Printing", m.metrics.print_h == null ? null : num(m.metrics.print_h), "h", ids.has("check:print.time") ? "check:print.time" : "param:print.layer_mm"),
-    cell("Parts", n("bom_max_gbp") && `£${n("bom_max_gbp")}`, "", of("bom_max_gbp")),
-  ].filter((c) => !!c);
-  return (
-    <div className="plate">
-      <i /><i /><i /><i />
-      <div className="plate-top"><b>{title}</b><span>{m.variant}{created ? `, ${clock(created)}` : ""}</span></div>
-      <dl>{cells.map((c) => <Commentable key={c.label} entity={c.id} className="plate-c"><dt>{c.label}</dt><dd><b>{c.v}</b> {unitText(c.unit)}</dd></Commentable>)}</dl>
-    </div>
-  );
+/** What the table above does not say. */
+function Facts({ m, created }: { m: Manifest; created: string }) {
+  const size = useArtifact<DesignPoint>("sizing.json").data, ids = new Set(m.entities.map((e) => e.id));
+  const f: [string, string, string][] = [["Supply", withUnit(m.intent.requirements.bus_v, "V"), "req:bus_v"], ...(size ? [["Gearbox", `${num(size.ratio)} : 1, ${size.reducer_type}`, "param:reducer.ratio"] as [string, string, string]] : []),
+    ...(m.metrics.print_h == null ? [] : [["Printing", withUnit(m.metrics.print_h, "h"), ids.has("check:print.time") ? "check:print.time" : "param:print.layer_mm"] as [string, string, string]]), ["Version", m.variant, `design:${m.design}`]];
+  return <Plate as="section" role="card" seed="facts" className="ov-facts" hold={false}><h2 className="sr-only">In short</h2><dl>{f.map(([k, v, id]) => <Commentable key={k} entity={id} look="row" className="ov-fact"><dt>{k}</dt><dd>{v}</dd></Commentable>)}</dl>{created && <p className="k-note">Built {clock(created)}</p>}</Plate>;
 }
 
 /** Estimates ranked by how much of the design leans on them: measure these first. */
 function Weak({ m }: { m: Manifest }) {
-  const w = weakest(m, 6);
+  const w = weakest(m, 5);
   if (!w.length) return null;
   return (
-    <section className="k-section">
-      <header><h2 className="k-h2">Guesses that carry the most</h2></header>
+    <Plate as="section" seed="weak" className="ov-sheet" hold={false}>
+      <header className="ov-h"><h2 className="k-h2">Guesses that carry the most</h2></header>
       <p className="k-note" style={{ maxWidth: "56ch" }}>Nobody has measured these yet. They are ranked by how much of the design leans on them, so the first one is the first to put on the bench.</p>
       <ul className="weak">{w.map(({ e, reach, checks }) => (
         <Commentable as="li" look="row" key={e.id} entity={e.id}>
-          <span><b>{e.title}</b><ConfidenceMark confidence={e.confidence} /></span>
-          <span className="weak-v">{withUnit(e.value, e.unit)}</span>
+          <span className="weak-t"><b>{e.title}</b><ConfidenceMark confidence={e.confidence} source={e.source} /></span>
+          <span className={`weak-v ${typeof e.value === "string" ? "word" : ""}`}>{withUnit(e.value, e.unit)}</span>
           <button className="k-link weak-n" onClick={() => { select(e.id); useStore.setState({ panel: "knock" }); }}>{plural(reach, "thing leans", "things lean")} on it{checks > 0 && `, ${plural(checks, "check")}`}</button>
         </Commentable>
       ))}</ul>
-    </section>
+    </Plate>
   );
 }
 
-/** Lines from each slab of the stack to its layer on the 3D joint. Drawn after every frame, straight into the SVG. On small screens: labels on the joint. */
-function Leaders({ stage }: { stage: JointScene }) {
-  const svg = useRef<SVGSVGElement>(null);
-  const layout = useArtifact<Layout>("layout.json").data;
-  const { manifest } = useDesign();
-  const size = useArtifact<DesignPoint>("sizing.json").data;
-  const [wide, setWide] = useState(() => matchMedia("(min-width: 861px)").matches);
-  useEffect(() => { const q = matchMedia("(min-width: 861px)"), f = () => setWide(q.matches); q.addEventListener("change", f); return () => q.removeEventListener("change", f); }, []);
-  const labels = useRef(new Map<LayerId, HTMLAnchorElement>());
-  const have = bands(layout).filter((b) => b.mm != null || b.layer === "load").map((b) => b.layer);
+/** Drawn over the live joint after every frame: the marker ring around what fails, and on a small screen a tag on every slice. */
+function Marks({ stage, fail }: { stage: JointScene; fail?: Check }) {
+  const ring = useRef<SVGPathElement>(null), tags = useRef(new Map<LayerId, HTMLAnchorElement>()), st = useLayerStatus(), lit = useLook((s) => s.skin.hero.lit), [small, setSmall] = useState(() => matchMedia("(max-width: 860px)").matches);
+  useEffect(() => { const q = matchMedia("(max-width: 860px)"), f = () => setSmall(q.matches); q.addEventListener("change", f); return () => q.removeEventListener("change", f); }, []);
+  const part = fail?.entities.find((e) => e.startsWith("part:") || e.startsWith("module:")), on = fail ? layersNamed(fail)[0] ?? null : null;
   useEffect(() => {
-    let over: string | null = null, busy = false;
+    let last = "";
     const draw = () => {
-      const s = svg.current;
-      if (!s) return;
-      const box = s.getBoundingClientRect();
-      if (!wide) {
-        // spread the labels so they never sit on top of each other
-        const L = have.map((id) => ({ id, p: stage.layerEdge(id, "right"), el: labels.current.get(id) })).filter((l) => l.p && l.el);
-        let y = 2;
-        for (const l of L) { const top = Math.max(y, Math.min(box.height - 30, l.p!.y - 12)); l.el!.style.transform = `translate(0, ${top}px)`; y = top + 27; const line = s.querySelector<SVGPathElement>(`[data-l="${l.id}"]`); const x1 = box.width - l.el!.offsetWidth - 14; line?.setAttribute("d", `M${x1} ${top + 12}L${l.p!.x + 4} ${l.p!.y}`); }
-        return;
+      if (ring.current) {
+        const n = part ? stage.nodes.get(part) : undefined, b = part || on ? stage.layerBox(n?.slice ?? on!) : null;
+        // the ring goes round the part where it can be seen, round its layer where it is hidden inside
+        let r = b && { cx: (b.x0 + b.x1) / 2, cy: b.y0 + (b.y1 - b.y0) * 0.6, rx: (b.x1 - b.x0) / 2 + 14, ry: (b.y1 - b.y0) * 0.42 };
+        if (n && lit === "part" && stage.explode > 0.2) { const c = stage.project([0, 0, n.box.max.z], n.id), e = stage.project([n.box.max.x, 0, n.box.max.z], n.id), R = Math.max(30, Math.hypot(e.x - c.x, e.y - c.y) * 1.5); r = { cx: c.x, cy: c.y, rx: R, ry: R * 0.62 }; }
+        const k = r ? [r.cx, r.cy, r.rx, r.ry].map((v) => Math.round(v / 2) * 2).join() : "";
+        if (k !== last) { last = k; if (r) ring.current.setAttribute("d", scribble(r.cx, r.cy, r.rx, r.ry, 5)); else ring.current.removeAttribute("d"); }
       }
-      for (const id of have) {
-        const line = s.querySelector<SVGPathElement>(`[data-l="${id}"]`), dot = s.querySelector<SVGCircleElement>(`[data-d="${id}"]`);
-        const slab = document.querySelector<HTMLElement>(`.rail [data-slab="${id}"]`), p = stage.layerEdge(id, "left");
-        if (!line || !dot) continue;
-        const shown = !!slab && !!p;
-        (line.parentNode as SVGElement).style.display = shown ? "" : "none";
-        if (!shown) continue;
-        const r = slab.getBoundingClientRect(), y0 = r.top + r.height / 2 - box.top, k = Math.max(26, p.x * 0.34);
-        line.setAttribute("d", `M0 ${y0.toFixed(1)}H${(k * 0.45).toFixed(1)}L${k.toFixed(1)} ${p.y.toFixed(1)}H${(p.x - 7).toFixed(1)}`);
-        dot.setAttribute("cx", (p.x - 5).toFixed(1)); dot.setAttribute("cy", p.y.toFixed(1));
+      if (tags.current.size) {
+        let y = -99;
+        for (const l of LAYERS) {
+          const el = tags.current.get(l.id), b = stage.layerBox(l.id); if (!el) continue;
+          el.style.visibility = b ? "" : "hidden"; if (!b) continue;
+          const w = stage.canvas.clientWidth, top = Math.max(y, 112, Math.min(stage.canvas.clientHeight - 54, l.id === "load" ? b.y1 - 46 : (b.y0 + b.y1) / 2 - 20)); y = top + 46;
+          el.style.transform = `translate(${Math.min(w - el.offsetWidth - 4, b.x1 - 10)}px, ${top}px)`;
+        }
       }
     };
-    // pointing at a slab lights up its parts, and the other way round
-    const off = useStore.subscribe((st) => {
-      if (busy || st.hover === over) return;
-      busy = true; over = st.hover;
-      const id = over?.startsWith("layer:") ? (over.slice(6) as LayerId) : over ? stage.nodes.get(over)?.layer ?? null : null;
-      svg.current?.querySelectorAll<SVGElement>("[data-g]").forEach((g) => g.classList.toggle("on", g.dataset.g === id));
-      if (over?.startsWith("layer:")) { const mine = new Set(stage.partsIn(id!)); stage.setTint((x) => (mine.has(x) ? "hover" : "none")); }
-      busy = false;
-    });
     stage.onDraw.add(draw); draw();
-    const ro = new ResizeObserver(draw); if (svg.current) ro.observe(svg.current); const rail = document.querySelector(".rail"); if (rail) ro.observe(rail);
-    return () => { stage.onDraw.delete(draw); off(); ro.disconnect(); };
-  }, [stage, have.join(), wide]);
-  const fact: Partial<Record<LayerId, string>> = {
-    reducer: size ? `${num(size.ratio)} : 1` : "", motor: size ? `${num(size.i_cont_a)} A` : "", cap: manifest?.metrics.print_h ? `${num(manifest.metrics.print_h)} h` : "", output: manifest?.metrics.torque_peak_nm ? `${num(manifest.metrics.torque_peak_nm)} Nm` : "",
-  };
+    return () => { stage.onDraw.delete(draw); };
+  }, [stage, part, on, small, lit]);
   return (
     <>
-      <svg className="leaders" ref={svg} aria-hidden="true">{have.map((id) => <g key={id} data-g={id}><path data-l={id} />{wide && <circle data-d={id} r="4" />}</g>)}</svg>
-      {!wide && <div className="leader-labels">{LAYERS.filter((l) => have.includes(l.id)).map((l) => <a key={l.id} ref={(el) => { if (el) labels.current.set(l.id, el); else labels.current.delete(l.id); }} href="#" onClick={(e) => { e.preventDefault(); go({ view: l.id }); }}><b>{l.word}</b>{fact[l.id] && <span>{fact[l.id]}</span>}</a>)}</div>}
+      <svg className="ov-ring" aria-hidden="true"><path ref={ring} /></svg>
+      {small && <nav className="ov-tags" aria-label="Layers">{LAYERS.map((l) => { const w = worstOf(st[l.id]); return <a key={l.id} ref={(el) => { if (el) tags.current.set(l.id, el); else tags.current.delete(l.id); }} href="#" onClick={(e) => { e.preventDefault(); go({ view: l.id }); }}>{w && <StatusMark status={w[0]} bare />}{l.word}</a>; })}</nav>}
     </>
   );
 }

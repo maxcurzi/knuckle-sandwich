@@ -1,20 +1,21 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 15px/1.45 var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; overscroll-behavior: none; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.45 var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; overscroll-behavior: none; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-button, input, textarea, select { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; border-radius: 0; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
 button:disabled { cursor: not-allowed; }
 a { color: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--pink); }
 ::selection { background: var(--pink); color: var(--on-pink); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---- shared pieces: every view may use these class names ---- */
-.k-h1 { font: 900 clamp(34px, 4.2vw, 58px)/.88 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
-.k-h2 { font: 900 22px/1 var(--display); font-stretch: 78%; text-transform: uppercase; text-wrap: balance; }
+/* ---- shared pieces: every view may use these class names. What they look like is up to the skin's tokens ---- */
+.k-h1 { font: 900 clamp(34px, 4.2vw, 58px)/.88 var(--display); font-style: var(--display-style); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+.k-h2 { font: 900 23px/1 var(--display); font-style: var(--display-style); font-stretch: var(--h2-stretch); text-transform: uppercase; text-wrap: balance; }
 .k-h3 { font: 700 15px/1.25 var(--text); }
 .k-lead { font-size: 18px; line-height: 1.42; text-wrap: pretty; max-width: 60ch; }
 .k-prose { max-width: 65ch; text-wrap: pretty; }
@@ -24,49 +25,66 @@ a { color: inherit; }
 .k-section { border-top: 3px solid var(--ink); padding-top: 12px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .k-section > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; font: 700 14px/1 var(--text); border: 2px solid var(--ink); background: transparent; color: var(--ink); white-space: nowrap; transition: background .12s, color .12s; }
-.k-btn:hover:not(:disabled) { background: var(--ink); color: var(--sheet); }
-.k-btn.solid { background: var(--ink); color: var(--sheet); }
-.k-btn.solid:hover:not(:disabled) { background: var(--pink); color: var(--on-pink); }
-.k-btn.pink { background: var(--pink); color: var(--on-pink); border-color: var(--pink); }
-.k-btn.pink:hover:not(:disabled) { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
-.k-btn.small { min-height: 28px; padding: 0 10px; font-size: 13px; border-width: 1.5px; }
-.k-btn:disabled { border-color: var(--rule-strong); color: var(--ink-3); background: transparent; }
-.k-link { font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--pink); }
-.k-link:hover { background: var(--pink); color: var(--on-pink); }
+/* hover looks belong to a mouse: after a tap they would stay and look like a pressed button */
+.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; font: 800 14px/1 var(--text); border: 0; background: var(--sheet-down); color: var(--ink); white-space: nowrap; clip-path: var(--btn); transition: background .1s, color .1s, translate .12s var(--snap); }
+@media (hover: hover) { .k-btn:hover:not(:disabled) { background: var(--ink); color: var(--sheet); translate: 2px -1px; } }
+.k-btn:active:not(:disabled) { translate: -1px 1px; }
+.k-btn.solid, .k-btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+@media (hover: hover) { .k-btn.solid:hover:not(:disabled) { background: var(--paint-deep); color: var(--on-deep); } }
+.k-btn.pink { background: var(--pink); color: var(--on-pink); }
+@media (hover: hover) { .k-btn.pink:hover:not(:disabled) { background: var(--ink); color: var(--sheet); } }
+.k-btn.small { min-height: 32px; padding: 0 13px; font-size: 13px; }
+/* on a coloured card a button takes the colour of the sheet, so it still looks like something to press */
+.pp-card .k-btn:not(.solid, .pink, [aria-pressed="true"]):not(:hover:not(:disabled)) { background: var(--card-btn, var(--sheet)); }
+.k-btn:disabled { background: var(--sheet-down); color: var(--ink-3); }
+.k-btn:focus-visible, .k-seg > button:focus-visible { clip-path: none; }
+.k-link { font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--rule-strong); }
+.k-link:hover { background: var(--ink); color: var(--sheet); }
 
 /* one-of-many switch: tabs, modes, filters */
-.k-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; }
-.k-seg > button { min-height: 30px; padding: 0 11px; font: 650 13px/1 var(--text); background: var(--sheet-down); color: var(--ink-2); }
-.k-seg > button:hover { color: var(--ink); background: var(--rule); }
+.k-seg { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.k-seg > button { min-height: 34px; padding: 0 13px; font: 700 13px/1 var(--text); background: var(--sheet-down); color: var(--ink-2); clip-path: var(--chip); }
+@media (hover: hover) { .k-seg > button:hover { color: var(--ink); background: var(--rule); } }
 .k-seg > button[aria-pressed="true"], .k-seg > button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
+
+/* the table of contents of a long page */
+.jump { position: sticky; top: 0; z-index: 5; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; background: var(--sheet); padding: 8px 0; margin: -8px 0; }
+.jump > button { flex: none; min-height: 34px; padding: 0 13px; font: 700 13px/1 var(--text); background: var(--sheet-down); color: var(--ink-2); clip-path: var(--chip); }
+.jump > button:hover { color: var(--ink); background: var(--rule); } .jump > button[aria-current] { background: var(--ink); color: var(--sheet); } .jump > button:focus-visible { clip-path: none; outline-offset: -3px; box-shadow: none; }
+@media (hover: none) { .jump > button { min-height: 42px; } }
+.page:has(> .jump) .k-section[id] { scroll-margin-top: 58px; }
 
 .k-range { appearance: none; -webkit-appearance: none; width: 100%; height: 28px; background: transparent; cursor: ew-resize; margin: 0; --v: 0%; }
 .k-range::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--ink) var(--v), var(--rule-strong) var(--v)); }
 .k-range::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--ink) var(--v), var(--rule-strong) var(--v)); }
-.k-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 26px; margin-top: -10px; background: var(--ink); border: 0; border-radius: 0; box-shadow: 0 0 0 2px var(--sheet); }
-.k-range::-moz-range-thumb { width: 12px; height: 26px; background: var(--ink); border: 0; border-radius: 0; box-shadow: 0 0 0 2px var(--sheet); }
+.k-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; margin-top: -11px; background: var(--ink); border: 0; border-radius: 0; box-shadow: 0 0 0 2px var(--sheet); }
+.k-range::-moz-range-thumb { width: 14px; height: 28px; background: var(--ink); border: 0; border-radius: 0; box-shadow: 0 0 0 2px var(--sheet); }
+
+/* the ring stays inside the slider's own height: the value above and the words below are what somebody is watching */
+.k-range:focus-visible { outline: none; box-shadow: none; }
+.k-range:focus-visible::-webkit-slider-runnable-track { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--pink); }
+.k-range:focus-visible::-moz-range-track { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--pink); }
+.k-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 6px var(--pink); height: 22px; margin-top: -8px; }
+.k-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 6px var(--pink); height: 22px; }
 
 .k-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.k-table th { text-align: left; font: 600 12px/1.3 var(--text); color: var(--ink-3); padding: 6px 10px 6px 0; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+.k-table th { text-align: left; font: 600 12px/1.3 var(--text); color: var(--ink-2); padding: 6px 10px 6px 0; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
 .k-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .k-table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .k-table tr > :last-child { padding-right: 0; }
 .k-scroll { overflow-x: auto; max-width: 100%; overscroll-behavior-x: contain; }
 
-/* status marks: always shape + word, never colour alone */
-.k-stat { display: inline-flex; align-items: center; gap: 6px; font: 750 12px/1 var(--text); white-space: nowrap; }
-.k-stat > i { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; font: 900 13px/1 var(--text); font-style: normal; background: var(--bg); color: var(--fg); }
+/* status marks: always shape + word, never colour alone. Unknown is amber: somebody has to find out */
+.k-stat { display: inline-flex; align-items: center; gap: 7px; font: 750 12.5px/1 var(--text); white-space: nowrap; }
+.k-stat > i { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; font-style: normal; background: var(--bg); color: var(--fg); clip-path: var(--mark); }
 .k-stat.pass { --bg: var(--pass); --fg: var(--on-pass); color: var(--pass-ink); }
-.k-stat.warn { --bg: var(--warn); --fg: var(--on-warn); color: var(--warn-ink); }
+.k-stat.warn, .k-stat.unknown { --bg: var(--warn); --fg: var(--on-warn); color: var(--warn-ink); }
 .k-stat.fail { --bg: var(--fail); --fg: var(--on-fail); color: var(--fail-ink); }
-.k-stat.unknown { --bg: transparent; --fg: var(--ink); color: var(--ink-2); }
-.k-stat.unknown > i { border: 1.5px dashed var(--ink-2); }
 
 /* how sure we are of a number */
-.k-conf { display: inline-flex; align-items: center; gap: 5px; font: 500 12px/1.2 var(--text); color: var(--ink-3); }
+.k-conf { display: inline-flex; align-items: center; gap: 5px; font: 500 12.5px/1.2 var(--text); color: var(--ink-3); }
 .k-conf svg { width: 11px; height: 11px; flex: none; }
 .k-conf.estimate, .k-conf.unknown { color: var(--ink); font-weight: 650; }
 
-.k-empty { padding: 18px; background: var(--sheet-down); display: grid; gap: 8px; justify-items: start; max-width: 62ch; }
+.k-empty { padding: 20px 22px; background: var(--sheet-down); display: grid; gap: 8px; justify-items: start; max-width: 62ch; }
 .k-scrollbar { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }

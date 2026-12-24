@@ -1,4 +1,4 @@
-import { Commentable, num, plural, useArtifact, useDesign, withUnit } from "../../kit";
+import { CheckMargins, Commentable, Jump, LayerFails, limitText, money, num, plural, Plate, StatusMark, useArtifact, useDesign } from "../../kit";
 import { Downloads } from "./Downloads";
 import { BenchTests, Guide } from "./Guide";
 import { Plates } from "./Plates";
@@ -7,27 +7,33 @@ import type { Bom, Guide as GuideDoc, PrintFile } from "./types";
 import "./bu.css";
 
 function Missing({ what, step, why }: { what: string; step: string; why: string }) {
-  return <div className="k-empty"><b>{what} is not built yet.</b><span className="k-note">The <b>{step}</b> step makes it: {why}</span></div>;
+  return <div className="k-empty"><b>{what} is not built yet.</b><span className="k-note">The step “{step}” makes it: {why}</span></div>;
 }
 
 export default function View() {
   const { manifest } = useDesign();
-  const bom = useArtifact<Bom>("bom.json"), print = useArtifact<PrintFile>("print.json"), guide = useArtifact<GuideDoc>("guide.json");
-  const req = manifest?.intent.requirements;
-  const b = bom.data, p = print.data, g = guide.data;
+  const b = useArtifact<Bom>("bom.json").data, p = useArtifact<PrintFile>("print.json").data, g = useArtifact<GuideDoc>("guide.json").data;
+  const checks = manifest?.checks ?? [], total = checks.find((c) => c.id === "check:bom.total"), mine = checks.filter((c) => /^check:(bom|print|guide|repair)\./.test(c.id) && !/fuse|equilibrium/.test(c.id));
   return (
     <div className="page bu">
-      <p className="k-lead">From a screen to a joint on the bench: what to buy, what to print, the files to take away, and every step of putting it together.{b ? ` About ${withUnit(b.totals.total_gbp, "GBP")} of parts and filament` : ""}{p ? `, ${p.totals.time_text} of printing` : ""}{g ? `, ${num(g.minutes_total / 60)} hours of work.` : "."}</p>
-      <nav className="bu-jump k-seg" aria-label="Jump to">{[["buy", "Buy"], ["print", "Print"], ["files", "Files"], ["assemble", "Assemble"]].map(([id, t]) => <button key={id} onClick={() => document.getElementById(`bu-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t}</button>)}</nav>
-      <section className="k-section" id="bu-buy"><header><h2 className="k-h2">Shopping list</h2></header>
-        {b ? <Shopping bom={b} req={req} /> : <Missing what="The shopping list" step="bom" why="it adds up every bought part, with prices, suppliers and stock warnings." />}</section>
-      <section className="k-section" id="bu-print"><header><h2 className="k-h2">Print plates</h2></header>
-        {p ? <Plates print={p} /> : <Missing what="The print plan" step="print" why="it lays the printed parts on X1C plates and slices them with Bambu Studio." />}</section>
-      <section className="k-section" id="bu-files"><header><h2 className="k-h2">Downloads</h2></header><Downloads print={p} /></section>
-      <section className="k-section" id="bu-assemble"><header><h2 className="k-h2">Assembly guide</h2><span className="k-note">{g ? plural(g.steps.length, "step") : ""}</span></header>
-        {g ? <Guide guide={g} /> : <Missing what="The assembly guide" step="guide" why="it orders every part and wire into steps that drive the 3D model." />}</section>
-      {g && g.bench_tests.length > 0 && <section className="k-section"><header><h2 className="k-h2">Bench tests</h2></header>
-        <Commentable entity="file:guide.json" className="k-note" as="p">Each test measures a number the design only guesses at. Write the result back into the design and rebuild: the estimate becomes a measurement.</Commentable><BenchTests guide={g} /></section>}
+      <Jump items={[["bu-buy", "Buy"], ["bu-print", "Print"], ["bu-assemble", "Assemble"], ["bu-test", "Test"], ["bu-files", "Files"], ["bu-checks", "Checks"]]} />
+      <LayerFails layer="cap" />
+      {(b || p || g) && <Plate role="dark" seed="job" as="section" className="bu-job" hold={false} aria-label="The whole job">
+        {b && <Commentable entity="check:bom.total" className="bu-num"><b>{money(b.totals.total_gbp)}</b><span>to buy, spares and filament in</span>{total && <span className="bu-lim"><StatusMark status={total.status} bare />{limitText(total)} asked for</span>}</Commentable>}
+        {p && <Commentable entity="check:print.time" className="bu-num"><b>{num(p.totals.seconds / 3600)} <small>h</small></b><span>on the printer, {plural(p.totals.plates, "plate")}</span></Commentable>}
+        {g && <Commentable entity="check:guide.time" className="bu-num"><b>{num(g.minutes_total / 60)} <small>h</small></b><span>of your own time, {plural(g.steps.length, "step")}</span></Commentable>}
+      </Plate>}
+
+      <section className="k-section" id="bu-buy"><header><h2 className="k-h2">Buy</h2></header>
+        {b ? <Shopping bom={b} /> : <Missing what="The shopping list" step="Parts list" why="it adds up every bought part, with prices, suppliers and stock warnings." />}</section>
+      <section className="k-section" id="bu-print"><header><h2 className="k-h2">Print</h2></header>
+        {p ? <Plates print={p} /> : <Missing what="The print plan" step="Slicing" why="it lays the printed parts on plates and slices them." />}</section>
+      <section className="k-section" id="bu-assemble"><header><h2 className="k-h2">Assemble</h2></header>
+        {g ? <Guide guide={g} /> : <Missing what="The assembly guide" step="Guide" why="it puts every part and wire in order and drives the 3D model." />}</section>
+      <section className="k-section" id="bu-test"><header><h2 className="k-h2">Test on the bench</h2></header>
+        {g && g.bench_tests.length > 0 ? <><p className="k-prose">Each test measures a number the design only guesses at. Write the result into the design and build it again: the guess becomes a measurement.</p><BenchTests guide={g} /></> : <Missing what="The list of bench tests" step="Guide" why="it names a test for every estimate the design leans on." />}</section>
+      <section className="k-section" id="bu-files"><header><h2 className="k-h2">Take the files</h2></header><Downloads print={p} /></section>
+      <section className="k-section" id="bu-checks"><header><h2 className="k-h2">Checks on building and repairing</h2></header><CheckMargins checks={mine} empty="This version has no checks on parts, printing or assembly yet." /></section>
     </div>
   );
 }

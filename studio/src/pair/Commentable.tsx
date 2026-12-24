@@ -1,4 +1,4 @@
-import { createElement, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { createElement, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Anchor } from "../data/types";
 import { useEntity } from "./entity";
 import "./pair.css";
@@ -35,7 +35,8 @@ export function useCommentable(entity: string, anchor?: Partial<Anchor>) {
         e.select(anchor);
       },
       onKeyDown: (ev: KeyboardEvent) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === ev.currentTarget) { ev.preventDefault(); e.select(anchor); } },
-      onMouseEnter: () => e.hover(true), onMouseLeave: () => e.hover(false),
+      // only a mouse can point without pressing; a finger would leave the element lit
+      onPointerEnter: (ev: PointerEvent) => { if (ev.pointerType === "mouse") e.hover(true); }, onPointerLeave: () => e.hover(false),
     },
   };
 }

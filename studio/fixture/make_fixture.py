@@ -202,6 +202,8 @@ def variant(vid, parent, title, created, face, layer_h, params):
                    stages=[StageRecord(name=n, key=hashlib.sha256(f"{n}{face}".encode()).hexdigest()[:8], seconds=s, cached=n not in fresh, ok=True) for n, s in secs.items()],
                    files={"assembly.glb": "mechanics/assembly.glb", "assembly.json": "mechanics/assembly.json", "mechanics.json": "mechanics/mechanics.json", "wires.glb": "carrier/wires.glb",
                           "electronics.json": "electronics/electronics.json", "sizing.json": "size/sizing.json", "layout.json": "layout/layout.json", "plant.json": "plant/plant.json", "control.json": "control/control.json"})
+    if not parent:                                                    # only the first version has a repair plan, so the empty state can be seen too
+        shutil.copy(Path(__file__).parent / "repair.json", folder / "repair.json"); man.files["repair.json"] = "repair.json"
     dump(folder / "manifest.json", man)
     return man
 

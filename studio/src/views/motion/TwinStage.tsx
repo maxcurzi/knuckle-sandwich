@@ -1,7 +1,8 @@
 /** The real parts, moved by the physics, with the drawing on top: target, hand, joint torque, angle. Grab the weight and throw it. */
 import { useCallback, useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from "react";
-import { JointStage, num, outputAngle, readKinematics, useArtifact, type DesignPoint, type JointScene, type Kinematics, type Layout } from "../../kit";
+import { calm, JointStage, num, outputAngle, readKinematics, useArtifact, type DesignPoint, type JointScene, type Kinematics, type Layout } from "../../kit";
 import { Arm } from "./arm";
+import { inkFor, mrad, sheetOf, type Ink } from "./bits";
 import { setRig, useRig, type Twin } from "./twin";
 
 const HALF = Math.PI / 2, TAU = 2 * Math.PI;
@@ -91,7 +92,7 @@ export function TwinStage({ twin, armMm, children }: { twin: Twin; armMm: number
         <button ref={weight} className="mo-grip" aria-label="The weight. Drag it, or push it with the left and right arrow keys." onPointerDown={(e) => start("arm", e)}
           onKeyDown={(e) => { if (e.key === "ArrowLeft") { e.preventDefault(); nudge(-1); } if (e.key === "ArrowRight") { e.preventDefault(); nudge(1); } }} />
         <button ref={flag} className="mo-flag" hidden={job === "swing"} aria-label="The target. Drag it around the circle, or use the arrow keys." onPointerDown={(e) => start("target", e)}
-          onKeyDown={(e) => { const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 0.05 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -0.05 : 0; if (d) { e.preventDefault(); setRig((s) => ({ target: Math.round((s.target + d) * 100) / 100 })); } }} />
+          onKeyDown={(e) => { const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 0.05 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -0.05 : 0; if (d) { e.preventDefault(); setRig((s) => ({ target: Math.round((s.target + d) * 100) / 100 })); } }}><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 18 0 0h18z" /></svg></button>
         {children}
       </JointStage>
     </div>
@@ -99,53 +100,68 @@ export function TwinStage({ twin, armMm, children }: { twin: Twin; armMm: number
 }
 
 // ------------------------------------------------------------------ ink
-let theme = "", ink: Record<string, string> = {};
-function colours(cv: HTMLCanvasElement) {
-  const now = `${document.documentElement.dataset.theme}${matchMedia("(prefers-color-scheme: dark)").matches}`;
-  if (now !== theme) { theme = now; const c = getComputedStyle(cv); ink = Object.fromEntries(["ink", "ink-2", "ink-3", "rule-strong", "s1", "s2", "sheet"].map((k) => [k, c.getPropertyValue(`--${k}`).trim()])); }
-  return ink;
+/** Outline of the arm at angle a, in the plane it swings in: one flash of a stroboscope. */
+function flash(pl: Plane, a: number, weight: number): P2[] {
+  const L = pl.L, s = Math.sin(a), c = Math.cos(a), at = (along: number, side: number) => pl.s.project([along * s + side * c, -along * c + side * s, pl.z]), out: P2[] = [];
+  out.push(at(L * 0.3, 17), at(L - weight, 14)); for (let k = 0; k <= 10; k++) { const b = Math.PI * 0.78 - (k / 10) * Math.PI * 1.56; out.push(at(L + weight * Math.cos(b), weight * Math.sin(b))); } out.push(at(L - weight, -14), at(L * 0.3, -17));
+  return out;
 }
+const FLASH = 0.04, SHOTS = 26;
 function paint(cv: HTMLCanvasElement | null, s: JointScene, pl: Plane, twin: Twin, d: { what: string; angle: number; at: P2 } | null, weight: HTMLElement | null, flag: HTMLElement | null) {
   const f = twin.frame;
   if (!cv || !f) return;
-  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext("2d")!, c = colours(cv);
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const [g, w, h] = sheetOf(cv), c = inkFor(cv);
   if (!s.nodes.size) return;
-  const L = pl.L, q = f.state[3], R = L * 1.17, { job } = useRig.getState();
+  const L = pl.L, q = f.state[3], R = L * 1.17, { job, speed, payload } = useRig.getState();
   const line = (pts: P2[], close = false) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); if (close) g.closePath(); g.stroke(); };
   const arc = (a: number, b: number, r: number, n = Math.max(2, Math.ceil(Math.abs(b - a) * 14))) => Array.from({ length: n + 1 }, (_, i) => pl.at(a + ((b - a) * i) / n, r));
   const head = (tip: P2, from: P2, size = 9) => { const t = Math.atan2(tip.y - from.y, tip.x - from.x); g.beginPath(); g.moveTo(tip.x, tip.y); g.lineTo(tip.x - size * Math.cos(t - 0.42), tip.y - size * Math.sin(t - 0.42)); g.lineTo(tip.x - size * Math.cos(t + 0.42), tip.y - size * Math.sin(t + 0.42)); g.closePath(); g.fill(); };
   // protractor
-  g.strokeStyle = c["rule-strong"]; g.lineWidth = 1; line(arc(0, TAU, R, 96), true);
-  g.fillStyle = c["ink-3"]; g.font = "600 12px Archivo, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.strokeStyle = c.is("rule-strong"); g.lineWidth = 1; line(arc(0, TAU, R, 96), true);
+  g.fillStyle = c.is("ink-2"); g.font = c.font(600, 13); g.textAlign = "center"; g.textBaseline = "middle";
   for (let i = 0; i < 24; i++) { const a = (i * TAU) / 24, big = i % 6 === 0; g.lineWidth = big ? 2 : 1; line([pl.at(a, R), pl.at(a, R + (big ? 11 : 5))]); if (big) { const p = pl.at(a, R + 25); g.fillText(["0°", "90°", "180°", "−90°"][i / 6], p.x, p.y); } }
   // where it should be
   const ref = f.ref, target = job === "follow" ? ref : job === "swing" ? Math.PI : useRig.getState().target;
-  g.strokeStyle = c.ink; g.lineWidth = 1.5; g.setLineDash([12, 4, 2, 4]);
+  g.strokeStyle = c.is("ink"); g.lineWidth = 1.5; g.setLineDash([12, 4, 2, 4]);
   line([pl.at(target, L * 0.3), pl.at(target, R)]); g.setLineDash([]);
-  // the last second of the weight's path
-  const b = twin.scopes.angle, from = b.find(b.last - 1.1 * Math.max(1, useRig.getState().speed)), trail: P2[] = [];
+  // the last second of the weight's path, and the arm caught by a flash every 40 ms: the wider the gaps, the faster it went
+  const b = twin.scopes.angle, from = b.find(b.last - 1.1 * Math.max(1, speed)), trail: P2[] = [];
   for (let i = from; i < b.n; i += 3) trail.push(pl.at(b.y[1][b.at(i)], L));
-  g.strokeStyle = c["ink-2"]; g.lineWidth = 2; if (trail.length > 1) line(trail);
+  g.strokeStyle = c.is("ink-2"); g.lineWidth = 2; if (trail.length > 1) line(trail);
+  if (speed <= 1 && !calm()) {
+    const kg = payload ?? twin.plant.params.payload_m.value, r = Math.max(9, 10 * Math.cbrt((Math.max(kg, 0.004) * 1000) / 7.85 / TAU)), t0 = Math.floor(b.last / FLASH) * FLASH;
+    let last = q, n = 0; g.strokeStyle = c.is("ink"); g.lineWidth = 1.25;
+    // the photograph of the last move stays a while after the arm has come to rest, then fades
+    for (let k = 0; k < 90 && n < SHOTS; k++) {
+      const i = b.find(t0 - k * FLASH); if (i <= 0) break;
+      const a = b.y[1][b.at(i)]; if (Math.abs(a - last) < 0.045) continue;
+      last = a; g.globalAlpha = 0.62 * (1 - n++ / SHOTS) * Math.min(1, 1.25 * (1 - k / 90)); line(flash(pl, a, r));
+    }
+    g.globalAlpha = 1;
+  }
   // angle, as on a drawing
   const turn = Math.abs(q) > TAU ? q % TAU : q;
-  if (Math.abs(turn) > 0.06) { g.strokeStyle = g.fillStyle = c["ink-3"]; g.lineWidth = 1.25; const r = L * 0.62, pts = arc(0, turn, r); line(pts); head(pts.at(-1)!, pts.at(-2)!, 8); line([pl.at(0, L * 0.4), pl.at(0, L * 0.68)]); }
+  if (Math.abs(turn) > 0.06) { g.strokeStyle = g.fillStyle = c.is("ink-3"); g.lineWidth = 1.25; const r = L * 0.62, pts = arc(0, turn, r); line(pts); head(pts.at(-1)!, pts.at(-2)!, 8); line([pl.at(0, L * 0.4), pl.at(0, L * 0.68)]); }
   // what the joint pushes with: longer is stronger
   const tau = f.state[9], top = twin.plant.params.i_peak.value * twin.plant.params.Kt.value * twin.plant.params.ratio.value;
-  if (Math.abs(tau) > 0.02 * top) { g.strokeStyle = g.fillStyle = c.s1; g.lineWidth = 6; const span = (tau / top) * 3.6 + Math.sign(tau) * 0.16, pts = arc(q, q + span, L * 0.42); line(pts.slice(0, -1)); head(pts.at(-1)!, pts[Math.max(0, pts.length - 3)], 18); }
-  // the hand
+  if (Math.abs(tau) > 0.02 * top) { g.strokeStyle = g.fillStyle = c.is("s1"); g.lineWidth = 6; const span = (tau / top) * 3.6 + Math.sign(tau) * 0.16, pts = arc(q, q + span, L * 0.42); line(pts.slice(0, -1)); head(pts.at(-1)!, pts[Math.max(0, pts.length - 3)], 18); }
+  // a push from outside that no hand makes: a race's shove or a scene's
   const tip = pl.at(q, L);
+  if (d?.what !== "arm" && Math.abs(f.hand) > 0.02) { const pts = arc(q - Math.sign(f.hand) * 0.5, q - Math.sign(f.hand) * 0.12, L); g.strokeStyle = g.fillStyle = c.is("s2"); g.lineWidth = 6; line(pts.slice(0, -1)); head(pts.at(-1)!, pts[Math.max(0, pts.length - 3)], 18); }
+  // the hand
   if (d?.what === "arm") {
     const N = Math.abs(f.hand) / (L / 1000);
-    g.strokeStyle = g.fillStyle = c.s2; g.lineWidth = 3; line([tip, d.at]); if (Math.hypot(tip.x - d.at.x, tip.y - d.at.y) > 14) head(d.at, tip, 12);
+    g.strokeStyle = g.fillStyle = c.is("s2"); g.lineWidth = 3; line([tip, d.at]); if (Math.hypot(tip.x - d.at.x, tip.y - d.at.y) > 14) head(d.at, tip, 12);
     label(g, `${num(N)} N`, d.at.x, d.at.y - 24, c);
   }
+  // how far off, in the unit the limits are written in: only when it is close enough to matter
+  const off = Math.atan2(Math.sin(q - target), Math.cos(q - target));
+  if (job !== "swing" && !d && Math.abs(off) < 0.12) { const p = pl.at(target, R + 27); label(g, `${off > 0.00005 ? "+" : ""}${mrad(off, 1)}`, Math.min(w - 52, Math.max(52, p.x)), Math.min(h - 16, Math.max(16, p.y + 16)), c); }
   const put = (el: HTMLElement | null, p: P2) => { if (el) el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`; };
   put(weight, tip); put(flag, pl.at(target, R));
   if (flag) flag.style.setProperty("--turn", `${Math.atan2(pl.at(target, R).y - pl.at(target, 0).y, pl.at(target, R).x - pl.at(target, 0).x) + HALF}rad`);
 }
-function label(g: CanvasRenderingContext2D, t: string, x: number, y: number, c: Record<string, string>) {
-  g.font = "750 14px Archivo, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  const w = g.measureText(t).width + 14; g.fillStyle = c.ink; g.fillRect(x - w / 2, y - 12, w, 24); g.fillStyle = c.sheet; g.fillText(t, x, y + 0.5);
+function label(g: CanvasRenderingContext2D, t: string, x: number, y: number, c: Ink) {
+  g.font = c.font(750, 14); g.textAlign = "center"; g.textBaseline = "middle";
+  const w = g.measureText(t).width + 14; g.fillStyle = c.is("ink"); g.fillRect(x - w / 2, y - 12, w, 24); g.fillStyle = c.is("sheet"); g.fillText(t, x, y + 0.5);
 }

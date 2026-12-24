@@ -1,0 +1,390 @@
+{
+ "symptoms": [
+  {
+   "id": "clicks",
+   "title": "It clicks under load",
+   "notice": "A regular click or a jump when the arm carries weight. Quiet when the arm hangs down.",
+   "stop_now": "Take the weight off. Every jump damages the next tooth.",
+   "likely": [
+    {
+     "fault": "sun-teeth",
+     "chance": "common"
+    },
+    {
+     "fault": "planet-teeth",
+     "chance": "possible"
+    },
+    {
+     "fault": "planet-bearing",
+     "chance": "rare"
+    }
+   ],
+   "tell_apart": [
+    "Turn the output slowly by hand and count. One click per motor turn points at the sun gear.",
+    "Three clicks per turn of the output point at one bad planet gear.",
+    "A grinding feeling without a jump is a bearing, not a tooth."
+   ]
+  },
+  {
+   "id": "loose",
+   "title": "The arm feels loose",
+   "notice": "You can rock the arm by hand although the motor holds.",
+   "stop_now": false,
+   "likely": [
+    {
+     "fault": "gear-wear",
+     "chance": "common"
+    },
+    {
+     "fault": "front-screws",
+     "chance": "possible"
+    }
+   ],
+   "tell_apart": [
+    "Hold the housing and pull the arm sideways, not round. If it rocks sideways, the front cap is loose.",
+    "If it only moves round the axis, the teeth are worn."
+   ]
+  },
+  {
+   "id": "lost-angle",
+   "title": "It does not know where it is",
+   "notice": "The arm jumps to a wrong angle after switching on, or drifts during a move.",
+   "stop_now": "Do not arm it again until you know why.",
+   "likely": [
+    {
+     "fault": "motor-magnet",
+     "chance": "possible"
+    },
+    {
+     "fault": "output-pinion",
+     "chance": "possible"
+    }
+   ],
+   "tell_apart": [
+    "Compare both sensor readings while you turn the output by hand.",
+    "If the motor angle jumps, look at the magnet on the motor shaft. If the output angle jumps, look at the small pinion."
+   ]
+  },
+  {
+   "id": "dead",
+   "title": "Nothing moves",
+   "notice": "No sound, no holding torque, the lights may still be on.",
+   "stop_now": false,
+   "likely": [
+    {
+     "fault": "driver-board",
+     "chance": "possible"
+    }
+   ],
+   "tell_apart": [
+    "Measure the supply at the board first. A flat supply is not a fault of the joint."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "sun-teeth",
+   "title": "Sun gear has lost a tooth",
+   "part": "part:sun",
+   "why": "The sun is the smallest gear, so its teeth carry the most. In this version tooth bending at peak torque is over the limit.",
+   "confirm": "Look through the open side of the motor shell with a torch and turn the motor. A missing tooth is easy to see.",
+   "swap": {
+    "minutes": 18,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 10,
+    "tools": [
+     "2.5 mm hex key",
+     "2 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Switch off, unplug the supply and take the arm off."
+     },
+     {
+      "text": "Undo the front cap screws and lift the cap with the planets.",
+      "step": "step:12"
+     },
+     {
+      "text": "Undo the sun gear from the motor bell and lift it out."
+     },
+     {
+      "text": "Fit the new sun, tighten crosswise, and turn it by hand before you close the cap."
+     }
+    ]
+   },
+   "print": {
+    "minutes": 34,
+    "grams": 5,
+    "material": "PETG",
+    "plate": "Spares"
+   },
+   "price_gbp": 0.12,
+   "spare": "print two, keep one",
+   "sacrificial": true
+  },
+  {
+   "id": "planet-teeth",
+   "title": "A planet gear is damaged",
+   "part": "part:planet_1",
+   "why": "A planet runs against the sun and the ring, so each tooth is loaded from both sides.",
+   "confirm": "Turn the output by hand and feel for one rough spot that comes round three times.",
+   "swap": {
+    "minutes": 22,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 6,
+    "tools": [
+     "2.5 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Undo the front cap and lift it with the planets.",
+      "step": "step:12"
+     },
+     {
+      "text": "Slide the damaged planet off its pin and press the bearing into the new one."
+     },
+     {
+      "text": "Line up the marks and close the cap."
+     }
+    ]
+   },
+   "print": {
+    "minutes": 52,
+    "grams": 11,
+    "material": "PETG",
+    "plate": "Spares"
+   },
+   "price_gbp": 0.25,
+   "spare": "one set of three",
+   "sacrificial": false
+  },
+  {
+   "id": "planet-bearing",
+   "title": "A planet bearing is worn",
+   "part": "part:planet_bearing_1",
+   "why": "Dust from printed teeth gets into the bearings.",
+   "confirm": "The planet spins roughly on its pin when it is out.",
+   "swap": {
+    "minutes": 25,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 6,
+    "tools": [
+     "2.5 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Take the planet out as above and push the old bearing through."
+     },
+     {
+      "text": "Press the new one in, square and to the stop."
+     }
+    ]
+   },
+   "price_gbp": 1.4,
+   "spare": "two",
+   "sacrificial": false
+  },
+  {
+   "id": "gear-wear",
+   "title": "The teeth are worn",
+   "part": "part:ring",
+   "why": "Printed flanks lose a little with every reversal. Play grows until the arm hunts.",
+   "confirm": "Measure the play at the tip of the arm. More than 1 degree is more than the design allows.",
+   "swap": {
+    "minutes": 40,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 16,
+    "tools": [
+     "2.5 mm hex key",
+     "2 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Swap sun, planets and ring as one set. Old and new teeth do not run well together."
+     }
+    ]
+   },
+   "print": {
+    "minutes": 260,
+    "grams": 78,
+    "material": "PETG",
+    "plate": "Gears"
+   },
+   "price_gbp": 1.7,
+   "spare": "",
+   "sacrificial": false
+  },
+  {
+   "id": "front-screws",
+   "title": "The front cap has come loose",
+   "part": "part:front_cap",
+   "why": "Plastic creeps under a screw head.",
+   "confirm": "Try each screw with the key. A loose one turns without force.",
+   "swap": {
+    "minutes": 4,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 6,
+    "tools": [
+     "2.5 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Tighten the six screws crosswise until they just stop."
+     }
+    ]
+   },
+   "price_gbp": null,
+   "spare": "",
+   "sacrificial": false
+  },
+  {
+   "id": "motor-magnet",
+   "title": "The motor magnet has slipped",
+   "part": "part:encoder_magnet",
+   "why": "It is held by glue on a hot shaft end.",
+   "confirm": "Mark the magnet and the shaft with one line of pen. If the line breaks, it slips.",
+   "swap": {
+    "minutes": 15,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 4,
+    "tools": [
+     "2 mm hex key",
+     "glue"
+    ],
+    "steps": [
+     {
+      "text": "Take the rear cap and the carrier off."
+     },
+     {
+      "text": "Clean the shaft end, glue the magnet on centre and let it set."
+     },
+     {
+      "text": "Run the sensor calibration again."
+     }
+    ]
+   },
+   "price_gbp": 0.6,
+   "spare": "one",
+   "sacrificial": false
+  },
+  {
+   "id": "output-pinion",
+   "title": "The output sensor pinion skips",
+   "part": "part:encoder_pinion",
+   "why": "It is tiny and turns with every move of the arm.",
+   "confirm": "Turn the output one full turn. The sensor has to come back to the same reading.",
+   "swap": {
+    "minutes": 9,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 2,
+    "tools": [
+     "2 mm hex key"
+    ],
+    "steps": [
+     {
+      "text": "Open the lobe on the front cap and swap the pinion."
+     }
+    ]
+   },
+   "print": {
+    "minutes": 9,
+    "grams": 1,
+    "material": "PETG",
+    "plate": "Spares"
+   },
+   "price_gbp": 0.03,
+   "spare": "print three",
+   "sacrificial": false
+  },
+  {
+   "id": "driver-board",
+   "title": "The motor driver is dead",
+   "part": "module:driver",
+   "why": "It carries the full current and has the least room to cool.",
+   "confirm": "The supply is there, the microcontroller answers, and all three motor outputs stay at zero.",
+   "swap": {
+    "minutes": 30,
+    "minutes_basis": "a guess for this example, nobody has timed it",
+    "screws": 4,
+    "tools": [
+     "2 mm hex key",
+     "soldering iron"
+    ],
+    "steps": [
+     {
+      "text": "Take the whole carrier out and work on the bench."
+     },
+     {
+      "text": "Swap the board, then check every wire against the wiring view before you power it."
+     }
+    ]
+   },
+   "price_gbp": 14.0,
+   "spare": "one",
+   "sacrificial": false
+  }
+ ],
+ "modules": [
+  {
+   "id": "front",
+   "title": "Front cap with planets",
+   "parts": [
+    "part:front_cap",
+    "part:planet_1"
+   ],
+   "connectors": [],
+   "minutes_out": 8,
+   "screws_out": 6
+  },
+  {
+   "id": "carrier",
+   "title": "Circuit carrier with all boards",
+   "parts": [
+    "part:carrier"
+   ],
+   "connectors": [
+    "supply",
+    "CAN",
+    "three motor wires"
+   ],
+   "minutes_out": 7,
+   "screws_out": 4
+  }
+ ],
+ "fuse": {
+  "part": "part:sun",
+  "why": "It is the cheapest gear and the quickest to print.",
+  "breaks_at_nm": 3.4,
+  "breaks_at_basis": "worked out from the bending limit of the plastic, never tested.",
+  "protects": [
+   "part:motor_bell",
+   "part:bearing_output"
+  ]
+ },
+ "totals": {
+  "tools": [
+   "2 mm hex key",
+   "2.5 mm hex key",
+   "soldering iron"
+  ],
+  "screw_types": [
+   {
+    "name": "M3x8",
+    "count": 12
+   },
+   {
+    "name": "M3x20",
+    "count": 6
+   }
+  ],
+  "glued": [
+   "motor magnet"
+  ],
+  "soldered": [
+   {
+    "where": "phase wires",
+    "swaps_with": "the circuit carrier"
+   }
+  ]
+ }
+}

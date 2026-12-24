@@ -1,5 +1,5 @@
 /** Lines over a shared x: time histories, sweeps, learning curves, Bode panels. Hover reads every series; click pins a comment. */
-import { useMemo, useState, type PointerEvent, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { num, unitText } from "../data/format";
 import { useStore } from "../data/store";
 import { extent, Figure, linear, linePath, logScale, nearest, Pin, pinTo, seriesColor, Tip, usePlotPins, useSize, type Scale } from "./core";
@@ -65,7 +65,7 @@ export function LineBody({ entity, x, xAxis = {}, yAxis = {}, series, marks = []
     return { sx, sy, paths: series.map((s) => linePath(x, s.y, sx, sy)) };
   }, [w, H, B, x, series, xAxis.log, xAxis.domain?.[0], xAxis.domain?.[1], yAxis.log, yAxis.domain?.[0], yAxis.domain?.[1], marks]);
 
-  const idx = (e: PointerEvent) => { const r = ref.current!.getBoundingClientRect(); return g ? nearest(x, g.sx.invert(e.clientX - r.left)) : null; };
+  const idx = (e: { clientX: number }) => { const r = ref.current!.getBoundingClientRect(); return g ? nearest(x, g.sx.invert(e.clientX - r.left)) : null; };
   const yTicks = yAxis.ticks ?? g?.sy.ticks ?? [];
   const main = series.findIndex((s) => !s.quiet);
   const pinAt = (i: number) => entity && pinTo(entity, x[i], series[Math.max(0, main)].y[i]);
@@ -80,7 +80,7 @@ export function LineBody({ entity, x, xAxis = {}, yAxis = {}, series, marks = []
       onPointerDown={(e) => { if (e.pointerType === "touch") { setTouch(true); move(idx(e)); } }}
       onPointerLeave={(e) => { if (e.pointerType !== "touch") move(null); }}
       onBlur={() => { if (!touch) move(null); }}
-      onClick={(e) => { if (!touch && !(e.target as Element).closest("button") && at != null) pinAt(at); }}
+      onClick={(e) => { if (touch || (e.target as Element).closest("button")) return; /* where the click is, not where the last move was read: on a busy page that may still be under way */ const i = idx(e) ?? at; if (i != null) pinAt(i); }}
       onKeyDown={(e) => {
         const n = x.length, d = e.shiftKey ? Math.ceil(n / 20) : 1;
         if (e.key === "ArrowRight") { e.preventDefault(); move(Math.min(n - 1, (at ?? -1) + d)); }

@@ -25,7 +25,8 @@ from pathlib import Path
 ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or ".")
 ZERO = re.compile(r"^0+$")
 MAX_KB = 4096
-AUTHOR_OK = re.compile(r"@users\.noreply\.github\.com$|^noreply@(github|anthropic)\.com$")
+AUTHOR_OK = re.compile(r"@users\.noreply\.github\.com$|^noreply@(github|anthropic)\.com$"
+                       r"|^massimiliano\.curzi@gmail\.com$")  # the maintainer chose to publish it
 
 # Files that must never be committed, whatever they contain.
 PATHS = [

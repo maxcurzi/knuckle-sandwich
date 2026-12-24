@@ -178,5 +178,7 @@ print time of the sacrificial parts. `guide` also writes `repair.json`; the stud
   Real root stress is about 1.8 x plain Lewis: use that only to compare with finite-element results.
 - **CalculiX:** run with ONE thread (4 threads silently gave a wrong answer in 1 of 12 runs under load) and check reactions equal loads.
   Never report the raw maximum at bolt holes or sharp corners: use fillets and a probe region.
-- **RL baseline to beat:** hand-written JAX PPO reached 95 % swing-up in 239 s on the loaded workstation with 13 M samples; Stable-Baselines3 did not reach 95 %.
+- **RL baseline:** on the finished swing-up task, with the same settings and exam, the Rust trainer (`core/src/ppo.rs`) reaches 95 % in 7 to 9 s in 3 of 3 runs;
+  Stable-Baselines3 in 1 of 3 (202 s), the others stay at 72 and 81 % after 7 minutes (`bench/race`). On the simpler first task and a quiet machine Stable-Baselines3
+  (25 s) beat the first JAX trainer (39 s): the earlier note that it never reached 95 % came from the loaded machine.
 - **GPU:** MuJoCo Warp on the GPU PC's GTX 1060 reached 2.3 M physics steps/s; plain Rust or JAX on the workstation's CPU reached 25 to 40 M for this model. GPU not needed.

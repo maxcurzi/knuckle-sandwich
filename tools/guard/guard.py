@@ -27,6 +27,9 @@ ZERO = re.compile(r"^0+$")
 MAX_KB = 4096
 AUTHOR_OK = re.compile(r"@users\.noreply\.github\.com$|^noreply@(github|anthropic)\.com$")
 
+# One commit reached GitHub with a personal author address before the account setting was fixed. It is public already, the owner knows.
+KNOWN = {"6f316ab530583f606d9f4b8d3125560b3d5ea462"}
+
 # Files that must never be committed, whatever they contain.
 PATHS = [
     (r"(^|/)PROJECT_MEMORY\.md$|(^|/)CLAUDE\.md$|(^|/)docs/workflows/", "private working notes"),
@@ -163,8 +166,8 @@ def check_commits(shas):
     for sha in shas:
         _, ae, _, ce, body = git("show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", sha).stdout.decode().split("\0", 4)
         for role, e in (("author", ae), ("committer", ce)):
-            if not AUTHOR_OK.search(e):
-                out.append(f"commit {sha[:8]}: the {role} e-mail is not a no-reply address")
+            if not AUTHOR_OK.search(e) and sha not in KNOWN:
+                out.append(f"commit {sha[:8]}: the {role} e-mail is not a no-reply address (GitHub: Settings, Emails, Keep my email addresses private)")
         out += check_message(body.encode(), f"commit {sha[:8]} message")
         for row in git("ls-tree", "-r", "-z", sha).stdout.split(b"\0"):
             if row:

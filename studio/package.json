@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The KnuckleSandwich studio: one robotic joint, seen from every discipline.",
+  "description": "The KnuckleSandwich studio: a design, seen from every discipline.",
   "scripts": {
     "dev": "vite",
     "types": "cd .. && uv run python studio/scripts/gen_types.py",

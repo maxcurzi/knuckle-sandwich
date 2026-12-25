@@ -8,6 +8,7 @@ import type { Manifest } from "../data/types";
 import { useEntity, useSelected } from "../pair/entity";
 import { askAgent } from "../pair/Threads";
 import { NOT_REAL_YET } from "../data/facts";
+import { KIND } from "../data/layers";
 
 const STEP: Record<string, string> = { size: "Sizing", layout: "Stack", electronics: "Circuit", carrier: "Carrier", mechanics: "Parts", plant: "Model", control: "Control", learn: "Learning", firmware: "Firmware", stress: "Stress", print: "Slicing", bom: "Shopping", guide: "Guide", pack: "Packing" };
 const ORDER = Object.keys(STEP);
@@ -32,7 +33,7 @@ export function BuildStrip() {
   const now = runs.filter((r) => r.state === "running");
   const say = live && job.state === "running"
     ? `${now.length ? now.map((r) => stepName(r.stage)).join(", ") : job.what.slice(0, 60)}, ${duration((Date.now() - job.startedAt) / 1000)}`
-    : bad.length ? `${plural(bad.length, "step")} failed` : fresh.length ? `Built in ${duration(sec)} of work${kept ? `, ${plural(kept, "step")} reused` : ""}` : kept ? "Nothing had to be rebuilt" : "No build recorded";
+    : bad.length ? `${plural(bad.length, "step")} failed` : fresh.length ? `Built in ${duration(sec)} of work${kept ? `, ${plural(kept, "step")} reused` : ""}` : kept ? "Nothing had to be rebuilt" : KIND.noSteps;
   return (
     <div className={`strip ${open ? "open" : ""}`}>
       <button className="strip-bar" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -65,13 +66,13 @@ export function PromptBar() {
   const mode = useMode(), health = useStore((s) => s.health);
   const sel = useSelected();
   const e = useEntity(sel ?? "");
-  const [what, setWhat] = useState<"talk" | "new">("talk");
+  const [mine, setWhat] = useState<"talk" | "new">("talk"), what = KIND.order ? mine : "talk";
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [about, setAbout] = useState(true);
   const box = useRef<HTMLTextAreaElement>(null);
   const off = mode !== "live" || (health != null && !health.agent);
-  const hint = mode === "read-only" ? "Read-only copy. Start the server to talk to Knuckle." : mode === "live" && off ? health?.agent_note || "The server runs without an agent, so nobody would answer here." : what === "new" ? "Describe the joint: what it moves, how strong, how small, what you can print and solder" : sel && about ? `Ask about ${e.title.toLowerCase()}, or ask for a change` : "Ask for a change, a study or an explanation";
+  const hint = mode === "read-only" ? KIND.readOnly.say : mode === "live" && off ? health?.agent_note || "The server runs without an agent, so nobody would answer here." : what === "new" ? KIND.order! : sel && about ? `Ask about ${e.title.toLowerCase()}, or ask for a change` : "Ask for a change, a study or an explanation";
   useEffect(() => { setAbout(true); }, [sel]);
   useEffect(() => {
     const f = (ev: KeyboardEvent) => { if (ev.key === "/" && !(ev.target as Element).closest("input,textarea,select,[contenteditable]")) { ev.preventDefault(); box.current?.focus(); } };
@@ -104,15 +105,15 @@ export function PromptBar() {
     setBusy(false);
   };
   return (
-    <form className="prompt" onSubmit={(ev) => { ev.preventDefault(); void send(); }}>
+    <form className="prompt" data-shut={mode === "live" || KIND.readOnly.phone ? undefined : ""} onSubmit={(ev) => { ev.preventDefault(); void send(); }}>
       <i className="prompt-paper" aria-hidden="true" />
       <div className="prompt-mode" role="group" aria-label="What to do">
         <button type="button" aria-pressed={what === "talk"} onClick={() => { setWhat("talk"); box.current?.focus(); }}>Talk</button>
-        <button type="button" aria-pressed={what === "new"} onClick={() => { setWhat("new"); box.current?.focus(); }}>New joint</button>
+        {KIND.order && <button type="button" aria-pressed={what === "new"} onClick={() => { setWhat("new"); box.current?.focus(); }}>New {KIND.noun}</button>}
       </div>
       <div className="prompt-box">
-        {what === "talk" && sel && about && <span className="prompt-about">{e.title}<button type="button" aria-label="Ask about the whole joint instead" onClick={() => setAbout(false)}>×</button></span>}
-        <textarea ref={box} rows={1} value={text} disabled={off} aria-label={what === "new" ? "Describe the new joint" : "Talk to Knuckle"} placeholder={hint}
+        {what === "talk" && sel && about && <span className="prompt-about">{e.title}<button type="button" aria-label="Ask about the whole thing instead" onClick={() => setAbout(false)}>×</button></span>}
+        <textarea ref={box} rows={1} value={text} disabled={off} aria-label={what === "new" ? `Describe the new ${KIND.noun}` : "Talk to Knuckle"} placeholder={hint}
           onChange={(ev) => setText(ev.target.value)} onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey && !ev.nativeEvent.isComposing) { ev.preventDefault(); void send(); } if (ev.key === "Escape") ev.currentTarget.blur(); }} />
       </div>
       <button className="prompt-go" disabled={off || busy || !text.trim()}>{busy ? "Sending" : what === "new" ? "Design it" : "Send"}</button>

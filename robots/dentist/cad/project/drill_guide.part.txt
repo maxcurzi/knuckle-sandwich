@@ -1,0 +1,16 @@
+partdown 2
+part "Drill guide" {
+  use coil = part("coil.part")
+  material "PETG"
+  color "#d9a400"
+  made by print(walls: 5, infill: 60)
+  // A tool, not a part of the robot. Push it onto the sawn shank down to its end, clamp it in a vice, and drill 3.2 mm
+  // through both. The hole then meets the bolt hole in the printed screw shaft.
+  // The hole's place follows the length of straight shank typed into the Corkscrew part
+  let from_end = coil.shank_long - 10.5
+  sketch plan on xy { outline = rect(18, 18, corner: 2) }
+  block = extrude(plan, coil.shank_long + 0.5)
+  shank_way = hole(block.top, at: [0, 0], d: coil.shank + 0.2, depth: coil.shank_long - 2.5)
+  drill_way = hole(place(origin: [0, 9, from_end + 3], z: [0, 1, 0], x: [1, 0, 0]), at: [[0, 0]], d: 3.3, depth: 18.2)
+  frame print_bed = place(block.bottom, at: [0, 0])
+}

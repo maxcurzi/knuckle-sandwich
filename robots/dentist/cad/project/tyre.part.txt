@@ -1,0 +1,20 @@
+partdown 2
+part "Tyre" {
+  material "TPU" (density: 0.00121 g/mm3)
+  color "#23292b"
+  made by print(walls: 2, infill: 12)
+  param od: length = 90 in 70..110 "Outside diameter"
+  param width: length = 36 in 24..44 "Width"
+  param spokes: count = 26 in 16..40 "Soft spokes"
+  sketch section on xy(-width / 2) {
+    tread = circle(d: od) - circle(d: od - 5)
+    // Shallow blunt grooves only: spikes and deep lugs would tear young grass
+    grooves = spin(circle(d: 3.2, center: [od / 2 + 0.5, 0]), count: 40)
+    inner = circle(d: 70) - circle(d: 66.2)
+    spoke = stroke([34, 0], arc([43.4, 4], radius: 9, way: ccw), width: 1.2)
+    outline = tread - grooves + inner + spin(spoke, count: spokes)
+  }
+  body = extrude(section, width)
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

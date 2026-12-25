@@ -1,0 +1,12 @@
+partdown 2
+part "Lamp hood" {
+  material "PETG"
+  color "#26312b"
+  made by print(walls: 2, infill: 15)
+  // A small dot of shade in the middle of each lamp, so the light reads as a look and not as a headlight.
+  sketch plan on xy { outline = circle(d: 11) }
+  dot = extrude(plan, 1)
+  soft = fillet(edges(dot.top, dot.sides), 0.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(dot.bottom, at: [0, 0])
+}

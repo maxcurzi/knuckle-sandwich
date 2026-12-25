@@ -1,0 +1,68 @@
+partdown 2
+part "Chassis tub" {
+  material "PETG"
+  color "#33423a"
+  made by print(walls: 3, infill: 25)
+  // Robot axes: x right, front is -y, z up, origin on the ground under the screw.
+  param wall: length = 2 in 1.6..4 "Wall"
+  param belly: length = 34 in 28..45 "Ground clearance"
+  param top: length = 99 in 90..110 "Top edge"
+
+  sketch plan on xy(belly) {
+    core = rect(80, 231, center: [0, 3.5], corner: 5)
+    bulge = rect(124, 40, corner: 3)
+    outline = core + bulge
+  }
+  body = extrude(plan, top - belly)
+  sketch inside on xy(top) {
+    core = rect(80 - 2 * wall, 231 - 2 * wall, center: [0, 3.5], corner: 3)
+    // why: the mast's side plates slide in these pockets, so they set how upright the screw stands
+    guides = rect(119.4, 28.2)
+    room = rect(114, 36)
+    outline = core + guides + room
+  }
+  hollow = cut(inside, depth: top - belly - 2)
+  sketch belly_plan on xy(belly + 2) {
+    // In front the corkscrew passes through; behind, loose soil
+    // falls from the bin's sieve, and the back is open for its door.
+    outline = rect(62, 80, center: [0, -9]) + rect(76, 49.6, center: [0, -3.4]) + rect(119.4, 28.2) + rect(114, 36) + rect(76, 78, center: [0, 77.4]) + rect(67.4, 20, center: [0, 115])
+  }
+  belly_hole = cut(belly_plan)
+
+  // Notch for the back door's axle
+  sketch axle_plan on yz(-33) { outline = rect(12, 12, center: [117, 100]) }
+  axle_notch = cut(axle_plan, depth: 9)
+
+  // Bay for the battery case, open to the front. A wall behind it keeps the corkscrew's dirt out.
+  sketch bay_wall on xy(belly) { outline = rect(77, 2, center: [0, -58.5]) }
+  bay_back = extrude(bay_wall, 64)
+  sketch plug_notch on xy(top) { outline = rect(21, 6, center: [0, -58.5]) }
+  plug_gap = cut(plug_notch, depth: 4.4)
+  sketch bay_front on xz(113) { outline = rect(75.4, 60, center: [0, 77]) }
+  bay_mouth = cut(bay_front, depth: 4)
+  // Two rails carry the battery case
+  sketch rail_plan on xz(110.5) { outline = polygon([[38.5, 47], [33, 47], [33, 45.6], [38.5, 40]]) + polygon([[-38.5, 47], [-33, 47], [-33, 45.6], [-38.5, 40]]) }
+  rails = extrude(rail_plan, 51, down: true)
+
+  // Four lugs outside carry one screw each for the deck. The rear two also clamp the bin's ears.
+  sketch lug_plan on xy(top - 9) { outline = rect(13, 10, center: [44, 98], corner: 2) + rect(13, 10, center: [-44, 75], corner: 2) }
+  lugs = extrude(lug_plan, 9)
+  sketch front_lug_plan on xy(top - 15) { outline = repeat(rect(13, 11, center: [0, -98], corner: 2), at: [[-44.5, 0], [44.5, 0]]) }
+  front_lugs = extrude(front_lug_plan, 15)
+  lug_taps = hole(body.top, at: [[44.5, 98], [44.5, -98], [-44.5, -98]], d: 2.6, depth: 5)
+  bin_screw = hole(place(origin: [-44.5, 74.6, top - 9], z: [0, 0, -1], x: [1, 0, 0]), at: [[0, 0]], d: 3.3, counterbore_d: 6.2, counterbore_depth: 3, depth: 9)
+  // Nest for the Hall sensor that feels the dock's magnet through the floor. Its wire leaves through the hole in the right wall.
+  sketch nest_plan on xy(belly + 2) { outline = rect(9, 8, center: [0, -104]) - rect(4.6, 3.6, center: [0, -104]) - rect(4, 2, center: [4.5, -104]) }
+  sensor_nest = extrude(nest_plan, 2)
+  wire_hole = hole(place(origin: [40, -88, 38], z: [1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 3, depth: 3)
+  // Spring plungers in the front lugs click into the battery case
+  plunger_r = hole(place(origin: [51, -98, 89], z: [1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 4.3, depth: 14)
+  plunger_l = hole(place(origin: [-51, -98, 89], z: [-1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 4.3, depth: 14)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame guide = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame click_r = place(origin: [50, -98, 89], z: [-1, 0, 0], x: [0, 1, 0])
+  frame click_l = place(origin: [-50, -98, 89], z: [1, 0, 0], x: [0, 1, 0])
+  frame nose = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

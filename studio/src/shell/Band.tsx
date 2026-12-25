@@ -1,4 +1,4 @@
-/** The band across the top: may this joint be built, yes or no, and which version are we looking at. */
+/** The band across the top: may this thing be built, yes or no, and which version are we looking at. */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clock, plural, withUnit } from "../data/format";
 import { release } from "../data/metrics";
@@ -101,7 +101,7 @@ export function VariantSwitch() {
               {v.id !== variant.id && <button className="k-btn small" onClick={() => { go(v.id === head ? { vs: head } : { variant: v.id, vs: variant.id }); setOpen(false); }}>Compare</button>}
             </li>
           ))}</ul>
-          {index && index.length > 1 && <><p className="k-note">Other joints</p><ul>{index.filter((d) => d.design !== info.design).map((d) => <li key={d.design}><button className="vsw-pick" onClick={() => { go({ design: d.design, variant: d.head, vs: undefined, sel: undefined }); setOpen(false); }}><b>{d.title}</b></button></li>)}</ul></>}
+          {index && index.length > 1 && <><p className="k-note">Other designs</p><ul>{index.filter((d) => d.design !== info.design).map((d) => <li key={d.design}><button className="vsw-pick" onClick={() => { go({ design: d.design, variant: d.head, vs: undefined, sel: undefined }); setOpen(false); }}><b>{d.title}</b></button></li>)}</ul></>}
         </div>
       )}
     </div>

@@ -127,6 +127,23 @@ def test_build_publishes_manifest_and_caches(env):
     assert any(e["type"] == "stage" and e["state"] == "cached" for _, e in ev)
 
 
+def test_refresh_keeps_designs_of_another_kind(env):
+    st, d, _ = env
+    path = st.build_dir / "index.json"
+    robot = {"design": "the-dentist", "title": "The Dentist", "head": "v1", "kind": "robot", "variants": [{"id": "v1", "status": "accepted"}]}
+    gone = [{**robot, "design": "no-folder"}, {"design": "old-joint", "title": "Old", "head": "x", "variants": []}]
+    for name in ("the-dentist", "old-joint"):
+        (st.build_dir / name).mkdir(parents=True)
+    path.write_text(json.dumps([robot, *json.loads(path.read_text()), *gone]))
+    st.refresh()
+    st.refresh(d)
+    joint, kept = json.loads(path.read_text())
+    assert joint["design"] == d and "kind" not in joint and kept == robot
+    (st.build_dir / "the-dentist").rmdir()
+    st.refresh()
+    assert [x["design"] for x in json.loads(path.read_text())] == [d]
+
+
 def test_build_without_pack_is_honest(env, monkeypatch):
     st, d, _ = env
     monkeypatch.setattr(engine, "graph", stub_graph(with_pack=False))

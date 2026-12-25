@@ -1,0 +1,58 @@
+partdown 2
+part "Screw cradle" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#c8553d"
+  made by print(walls: 4, infill: 50)
+  // Screw axes: z = 0 is the soil surface when the screw is all the way in.
+  // Hangs between the two shoes on 6 mm pins. A guide pin low on the left and one higher on the right keep it upright.
+  // At the top of the lift the left one tips it back over the bin.
+  param pivot: length = 16.2 in 14..22 "Height of the pivot"
+  param lever: length = 14 in 10..18 "Guide pin to pivot"
+  // why: one pin level with the pivot can't hold the corkscrew upright, so the right one sits 15 mm higher
+  param upper_y: length = 9.5 in 7..12 "Upper guide pin, in front of the pivot"
+  param upper_z: length = 15 in 10..18 "Upper guide pin, above the pivot"
+  param servo_x: length = -8.5 in -12..0 "Screw motor, to the side"
+  param servo_y: length = -30.85 in -36..-28 "Screw motor, to the front"
+  let seat_x = servo_x + 12.4
+  sketch plan on xy(12) {
+    ring = circle(d: 41)
+    ears = slot(from: [-17.6, 17.6], to: [-12, 12], width: 7) + slot(from: [17.6, 17.6], to: [12, 12], width: 7)
+    seat = rect(48, 28.7, center: [seat_x, servo_y], corner: 2)
+    outline = ring + ears + seat
+  }
+  block = extrude(plan, 29)
+  sketch arm_plan on xy(pivot - 7) { outline = rect(57, 12, center: [0, 0], corner: 1) + rect(57, 14, center: [0, -lever + 2.6], corner: 1) }
+  arms = extrude(arm_plan, 14)
+  sketch boss_plan on xy(pivot + 7) { outline = rect(14.5, 11, center: [21.25, -upper_y], corner: 1) }
+  upper_boss = extrude(boss_plan, upper_z - 1.5)
+  // The coil's neck turns inside this well
+  sketch well_plan on xy(30.7) { outline = circle(d: 35) }
+  well = cut(well_plan, depth: 40)
+  shaft_way = hole(block.top, at: [0, 0], d: 24.6)
+  bearing_seat = hole(block.top, at: [0, 0], d: 32.1, depth: 7)
+  // The key for the corkscrew's bolt goes in here from behind
+  key_way = hole(place(origin: [0, 24, 25.5], z: [0, 1, 0], x: [1, 0, 0]), at: [[0, 0]], d: 8, depth: 10)
+  sketch servo_plan on block.top { outline = rect(45.5, 25, center: [seat_x, servo_y], corner: 1.4) }
+  servo_way = cut(servo_plan)
+  sketch front_window on xz(48) { outline = slot(from: [seat_x - 12, 26], to: [seat_x + 12, 26], width: 16) }
+  servo_window = cut(front_window, depth: 6)
+  sketch pin_plan on yz(40) { outline = circle(d: 6, center: [0, pivot]) }
+  pin_bores = cut(pin_plan)
+  sketch upper_pin on yz(40) { outline = circle(d: 5, center: [-upper_y, pivot + upper_z]) }
+  upper_bore = cut(upper_pin, depth: 18.6)
+  sketch lower_pin on yz(-21.4) { outline = circle(d: 5, center: [-lever, pivot]) }
+  lower_bore = cut(lower_pin, depth: 10)
+  cap_taps = hole(block.top, at: [[-17.6, 17.6], [17.6, 17.6]], d: 2.6, depth: 12)
+  frame spindle_axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame servo_seat = place(origin: [servo_x, servo_y, 41], z: [0, 0, 1], x: [1, 0, 0])
+  frame servo_gear = place(origin: [servo_x, servo_y, 42.4], z: [0, 0, 1], x: [1, 0, 0])
+  frame cap_seat = place(origin: [0, 0, 41], z: [0, 0, 1], x: [1, 0, 0])
+  frame lower_race = place(origin: [0, 0, 34], z: [0, 0, 1], x: [1, 0, 0])
+  frame upper_race = place(origin: [0, 0, 52.4], z: [0, 0, 1], x: [1, 0, 0])
+  frame pivot_r = place(origin: [18.3, 0, pivot], z: [1, 0, 0], x: [0, 1, 0])
+  frame pivot_l = place(origin: [-18.3, 0, pivot], z: [-1, 0, 0], x: [0, 1, 0])
+  frame guide_r = place(origin: [21.4, -upper_y, pivot + upper_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame guide_l = place(origin: [-21.4, -lever, pivot], z: [-1, 0, 0], x: [0, 1, 0])
+  frame pivot_axis = place(origin: [0, 0, pivot], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, -45.2, 26], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -9,6 +9,8 @@
 .fig-btn { font: 700 12.5px/1 var(--text); color: var(--ink); padding: 7px 12px; background: var(--sheet-down); min-height: 30px; clip-path: var(--chip); }
 .fig-btn:focus-visible { clip-path: none; }
 @media (hover: none) { .fig-btn { min-height: 40px; padding: 0 14px; } }
+/* the lines that unfold the working under a table of checks (CheckMargins and Explain): as tall as a thumb, on every page */
+@media (hover: none), (max-width: 860px) { .cm-how summary, .ex-how summary { min-height: 40px; align-content: center; } .ex-how:not([open]) { vertical-align: middle; } }
 .fig-btn:hover { color: var(--sheet); background: var(--ink); }
 .fig-btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
 .fig-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
@@ -50,7 +52,7 @@
 .bars > .c9 { padding-right: 24px; margin-right: -24px; }
 .bars { padding-right: 24px; }
 .bars .track { position: relative; height: 18px; }
-.bars .bar { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bars .bar { position: absolute; inset: 0 auto 0 0; min-width: 2px; }
 .bars .lim { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
 .bars .val { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 560px) { .bars { grid-template-columns: minmax(0, 1fr) max-content; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }

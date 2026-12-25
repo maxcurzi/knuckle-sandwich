@@ -1,0 +1,17 @@
+partdown 2
+part "Dock contact (M5 screw and spring)" {
+  mass 12 g
+  color "#c9ccd0"
+  bought
+  designation "M5 x 60 stainless button-head screw (ISO 7380) with a stainless spring, 8 mm wide, 35 mm long, 0.7 mm wire, and three M5 nuts"
+  // z points at the robot; z = 0 is the middle of the head, which touches the robot's contact. It slides in the dock's post.
+  param push: length = 0 in 0..20 "Pushed back by"
+  sketch half on xz {
+    outline = polygon([[0, 0], [1.7, 0], [3.4, -0.7], [4.75, -2.2], [4.75, -2.75], [2.5, -2.75], [2.5, -62.75], [0, -62.75]])
+  }
+  bolt = revolve(half, axis: y)
+  sketch nuts_plan on xy(-44) { outline = circle(d: 8.8) }
+  nuts = extrude(nuts_plan, 11, down: true)
+  coil = tube(along: helix(d: 7.2, pitch: (32.3 - push) / 11, turns: 11, about: place(origin: [0, 0, push - 35.5], z: [0, 0, 1], x: [1, 0, 0])), d: 0.7)
+  frame base = place(origin: [0, 0, push], z: [0, 0, 1], x: [1, 0, 0])
+}

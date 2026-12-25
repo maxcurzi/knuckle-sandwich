@@ -133,7 +133,7 @@ void kn_get(const Sim*, double out[16])  // t qm wm q w iq vq Tw Th tau_out i_bu
 WASM exports the same functions plus a batched environment and the trainer; the TypeScript wrapper is `studio/src/core/`.
 
 ## Interface: studio data and API (base path is relative)
-Static data: `data/index.json` = `[{design, title, head, variants: [{id, title, parent, created, status}]}]`; `data/<design>/<variant>/manifest.json` and
+Static data: `data/index.json` = `[{design, title, head, kind?, variants: [{id, title, parent, created, status}]}]`; `data/<design>/<variant>/manifest.json` and
 its files; `data/<design>/threads.json` (list of Thread); `data/<design>/studies/<id>.json`. The studio must work read-only from these alone.
 With the server running:
 ```
@@ -151,6 +151,12 @@ Study file: `{id, title, question, entity, params:[{id,values}], columns:[{key,l
 Control plot data in `control.json`: `bode: [{id:"plot:bode.velocity", title, w:[], mag_db:[], phase_deg:[], margins:{gm_db, pm_deg, w_gc}}]`,
 `steps: [{id, title, unit, t:[], series:[{name, y:[]}]}]`, `gains: {name: {value, unit, note}}`, `blocks` and `links` for the block diagram
 (`{id:"block:ctrl.vel_loop", title, kind, equation, x, y, entities:[]}`, `{from, to, signal}`).
+
+### Designs that do not come from the joint pipeline
+Anything that writes a valid `manifest.json` can be shown and discussed in the studio. `kind` in the manifest and in the index says what it is: `joint` (default) or `robot`.
+A robot brings its own requirements as `asks` (label, unit, what was wanted, which check answers it), because the joint's `Requirements` do not fit it, and `layout.json` may
+hold `mass_g` per layer, which sets the height of the slabs. `robots/dentist/studio.py` is the example: it puts names, meanings and dependencies to the numbers of
+`params.toml` and of the robot's own simulations, and adds the design next to the joints in `build/`.
 
 ## Easy to assemble, easy to repair (owner's requirement, 2026-12-23: "it's gonna break, a lot")
 A design is not finished until its repair is designed. Applies to this joint and to every robot built from it.

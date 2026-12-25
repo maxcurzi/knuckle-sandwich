@@ -1,0 +1,29 @@
+partdown 2
+part "Lift shoe" {
+  use cradle = part("cradle.part")
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#c8553d"
+  made by print(walls: 4, infill: 60)
+  // Screw axes. One on each lead screw; the cradle hangs between them.
+  param screw_x: length = 44 in 40..50 "Lead screw, to the side"
+  param rear_lip: count = 0 in 0..1 "With a lip behind the mast's side plate"
+  sketch plan on xy(7.9) {
+    beam = rect(16.5, 22.8, center: [41.75, 0], corner: 1)
+    // why: the lips hug the mast's side plate, so the plate takes the twist and not the lead screw.
+    // The right one has no lip behind, where the foot crank's arm is.
+    lips = rect(12.6, [24, 34.4][rear_lip], center: [50.3, [-5.2, 0][rear_lip]], corner: 1)
+    outline = beam + lips - rect(12, 28.2, center: [56.8, 0])
+  }
+  body = extrude(plan, 16.1)
+  // why: the nut's flange lies in a pocket underneath, so pulling a weed presses it against the shoe and not against its screws
+  nut_bore = hole(body.bottom, at: [screw_x, 0], d: 10.6, counterbore_d: 22.3, counterbore_depth: 3.5)
+  nut_screws = hole(body.top, at: [[screw_x, -8], [screw_x, 8]], d: 3.3, countersink_d: 6.2)
+  // A 6 x 8 mm plastic bush for the cradle's pivot pin
+  sketch bush_plan on yz(38.5) { outline = circle(d: 8, center: [0, cradle.pivot]) }
+  bush_seat = cut(bush_plan, depth: 5)
+  frame rail = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame twin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame nut_seat = place(origin: [screw_x, 0, 11.4], z: [0, 0, 1], x: [0, 1, 0])
+  frame pivot_axis = place(origin: [0, 0, cradle.pivot], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

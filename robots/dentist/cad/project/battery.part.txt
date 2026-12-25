@@ -1,0 +1,16 @@
+partdown 2
+part "Battery cells" {
+  mass 250 g
+  color "#2f5d8a"
+  bought
+  designation "3 x Molicel P50B 21700 in series, welded in a triangle by a battery shop, with 20 A protection board"
+  // Robot axes. rough: outside size of the finished pack without its case.
+  sketch side on yz(-35.8) { outline = repeat(circle(d: 21.7), at: [[-72.5, 59.7], [-72.5, 81.7], [-91.55, 70.7]]) + rect(17, 17, center: [-75.5, 70.7]) }
+  cells = extrude(side, 71.6)
+  sketch board_plan on xy(97) { outline = rect(44, 17.9, center: [-13, -101.7], corner: 1.5) + rect(5, 14, center: [-24, -88]) }
+  board = extrude(board_plan, 4)
+  // the wires to it
+  sketch lead_plan on xy(85.9) { outline = rect(5, 3.3, center: [-24, -82.6]) }
+  leads = extrude(lead_plan, 11.5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

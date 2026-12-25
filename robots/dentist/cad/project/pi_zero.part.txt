@@ -1,0 +1,13 @@
+partdown 2
+part "Raspberry Pi Zero 2 W" {
+  mass 13 g
+  color "#1f7a4a"
+  bought
+  designation "Raspberry Pi Zero 2 W"
+  sketch plan on xy(4) { outline = rect(65, 30, corner: 3) - repeat(circle(d: 2.7), at: mirrored([[29, 11.5]], across: both)) }
+  board = extrude(plan, 1.4)
+  sketch chips on board.top { outline = rect(15, 15, center: [-6, 0]) + rect(12, 11, center: [-24, 2]) + rect(51, 5, center: [0, 11.5]) }
+  parts = extrude(chips, 1.4)
+  color parts.top "#22282b"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,92 @@
+/* the top: on a phone the number and the lawn stay in sight while the sliders pass under them; on a wide sheet they stand beside the sliders */
+.bt-top { display: grid; gap: 18px 36px; grid-template-columns: minmax(0, 1fr); align-items: start; scroll-margin-top: 4px; }
+.bt-left { display: contents; }
+.bt-pic { position: sticky; top: 0; z-index: 4; background: var(--sheet); display: grid; gap: 4px; padding-bottom: 6px; border-bottom: 3px solid var(--ink); min-width: 0; }
+.bt-under { order: 3; min-width: 0; }
+/* a grid of its own: whatever stands in .bt-top is passed over by the column that stays in sight */
+.bt-two { display: grid; gap: 20px 36px; grid-template-columns: minmax(0, 1fr); align-items: start; } .bt-words { display: grid; gap: 10px; }
+.bt-head { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; align-items: center; padding-top: 4px; }
+.bt-big strong { display: block; font: 900 62px/.86 var(--display); font-style: var(--display-style); font-stretch: 66%; font-variant-numeric: tabular-nums; min-width: 2.35ch; padding-right: 4px; }
+.bt-big small { font: 800 .36em/1 var(--text); font-style: normal; }
+.bt-said { display: grid; gap: 5px; font-size: 13.5px; line-height: 1.32; align-content: center; min-height: 82px; }
+.bt-said .k-stat { font-size: 14px; white-space: normal; }
+@container view (min-width: 820px) {
+  .bt-top { grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); }
+  .bt-left { display: grid; gap: 18px; min-width: 0; position: sticky; top: 0; }
+  .bt-two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .bt-pic { position: static; border-bottom: 0; gap: 14px; }
+  .bt-head { gap: 4px 28px; } .bt-big strong { font-size: 132px; } .bt-said { font-size: 17px; gap: 10px; min-height: 112px; } .bt-said .k-stat { font-size: 17px; } .bt-said p { max-width: 44ch; }
+}
+
+@container view (min-width: 1000px) { .bt-left .bt-key { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
+
+/* the lawn */
+.bt-lawn { position: relative; min-width: 0; background: var(--sheet-up); overflow: hidden; }
+.bt-lawn svg { display: block; } .bt-lawn path { fill: none; } .bt-lawn text { font: 650 12.5px/1 var(--text); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.bt-sun circle { fill: var(--sheet-down); stroke: var(--rule-strong); stroke-width: 2; } .bt-sun path { stroke: var(--rule-strong); stroke-width: 2; }
+.bt-flake { stroke: var(--ink-2); stroke-width: 1.2; }
+/* grass and leaves keep their own green in every skin; the skin's paint may be blue */
+.bt-lawn .bt-blades { stroke: var(--s6); stroke-width: 1.7; stroke-linecap: round; } .bt-lawn .bt-blades.far { stroke: color-mix(in srgb, var(--s6) 58%, var(--sheet-up)); }
+.bt-plants path { stroke: var(--ink); stroke-width: 1.5; } .bt-plants .b { stroke-width: 2.2; stroke-linecap: round; }
+.bt-plants > g > g { transition: scale .22s var(--snap); } .bt-plants > [data-off] > g, .bt-plants > [data-gone] > g { scale: 1 0; }
+.bt-flag path { stroke: var(--ink); stroke-width: 3; } .bt-flag .f { fill: var(--ink); stroke: none; } .bt-lawn .bt-flag text { fill: var(--sheet); font-weight: 750; }
+/* the robot is drawn in millimetres; its lines keep their width */
+.bt-bot * { vector-effect: non-scaling-stroke; } .bt-bot path, .bt-bot circle, .bt-bot ellipse { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.bt-bot .shell { fill: var(--sheet); } .bt-bot .solid, .bt-bot .dark { fill: var(--ink); stroke: var(--sheet); stroke-width: 1; } .bt-bot .leaf { fill: var(--s6); stroke-width: 1.5; } .bt-bot .stalk { stroke-width: 3; }
+.bt-bot .bin { fill: var(--sheet-down); stroke-width: 1.5; stroke-dasharray: 3 2.5; } .bt-bot .fill { fill: var(--s6); transition: height .2s; } .bt-bot .cell { fill: var(--sheet); stroke-width: 1.5; } .bt-bot .tongue { fill: var(--ink-2); stroke: none; }
+.bt-bot .eye { fill: var(--sheet); } .bt-bot .tyre { fill: var(--ink); stroke: var(--sheet); stroke-width: 1; } .bt-bot .rim { fill: var(--sheet); } .bt-bot .bt-look path { stroke: var(--ink-2); stroke-width: 1.8; }
+.bt-axis .z { fill: var(--rule); } .bt-axis .d { fill: var(--ink); } .bt-axis .s { fill: var(--fail); } .bt-axis path { stroke: var(--ink); stroke-width: 2; } .bt-axis .t { fill: var(--ink); stroke: var(--sheet-up); stroke-width: 1; }
+[data-quiet] .bt :is(.bt-plants g, .bt-bot rect, .bt-row) { transition: none; }
+
+/* days and sliders */
+.bt-ctl { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.bt-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bt-days > .k-btn { display: grid; grid-template-columns: minmax(0, 1fr) max-content; justify-content: stretch; gap: 3px 8px; padding: 9px 14px 10px 16px; min-height: 60px; white-space: normal; text-align: left; align-items: start; }
+.bt-days b { font-weight: 750; line-height: 1.15; grid-column: 1 / -1; } .bt-days span { font: 500 12.5px/1.25 var(--text); } .bt-days em { font: 750 14px/1.1 var(--text); font-variant-numeric: tabular-nums; align-self: end; }
+.bt-days > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.bt-ctl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .bt-ctl-top svg, .bt-home { color: var(--ink); }
+.bt-dials { display: grid; gap: 6px; }
+.bt-dial { padding: 8px 0 9px; border-top: 1px solid var(--rule); display: grid; gap: 0; min-width: 0; }
+.bt-dial-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14.5px; line-height: 1.2; padding-right: 22px; }
+.bt-dial output { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; } .bt-dial output[data-moved] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.bt-track { position: relative; padding-bottom: 14px; } .bt-track .k-range { display: block; height: 42px; touch-action: pan-y; }
+.bt-marks { position: absolute; left: 0; right: 0; top: 33px; height: 20px; pointer-events: none; font: 600 12px/14px var(--text); color: var(--ink-2); }
+.bt-mark, .bt-known, .bt-home { position: absolute; top: 0; } .bt-home { margin-left: -5px; top: -2px; }
+.bt-mark { translate: -50% 0; padding-top: 6px; white-space: nowrap; } .bt-mark::before { content: ""; position: absolute; left: 50%; top: -2px; width: 2px; height: 7px; margin-left: -1px; background: var(--ink-2); }
+.bt-mark[data-side="end"] { translate: calc(-100% + 1px) 0; } .bt-mark[data-side="end"]::before { left: auto; right: 0; }
+.bt-known { padding-top: 6px; white-space: nowrap; text-align: center; overflow: hidden; } .bt-known::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ink-3); }
+.bt-dial > .k-note { min-height: 1.4em; }
+@container view (min-width: 620px) and (max-width: 819px) { .bt-dials { grid-template-columns: 1fr 1fr; gap: 6px 28px; } .bt-days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* in the battery, and what two hours take */
+.bt-pack { position: relative; min-width: 0; } .bt-pack svg { display: block; }
+.bt-pack .case { fill: var(--sheet-up); stroke: var(--ink); stroke-width: 3; } .bt-pack .nub { fill: var(--ink); } .bt-pack .h { stroke: var(--ink-3); stroke-width: 2.4; } .bt-pack .edge { stroke: var(--ink); stroke-width: 3; }
+.bt-pack text { font: 600 12.5px/1 var(--text); fill: var(--ink-2); } .bt-pack .lab { fill: var(--ink); font-weight: 700; }
+.bt-time { display: flex; gap: 2px; height: 24px; } .bt-time > span { min-width: 2px; }
+.bt-key { display: grid; font-size: 14px; } .bt-key li { display: grid; grid-template-columns: 12px minmax(0, 1fr) max-content 44px; gap: 9px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--rule); line-height: 1.25; }
+.bt-key i { width: 12px; height: 12px; } .bt-key b { font-variant-numeric: tabular-nums; } .bt-key em { font-style: normal; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* what costs most */
+.bt-now { font-size: 15px; } .bt-now b { font: 900 30px/1 var(--display); font-stretch: 74%; font-variant-numeric: tabular-nums; }
+.bt-tor { position: relative; min-width: 0; } .bt-tor > svg { position: absolute; inset: 0; } .bt-tor text { font: 700 13px/1 var(--text); fill: var(--ink); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--sheet); stroke-width: 7px; stroke-linejoin: round; }
+.bt-tor > svg text { font-weight: 600; fill: var(--ink-2); } .bt-tor .g { stroke: var(--grid); } .bt-tor .goal { stroke: var(--ink); stroke-width: 3; }
+.bt-row { position: absolute; left: 0; right: 0; top: 0; transition: transform .28s var(--snap); }
+.bt-row-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; align-items: baseline; font-size: 14.5px; line-height: 1.25; padding-top: 8px; } .bt-row-t > * { background: var(--sheet); }
+.bt-row svg { display: block; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; } .bt-row .hit { fill: transparent; } .bt-row .bar { fill: var(--s1); } .bt-row .thumb { fill: var(--ink); stroke: var(--sheet); stroke-width: 2; }
+.bt-row svg:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+/* checks, swap, charge */
+.bt-fix { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; } .bt-fix > p { flex: 1 1 300px; max-width: 65ch; } .bt-wide { max-width: 80ch; }
+.bt-swap { display: grid; gap: 18px 28px; grid-template-columns: minmax(0, 1fr); }
+/* on a phone the picture and the step it shows stay in sight while the list goes by under them */
+.bt-show { position: sticky; top: 0; z-index: 4; min-width: 0; background: var(--sheet); box-shadow: 0 3px 0 var(--sheet); }
+.bt-stage { position: relative; height: clamp(300px, 84cqw, 520px); background: var(--sheet-up); overflow: hidden; } .bt-stage .stage { position: absolute; inset: 0; }
+.bt-lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .bt-lead path { stroke: var(--ink); stroke-width: 2.5; }
+.bt-tag { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; padding: 5px 9px; font: 750 14px/1.15 var(--text); background: var(--ink); color: var(--sheet); white-space: nowrap; }
+.bt-step { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; border-bottom: 3px solid var(--ink); font: 750 16px/1.2 var(--text); }
+.bt-step b { flex: none; padding: 7px 10px; background: var(--ink); color: var(--sheet); font: 800 15px/1 var(--text); font-variant-numeric: tabular-nums; }
+.bt-steps { display: grid; gap: 12px; align-content: start; justify-items: start; min-width: 0; } .bt-steps > .k-btn { min-height: 48px; font-size: 16px; padding: 0 26px; }
+.bt-steps ol { display: grid; gap: 2px; width: 100%; } .bt-steps li > button { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; min-height: 48px; padding: 9px 10px; line-height: 1.35; border-bottom: 1px solid var(--rule); }
+.bt-steps li b { font: 900 22px/1 var(--display); font-stretch: 74%; } .bt-steps li > button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+@media (hover: hover) { .bt-steps li > button:hover:not([aria-pressed="true"]) { background: var(--sheet-down); } }
+.bt-charge { display: grid; margin-top: 10px; gap: 18px 32px; grid-template-columns: minmax(0, 1fr); align-items: start; } .bt-charge > * { display: grid; gap: 6px; }
+@container view (min-width: 860px) { .bt-swap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } .bt-show { position: relative; z-index: 0; } .bt-stage { height: 480px; } .bt-step { font-size: 19px; min-height: 56px; } .bt-charge { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

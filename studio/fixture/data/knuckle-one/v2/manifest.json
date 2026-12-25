@@ -2177,5 +2177,7 @@
   "layout.json": "layout/layout.json",
   "plant.json": "plant/plant.json",
   "control.json": "control/control.json"
- }
+ },
+ "kind": "joint",
+ "asks": []
 }

@@ -1,0 +1,36 @@
+partdown 2
+part "Camera housing with arm" {
+  material "PETG"
+  color "#22282b"
+  made by print(walls: 3, infill: 40)
+  // Robot axes. One piece from the board wall to the camera, so the angle cannot drift. The shell never touches it.
+  param tilt: angle = 28 in 0..45 "Looks forward from straight down"
+  param ahead: length = 117 in 105..125 "Lens in front of the corkscrew"
+  param height: length = 186 in 175..190 "Lens above the ground"
+  frame aim = place(origin: [0, -ahead, height], z: [0, -sin(tilt), -cos(tilt)], x: [1, 0, 0])
+  // Two planes square to the line of sight: the back of the housing and its mouth
+  frame rear = place(origin: [0, 14.5 * sin(tilt) - ahead, height + 14.5 * cos(tilt)], z: [0, -sin(tilt), -cos(tilt)], x: [1, 0, 0])
+  frame mouth = place(origin: [0, -2 * sin(tilt) - ahead, height - 2 * cos(tilt)], z: [0, -sin(tilt), -cos(tilt)], x: [1, 0, 0])
+  sketch box_plan on rear { outline = rect(31, 28.4, center: [0, -2.2], corner: 5) }
+  box = extrude(box_plan, 16.5)
+  soft = fillet(edges(box.start, box.sides), 2.5)
+  // Two ribs, with room for the camera's flat cable between them
+  sketch arm_side on yz(-13.5) { outline = polygon([[-79, 189], [-79, 205], [-84, 205], [-90, 197], [-106, 195], [-106, 186], [-98, 184]]) }
+  rib_l = extrude(arm_side, 4)
+  rib_r = extrude(arm_side, 4, from: 23)
+  sketch flange_plan on xz(82.4) { outline = rect(46, 17, center: [0, 198], corner: 3) - rect(18.6, 10, center: [0, 194], corner: 1) }
+  flange = extrude(flange_plan, 4, down: true)
+  flange_screws = hole(place(origin: [0, -82.4, 199], z: [0, -1, 0], x: [1, 0, 0]), at: [[-18.5, 0], [18.5, 0]], d: 3.3, depth: 5)
+  // The camera goes in from the front and is held by four M2 screws
+  sketch room_plan on mouth { outline = rect(26, 25, center: [0, -2.4], corner: 2) }
+  room = cut(room_plan, depth: 11.2)
+  sketch back_plan on mouth { outline = rect(17, 21, center: [0, -3], corner: 2) }
+  back_room = cut(back_plan, depth: 14.5)
+  board_taps = hole(mouth, at: mirrored([[10.5, 7.6], [10.5, -4.9]], across: y), d: 1.7, depth: 14.6)
+  // The flat cable leaves through this slit, behind the board
+  frame stern = place(origin: [0, 22 * cos(tilt) - ahead, height - 22 * sin(tilt)], z: [0, cos(tilt), -sin(tilt)], x: [1, 0, 0])
+  sketch cable_plan on stern { outline = rect(17, 3.2, center: [0, -10.9]) }
+  cable_way = cut(cable_plan, depth: 14)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -78.4, 199], z: [0, 1, 0], x: [1, 0, 0])
+}

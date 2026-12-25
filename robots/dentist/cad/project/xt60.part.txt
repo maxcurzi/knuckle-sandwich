@@ -1,0 +1,12 @@
+partdown 2
+part "XT60 plug" {
+  mass 3.5 g
+  color "#f2b705"
+  bought
+  designation "XT60 plug pair"
+  // Robot axes: the socket belongs to the battery case, the plug to the robot. Outside sizes only.
+  param plug: count = 0 in 0..1 "0 socket, 1 plug"
+  sketch plan on xz(92 - 16 * plug) { outline = polygon([[-8, 96.3], [8, 96.3], [8, 102], [5.6, 104.3], [-5.6, 104.3], [-8, 102]]) }
+  body = extrude(plan, 15.8, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

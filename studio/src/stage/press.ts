@@ -2,7 +2,7 @@
  *  and used by the page heads, the finishing moves, the phone menu and the empty states. Works for any design, because it only knows layers. */
 import { useEffect, useMemo } from "react";
 import { create } from "zustand";
-import type { LayerId } from "../data/layers";
+import { KIND, type LayerId } from "../data/layers";
 import { fileUrl, hasFile, useArtifact, useDesign } from "../data/store";
 import type { Layout, Part } from "../data/types";
 import { inkOf, useLook } from "../skins/look";
@@ -72,7 +72,7 @@ export function useArt(layers: LayerId[], tones?: Partial<Record<LayerId, Tint>>
   useEffect(() => {
     if (!url || !m || asm.loading || layout.loading) return;
     const r = m.intent.requirements, all = [...layers].sort((a, b) => Number(b === want) - Number(a === want));
-    const o: Order = { url, wires: hasFile(m, "wires.glb") ? fileUrl(m, "wires.glb") : "", parts: asm.data?.parts ?? [], layout: layout.data, arm: { length_mm: r.arm_length_m * 1000, payload_kg: r.payload_kg } };
+    const o: Order = { url, wires: hasFile(m, "wires.glb") ? fileUrl(m, "wires.glb") : "", parts: asm.data?.parts ?? [], layout: layout.data, arm: KIND.stage.arm ? { length_mm: r.arm_length_m * 1000, payload_kg: r.payload_kg } : null };
     const start = setTimeout(() => {
       queue = [...all.map((l) => ({ key: key(l), layer: l, tone: tones?.[l] ?? ("none" as Tint), o, look })).filter((j) => useArtStore.getState()[j.key] === undefined), ...queue.filter((q) => q.key.startsWith(base))];
       queue = queue.filter((q, i) => queue.findIndex((x) => x.key === q.key) === i);

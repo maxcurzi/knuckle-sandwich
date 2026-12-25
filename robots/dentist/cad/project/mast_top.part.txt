@@ -1,0 +1,40 @@
+partdown 2
+part "Mast top" {
+  material "PETG"
+  color "#5d6b57"
+  made by print(walls: 4, infill: 40)
+  param z1: length = 165 in 120..200 "Underside"
+  param screw_x: length = 44 in 40..50 "Lead screws, each side"
+  param servo_x: length = 72 in 66..80 "Lift servos, each side"
+  sketch plan on xy(z1) {
+    wing = rect(52, 56, center: [60, -6], corner: 3)
+    // why: the bridge sits in front, so the screw can tip back between the wings
+    arm = rect(24, 42, center: [48, -49], corner: 2)
+    pad = rect(16, 12, center: [37.2, -15], corner: 1)
+    bridge = rect(120, 5.6, center: [0, -67.2], corner: 1)
+    wings = wing + arm + pad + mirror(wing + arm + pad, across: y)
+    outline = wings + bridge
+  }
+  plate = extrude(plan, 4)
+  sketch web_plan on xz(64.4) { outline = polygon([[-60, 169], [-60, 155], [-46, 148], [46, 148], [60, 155], [60, 169]], corner: 2) }
+  web = extrude(web_plan, 5.6)
+  guide_screws = hole(plate.top, at: [[-37.4, -16.4], [37.4, -16.4]], d: 3.3, countersink_d: 6.2)
+  sketch cup_plan on xy(z1) { outline = repeat(circle(d: 19.6), at: [[-screw_x, 0], [screw_x, 0]]) }
+  cups_down = extrude(cup_plan, 2.5, down: true)
+  bores = hole(plate.top, at: [[-screw_x, 0], [screw_x, 0]], d: 12)
+  bearing_seats = hole(plate.top, at: [[-screw_x, 0], [screw_x, 0]], d: 16.1, depth: 5)
+  servo_bores = hole(plate.top, at: [[-servo_x, 0], [servo_x, 0]], d: 13)
+  // The motor's own four holes, 20.5 mm across and 8.3 and 29 mm from its shaft. rough: from a bracket maker's page, measure yours
+  servo_screws = hole(plate.top, at: mirrored([[servo_x - 10.25, -8.3], [servo_x + 10.25, -8.3], [servo_x - 10.25, -29], [servo_x + 10.25, -29]], across: y), d: 2.4, countersink_d: 4.4)
+  side_screws = hole(plate.top, at: mirrored([[55, 10.4]], across: both), d: 3.3, countersink_d: 6.2)
+  // Lugs below for the screws of the two gear covers
+  sketch lug_plan on xy(z1) { outline = repeat(circle(d: 7), at: mirrored([[58, 18.5], [50, -21]], across: y)) }
+  lugs = extrude(lug_plan, 4, down: true)
+  cover_taps = hole(plate.top, at: mirrored([[58, 18.5], [50, -21]], across: y), d: 2.6, depth: 8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame race_r = place(origin: [screw_x, 0, z1 - 1], z: [0, 0, 1], x: [1, 0, 0])
+  frame race_l = place(origin: [-screw_x, 0, z1 - 1], z: [0, 0, 1], x: [1, 0, 0])
+  frame servo_r = place(origin: [servo_x, 0, z1], z: [0, 0, 1], x: [0, -1, 0])
+  frame servo_l = place(origin: [-servo_x, 0, z1], z: [0, 0, 1], x: [0, -1, 0])
+  frame print_bed = place(plate.top, at: [0, 0])
+}

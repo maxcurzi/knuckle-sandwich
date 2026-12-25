@@ -1,0 +1,30 @@
+partdown 2
+part "Board wall" {
+  material "PETG"
+  color "#5d6b57"
+  made by print(walls: 3, infill: 30)
+  // Stands on the deck between the electronics and the moving carriage. The camera's arm is screwed to its top.
+  sketch plan on xz(76) {
+    outline = rect(116, 92, center: [0, 148.5], corner: 4) + rect(50, 30, center: [0, 192], corner: 4) - rect(77, 10, center: [0, 104]) - repeat(slot(from: [0, 123], to: [0, 150], width: 5), at: [[-51, 0], [51, 0]])
+  }
+  wall_plate = extrude(plan, 2.4)
+  sketch feet on xy(102.5) { outline = repeat(rect(9.4, 12, center: [0, -82], corner: 1), at: [[-43.5, 0], [43.5, 0]]) }
+  feet_pads = extrude(feet, 3)
+  foot_screws = hole(feet_pads.top, at: [[-43.5, -84], [43.5, -84]], d: 3.3)
+  // Posts for the three boards, each with a hole for an M2.5 x 8 screw. rough: measure your boards, the drawn ones are stand-ins
+  sketch long_posts on xz(78.4) { outline = repeat(circle(d: 6), at: [[29, 183.5], [-29, 183.5], [29, 160.5], [-29, 160.5], [41, 152], [-41, 152], [41, 114], [-41, 114]]) }
+  board_posts = extrude(long_posts, 4)
+  sketch short_posts on xz(78.4) { outline = repeat(circle(d: 6), at: [[41, 190], [53, 166]]) }
+  power_posts = extrude(short_posts, 3)
+  pi_holes = hole(place(origin: [0, -82.4, 172], z: [0, -1, 0], x: [1, 0, 0]), at: mirrored([[29, 11.5]], across: both), d: 2.1, depth: 7)
+  motor_holes = hole(place(origin: [0, -82.4, 133], z: [0, -1, 0], x: [1, 0, 0]), at: mirrored([[41, 19]], across: both), d: 2.1, depth: 7)
+  power_holes = hole(place(origin: [47, -81.4, 178], z: [0, -1, 0], x: [1, 0, 0]), at: [[-6, 12], [6, -12]], d: 2.1, depth: 6)
+  eye_holes = hole(place(origin: [0, -78.4, 199], z: [0, -1, 0], x: [1, 0, 0]), at: [[-18.5, 0], [18.5, 0]], d: 3.3, depth: 3)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pi_seat = place(origin: [0, -78.4, 172], z: [0, -1, 0], x: [1, 0, 0])
+  frame motor_seat = place(origin: [0, -78.4, 133], z: [0, -1, 0], x: [1, 0, 0])
+  frame power_seat = place(origin: [47, -78.4, 178], z: [0, -1, 0], x: [1, 0, 0])
+  // The tool tower's one plug
+  frame tool_seat = place(origin: [-45, -78.4, 184], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -76, 140], z: [0, 1, 0], x: [1, 0, 0])
+}

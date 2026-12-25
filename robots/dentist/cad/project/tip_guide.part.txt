@@ -1,0 +1,28 @@
+partdown 2
+part "Tipping guide" {
+  use cradle = part("cradle.part")
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#5d6b57"
+  made by print(walls: 4, infill: 60)
+  // Mast axes: z = 0 is the underside of the foot. The robot's left side; drawn on the right and mirrored.
+  // The cradle's lower guide pin runs up this groove. The groove turns back at its top, so the last 11 mm of the lift tip
+  // the screw 55 degrees. No extra motor is needed.
+  param tilt: angle = 55 in 40..65 "How far the screw leans back"
+  param lift: length = 137 in 100..150 "Carriage travel"
+  let corner_z = cradle.pivot + lift - cradle.lever * sin(tilt)
+  let end_y = -cradle.lever * cos(tilt)
+  sketch plan on yz(29) { outline = rect(23.2, 160, center: [-15.4, 85], corner: 1) }
+  plate = extrude(plan, 4.2)
+  // Feet for one screw at each end
+  sketch lower_foot on xy(5) { outline = rect(8.4, 8, center: [33.2, -16.4], corner: 1) }
+  lower_pad = extrude(lower_foot, 5)
+  lower_tap = hole(lower_pad.bottom, at: [[34.8, -16.4]], d: 2.6, depth: 5)
+  sketch upper_foot on xy(165) { outline = rect(12.4, 8, center: [35.2, -16.4], corner: 1) }
+  upper_pad = extrude(upper_foot, 9, down: true)
+  upper_tap = hole(upper_pad.top, at: [[37.4, -16.4]], d: 2.6)
+  // why: a groove and not a slot. The closed back joins both sides, so the guide is about 100 times stiffer front to back.
+  sketch way on yz(31.7) { outline = stroke([[-cradle.lever, 9], [-cradle.lever, corner_z], [end_y + 2.7, corner_z]], width: 5.4) }
+  groove = cut(way, depth: 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [29, -15.4, 90], z: [-1, 0, 0], x: [0, 1, 0])
+}

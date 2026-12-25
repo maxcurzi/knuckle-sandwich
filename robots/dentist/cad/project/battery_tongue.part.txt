@@ -1,0 +1,16 @@
+partdown 2
+part "Pull tongue" {
+  material "TPU 95A"
+  color "#d9455b"
+  made by print(walls: 3, infill: 100)
+  // Robot axes. The tab you pull to take the battery out. It is narrow, so that it hangs between the two charging contacts. Its wide end hooks behind the battery case's front frame.
+  sketch side on yz(-5) { outline = polygon([[-108.6, 89.4], [-114.6, 89.4], [-116, 88], [-116, 64], [-118, 64], [-118, 89], [-115.6, 91.4], [-108.6, 91.4]]) }
+  tongue = extrude(side, 10)
+  sketch hook_plan on yz(-9) { outline = rect(3, 5, center: [-110.3, 90.4], corner: 1) }
+  hook = extrude(hook_plan, 18)
+  // Ribs for the fingers
+  sketch rib_plan on yz(-5) { outline = repeat(circle(d: 2.4), at: [[-118, 66], [-118, 71], [-118, 76]]) }
+  ribs = extrude(rib_plan, 10)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-9, -112, 78], z: [-1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Thrust bearing 8 x 16 x 5" {
+  mass 5 g
+  color "#c9cdd2"
+  bought
+  designation "F8-16M thrust ball bearing"
+  sketch plan on xy { outline = circle(d: 16) - circle(d: 8.05) }
+  ring = extrude(plan, 5)
+  sketch gap_plan on xz { outline = rect(4, 1.6, center: [8, 2.5]) }
+  race_gap = cut(gap_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, 5], z: [0, 0, 1], x: [1, 0, 0])
+}

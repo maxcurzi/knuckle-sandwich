@@ -1,0 +1,18 @@
+partdown 2
+part "Foot crank" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#d9a400"
+  made by print(walls: 5, infill: 100)
+  // z is the servo's shaft; the pin stands on the far side. 14 mm of throw gives the foot 28 mm.
+  param throw: length = 14 in 8..18 "Throw"
+  sketch plan on xy { outline = slot(from: [0, 0], to: [throw, 0], width: 12, end_width: 9) }
+  arm = extrude(plan, 3.5)
+  sketch pin_plan on arm.top { outline = circle(d: 6, center: [throw, 0]) }
+  pin = extrude(pin_plan, 4.8)
+  // why: the hole is 0.2 mm too small, so the servo's fine teeth cut their own shape when the warm part is pressed on
+  shaft_hole = hole(arm.bottom, at: [0, 0], d: 4.7, depth: 2.4)
+  middle_screw = hole(arm.top, at: [0, 0], d: 2.6, countersink_d: 4.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pin_axis = place(origin: [throw, 0, 4.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(arm.bottom, at: [0, 0])
+}

@@ -1,0 +1,25 @@
+partdown 2
+part "Small servo (Feetech STS3032)" {
+  mass 20 g
+  color "#1c1f22"
+  bought
+  designation "Feetech STS3032, 6 V serial bus servo"
+  // z is the output shaft; z = 0 is the underside. rough: the maker says 32 x 12 x 27.5 mm with the two mounting tabs. Where the
+  // tabs and the shaft sit is estimated from similar servos. Measure yours and type it in, the wheel arms and the deck follow.
+  param tab_low: length = 17 in 13..21 "Tabs, underside above the servo's bottom"
+  param tab_thick: length = 2.5 in 1.5..3.5 "Tabs, thickness"
+  param tab_long: length = 32 in 30..34 "Length over the tabs"
+  param tab_holes: length = 28 in 26..30 "Between the tabs' screw holes"
+  sketch case_plan on xy { outline = rect(23.2, 12.1, center: [5.6, 0], corner: 0.8) }
+  case = extrude(case_plan, 25.3)
+  sketch tab_plan on xy(tab_low) { outline = rect(tab_long, 12.1, center: [5.6, 0], corner: 0.8) - repeat(circle(d: 2.2), at: [[5.6 - tab_holes / 2, 0], [5.6 + tab_holes / 2, 0]]) }
+  tabs = extrude(tab_plan, tab_thick)
+  sketch neck_plan on case.top { outline = circle(d: 11) }
+  neck = extrude(neck_plan, 0.8)
+  // Drawn at the root of its fine teeth. rough: about 4.9 mm over the teeth, measure yours
+  sketch shaft_plan on neck.top { outline = circle(d: 4.6) }
+  shaft = extrude(shaft_plan, 2.4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame output = place(origin: [0, 0, 28.5], z: [0, 0, 1], x: [1, 0, 0])
+  color case.top "#8f959b"
+}

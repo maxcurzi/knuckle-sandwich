@@ -1,0 +1,16 @@
+partdown 2
+part "Start button" {
+  mass 9 g
+  color "#2e7d4f"
+  bought
+  designation "12 mm waterproof push button, metal, springs back"
+  sketch rim_plan on xy { outline = circle(d: 14) }
+  collar = extrude(rim_plan, 1.8)
+  sketch cap_plan on collar.top { outline = circle(d: 9) }
+  cap = extrude(cap_plan, 1.4)
+  sketch barrel_plan on collar.bottom { outline = circle(d: 11.6) }
+  barrel = extrude(barrel_plan, 18)
+  color collar.sides "#b9bcc0"
+  color collar.top "#b9bcc0"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

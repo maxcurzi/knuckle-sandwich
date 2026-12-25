@@ -1,0 +1,19 @@
+partdown 2
+part "Rear door" {
+  material "PETG"
+  color "#7f9a5a"
+  made by print(walls: 3, infill: 30)
+  // Hinge axes: z along the hinge, x to the back, y up. The long leg of a 4 mm hex key fills the channel along the
+  // hinge: it is the axle, and its short leg is the lever that keeps the door locked until the paddle swings all the way back.
+  sketch side on xy(-30.5) {
+    outline = rect(2.2, 60, center: [1.4, -32.2]) + circle(d: 8.2) + polygon([[-1.5, -3.5], [2.5, -3.2], [2.5, -10], [0.3, -10]])
+  }
+  leaf = extrude(side, 61)
+  sketch key_plan on xy(24) { outline = turn(rect(4.15, 2.4), 0) + turn(rect(4.15, 2.4), 60 deg) + turn(rect(4.15, 2.4), 120 deg) + circle(d: 4.15) }
+  key_way = cut(key_plan, depth: 56)
+  hinge_bore = hole(leaf.end.near([0, 0, 30.5]), at: [0, 0], d: 1.7, depth: 7)
+  sketch ribs_plan on yz(2.4) { outline = repeat(slot(from: [-16, 0], to: [-46, 0], width: 3), at: [[0, -18], [0, -9], [0, 0], [0, 9], [0, 18]]) }
+  ribs = extrude(ribs_plan, 1.2)
+  frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(leaf.start, at: [0, 0])
+}

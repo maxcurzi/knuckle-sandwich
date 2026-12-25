@@ -1,0 +1,221 @@
+# Shop prices as read on the dates given. They change often, and many of these were out of stock.
+# vat: "in" = price includes UK VAT, "out" = VAT is added on import, "unclear" = page did not say, so VAT is added to be safe.
+[rates]                 # pounds per unit
+EUR = 0.8367            # European Central Bank, 23 Dec 2026
+USD = 0.7817            # Bank of England, 22 Dec 2026
+GBP = 1.0
+vat = 0.20
+sources = ["https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html", "https://www.poundsterlinglive.com/data/currencies/usd-pairs/USDGBP-exchange-rate/history/2026"]
+
+[[part]]
+name = "Feetech STS3250 spindle servo"
+qty = 1
+price = 103.95
+currency = "EUR"
+vat = "in"
+stock = "sold out"
+read = "2026-12-23"
+url = "https://openelab.io/products/feetech-sts3250-c001-ttl-servo"
+cheaper = { name = "Waveshare ST3215 30 kg.cm servo", price = 20.78, currency = "GBP", vat = "in", stock = "out of stock", read = "2026-12-24", url = "https://uk.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder", loses = "moist soil: at 2.1 N.m on a low battery it nearly stands still, so young lawns only" }
+
+[[part]]
+name = "Kent & Stowe corkscrew weeder, 40 mm"
+qty = 1
+price = 11.84
+currency = "GBP"
+vat = "in"
+stock = "not noted"
+read = "2026-12-24"
+url = "https://www.thegardenrange.co.uk/p/garden-tools/k-s70100628/"
+
+[[part]]
+name = "Waveshare ST3215-HS lift servo"
+qty = 2
+price = 20.50
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-23"
+url = "https://thepihut.com/products/serial-bus-servo-20kg-cm"
+
+[[part]]
+name = "Feetech STS3032 small servo"
+qty = 10
+price = 37.74
+currency = "GBP"
+vat = "in"
+stock = "2 left"
+read = "2026-12-23"
+url = "https://uk.robotshop.com/products/feetech-6v-45-kg-serial-bus-servo"
+
+[[part]]
+name = "Raspberry Pi Zero 2 W"
+qty = 1
+price = 14.40
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-23"
+url = "https://thepihut.com/products/raspberry-pi-zero-2"
+
+[[part]]
+name = "Raspberry Pi AI Camera"
+qty = 1
+price = 67.20
+currency = "GBP"
+vat = "in"
+stock = "in stock"
+read = "2026-12-23"
+url = "https://thepihut.com/products/raspberry-pi-ai-camera"
+
+[[part]]
+name = "UM980 receiver board (ELT0223)"
+qty = 1
+price = 170.0
+currency = "EUR"
+vat = "out"
+stock = "not stated"
+read = "2026-12-24"
+url = "https://gnss.store/products/um980"
+cheaper = { name = "LC29H(DA) two-band receiver board with its own antenna", price = 57.10, currency = "GBP", vat = "in", stock = "sold out", read = "2026-12-23", url = "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi", loses = "one corrected fix a second and two bands; antenna weight and quality unknown" }
+
+[[part]]
+name = "Helical three-band antenna, 26 g"
+qty = 1
+price = 128.0
+currency = "EUR"
+vat = "unclear"
+stock = "in stock or on back order, the page says both"
+read = "2026-12-24"
+url = "https://www.ardusimple.com/product/compact-helical-gnss-tripleband-l-band-antenna-ip67/"
+cheaper = { name = "none: comes with the cheaper receiver", price = 0.0, currency = "GBP", vat = "in", stock = "-", read = "2026-12-23", url = "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi", loses = "as above" }
+
+[[part]]
+name = "BNO085 motion sensor board"
+qty = 1
+price = 27.0
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-24"
+url = "https://thepihut.com/collections/all/products/adafruit-9-dof-orientation-imu-fusion-breakout-bno085-bno080-stemma-qt-qwiic"
+
+[[part]]
+name = "VL53L5CX range sensor board"
+qty = 2
+price = 19.50
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-22"
+url = "https://thepihut.com/products/vl53l5cx-8x8-time-of-flight-tof-array-sensor-breakout"
+
+[[part]]
+name = "ESP32-S3 board (DevKitC-1)"
+qty = 1
+price = 30.30
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-23"
+url = "https://thepihut.com/products/esp32-s3-devkitc-1-development-board"
+cheaper = { name = "ESP32-S3 Zero board", price = 5.30, currency = "GBP", vat = "in", stock = "sold out", read = "2026-12-24", url = "https://thepihut.com/products/esp32-s3-zero-mini-development-board", loses = "spare pins" }
+
+[[part]]
+name = "Molicel P50B cell"
+qty = 3
+price = 9.48
+currency = "GBP"
+vat = "in"
+stock = "back order"
+read = "2026-12-24"
+url = "https://sussex-model-centre.co.uk/products/overlander-molicel-5000mah-3-6v-inr21700-p50b-li-ion-battery"
+
+[[part]]
+name = "3-cell protection board, 20 A"
+qty = 1
+price = 4.49
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-23"
+url = "https://38-3d.co.uk/products/3s-bms"
+
+[[part]]
+name = "T8x8 lead screw, 200 mm, cut to length"
+qty = 2
+price = 7.55
+currency = "GBP"
+vat = "in"
+stock = "1 left"
+read = "2026-12-24"
+url = "https://uk.robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length"
+
+[[part]]
+name = "T8x8 nut with a flange and four screw holes"
+qty = 2
+price = 9.95
+currency = "USD"
+vat = "out"
+stock = "back order allowed"
+read = "2026-12-24"
+url = "https://www.pololu.com/product/2688/cat:0J101"
+
+[[part]]
+name = "Bearing 61804 ZZ, 20 x 32 x 7 mm, takes the pull of the corkscrew"
+qty = 1
+price = 14.78
+currency = "GBP"
+vat = "in"
+stock = "not noted"
+read = "2026-12-24"
+url = "https://www.simplybearings.co.uk/products/61804-zz"
+
+[[part]]
+name = "Bearing 61701, 12 x 18 x 4 mm, top of the corkscrew's shaft"
+qty = 1
+price = 2.62
+currency = "GBP"
+vat = "unclear"
+stock = "in stock"
+read = "2026-12-24"
+url = "https://www.bearingshopuk.co.uk/61701-2rs"
+
+[[part]]
+name = "Toothed sleeve for the corkscrew motor's gear (ServoCity 525146, 25 teeth)"
+qty = 1
+price = 4.99
+currency = "USD"
+vat = "out"
+stock = "not noted"
+read = "2026-12-24"
+url = "https://servocity.com/25-tooth-0-375-x-0-280-servo-shaft"
+
+[[part]]
+name = "Stainless strip for the four fins, 1/2 inch wide, 0.025 inch thick (K&S 87163)"
+qty = 1
+price = 2.40
+currency = "GBP"
+vat = "in"
+stock = "sold out"
+read = "2026-12-24"
+url = "https://ksmetals.uk/products/kns87163"
+
+[[part]]
+name = "Pololu D36V50F6 regulator, 6 V 5.5 A"
+qty = 1
+price = 44.95
+currency = "USD"
+vat = "out"
+stock = "rationed, back order allowed"
+read = "2026-12-23"
+url = "https://www.pololu.com/product/4092/resources"
+
+[unknown]               # needed, but no price found or looked for; not in either total
+parts = ["filament, about 1.25 kg PETG, 0.25 kg TPU and 0.21 kg nylon with carbon fibre", "the eight wheel bearings and four more for the lift", "pins, screws and inserts", "4 mm hex key, 74 x 29 mm", "steel-filled epoxy", "stainless cable tie for the charging contacts", "two M5 screws and springs for the dock", "mat for the drop-off spot", "wiring, fuses, plugs and the tool's 12-way plug", "a battery shop welding the pack", "ideal diode board", "12 V relay and MOSFET board", "5 Hall sensors with magnets", "magnetic sensor for the shell", "watchdog's small parts", "ball plungers", "start button", "5 V regulator", "servo bus interface", "antenna stalk and cable", "lamps", "stop button with two normally closed contacts", "battery link", "charger", "the dock's filament, magnet and pegs", "memory card", "postage"]
+
+[corrections]           # the receiver is good to a centimetre only with corrections from a fixed receiver nearby; not in either total
+own_receiver = "a second receiver and antenna at home, about 300 pounds at the prices above, nothing per month"
+service = "RTKdata, 40 US dollars a month or 400 a year for one device, read 2026-12-24"
+free = "OS Net streams, free for non-commercial and research use according to the article below; whether they give a private person access was not checked"
+sources = ["https://rtkdata.com/pricing/", "https://www.unmannedtechshop.co.uk/blogs/knowledge-base/emlid-ntrip-setup-guide-uk-free-rtk-corrections"]

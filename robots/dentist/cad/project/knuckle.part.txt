@@ -1,0 +1,36 @@
+partdown 2
+part "Steering knuckle" {
+  use servo = part("sts3032.part")
+  material "PETG"
+  color "#d9a400"
+  made by print(walls: 4, infill: 50)
+  // Right-hand version. The origin is on the ground under the steering axis, x points outward.
+  param axle: length = 45 in 35..60 "Axle height"
+  sketch arm_plan on yz(-24) {
+    outline = path([-9, 36], line([9, 36]), arc([13, 45], radius: 14, way: ccw), line([13, 97]), line([-13, 97]), line([-13, 45]), arc([-9, 36], radius: 14, way: ccw))
+  }
+  arm = extrude(arm_plan, 4.5)
+  sketch cap_plan on xy(92.6) { outline = rect(33, 26, center: [-7.5, 0], corner: [2, 11, 11, 2]) }
+  cap = extrude(cap_plan, 4.4)
+  // why: this ring stands under the bearing's inner ring, so the robot's weight goes into the bearing and not into the servo
+  sketch ring_plan on cap.top { outline = circle(d: 12) }
+  weight_ring = extrude(ring_plan, 1.9)
+  sketch spindle_plan on cap.top { outline = circle(d: 9.85) }
+  spindle = extrude(spindle_plan, 19.3)
+  // The steering servo's toothed shaft is pressed into this socket, and one M2.3 x 10 screw, deep up inside, keeps the wheel from dropping off
+  servo_socket = hole(spindle.top, at: [0, 0], d: 4.7, depth: 2.6)
+  long_screw = hole(cap.bottom, at: [0, 0], d: 2.7, counterbore_d: 5, counterbore_depth: 15.6)
+  // The drive servo goes in from the wheel's side until its two tabs lie on this box. Two M2 screws hold them.
+  sketch box_plan on yz(-19.5) { outline = rect(16.4, servo.tab_long + 1.5, center: [0, axle + 5.6], corner: 2) }
+  servo_box = extrude(box_plan, servo.tab_low - 4.5)
+  sketch pocket_plan on arm.left { outline = rect(12.4, 23.6, center: [0, axle + 5.6]) }
+  servo_pocket = cut(pocket_plan)
+  bracket = fillet(edges(arm.right, cap.bottom), 2.5)
+  servo_screws = hole(servo_box.right, at: [[0, axle + 5.6 - servo.tab_holes / 2], [0, axle + 5.6 + servo.tab_holes / 2]], d: 1.7, depth: 9)
+  // why: x points along y, so the mirrored left-hand part lands the right way round
+  frame pivot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame axle_end = place(origin: [0, 0, axle], z: [1, 0, 0], x: [0, 0, 1])
+  frame servo_seat = place(origin: [-24, 0, axle], z: [1, 0, 0], x: [0, 0, 1])
+  frame servo_top = place(origin: [0, 0, 143], z: [0, 0, -1], x: [-1, 0, 0])
+  frame print_bed = place(origin: [-24, 0, 45], z: [-1, 0, 0], x: [0, 1, 0])
+}

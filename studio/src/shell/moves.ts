@@ -8,7 +8,7 @@ import { poly, ripLine, type Pt } from "../skins/engine/paper";
 import { hash } from "../skins/engine/seed";
 import { measure, measured, onto, setWord } from "../skins/engine/type";
 import { useLook } from "../skins/look";
-import type { Face, Skin } from "../skins/types";
+import { shout, type Face, type Skin } from "../skins/types";
 import { beginMove, endMove } from "../skins/engine/stillness";
 import { redrawStages } from "../stage/JointScene";
 import type { Art } from "../stage/press";
@@ -102,7 +102,7 @@ export async function play(o: Move): Promise<void> {
         : [go(a, [{ transform: "none" }, { transform: `translate(${-n * h * 0.5 - c * w * 0.12}px,${-c * h}px) rotate(-2deg)` }], ms, OUT), go(b, [{ transform: "none" }, { transform: `translate(${n * h * 0.5 + c * w * 0.12}px,${c * h}px) rotate(2deg)` }], ms, OUT)]);
       return end();
     }
-    const L = o.layer!, words = skin.words.layer[L.id], face = skin.lettering.poster?.[L.id] ?? skin.lettering.layer[L.id], art = o.art!, narrow = w < 640;
+    const L = o.layer!, words = shout(skin.words)[L.id], face = skin.lettering.poster?.[L.id] ?? skin.lettering.layer[L.id], art = o.art!, narrow = w < 640;
     await measure(face, L.word.toUpperCase());
     if (over) return;
     await (M.kind === "slash" ? slash : M.kind === "poster" ? poster : rip)({ at, o, w, h, ang, skin, L, face, art, words, s: s!, narrow, go, first: M.first, dead: () => over, swap: async () => { flushSync(swap); await frame(); } });

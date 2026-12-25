@@ -1,0 +1,26 @@
+partdown 2
+part "Corkscrew" {
+  material "304 stainless"
+  color "#b9bcc0"
+  bought
+  designation "Coil of a Kent & Stowe hand corkscrew weeder, 40 mm wide, handle sawn off"
+  // rough: only the 40 mm width is known. Wire, pitch and shank are placeholders until it is measured with a ruler.
+  param wire: length = 6 in 4..8 "Wire"
+  param od: length = 40 in 26..44 "Outside diameter"
+  param pitch: length = 28 in 12..34 "Pitch"
+  param depth: length = 85 in 60..110 "Working depth"
+  param shank: length = 7 in 5..8 "Shank"
+  let r = (od - wire) / 2
+  param shank_long: length = 41.5 in 30..60 "Straight shank left on"
+  param above: length = 2.5 in 0..20 "Coil above the working depth"
+  let turns = (depth + above) / pitch
+  let a = turns * 360 deg
+  coil = tube(along: helix(d: od - wire, pitch: pitch, turns: turns, about: place(origin: [0, 0, -depth], z: [0, 0, 1], x: [cos(a), -sin(a), 0])), d: wire)
+  neck = tube(along: [[r, 0, above - 2.5], [r, 0, above + 3], [0, 0, above + 3], [0, 0, above + 14]], bend: 5, d: wire)
+  sketch shank_plan on xy(15) { outline = circle(d: shank) }
+  stem = extrude(shank_plan, shank_long)
+  sketch point_plan on xy(-depth) { outline = rect(60, 60) }
+  tip = cut(point_plan, depth: 12)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame disc_way = place(origin: [0, 0, -4.2], z: [0, 0, 1], x: [1, 0, 0])
+}

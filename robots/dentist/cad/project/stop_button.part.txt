@@ -1,0 +1,19 @@
+partdown 2
+part "Red stop button" {
+  mass 18 g
+  color "#c62828"
+  bought
+  designation "16 mm mushroom emergency stop switch, latching, two normally closed contacts, 5 A"
+  sketch ring_plan on xy { outline = circle(d: 27) }
+  collar = extrude(ring_plan, 2)
+  sketch neck_plan on collar.top { outline = circle(d: 15) }
+  neck = extrude(neck_plan, 4)
+  sketch cap_plan on neck.top { outline = circle(d: 25) }
+  cap = extrude(cap_plan, 6)
+  soft = fillet(edges(cap.top, cap.sides), 3)
+  sketch barrel_plan on collar.bottom { outline = circle(d: 15) }
+  barrel = extrude(barrel_plan, 22)
+  color collar.sides "#f2b705"
+  color collar.top "#f2b705"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

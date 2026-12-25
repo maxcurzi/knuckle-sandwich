@@ -2176,5 +2176,7 @@
   "plant.json": "plant/plant.json",
   "control.json": "control/control.json",
   "repair.json": "repair.json"
- }
+ },
+ "kind": "joint",
+ "asks": []
 }

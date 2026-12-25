@@ -1,0 +1,13 @@
+partdown 2
+part "Status lamp" {
+  mass 4 g
+  color "#ffd45e"
+  bought
+  designation "Ring of 7 RGB LEDs behind a 26 mm frosted cap"
+  // Steady warm light: working. Green: weed pulled. Red: stopped, needs you.
+  sketch plan on xy { outline = circle(d: 26) }
+  cap = extrude(plan, 8, both: true)
+  soft = fillet(edges(cap.end, cap.sides), 3.2)
+  frame dot_seat = place(origin: [0, -3, 4], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

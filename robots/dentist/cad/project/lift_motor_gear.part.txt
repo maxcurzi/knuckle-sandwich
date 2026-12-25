@@ -1,0 +1,16 @@
+partdown 2
+part "Lift motor gear, 28 teeth" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  param turned: angle = 0 in 0..14 "Turned by"
+  sketch plan on xy { outline = turn(gear(28, module: 1, backlash: 0.15), turned) - spin(circle(d: 4.6, center: [8.2, 0]), count: 6) }
+  body = extrude(plan, 7)
+  sketch collar_plan on body.bottom { outline = circle(d: 11.6) }
+  hub = extrude(collar_plan, 3.2)
+  // The motor's toothed shaft is pressed in from below. The 3.2 mm floor stands on the shaft's end, and an M3 screw clamps it there.
+  spline = hole(hub.bottom, at: [0, 0], d: 5.6, depth: 3.8)
+  screw_way = hole(body.top, at: [0, 0], d: 3.3, counterbore_d: 6.4, counterbore_depth: 3.2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

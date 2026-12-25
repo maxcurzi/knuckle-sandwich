@@ -1,0 +1,16 @@
+partdown 2
+part "Lead screw foot" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#c8553d"
+  made by print(walls: 5, infill: 100)
+  // why: glued onto the sawn end of a lead screw, it gives the plain rod a shoulder. The whole pull of the lift goes
+  // through it into the thrust bearing, and no lathe is needed. z = 0 is the top of the thrust bearing.
+  sketch plan on xy { outline = circle(d: 15) }
+  cup = extrude(plan, 4.4)
+  sketch spigot_plan on cup.bottom { outline = circle(d: 7.8) }
+  spigot = extrude(spigot_plan, 4)
+  rod_way = hole(cup.top, at: [0, 0], d: 8.2, depth: 2.9)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rod_seat = place(origin: [0, 0, 1.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(cup.top, at: [0, 0])
+}

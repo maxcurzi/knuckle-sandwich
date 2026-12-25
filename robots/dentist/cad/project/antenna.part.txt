@@ -1,0 +1,15 @@
+partdown 2
+part "Antenna tube" {
+  mass 9 g
+  color "#5f9e3a"
+  bought
+  designation "Glass-fibre tube, 6 mm outside, {long} mm long"
+  // z = 0 is the deck. The antenna's top is 500 mm above the grass, where position fixes are far more reliable.
+  param height: length = 397.6 in 150..500 "Antenna's top above the deck"
+  let long = height - 56 - 27 + 9 - 6
+  sketch plan on xy(6) { outline = circle(d: 6) - circle(d: 4) }
+  rod = extrude(plan, long)
+  frame tip = place(origin: [0, 0, height - 83], z: [0, 0, 1], x: [1, 0, 0])
+  frame clip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,95 @@
+partdown 2
+part "Deck" {
+  use servo = part("sts3032.part")
+  material "PETG"
+  color "#33423a"
+  made by print(walls: 3, infill: 30)
+  param wheel_x: length = 88 in 80..96 "Steering axis, to the side"
+  param wheel_y: length = 76 in 66..84 "Steering axis, to the front"
+  param z0: length = 99 in 90..110 "Underside"
+  param thick: length = 3.4 in 2..6 "Thickness"
+  let corners = mirrored([[wheel_x, wheel_y]], across: both)
+
+  sketch plan on xy(z0) {
+    // The notch in front lets the camera look straight down past the deck
+    whole = rect(204, 232, corner: 34) - rect(130, 20, center: [0, -118.5])
+    mast = rect(75.4, 90, center: [0, -8], corner: 3) + rect(121.4, 37, corner: 3)
+    bin = rect(75.4, 86, center: [0, 76], corner: 2)
+    battery = rect(77.2, 58, center: [0, -89])
+    // why: the crank's plate hangs behind the right side plate, and light corners keep the robot light
+    light = repeat(slot(from: [0, -9], to: [0, 9], width: 11), at: [[-54, -76], [54, -76], [-54, 76], [54, 76]])
+    // why: the back door's lever swings through this notch
+    lever = rect(18, 33, center: [-45, 102.5])
+    outline = whole - mast - bin - battery - light - lever
+  }
+  plate = extrude(plan, thick)
+  sketch rim_plan on xy(z0 + thick) {
+    outer = rect(204, 232, corner: 34) - rect(130, 20, center: [0, -118.5])
+    outline = outer - offset(outer, -2.4) - rect(92, 14, center: [-8, 116]) - rect(77.2, 30, center: [0, -110])
+  }
+  rim = extrude(rim_plan, 5)
+  sketch towers on xy(z0) { outline = repeat(circle(d: 24), at: corners) }
+  bearing_towers = extrude(towers, 15)
+  bores = hole(bearing_towers.top, at: corners, d: 16)
+  upper_seats = hole(bearing_towers.top, at: corners, d: 19.1, depth: 5)
+  lower_seats = hole(plate.bottom, at: [[wheel_x, wheel_y], [-wheel_x, wheel_y], [wheel_x, -wheel_y], [-wheel_x, -wheel_y]], d: 19.1, depth: 5)
+
+  sketch rtk_posts on xy(z0 + thick) { outline = repeat(circle(d: 6), at: [[-94, -3], [-94, 32], [-65, 32]]) }
+  rtk_pillars = extrude(rtk_posts, 110 - z0 - thick)
+  // One post beside each steering servo carries its inner tab, with one M2 screw from above. Two wings hold the servo's sides.
+  let tab_z = 143 - servo.tab_low - servo.tab_thick
+  let tab_x = wheel_x - 5.6 - servo.tab_holes / 2
+  sketch servo_posts on xy(z0 + thick) {
+    a = rect(6, 17, center: [wheel_x - 20.4, wheel_y], corner: 1)
+    outline = a + mirror(a, across: x) + mirror(a, across: y) + mirror(mirror(a, across: y), across: x)
+  }
+  posts = extrude(servo_posts, tab_z - 0.1 - z0 - thick)
+  sketch servo_wings on xy(z0 + thick) {
+    b = repeat(rect(9.5, 2.2, center: [wheel_x - 14.7, 0]), at: [[0, wheel_y - 7.4], [0, wheel_y + 7.4]])
+    outline = b + mirror(b, across: x) + mirror(b, across: y) + mirror(mirror(b, across: y), across: x)
+  }
+  wings = extrude(servo_wings, 134 - z0 - thick)
+  tab_screws = hole(posts.top, at: mirrored([[tab_x, wheel_y]], across: both), d: 1.7, depth: 9)
+  // Shelf for the servo that swings the bin's paddle
+  sketch shelf_plan on xy(z0 + thick) { outline = rect(24, 22, center: [-62, 54.6], corner: 1) - rect(18, 16, center: [-62, 54.6], corner: 1) }
+  servo_shelf = extrude(shelf_plan, 111 - z0 - thick)
+  // Two low walls keep the servo from sliding, and two cable ties go over it and through these windows
+  sketch stops_plan on xy(z0 + thick) { outline = repeat(rect(12, 1.8, center: [-68, 0]), at: [[0, 41.9], [0, 67.3]]) }
+  servo_stops = extrude(stops_plan, 115 - z0 - thick)
+  sketch tie_windows on xz(-40) { outline = repeat(rect(5, 3, center: [0, 106]), at: [[-69, 0], [-53, 0]]) }
+  tie_ways = cut(tie_windows, depth: 30)
+  // Post for the servo that lifts the foot
+  sketch crank_side on xz(-19) { outline = rect(4, 34, center: [94.9, z0 + 17]) - rect(2, 3.4, center: [96.9, 128.5]) }
+  crank_post = extrude(crank_side, 26, down: true)
+
+
+  rtk_taps = hole(rtk_pillars.top, at: [[-94, -3], [-94, 32], [-65, 32]], d: 2.1, depth: 6)
+  // The board wall stands here; the nuts go underneath
+  wall_screws = hole(plate.top, at: [[-43.5, -84], [43.5, -84]], d: 3.3)
+  front_screws = hole(plate.top, at: [[-44.5, -98], [44.5, -98]], d: 3.3, countersink_d: 6.2)
+  rear_screws = hole(plate.top, at: [[44.5, 98], [-44.5, 74.6]], d: 3.4)
+
+  frame lower_races = axis(lower_seats, at: plate.bottom)
+  frame upper_races = axis(upper_seats, at: bearing_towers.top)
+  frame mount_fr = place(origin: [0, -52, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame mount_rr = place(origin: [0, 47, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame mount_fl = place(origin: [0, -40, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame mount_rl = place(origin: [0, 59, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame rtk_seat = place(origin: [-81, 14.5, 110], z: [0, 0, 1], x: [0, 1, 0])
+  frame stalk_seat = place(origin: [-65.5, 100, z0 + thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame steer_fr = place(origin: [wheel_x, -wheel_y, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame steer_rr = place(origin: [wheel_x, wheel_y, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame steer_fl = place(origin: [-wheel_x, -wheel_y, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame steer_rl = place(origin: [-wheel_x, wheel_y, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame steer_motor_fr = place(origin: [wheel_x, -wheel_y, z0 + 15.5], z: [0, 0, -1], x: [-1, 0, 0])
+  frame steer_motor_rr = place(origin: [wheel_x, wheel_y, z0 + 15.5], z: [0, 0, -1], x: [-1, 0, 0])
+  frame steer_motor_fl = place(origin: [-wheel_x, -wheel_y, z0 + 15.5], z: [0, 0, -1], x: [1, 0, 0])
+  frame steer_motor_rl = place(origin: [-wheel_x, wheel_y, z0 + 15.5], z: [0, 0, -1], x: [1, 0, 0])
+  frame paddle_servo = place(origin: [-45.8, 60.2, 117.1], z: [1, 0, 0], x: [0, -1, 0])
+  frame paddle_pinion = place(origin: [-48.2, 60.2, 117.1], z: [1, 0, 0], x: [0, 1, 0])
+  frame crank_axis = place(origin: [64, 31, 128], z: [-1, 0, 0], x: [0, 0, -1])
+  frame crank_servo = place(origin: [90.2, 31, 128], z: [-1, 0, 0], x: [0, 0, -1])
+  frame crank_shim = place(origin: [90.3, 31, 122], z: [1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

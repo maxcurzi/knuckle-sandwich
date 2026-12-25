@@ -1,6 +1,6 @@
 /** What a view is. Kept apart from the registry so that views can import it without going round in a circle. */
 import type { ComponentType } from "react";
-import type { LayerId } from "../data/layers";
+import type { KindId, LayerId } from "../data/layers";
 
 export interface ViewDef {
   /** address and key, e.g. "electronics"; use the folder name */
@@ -9,6 +9,8 @@ export interface ViewDef {
   title: string;
   /** the slab of the sandwich this view opens from; null for the overview only */
   layer: LayerId | null;
+  /** the kind of design it is for: a joint (default), a robot, or both */
+  kind?: KindId | "any";
   /** tabs of one layer are sorted by this, lowest first (default 10) */
   order?: number;
   /** artefacts the view cannot do without; the shell says "not built yet" instead of opening an empty view */

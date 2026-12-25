@@ -1,0 +1,14 @@
+partdown 2
+part "Lead screw nut T8x8" {
+  material "360 brass"
+  bought
+  designation "T8 flanged nut, 8 mm lead, with M3 threads in its flange"
+  // z = 0 is the flange's upper face, which carries the carriage.
+  sketch flange_plan on xy { outline = circle(d: 22) - circle(d: 8.3) - spin(circle(d: 2.9, center: [0, 8]), count: 4) }
+  flange = extrude(flange_plan, 3.5, down: true)
+  sketch neck_plan on flange.start { outline = circle(d: 10.2) - circle(d: 8.3) }
+  neck = extrude(neck_plan, 10)
+  sketch stub_plan on flange.end { outline = circle(d: 10.2) - circle(d: 8.3) }
+  stub = extrude(stub_plan, 1.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

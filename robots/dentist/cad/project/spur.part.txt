@@ -1,0 +1,18 @@
+partdown 2
+part "Corkscrew motor gear" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  param teeth: count = 16 in 12..30 "Teeth"
+  param turned: angle = 0 in -23..23 "Turned by"
+  sketch plan on xy { outline = turn(gear(teeth, module: 1.6, pressure_angle: 25 deg, backlash: 0.15), turned) }
+  body = extrude(plan, 9.6)
+  // why: a printer can't make the servo's 25 fine teeth, and this joint carries the most torque of all. So a small bought
+  // aluminium sleeve with those teeth is glued in here with steel epoxy. The notches, and grooves filed into the sleeve, key the epoxy.
+  sketch pocket_plan on body.bottom { outline = circle(d: 9.8) + spin(circle(d: 2.4, center: [5, 0]), count: 6) }
+  pocket = cut(pocket_plan, depth: 7.2)
+  // The head of the servo's M3 screw goes in here and sits on the sleeve
+  screw_way = hole(body.top, at: [0, 0], d: 6.4)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

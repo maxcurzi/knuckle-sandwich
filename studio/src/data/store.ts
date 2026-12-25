@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { useEffect } from "react";
 import { api, ApiError, dataUrl, files, type Health } from "./api";
 import { getRoute, go, subscribeRoute, useRoute } from "./route";
+import { KIND, setKind } from "./layers";
 import type { Anchor, Lock } from "./schema";
 import { tidy } from "./tidy";
 import type { DesignInfo, KnEvent, Manifest, Study, Thread } from "./types";
@@ -100,6 +101,7 @@ function settleRoute() {
   const { index } = get(), r = getRoute();
   if (!index?.length) return;
   const d = index.find((x) => x.design === r.design) ?? index[0];
+  setKind(d.kind);
   const v = d.variants.find((x) => x.id === r.variant)?.id ?? d.head;
   if (d.design !== r.design || v !== r.variant) go({ design: d.design, variant: v, sel: d.design === r.design ? r.sel : undefined }, true);
 }
@@ -199,7 +201,7 @@ export function useDesign() {
   const error = useStore((s) => s.manifestError[k]);
   useEffect(() => { if (info && variant) void loadManifest(info.design, variant.id); }, [info?.design, variant?.id]);
   useEffect(() => { if (info && !get().threads[info.design]) void loadThreads(info.design, false); }, [info?.design]);
-  const live = useStore((s) => s.mode === "live");
+  const live = useMode() === "live";
   useEffect(() => { if (info && live && !get().locks[info.design]) void loadLocks(info.design); }, [info?.design, live]);
   return { info, variant, manifest, error, design: r.design ?? "", variantId: r.variant ?? "", head: info?.head ?? "" };
 }
@@ -259,7 +261,8 @@ export function useStudy(id: string) {
   useEffect(() => { if (design && id) void loadStudy(design, id); }, [design, id]);
   return st;
 }
-export const useMode = () => useStore((s) => s.mode);
+/** Can somebody answer, lock or build here? Not about a design whose kind the server does not know. */
+export const useMode = () => useStore((s) => (s.mode === "live" && KIND.readOnly.always ? "read-only" : s.mode));
 
 // ------------------------------------------------------------------ actions
 /** Run a server action and report a failure in words. Returns undefined when it did not work. */

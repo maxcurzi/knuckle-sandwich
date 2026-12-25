@@ -1,0 +1,26 @@
+partdown 2
+part "Upright guide" {
+  use cradle = part("cradle.part")
+  use twin = part("tip_guide.part")
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#5d6b57"
+  made by print(walls: 4, infill: 60)
+  // Mast axes, right side. The cradle's upper guide pin runs in this groove and, with the lower pin in the other guide, keeps the
+  // corkscrew upright. Near the top the groove opens to the front, because the pin swings that way when the screw tips back.
+  let corner_z = twin.corner_z
+  let top_z = corner_z + cradle.upper_z
+  sketch plan on yz(29) { outline = rect(23.2, 160, center: [-15.4, 85], corner: 1) }
+  plate = extrude(plan, 4.2)
+  sketch lower_foot on xy(5) { outline = rect(8.4, 8, center: [33.2, -16.4], corner: 1) }
+  lower_pad = extrude(lower_foot, 5)
+  lower_tap = hole(lower_pad.bottom, at: [[34.8, -16.4]], d: 2.6, depth: 5)
+  sketch upper_foot on xy(165) { outline = rect(12.4, 8, center: [35.2, -16.4], corner: 1) }
+  upper_pad = extrude(upper_foot, 9, down: true)
+  upper_tap = hole(upper_pad.top, at: [[37.4, -16.4]], d: 2.6)
+  sketch way on yz(31.7) {
+    outline = stroke([[-cradle.upper_y, 24], [-cradle.upper_y, top_z]], width: 5.4) + polygon([[-6.8, top_z - 8], [-6.8, top_z + 3.8], [-17, top_z + 3.8], [-20.9, top_z + 0.3], [-20.9, top_z - 5.7], [-13.4, top_z - 5.7], [-11.8, top_z - 8]])
+  }
+  groove = cut(way, depth: 3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [29, -15.4, 90], z: [-1, 0, 0], x: [0, 1, 0])
+}

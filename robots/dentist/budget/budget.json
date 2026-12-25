@@ -1,0 +1,1631 @@
+{
+ "checks": [
+  {
+   "name": "Weight, bin empty",
+   "value": 2706.0,
+   "unit": "g",
+   "limit": 2750.0,
+   "side": "max",
+   "status": "warn",
+   "method": "The weight of every part in the 3D model, plus an estimated 90 g for wires, screws and small sensors. The simulations were run with 2,707 g."
+  },
+  {
+   "name": "Weight, bin full of large wet weeds",
+   "value": 3356.0,
+   "unit": "g",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "The empty robot plus 650 g: four large weeds with a lot of wet soil on them."
+  },
+  {
+   "name": "Tipping angle, sideways, bin empty",
+   "value": 36.6,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "pass",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Tipping angle, forwards, bin empty",
+   "value": 28.6,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "warn",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Tipping angle, backwards, bin empty",
+   "value": 35.4,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "pass",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Tipping angle, sideways, bin full",
+   "value": 38.6,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "pass",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Tipping angle, forwards, bin full",
+   "value": 37.2,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "pass",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Tipping angle, backwards, bin full",
+   "value": 30.9,
+   "unit": "deg",
+   "limit": 28.2,
+   "side": "min",
+   "status": "warn",
+   "method": "The robot tips over when its centre of weight is no longer above the rectangle between the four points where its wheels touch the ground. It has to stand a slope of 15\u00b0, one wheel on a 20 mm bump and a hard stop, all three at once. The limit adds up the angles of these three."
+  },
+  {
+   "name": "Drive torque per wheel, 0 deg, bin full",
+   "value": 0.074,
+   "unit": "N.m",
+   "limit": 0.147,
+   "side": "max",
+   "status": "pass",
+   "method": "The force that rolls the robot through short grass, about 20% of its weight, shared by four wheels, times the radius of a wheel. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Drive torque per wheel, 10 deg, bin full",
+   "value": 0.137,
+   "unit": "N.m",
+   "limit": 0.147,
+   "side": "max",
+   "status": "warn",
+   "method": "The force that rolls the robot through short grass, about 20% of its weight, plus the force that pushes it up the slope, shared by four wheels, times the radius of a wheel. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Drive torque per wheel, 15 deg, long grass, bin full",
+   "value": 0.203,
+   "unit": "N.m",
+   "limit": 0.22,
+   "side": "max",
+   "status": "warn",
+   "method": "The force that rolls the robot through long grass, about 30% of its weight, plus the force that pushes it up the slope, shared by four wheels, times the radius of a wheel. This is more than the maker allows for lasting work, so it is for short climbs only. The limit is half the torque at which the servo stalls, because a climb lasts longer than a second or two."
+  },
+  {
+   "name": "Drive speed on the worst slope",
+   "value": 0.28,
+   "unit": "m/s",
+   "limit": 0.18,
+   "side": "min",
+   "status": "pass",
+   "method": "A servo turns slower the harder it has to work. This is what is left of its top speed on a 15\u00b0 climb through long grass with a full bin, on a straight line between the maker's speed without load and standstill. The limit is the speed at which the robot searches."
+  },
+  {
+   "name": "Grip needed to climb 15 deg",
+   "value": 0.27,
+   "unit": "-",
+   "limit": 0.35,
+   "side": "max",
+   "status": "pass",
+   "method": "A slope of 15\u00b0 rises 0.27 m for every metre forward. With all four wheels driven, the tyres need at least that much grip, measured as a share of the weight on them. The limit is an assumed grip on damp grass."
+  },
+  {
+   "name": "Steering torque, wheel standing still",
+   "value": 0.066,
+   "unit": "N.m",
+   "limit": 0.147,
+   "side": "max",
+   "status": "pass",
+   "method": "A wheel that turns on the spot rubs over the grass. This is its share of the weight, times a high grip of 0.6, times the average distance of the rubbing tyre from the middle it turns about. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Steering angle to point a wheel at the screw",
+   "value": 49.2,
+   "unit": "deg",
+   "limit": 52.0,
+   "side": "max",
+   "status": "warn",
+   "method": "Each wheel turns about an upright axis 88 mm to the side of the corkscrew and 76 mm in front of it or behind it. The angle follows from these two lengths. Turned further than the limit, a tyre would touch the bumper."
+  },
+  {
+   "name": "Wheel pressure on young lawn",
+   "value": 8.0,
+   "unit": "kPa",
+   "limit": 10.3,
+   "side": "max",
+   "status": "pass",
+   "method": "The weight on the wheel that carries most, with a full bin, divided by the area where its tyre touches the ground. The limit is a textbook rule: soft ground gives way at 5.14 times its shear strength, which is 6 kPa for a young lawn. That is divided by 3 to leave room."
+  },
+  {
+   "name": "Foot crank, pressing the fins in, young",
+   "value": 0.043,
+   "unit": "N.m",
+   "limit": 0.147,
+   "side": "max",
+   "status": "pass",
+   "method": "Soil with a shear strength of 6 kPa resists the thin edge of a fin with 9 times that and rubs along its sides with half of it, a textbook rule. The crank turns this push into torque, and its lever arm gets shorter towards the bottom. The value is the highest on the way down. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Foot crank, pressing the fins in, moist",
+   "value": 0.144,
+   "unit": "N.m",
+   "limit": 0.147,
+   "side": "max",
+   "status": "warn",
+   "method": "Soil with a shear strength of 20 kPa resists the thin edge of a fin with 9 times that and rubs along its sides with half of it, a textbook rule. The crank turns this push into torque, and its lever arm gets shorter towards the bottom. The value is the highest on the way down. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Foot crank, robot standing on its fins",
+   "value": 0.368,
+   "unit": "N.m",
+   "limit": 0.352,
+   "side": "max",
+   "status": "fail",
+   "method": "If the ground does not let the fins in, the crank has to lift the whole weight of the robot, with 12 mm still to go. The limit is 80% of the torque at which the servo stalls, which it may give for a second or two."
+  },
+  {
+   "name": "Push that sinks the fins, moist",
+   "value": 18.4,
+   "unit": "N",
+   "limit": 26.5,
+   "side": "max",
+   "status": "pass",
+   "method": "The push that drives all 4 fins 12 mm deep into the turf: 9 times the soil's shear strength under their edges and half of it along their sides. The limit is the robot's own weight. Above it, the foot would lift the wheels instead of sinking in."
+  },
+  {
+   "name": "Weight against the first turn's push, moist, level",
+   "value": 1.48,
+   "unit": "x",
+   "limit": 1.5,
+   "side": "min",
+   "status": "fail",
+   "method": "Worked out from the robot's weight and where it sits: the push on the corkscrew that would take the load off its front or rear wheels, divided by the push that the first turn needs. Below 1 the wheels would lift. 1.5 is wanted, because the soil figures are only good to about a factor of two."
+  },
+  {
+   "name": "Weight against the first turn's push, moist, 10 deg downhill",
+   "value": 1.05,
+   "unit": "x",
+   "limit": 1.5,
+   "side": "min",
+   "status": "fail",
+   "method": "Worked out from the robot's weight and where it sits: the push on the corkscrew that would take the load off its front or rear wheels, divided by the push that the first turn needs. Below 1 the wheels would lift. 1.5 is wanted, because the soil figures are only good to about a factor of two."
+  },
+  {
+   "name": "Hold against being turned by its own screw, moist",
+   "value": 1.18,
+   "unit": "x",
+   "limit": 1.5,
+   "side": "min",
+   "status": "fail",
+   "method": "From the pull simulation: the twist that fins, foot and wheels can hold, divided by the twist that the soil puts on the screw. It is taken at the worst moment of a pull, in the worst direction on slopes up to 10\u00b0. Below 1 the robot turns instead of the screw. 1.5 is wanted, because the soil figures are only good to about a factor of two."
+  },
+  {
+   "name": "The same turn in degrees, ground 3 mm higher under the foot",
+   "value": 7.76,
+   "unit": "deg",
+   "limit": 4.0,
+   "side": "max",
+   "status": "fail",
+   "method": "From the pull simulation, in moist soil on level ground, with the ground under the foot 3 mm higher than under the wheels. The foot then carries weight that the wheels need for their grip. The limit is the turn at which the program stops a pull."
+  },
+  {
+   "name": "Screw servo torque, moist, at full depth",
+   "value": 2.12,
+   "unit": "N.m",
+   "limit": 2.2,
+   "side": "max",
+   "status": "warn",
+   "method": "The highest torque during one simulated pull in moist soil on level ground, down to full depth. The limit is the one that the robot's own program sets for this servo, to spare the printed gear teeth."
+  },
+  {
+   "name": "Screw servo speed left at that torque, low battery",
+   "value": 20.8,
+   "unit": "rpm",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "A servo turns slower the harder it has to work and the emptier the battery is; this is for 10.2 V. The program asks for 21.6 turns a minute. The lift follows the turns really made, so a slower screw only takes longer."
+  },
+  {
+   "name": "Screw servo torque averaged over a pull",
+   "value": 0.8,
+   "unit": "N.m",
+   "limit": 1.57,
+   "side": "max",
+   "status": "pass",
+   "method": "The servo's torque in every phase of one simulated pull, averaged over time. The heavy phases count more (it is a root mean square), because they heat the motor most. The limit is the torque that the maker allows for lasting work."
+  },
+  {
+   "name": "Lift torque per screw, moist, thick root",
+   "value": 0.229,
+   "unit": "N.m",
+   "limit": 0.641,
+   "side": "max",
+   "status": "pass",
+   "method": "The pull of the thickest root in the simulations, shared by two lead screws, turned into torque through the slope of their thread and a friction of 0.2. The maker does not say what this servo stands for lasting work. The limit is a guess: the same share of its stall torque as the maker of the other two kinds of servo allows."
+  },
+  {
+   "name": "Torque turning a lead screw back if power is lost",
+   "value": 0.093,
+   "unit": "N.m",
+   "limit": 0.196,
+   "side": "max",
+   "status": "pass",
+   "method": "The thread is too steep to hold a load by itself. If the power goes while a thick root hangs on the screw, the pull tries to turn each lead screw backwards with this torque; a well greased thread is the bad case. The limit is the friction inside the servo, guessed from the current it draws without load."
+  },
+  {
+   "name": "Lift pushing on a trapped finger, blunt parts only",
+   "value": 70.61,
+   "unit": "N",
+   "limit": 130.0,
+   "side": "max",
+   "status": "warn",
+   "method": "What both lead screws push with together, if their threads are well greased, at the low torque limit that holds wherever the corkscrew's tip is above the ground. The limit is the lasting force on a trapped limb that the safety standard for robot mowers, EN 50636-2-107, allows for a blunt part. The tip of the corkscrew is not blunt: it is a sharp 6 mm wire. The program also lets go when the lift stands still for 0.4 s or somebody touches the robot. The servo's own friction comes on top of its setting and still has to be measured."
+  },
+  {
+   "name": "Lift tipping a big wet plug over the bin at the same limit",
+   "value": 13.63,
+   "unit": "N",
+   "limit": 55.54,
+   "side": "max",
+   "status": "pass",
+   "method": "The weight of everything that hangs on the lift, plus the force that tips the screw back with 200 g of wet soil on it, at the end of the tipping, where the lever is shortest. The limit is what both lead screws push with at the low torque limit that is there for fingers, if the threads have little grease."
+  },
+  {
+   "name": "Lift still pushes the first turn in, firm soil",
+   "value": 55.54,
+   "unit": "N",
+   "limit": 27.0,
+   "side": "min",
+   "status": "pass",
+   "method": "What both lead screws push with at the low torque limit that is there for fingers, if the threads have little grease. The limit is the push that the first turn of the corkscrew needs in firm soil."
+  },
+  {
+   "name": "Lead screw buckling load over load",
+   "value": 37.2,
+   "unit": "x",
+   "limit": 4.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The load at which a thin rod bends out sideways, by the textbook formula for a rod 150 mm long and 5.5 mm thick that is free to turn at both ends, divided by half the pull of a thick root. At least 4 times is wanted."
+  },
+  {
+   "name": "Tooth stress, screw gears at the torque limit",
+   "value": 42.6,
+   "unit": "MPa",
+   "limit": 43.0,
+   "side": "max",
+   "status": "warn",
+   "method": "A tooth of the smaller gear, treated as a short beam that is held at its root (a textbook formula), with the servo at the torque limit that the program sets. Only 75% of its width is taken to carry, because printed teeth do not touch along their whole width. The limit is the maker's figure for nylon with carbon fibre that is soaked with water, divided by 1.5."
+  },
+  {
+   "name": "Tooth stress, paddle gears, servo stalled",
+   "value": 24.1,
+   "unit": "MPa",
+   "limit": 43.0,
+   "side": "max",
+   "status": "pass",
+   "method": "A tooth of the smaller gear, treated as a short beam that is held at its root (a textbook formula), with the servo pushing until it stalls. Only 75% of its width is taken to carry, because printed teeth do not touch along their whole width. The limit is the maker's figure for nylon with carbon fibre that is soaked with water, divided by 1.5."
+  },
+  {
+   "name": "Most the lift can pull with, both servos at their limit",
+   "value": 706.0,
+   "unit": "N",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "What both lead screws pull with at the torque limit of their servos, with well greased threads. A pull in moist soil needs about a quarter of it."
+  },
+  {
+   "name": "Printed screw shaft, pull between its layers",
+   "value": 4.7,
+   "unit": "MPa",
+   "limit": 17.0,
+   "side": "max",
+   "status": "pass",
+   "method": "Pull and twist together at the bolt hole, where the shaft is weakest, with the servos of the lift and of the corkscrew both at their torque limits. The limit is what nylon with carbon fibre, soaked with water, takes across its printed layers, where it is weakest: the maker's figure, divided by 1.5."
+  },
+  {
+   "name": "Cross bolt pressing on the printed shaft",
+   "value": 24.6,
+   "unit": "MPa",
+   "limit": 36.0,
+   "side": "max",
+   "status": "pass",
+   "method": "The steel bolt that locks the corkscrew, and its nut, press on the softer nylon around them, with the servos of the lift and of the corkscrew both at their torque limits. The limit is the maker's figure for nylon with carbon fibre that is soaked with water, divided by 1.5."
+  },
+  {
+   "name": "Cross bolt, shear",
+   "value": 117.0,
+   "unit": "MPa",
+   "limit": 180.0,
+   "side": "max",
+   "status": "pass",
+   "method": "The stainless steel bolt, 3 mm thick, that locks the corkscrew. Pull and twist try to cut it through on both sides of the corkscrew's shank, with the servos of the lift and of the corkscrew both at their torque limits. The limit is 60% of the pull at which this steel begins to stretch for good, divided by 1.5."
+  },
+  {
+   "name": "Bearing under the screw's gear",
+   "value": 706.0,
+   "unit": "N",
+   "limit": 1225.0,
+   "side": "max",
+   "status": "pass",
+   "method": "The most that both lift servos can pull with goes along the shaft into this ball bearing, type 6804. The limit is half the load that the bearing is rated for at rest."
+  },
+  {
+   "name": "Pivot pin in the printed cradle, load it can carry",
+   "value": 429.0,
+   "unit": "N",
+   "limit": 353.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The load at which a stiff pin starts to tilt in its printed hole, because the wet nylon at the edge of the hole gives way. Each of the two pins carries half of the most that the lift can pull, and that half is the limit."
+  },
+  {
+   "name": "How far the corkscrew's tip can swing in its guides",
+   "value": 2.7,
+   "unit": "mm",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "If both guide pins lie at the far side of their grooves. The weight of the screw always leans it to the same side."
+  },
+  {
+   "name": "Wall of a guide's groove, side push at the tip",
+   "value": 15.4,
+   "unit": "MPa",
+   "limit": 17.0,
+   "side": "max",
+   "status": "warn",
+   "method": "A push of 20 N on the corkscrew's tip is assumed, from a stone or a root. The long lever makes 135 N of it at the guide pin, which bends the thin wall of the groove between its printed layers. The limit is what nylon with carbon fibre, soaked with water, takes across its printed layers, where it is weakest: the maker's figure, divided by 1.5."
+  },
+  {
+   "name": "Printed foot of a lead screw, punched through",
+   "value": 9.4,
+   "unit": "MPa",
+   "limit": 20.0,
+   "side": "max",
+   "status": "pass",
+   "method": "Half of the most that the lift can pull presses one lead screw on a printed floor 1.5 mm thick. The glue along the rod helps, but it is left out. The limit is worked out from the strength of wet nylon, because its maker gives no figure for this."
+  },
+  {
+   "name": "Toothed sleeve glued into the motor's gear",
+   "value": 2.2,
+   "unit": "MPa",
+   "limit": 3.1,
+   "side": "max",
+   "status": "pass",
+   "method": "The glue alone, with the servo at its torque limit. The notches in the gear and the grooves in the sleeve help as well, but they are left out. The limit is half of what the maker of the glue states."
+  },
+  {
+   "name": "Servo teeth pressed into the foot crank, servo stalled",
+   "value": 29.9,
+   "unit": "MPa",
+   "limit": 36.0,
+   "side": "max",
+   "status": "pass",
+   "method": "The hole in the crank is printed a little too small on purpose, so that the 25 fine teeth of the servo's shaft cut 0.1 mm into it. Together these teeth pass on the torque at which the servo stalls. The limit is the maker's figure for nylon with carbon fibre that is soaked with water, divided by 1.5."
+  },
+  {
+   "name": "Leaf of the release disc, bending",
+   "value": 42.8,
+   "unit": "MPa",
+   "limit": 43.0,
+   "side": "max",
+   "status": "warn",
+   "method": "The disc pushes the weed off with a thin leaf. This is the force on the end of the leaf at the torque limit for that job, times its distance from the leaf's root, plus the squeeze along the leaf. The limit is the maker's figure for nylon with carbon fibre that is soaked with water, divided by 1.5."
+  },
+  {
+   "name": "Winding off a whole plug of moist soil that sticks with half its strength",
+   "value": 0.96,
+   "unit": "N.m",
+   "limit": 1.35,
+   "side": "max",
+   "status": "pass",
+   "method": "The soil is taken to stick along the inside of the coil and across its lower end with 50% of its strength, with nothing shaken off before. The limit is the torque at the corkscrew that the program allows for this job. How strongly soil really sticks to the coil is not known."
+  },
+  {
+   "name": "Winding off a whole plug of moist soil that sticks with nearly all its strength",
+   "value": 1.53,
+   "unit": "N.m",
+   "limit": 1.35,
+   "side": "max",
+   "status": "fail",
+   "method": "The soil is taken to stick along the inside of the coil and across its lower end with 80% of its strength, with nothing shaken off before. The limit is the torque at the corkscrew that the program allows for this job. How strongly soil really sticks to the coil is not known."
+  },
+  {
+   "name": "Turf holding the release disc while the screw winds in",
+   "value": 2.0,
+   "unit": "x",
+   "limit": 1.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The disc must stand still on the turf while the corkscrew's wire slides through it. This is how strongly the turf holds the disc, divided by how strongly the wire tries to take it along. Below 1 the disc turns too. The friction is assumed: 0.5 on turf and 0.5 on the wire."
+  },
+  {
+   "name": "Paddle servo while sweeping the bin out",
+   "value": 0.263,
+   "unit": "N.m",
+   "limit": 0.352,
+   "side": "max",
+   "status": "pass",
+   "method": "The paddle sweeps with 0.75 Nm. The gears divide that by 3, and 5% is lost in them. The limit is 80% of the torque at which the servo stalls, which it may give for the second or two of a stroke."
+  },
+  {
+   "name": "Paddle torque with the servo at its rated torque",
+   "value": 0.42,
+   "unit": "N.m",
+   "limit": 0.35,
+   "side": "min",
+   "status": "pass",
+   "method": "The torque that the maker allows the servo for lasting work, times 3 through the gears, less 5% that is lost in them. The limit is the torque with which the paddle presses the weeds together."
+  },
+  {
+   "name": "6 V rail, climbing 15 deg while steering",
+   "value": 3.77,
+   "unit": "A",
+   "limit": 5.0,
+   "side": "max",
+   "status": "pass",
+   "method": "Four servos drive the robot up through long grass with a full bin while four more turn the wheels. The current of each follows from its torque, in a straight line between the maker's figures without load and at a stall. The limit is what the 6 V supply can give."
+  },
+  {
+   "name": "6 V rail, four servos starting at once",
+   "value": 4.8,
+   "unit": "A",
+   "limit": 5.0,
+   "side": "max",
+   "status": "warn",
+   "method": "For a moment, a servo that starts draws as much current as one that is stalled. This is four times that. The limit is what the 6 V supply can give, so the program starts the small servos in groups of four at most."
+  },
+  {
+   "name": "Battery current, everything stalled",
+   "value": 12.7,
+   "unit": "A",
+   "limit": 20.0,
+   "side": "max",
+   "status": "pass",
+   "method": "The servos of the corkscrew and of the lift stalled, the 6 V supply giving all it can, and the electronics, with the battery nearly empty at 10.2 V. The limit is the lasting current of the battery's protection board, from its shop page."
+  },
+  {
+   "name": "Run time, new battery, 20 C",
+   "value": 2.99,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The energy in the battery, without the 20% that stays in reserve, divided by the average power of two hours with 63 pulls in moist soil."
+  },
+  {
+   "name": "Run time, new battery, 5 C",
+   "value": 2.63,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The energy in the battery, reduced to 88% because of the cold, without the 20% that stays in reserve, divided by the average power of two hours with 63 pulls in moist soil."
+  },
+  {
+   "name": "Run time, aged battery, 20 C",
+   "value": 2.39,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "pass",
+   "method": "The energy in the battery, reduced to 80% because it is worn, without the 20% that stays in reserve, divided by the average power of two hours with 63 pulls in moist soil."
+  },
+  {
+   "name": "Run time, aged battery, 5 C",
+   "value": 2.11,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "warn",
+   "method": "The energy in the battery, reduced to 80% because it is worn and again to 88% because of the cold, without the 20% that stays in reserve, divided by the average power of two hours with 63 pulls in moist soil."
+  },
+  {
+   "name": "Run time, aged battery, 5 C, long grass",
+   "value": 1.87,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "fail",
+   "method": "The energy in the battery, reduced to 80% because it is worn and again to 88% because of the cold, without the 20% that stays in reserve, divided by the average power if the grass is long and the bin is full all the time. Rolling then takes 30% of the robot's weight instead of 20%."
+  },
+  {
+   "name": "Run time, new battery, 20 C, electronics drawing twice as much",
+   "value": 2.12,
+   "unit": "h",
+   "limit": 2.0,
+   "side": "min",
+   "status": "warn",
+   "method": "The energy in the battery, without the 20% that stays in reserve, divided by the average power if camera, computer and the other electronics draw twice as much as we think. What they draw is an estimate, and it makes 41% of all the energy."
+  },
+  {
+   "name": "Price of the listed parts",
+   "value": 1128,
+   "unit": "GBP",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "Shop prices read on 22 to 24 December 2026, with VAT. Postage is left out, and so are the parts that no price was found for."
+  },
+  {
+   "name": "Price of the cheaper variant",
+   "value": 795,
+   "unit": "GBP",
+   "limit": null,
+   "side": "info",
+   "status": "info",
+   "method": "With a satellite receiver for two bands that has its own antenna, and a smaller controller board."
+  }
+ ],
+ "mass": {
+  "parts": {
+   "shell": {
+    "number": 1,
+    "g": 276.0
+   },
+   "battery": {
+    "number": 1,
+    "g": 250.0
+   },
+   "tyre": {
+    "number": 4,
+    "g": 208.0
+   },
+   "sts3032": {
+    "number": 10,
+    "g": 200.0
+   },
+   "tub": {
+    "number": 1,
+    "g": 127.0
+   },
+   "rim": {
+    "number": 4,
+    "g": 122.4
+   },
+   "deck": {
+    "number": 1,
+    "g": 112.0
+   },
+   "st3215": {
+    "number": 2,
+    "g": 110.0
+   },
+   "lead_screw": {
+    "number": 2,
+    "g": 104.0
+   },
+   "coil": {
+    "number": 1,
+    "g": 95.0
+   },
+   "wiring, screws and inserts": {
+    "number": 1,
+    "g": 90.0
+   },
+   "bin": {
+    "number": 1,
+    "g": 81.1
+   },
+   "sts3250": {
+    "number": 1,
+    "g": 74.5
+   },
+   "knuckle": {
+    "number": 4,
+    "g": 57.6
+   },
+   "battery_case": {
+    "number": 1,
+    "g": 56.6
+   },
+   "foot": {
+    "number": 1,
+    "g": 44.6
+   },
+   "bearing6800": {
+    "number": 8,
+    "g": 40.0
+   },
+   "mast_top": {
+    "number": 1,
+    "g": 40.0
+   },
+   "motor_board": {
+    "number": 1,
+    "g": 40.0
+   },
+   "mast_side": {
+    "number": 2,
+    "g": 30.8
+   },
+   "board_wall": {
+    "number": 1,
+    "g": 27.7
+   },
+   "cradle": {
+    "number": 1,
+    "g": 27.3
+   },
+   "antenna_head": {
+    "number": 1,
+    "g": 26.0
+   },
+   "nut": {
+    "number": 2,
+    "g": 23.2
+   },
+   "spindle": {
+    "number": 1,
+    "g": 20.2
+   },
+   "gear_cover": {
+    "number": 2,
+    "g": 19.2
+   },
+   "face_plate": {
+    "number": 1,
+    "g": 18.8
+   },
+   "bearing6804": {
+    "number": 1,
+    "g": 18.0
+   },
+   "rtk_board": {
+    "number": 1,
+    "g": 18.0
+   },
+   "stop_button": {
+    "number": 1,
+    "g": 18.0
+   },
+   "paddle": {
+    "number": 1,
+    "g": 16.8
+   },
+   "power_board": {
+    "number": 1,
+    "g": 16.0
+   },
+   "tip_guide": {
+    "number": 1,
+    "g": 14.4
+   },
+   "upright_guide": {
+    "number": 1,
+    "g": 14.2
+   },
+   "rear_door": {
+    "number": 1,
+    "g": 13.7
+   },
+   "cradle_cap": {
+    "number": 1,
+    "g": 13.4
+   },
+   "pi_zero": {
+    "number": 1,
+    "g": 13.0
+   },
+   "antenna_leaves": {
+    "number": 1,
+    "g": 12.7
+   },
+   "pivot_pin": {
+    "number": 4,
+    "g": 12.1
+   },
+   "eye": {
+    "number": 1,
+    "g": 12.0
+   },
+   "door_key": {
+    "number": 1,
+    "g": 11.3
+   },
+   "shoe": {
+    "number": 2,
+    "g": 10.6
+   },
+   "eye_mount": {
+    "number": 1,
+    "g": 10.5
+   },
+   "thrust_bearing": {
+    "number": 2,
+    "g": 10.0
+   },
+   "paddle_sector": {
+    "number": 1,
+    "g": 9.9
+   },
+   "soft_mount": {
+    "number": 4,
+    "g": 9.5
+   },
+   "antenna": {
+    "number": 1,
+    "g": 9.0
+   },
+   "start_button": {
+    "number": 1,
+    "g": 9.0
+   },
+   "lift_motor_gear": {
+    "number": 2,
+    "g": 8.5
+   },
+   "bumper": {
+    "number": 1,
+    "g": 8.4
+   },
+   "release_disc": {
+    "number": 1,
+    "g": 8.0
+   },
+   "bearing688": {
+    "number": 2,
+    "g": 8.0
+   },
+   "lamp": {
+    "number": 2,
+    "g": 8.0
+   },
+   "lift_gear": {
+    "number": 2,
+    "g": 7.3
+   },
+   "xt60": {
+    "number": 2,
+    "g": 7.0
+   },
+   "antenna_cap": {
+    "number": 1,
+    "g": 6.3
+   },
+   "range_sensor": {
+    "number": 2,
+    "g": 6.0
+   },
+   "tool_plug": {
+    "number": 1,
+    "g": 6.0
+   },
+   "spur": {
+    "number": 1,
+    "g": 4.7
+   },
+   "fin": {
+    "number": 4,
+    "g": 4.5
+   },
+   "antenna_root": {
+    "number": 1,
+    "g": 3.9
+   },
+   "contact_band": {
+    "number": 2,
+    "g": 3.4
+   },
+   "bearing6701": {
+    "number": 1,
+    "g": 3.0
+   },
+   "plunger": {
+    "number": 2,
+    "g": 2.8
+   },
+   "battery_lid": {
+    "number": 1,
+    "g": 2.3
+   },
+   "plug_holder": {
+    "number": 1,
+    "g": 2.0
+   },
+   "foot_flap": {
+    "number": 3,
+    "g": 2.0
+   },
+   "rod_foot": {
+    "number": 2,
+    "g": 1.9
+   },
+   "servo_shim": {
+    "number": 1,
+    "g": 1.7
+   },
+   "paddle_pinion": {
+    "number": 1,
+    "g": 1.6
+   },
+   "door_lever": {
+    "number": 1,
+    "g": 1.5
+   },
+   "battery_tongue": {
+    "number": 1,
+    "g": 1.1
+   },
+   "crank": {
+    "number": 1,
+    "g": 1.1
+   },
+   "spline_sleeve": {
+    "number": 1,
+    "g": 0.9
+   },
+   "pupil": {
+    "number": 2,
+    "g": 0.2
+   }
+  },
+  "centre_mm": {
+   "empty": [
+    2706.2,
+    -1.7,
+    -10.0,
+    121.0
+   ],
+   "full": [
+    3356.2,
+    -1.4,
+    9.0,
+    112.1
+   ]
+  }
+ },
+ "tipping": {
+  "heading_deg": [
+   0,
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   70,
+   75,
+   80,
+   85,
+   90,
+   95,
+   100,
+   105,
+   110,
+   115,
+   120,
+   125,
+   130,
+   135,
+   140,
+   145,
+   150,
+   155,
+   160,
+   165,
+   170,
+   175,
+   180,
+   185,
+   190,
+   195,
+   200,
+   205,
+   210,
+   215,
+   220,
+   225,
+   230,
+   235,
+   240,
+   245,
+   250,
+   255,
+   260,
+   265,
+   270,
+   275,
+   280,
+   285,
+   290,
+   295,
+   300,
+   305,
+   310,
+   315,
+   320,
+   325,
+   330,
+   335,
+   340,
+   345,
+   350,
+   355
+  ],
+  "limit_deg": 28.2,
+  "empty": [
+   36.55,
+   36.65,
+   36.97,
+   37.5,
+   38.27,
+   39.28,
+   40.56,
+   42.14,
+   44.06,
+   45.15,
+   42.86,
+   40.95,
+   39.38,
+   38.11,
+   37.1,
+   36.35,
+   35.82,
+   35.51,
+   35.4,
+   35.51,
+   35.82,
+   36.35,
+   37.1,
+   38.11,
+   39.38,
+   40.95,
+   42.86,
+   45.15,
+   42.97,
+   41.06,
+   39.49,
+   38.22,
+   37.21,
+   36.46,
+   35.93,
+   35.61,
+   35.51,
+   35.61,
+   35.93,
+   36.46,
+   37.21,
+   38.22,
+   39.49,
+   41.06,
+   40.33,
+   37.66,
+   35.47,
+   33.67,
+   32.22,
+   31.05,
+   30.15,
+   29.47,
+   28.99,
+   28.71,
+   28.62,
+   28.71,
+   28.99,
+   29.47,
+   30.15,
+   31.05,
+   32.22,
+   33.67,
+   35.47,
+   37.66,
+   40.33,
+   42.14,
+   40.56,
+   39.28,
+   38.27,
+   37.5,
+   36.97,
+   36.65
+  ],
+  "full": [
+   38.57,
+   38.67,
+   38.99,
+   39.54,
+   40.31,
+   41.34,
+   42.63,
+   44.23,
+   42.93,
+   40.22,
+   37.97,
+   36.13,
+   34.62,
+   33.41,
+   32.47,
+   31.76,
+   31.26,
+   30.97,
+   30.88,
+   30.97,
+   31.26,
+   31.76,
+   32.47,
+   33.41,
+   34.62,
+   36.13,
+   37.97,
+   40.22,
+   42.93,
+   43.35,
+   41.76,
+   40.47,
+   39.45,
+   38.68,
+   38.14,
+   37.82,
+   37.71,
+   37.82,
+   38.14,
+   38.68,
+   39.45,
+   40.47,
+   41.76,
+   43.35,
+   45.27,
+   47.01,
+   44.71,
+   42.8,
+   41.21,
+   39.92,
+   38.91,
+   38.14,
+   37.6,
+   37.28,
+   37.18,
+   37.28,
+   37.6,
+   38.14,
+   38.91,
+   39.92,
+   41.21,
+   42.8,
+   44.71,
+   47.01,
+   46.15,
+   44.23,
+   42.63,
+   41.34,
+   40.31,
+   39.54,
+   38.99,
+   38.67
+  ]
+ },
+ "rail_6v_a": {
+  "driving on level grass": 1.31,
+  "steering all four, standing": 1.23,
+  "climbing 15 deg while steering": 3.77,
+  "four servos starting at once": 4.8,
+  "all ten at rated torque": 5.01,
+  "all ten stalled": 12.0
+ },
+ "never_together": [
+  "Screw and drive wheels: the screw may turn only with the wheels stopped.",
+  "More than 4 small servos starting at the same moment: start drive, then steering, then foot or paddle.",
+  "Lift power off while the screw is loaded: the lead screws do not hold by themselves."
+ ],
+ "energy": {
+  "use_wh": {
+   "driving": 9.45,
+   "steering, a sixth of driving time": 1.48,
+   "pulling, with the way into the bin": 5.55,
+   "camera and computer": 4.3,
+   "other electronics, servos standing by": 7.31
+  },
+  "total_wh": 28.1,
+  "average_w": 14.0,
+  "hours": {
+   "searching": 0.68,
+   "looking": 0.3,
+   "pulling": 0.65,
+   "to the drop-off and back": 0.37
+  },
+  "joules_per_pull": 317,
+  "seconds_per_pull": 37.0,
+  "available_wh": {
+   "new, 20 C": 42.0,
+   "new, 5 C": 37.0,
+   "aged, 20 C": 33.6,
+   "aged, 5 C": 29.6
+  },
+  "run_hours": {
+   "new, 20 C": 2.99,
+   "new, 5 C": 2.63,
+   "aged, 20 C": 2.39,
+   "aged, 5 C": 2.11
+  }
+ },
+ "prices": {
+  "rows": [
+   {
+    "part": "Feetech STS3250 spindle servo",
+    "qty": 1,
+    "each_gbp": 86.97,
+    "gbp": 86.97,
+    "stock": "sold out",
+    "read": "2026-12-23",
+    "url": "https://openelab.io/products/feetech-sts3250-c001-ttl-servo",
+    "vat": "in",
+    "cheaper": "Waveshare ST3215 30 kg.cm servo",
+    "cheaper_gbp": 20.78,
+    "cheaper_url": "https://uk.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder",
+    "cheaper_loses": "moist soil: at 2.1 N.m on a low battery it nearly stands still, so young lawns only"
+   },
+   {
+    "part": "Kent & Stowe corkscrew weeder, 40 mm",
+    "qty": 1,
+    "each_gbp": 11.84,
+    "gbp": 11.84,
+    "stock": "not noted",
+    "read": "2026-12-24",
+    "url": "https://www.thegardenrange.co.uk/p/garden-tools/k-s70100628/",
+    "vat": "in",
+    "cheaper": "Kent & Stowe corkscrew weeder, 40 mm",
+    "cheaper_gbp": 11.84,
+    "cheaper_url": "https://www.thegardenrange.co.uk/p/garden-tools/k-s70100628/",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Waveshare ST3215-HS lift servo",
+    "qty": 2,
+    "each_gbp": 20.5,
+    "gbp": 41.0,
+    "stock": "sold out",
+    "read": "2026-12-23",
+    "url": "https://thepihut.com/products/serial-bus-servo-20kg-cm",
+    "vat": "in",
+    "cheaper": "Waveshare ST3215-HS lift servo",
+    "cheaper_gbp": 41.0,
+    "cheaper_url": "https://thepihut.com/products/serial-bus-servo-20kg-cm",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Feetech STS3032 small servo",
+    "qty": 10,
+    "each_gbp": 37.74,
+    "gbp": 377.4,
+    "stock": "2 left",
+    "read": "2026-12-23",
+    "url": "https://uk.robotshop.com/products/feetech-6v-45-kg-serial-bus-servo",
+    "vat": "in",
+    "cheaper": "Feetech STS3032 small servo",
+    "cheaper_gbp": 377.4,
+    "cheaper_url": "https://uk.robotshop.com/products/feetech-6v-45-kg-serial-bus-servo",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Raspberry Pi Zero 2 W",
+    "qty": 1,
+    "each_gbp": 14.4,
+    "gbp": 14.4,
+    "stock": "sold out",
+    "read": "2026-12-23",
+    "url": "https://thepihut.com/products/raspberry-pi-zero-2",
+    "vat": "in",
+    "cheaper": "Raspberry Pi Zero 2 W",
+    "cheaper_gbp": 14.4,
+    "cheaper_url": "https://thepihut.com/products/raspberry-pi-zero-2",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Raspberry Pi AI Camera",
+    "qty": 1,
+    "each_gbp": 67.2,
+    "gbp": 67.2,
+    "stock": "in stock",
+    "read": "2026-12-23",
+    "url": "https://thepihut.com/products/raspberry-pi-ai-camera",
+    "vat": "in",
+    "cheaper": "Raspberry Pi AI Camera",
+    "cheaper_gbp": 67.2,
+    "cheaper_url": "https://thepihut.com/products/raspberry-pi-ai-camera",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "UM980 receiver board (ELT0223)",
+    "qty": 1,
+    "each_gbp": 170.69,
+    "gbp": 170.69,
+    "stock": "not stated",
+    "read": "2026-12-24",
+    "url": "https://gnss.store/products/um980",
+    "vat": "out",
+    "cheaper": "LC29H(DA) two-band receiver board with its own antenna",
+    "cheaper_gbp": 57.1,
+    "cheaper_url": "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi",
+    "cheaper_loses": "one corrected fix a second and two bands; antenna weight and quality unknown"
+   },
+   {
+    "part": "Helical three-band antenna, 26 g",
+    "qty": 1,
+    "each_gbp": 128.52,
+    "gbp": 128.52,
+    "stock": "in stock or on back order, the page says both",
+    "read": "2026-12-24",
+    "url": "https://www.ardusimple.com/product/compact-helical-gnss-tripleband-l-band-antenna-ip67/",
+    "vat": "unclear",
+    "cheaper": "none: comes with the cheaper receiver",
+    "cheaper_gbp": 0.0,
+    "cheaper_url": "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi",
+    "cheaper_loses": "as above"
+   },
+   {
+    "part": "BNO085 motion sensor board",
+    "qty": 1,
+    "each_gbp": 27.0,
+    "gbp": 27.0,
+    "stock": "sold out",
+    "read": "2026-12-24",
+    "url": "https://thepihut.com/collections/all/products/adafruit-9-dof-orientation-imu-fusion-breakout-bno085-bno080-stemma-qt-qwiic",
+    "vat": "in",
+    "cheaper": "BNO085 motion sensor board",
+    "cheaper_gbp": 27.0,
+    "cheaper_url": "https://thepihut.com/collections/all/products/adafruit-9-dof-orientation-imu-fusion-breakout-bno085-bno080-stemma-qt-qwiic",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "VL53L5CX range sensor board",
+    "qty": 2,
+    "each_gbp": 19.5,
+    "gbp": 39.0,
+    "stock": "sold out",
+    "read": "2026-12-22",
+    "url": "https://thepihut.com/products/vl53l5cx-8x8-time-of-flight-tof-array-sensor-breakout",
+    "vat": "in",
+    "cheaper": "VL53L5CX range sensor board",
+    "cheaper_gbp": 39.0,
+    "cheaper_url": "https://thepihut.com/products/vl53l5cx-8x8-time-of-flight-tof-array-sensor-breakout",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "ESP32-S3 board (DevKitC-1)",
+    "qty": 1,
+    "each_gbp": 30.3,
+    "gbp": 30.3,
+    "stock": "sold out",
+    "read": "2026-12-23",
+    "url": "https://thepihut.com/products/esp32-s3-devkitc-1-development-board",
+    "vat": "in",
+    "cheaper": "ESP32-S3 Zero board",
+    "cheaper_gbp": 5.3,
+    "cheaper_url": "https://thepihut.com/products/esp32-s3-zero-mini-development-board",
+    "cheaper_loses": "spare pins"
+   },
+   {
+    "part": "Molicel P50B cell",
+    "qty": 3,
+    "each_gbp": 9.48,
+    "gbp": 28.44,
+    "stock": "back order",
+    "read": "2026-12-24",
+    "url": "https://sussex-model-centre.co.uk/products/overlander-molicel-5000mah-3-6v-inr21700-p50b-li-ion-battery",
+    "vat": "in",
+    "cheaper": "Molicel P50B cell",
+    "cheaper_gbp": 28.44,
+    "cheaper_url": "https://sussex-model-centre.co.uk/products/overlander-molicel-5000mah-3-6v-inr21700-p50b-li-ion-battery",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "3-cell protection board, 20 A",
+    "qty": 1,
+    "each_gbp": 4.49,
+    "gbp": 4.49,
+    "stock": "sold out",
+    "read": "2026-12-23",
+    "url": "https://38-3d.co.uk/products/3s-bms",
+    "vat": "in",
+    "cheaper": "3-cell protection board, 20 A",
+    "cheaper_gbp": 4.49,
+    "cheaper_url": "https://38-3d.co.uk/products/3s-bms",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "T8x8 lead screw, 200 mm, cut to length",
+    "qty": 2,
+    "each_gbp": 7.55,
+    "gbp": 15.1,
+    "stock": "1 left",
+    "read": "2026-12-24",
+    "url": "https://uk.robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length",
+    "vat": "in",
+    "cheaper": "T8x8 lead screw, 200 mm, cut to length",
+    "cheaper_gbp": 15.1,
+    "cheaper_url": "https://uk.robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "T8x8 nut with a flange and four screw holes",
+    "qty": 2,
+    "each_gbp": 9.33,
+    "gbp": 18.67,
+    "stock": "back order allowed",
+    "read": "2026-12-24",
+    "url": "https://www.pololu.com/product/2688/cat:0J101",
+    "vat": "out",
+    "cheaper": "T8x8 nut with a flange and four screw holes",
+    "cheaper_gbp": 18.67,
+    "cheaper_url": "https://www.pololu.com/product/2688/cat:0J101",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Bearing 61804 ZZ, 20 x 32 x 7 mm, takes the pull of the corkscrew",
+    "qty": 1,
+    "each_gbp": 14.78,
+    "gbp": 14.78,
+    "stock": "not noted",
+    "read": "2026-12-24",
+    "url": "https://www.simplybearings.co.uk/products/61804-zz",
+    "vat": "in",
+    "cheaper": "Bearing 61804 ZZ, 20 x 32 x 7 mm, takes the pull of the corkscrew",
+    "cheaper_gbp": 14.78,
+    "cheaper_url": "https://www.simplybearings.co.uk/products/61804-zz",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Bearing 61701, 12 x 18 x 4 mm, top of the corkscrew's shaft",
+    "qty": 1,
+    "each_gbp": 3.14,
+    "gbp": 3.14,
+    "stock": "in stock",
+    "read": "2026-12-24",
+    "url": "https://www.bearingshopuk.co.uk/61701-2rs",
+    "vat": "unclear",
+    "cheaper": "Bearing 61701, 12 x 18 x 4 mm, top of the corkscrew's shaft",
+    "cheaper_gbp": 3.14,
+    "cheaper_url": "https://www.bearingshopuk.co.uk/61701-2rs",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Toothed sleeve for the corkscrew motor's gear (ServoCity 525146, 25 teeth)",
+    "qty": 1,
+    "each_gbp": 4.68,
+    "gbp": 4.68,
+    "stock": "not noted",
+    "read": "2026-12-24",
+    "url": "https://servocity.com/25-tooth-0-375-x-0-280-servo-shaft",
+    "vat": "out",
+    "cheaper": "Toothed sleeve for the corkscrew motor's gear (ServoCity 525146, 25 teeth)",
+    "cheaper_gbp": 4.68,
+    "cheaper_url": "https://servocity.com/25-tooth-0-375-x-0-280-servo-shaft",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Stainless strip for the four fins, 1/2 inch wide, 0.025 inch thick (K&S 87163)",
+    "qty": 1,
+    "each_gbp": 2.4,
+    "gbp": 2.4,
+    "stock": "sold out",
+    "read": "2026-12-24",
+    "url": "https://ksmetals.uk/products/kns87163",
+    "vat": "in",
+    "cheaper": "Stainless strip for the four fins, 1/2 inch wide, 0.025 inch thick (K&S 87163)",
+    "cheaper_gbp": 2.4,
+    "cheaper_url": "https://ksmetals.uk/products/kns87163",
+    "cheaper_loses": ""
+   },
+   {
+    "part": "Pololu D36V50F6 regulator, 6 V 5.5 A",
+    "qty": 1,
+    "each_gbp": 42.16,
+    "gbp": 42.16,
+    "stock": "rationed, back order allowed",
+    "read": "2026-12-23",
+    "url": "https://www.pololu.com/product/4092/resources",
+    "vat": "out",
+    "cheaper": "Pololu D36V50F6 regulator, 6 V 5.5 A",
+    "cheaper_gbp": 42.16,
+    "cheaper_url": "https://www.pololu.com/product/4092/resources",
+    "cheaper_loses": ""
+   }
+  ],
+  "total_gbp": 1128,
+  "cheaper_total_gbp": 795,
+  "not_priced": [
+   "filament, about 1.25 kg PETG, 0.25 kg TPU and 0.21 kg nylon with carbon fibre",
+   "the eight wheel bearings and four more for the lift",
+   "pins, screws and inserts",
+   "4 mm hex key, 74 x 29 mm",
+   "steel-filled epoxy",
+   "stainless cable tie for the charging contacts",
+   "two M5 screws and springs for the dock",
+   "mat for the drop-off spot",
+   "wiring, fuses, plugs and the tool's 12-way plug",
+   "a battery shop welding the pack",
+   "ideal diode board",
+   "12 V relay and MOSFET board",
+   "5 Hall sensors with magnets",
+   "magnetic sensor for the shell",
+   "watchdog's small parts",
+   "ball plungers",
+   "start button",
+   "5 V regulator",
+   "servo bus interface",
+   "antenna stalk and cable",
+   "lamps",
+   "stop button with two normally closed contacts",
+   "battery link",
+   "charger",
+   "the dock's filament, magnet and pegs",
+   "memory card",
+   "postage"
+  ]
+ },
+ "assumed": {
+  "wiring_g": {
+   "value": 90.0,
+   "why": "wires, fuses, diode, screws, inserts and small sensors that the 3D model leaves out"
+  },
+  "margin": {
+   "value": 0.1,
+   "why": "a check that passes with less than this much room is marked warn"
+  },
+  "steepest": {
+   "value": 15.0,
+   "why": "degrees, the steepest lawn it may drive on; it pulls only up to pull.max_slope_deg"
+  },
+  "bump": {
+   "value": 20.0,
+   "why": "mm, one wheel on a stone or in a hole"
+  },
+  "stop_g": {
+   "value": 0.1,
+   "why": "hard stop, in units of gravity"
+  },
+  "wheel_grip": {
+   "value": 0.35,
+   "why": "grip of a soft lugged wheel on damp grass; 0.3 to 0.6 is usual"
+  },
+  "tyre_sag": {
+   "value": 3.0,
+   "why": "mm the soft tyre flattens under its share of the weight"
+  },
+  "soil_safety": {
+   "value": 3.0,
+   "why": "safety factor against the turf giving way under a wheel"
+  },
+  "screw_mu": {
+   "value": 0.2,
+   "why": "brass nut on a steel lead screw, little grease; used where friction hurts"
+  },
+  "screw_mu_low": {
+   "value": 0.1,
+   "why": "the same, well greased and shaking; used where friction helps"
+  },
+  "screw_mean_d": {
+   "value": 7.0,
+   "why": "mm, T8 thread with 2 mm pitch"
+  },
+  "screw_root_d": {
+   "value": 5.5,
+   "why": "mm, T8 thread with 2 mm pitch"
+  },
+  "screw_free_len": {
+   "value": 150.0,
+   "why": "mm between foot and mast bridge"
+  },
+  "low_cell_v": {
+   "value": 3.4,
+   "why": "volts per cell under load with a fifth of the charge left"
+  },
+  "rail_a": {
+   "value": 5.0,
+   "why": "A, the 6 V regulator"
+  },
+  "board_a": {
+   "value": 20.0,
+   "why": "A, battery protection board, highest continuous current on the shop page"
+  },
+  "cold": {
+   "value": 0.88,
+   "why": "share of the charge left to use at 5 C; 1.0 at 20 C"
+  },
+  "grass_drag": {
+   "value": 0.2,
+   "why": "average rolling resistance on short grass, wheels on level ground"
+  },
+  "plug_g": {
+   "value": 200.0,
+   "why": "a big plug of wet soil on the screw"
+  },
+  "pulls": {
+   "value": 63,
+   "why": "times the screw goes in within two hours, second tries included, as in ../mission"
+  },
+  "per_load": {
+   "value": 3.8,
+   "why": "weeds per trip to the drop-off, average of ../handover"
+  },
+  "trip_m": {
+   "value": 20.0,
+   "why": "m there and back to the drop-off spot"
+  },
+  "look_s": {
+   "value": 17.0,
+   "why": "s to close in on a weed, look at it, and look again after the pull"
+  },
+  "full_bin_g": {
+   "value": 650.0,
+   "why": "four large weeds with a lot of wet soil on them"
+  },
+  "face_fit": {
+   "value": 0.75,
+   "why": "share of a gear tooth's width that really carries, printed gears"
+  },
+  "finger_n": {
+   "value": 130.0,
+   "why": "N, longest-lasting force on a trapped limb that the safety standard for robot mowers allows, EN 50636-2-107"
+  },
+  "disc_mu": {
+   "value": 0.5,
+   "why": "wet, dirty steel wire sliding through nylon; high is the bad case"
+  },
+  "turf_mu": {
+   "value": 0.5,
+   "why": "ribbed disc on turf"
+  },
+  "nylon_mpa": {
+   "value": 36.0,
+   "why": "allowed squeeze or pull along the layers of PA6-CF: Polymaker's 54.7 MPa for nylon soaked with water, divided by 1.5"
+  },
+  "side_n": {
+   "value": 20.0,
+   "why": "sideways push of a stone or root on the corkscrew's tip; a guess"
+  },
+  "nylon_layers_mpa": {
+   "value": 17.0,
+   "why": "the same across the layers: 25.5 MPa soaked, divided by 1.5"
+  },
+  "nylon_shear_mpa": {
+   "value": 20.0,
+   "why": "cutting through the layers: 0.55 of the soaked strength, divided by 1.5; the makers print no figure"
+  },
+  "epoxy_shear_mpa": {
+   "value": 3.1,
+   "why": "steel-filled epoxy on metal: 900 psi on J-B Weld's page for its putty, halved"
+  },
+  "bolt_shear_mpa": {
+   "value": 180.0,
+   "why": "stainless A2-70 screw: 0.6 of its 450 MPa yield, divided by 1.5"
+  },
+  "bearing_n": {
+   "value": 1225.0,
+   "why": "N along the shaft that a 6804 bearing takes: half its static load rating of 2451 N"
+  },
+  "peak": {
+   "value": 0.8,
+   "why": "share of the small servo's stall torque that it may give for a second or two; as delivered, these servos drop to a fifth of it after 2 s above this (Waveshare's register list)"
+  },
+  "soil_doubt": {
+   "value": 1.5,
+   "why": "room wanted in the two checks that the whole idea rests on, since the soil figures are only good to about a factor of two"
+  },
+  "tooth_bite": {
+   "value": 0.1,
+   "why": "mm that a servo's teeth cut into a printed hole made 0.2 mm too small"
+  },
+  "tooth_mpa": {
+   "value": 43.0,
+   "why": "allowed bending stress at the root of a PA6-CF tooth: the maker's 64.9 MPa for nylon soaked with water, divided by 1.5"
+  }
+ }
+}

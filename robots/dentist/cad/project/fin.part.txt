@@ -1,0 +1,15 @@
+partdown 2
+part "Fin (cut from steel strip)" {
+  material "304 stainless"
+  color "#c9ccd0"
+  bought
+  designation "Stainless steel strip, 12.7 x 0.7 mm, sawn to 16 mm"
+  // Hobby-shop strip, 12.7 x 0.7 mm, cut to 16 mm with a hacksaw or snips; the free corners are rounded with a file.
+  // z = 0 is the end that is glued 4 mm deep into the foot; the rest goes into the turf.
+  param proud: length = 12 in 3..16 "Stands out of the foot"
+  sketch plan on xz(-0.355) {
+    outline = rect(12.7, proud + 1, center: [0, (proud + 1) / 2]) + rect(6.7, proud + 4, center: [0, (proud + 4) / 2]) + circle(d: 6, center: [-3.35, proud + 1]) + circle(d: 6, center: [3.35, proud + 1])
+  }
+  blade = extrude(plan, 0.71)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

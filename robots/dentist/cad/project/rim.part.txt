@@ -1,0 +1,24 @@
+partdown 2
+part "Wheel" {
+  material "PETG"
+  color "#f2b705"
+  made by print(walls: 3, infill: 25)
+  // z is the axle and points outward; z = 0 is the middle of the tyre.
+  param width: length = 34 in 24..44 "Width"
+  sketch ring on xy(-17) { outline = circle(d: 66) - circle(d: 60) }
+  barrel = extrude(ring, width)
+  sketch dish_plan on xy(5) {
+    disc = circle(d: 61)
+    // A ring of narrow openings, after the florets of the flower that it hunts
+    petals = spin(slot(from: [16, 0], to: [25, 0], width: 3, end_width: 6), count: 13)
+    outline = disc - petals
+  }
+  dish = extrude(dish_plan, 3)
+  sketch hub_plan on xy(2) { outline = circle(d: 20) }
+  hub = extrude(hub_plan, 8)
+  // The drive servo's toothed shaft is pressed in here
+  spline = hole(hub.bottom, at: [0, 0], d: 4.7, depth: 2.6)
+  middle_screw = hole(hub.top, at: [0, 0], d: 2.6, counterbore_d: 6, counterbore_depth: 2.5)
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(barrel.bottom, at: [0, 0])
+}

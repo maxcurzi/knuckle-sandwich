@@ -1,0 +1,215 @@
+# The one set of numbers for the dandelion robot. The simulations, the tests and the drawings all read or repeat these.
+# Lengths in mm, masses in g, forces in N, torques in N.m, unless a name says otherwise.
+# Axes: x to the robot's right, front is -y, z up. The origin is on the ground under the corkscrew.
+
+[screw]                 # shop-bought hand corkscrew weeder with its handle cut off (Kent & Stowe 70100628, 40 mm wide).
+                        # Only the width comes from the shop. Measure the rest on the part before printing anything.
+outside_d = 40.0
+inside_d = 28.0
+wire_d = 6.0
+pitch = 28.0            # right-handed
+depth = 85.0            # length of the open coil that can be below the foot's face
+release_room = 2.5      # coil left above that
+release_turns = 2.87    # backwards, to wind the release disc from the top of the coil to its tip
+mass = 123.0            # coil, printed shaft with its gear, release disc
+gear = 1.5              # the servo turns 1.5 times per turn of the screw
+spindle_limit = 2.2     # N.m at the servo, firmware torque limit; more would be too much for the printed gear teeth when they are damp
+release_limit = 1.0     # the same while the disc pushes a weed off at the top; more would bend the disc's leaf too far
+leaf = { reach = 26.0, offset = 4.5, wide = 2.0, tall = 8.8 }    # the leaf on the release disc: where its end sits, how far its root is off that line
+
+[shaft]                 # printed in PA6-CF in one piece with the screw's gear; the corkscrew's steel shank runs through it
+outside_d = 19.9        # where the bolt goes through
+bore = 7.2
+shank = 7.0             # of the corkscrew, a guess until measured
+bolt_d = 3.0
+bolt_hole = 3.2
+head_seat = [6.6, 1.0]  # flat for the bolt's head: width, depth into the shaft
+nut_seat = [5.65, 3.0]  # pocket for its nut, the same
+nut = [5.5, 2.4]        # M3 nut: across flats, thick
+motor_sleeve = [9.52, 7.1]       # the bought toothed sleeve glued into the motor's gear: diameter, length
+rod_foot = [8.0, 1.5]   # printed shoulder under each lead screw: diameter of the rod on it, thickness of the floor
+crank_teeth = [4.9, 2.4]         # the small servo's toothed end in the foot crank: diameter, how deep it sits
+
+[cradle]                # holds the screw between the two lift shoes, on two steel pins, and is kept upright by two guide pins
+pin_d = 6.0
+pin_in_cradle = 10.2    # how deep a pin sits in the printed cradle
+pin_to_shoe = 7.5       # from the cradle's side to the middle of the bush in the shoe
+guides_apart = 15.0     # the two guide pins' heights differ by this much
+guide_play = 0.2        # mm to each side in a groove
+guide_pin_d = 5.0
+guide_wall = [3.0, 2.6] # the thinner wall of a groove: thickness, height
+tip_below = 101.0       # the corkscrew's tip under the pivot
+
+[pull]                  # how the screw is driven; the numbers come out of pull/run.py
+to = 73.0               # mm the coil is fed below the foot; deeper, and the soil rising inside it would meet the release disc
+snug = 0.15             # turns without feed right after the first turn, so that the coil pulls the foot down early
+lag = 0.10              # after that the feed is this share slower than the pitch, and the pull keeps growing
+max_shear_kpa = 20.0    # the firmest soil it is made for. It can't measure the soil: in firmer ground it tries, notices that it turns, and gives up
+max_slope_deg = 10.0    # in soil that needs the full start push; 15 in softer soil
+first_rpm = 18.0        # of the screw, not of the servo: first turn, pushed in at full pitch
+rpm = 21.6              # the rest
+yaw_limit = 4.0         # degrees; if the robot turns or leans further than this from where it stood, the soil is too firm
+lean_limit = 3.0
+slow_lift = 5.0         # mm/s for the first 20 mm of the lift
+fast_lift = 11.0
+
+[soil]                  # three cases: young lawn, moist lawn, firm dryish lawn. Good to about a factor of two.
+names = ["young", "moist", "firm"]
+shear_kpa = [6.0, 20.0, 45.0]
+twist_in = [0.60, 1.9, 3.9]          # screwing in at matched pitch, at full depth
+start_push = [5.0, 15.0, 27.0]       # push needed for the first turn only
+self_pull_max = [64.0, 214.0, 481.0] # most it can pull itself down before the soil shears
+dead_lift = [73.0, 243.0, 547.0]     # straight lift with no shearing first
+
+[body]
+length = 250.0          # with the camera's hood
+width = 212.0
+height = 227.0          # without the antenna stalk and the stop button
+antenna_height = 500.0  # field reports put the practical minimum for a reliable position fix near 50 cm
+belly = 34.0            # ground clearance
+target_mass = 2707.0    # with an empty bin, from the 3D model plus 90 g of wiring and screws; a much lighter robot would be levered off its wheels
+max_mass = 2750.0       # it may not get heavier than this without running the simulations again
+
+[wheel]
+d = 90.0
+width = 36.0
+x = 88.0                # steering axis, each side
+y = 76.0                # steering axis, front and rear
+steer_limit_deg = 52.0         # further, and a tyre would touch the bumper
+
+[foot]                  # a rounded ring that lies on the grass during a pull
+across = 118.8
+front = 60.0            # screw to the front edge
+rear = 58.0
+corner = 42.0
+inside_d = 57.0
+feelers = 3             # flaps with a magnet that hang 2.5 mm below the ring; the screw may turn only while all three are pressed
+thickness = 5.0
+fins = 4                # pieces of thin steel strip standing under the ring; they stop the robot from turning around its screw
+fin_height = 12.0       # mm below the ring; pushed in by the robot's weight before the screw touches the ground
+fin_length = 12.4       # what counts sideways: the strip is 12.7 mm wide, its free corners are rounded
+fin_wide = 12.7         # its widest place, which has to be pushed into the turf
+fin_thick = 0.71
+fin_radius = 50.0
+raise = 28.0            # how far the mast and foot lift for driving
+
+[lift]
+screw_x = 44.0          # two T8x8 lead screws, one each side
+lead = 8.0
+stroke_on_mast = 137.0  # the foot's own 28 mm lift supplies the rest; the last 11.5 mm tip the screw
+
+push_limit = 0.06       # N.m per servo above its own friction, going down: must not crush a finger
+pull_limit = 0.60       # and going up
+
+[tip]                   # the screw tips back over the bin at the top of its travel
+deg = 55.0
+lever = 14.0
+top_travel = 11.5
+
+[bin]
+litres = 0.50           # behind the paddle, computed from the 3D model
+front = 25.0            # y, the paddle's front position
+back = 113.0
+floor = 37.0            # lowest point of the curved sieve floor
+roof = 170.0
+paddle_y = 69.0         # the paddle's axis
+paddle_z = 152.0
+paddle_deg = [-22.4, 23.0]
+max_weeds = 4           # empty the bin at the latest after this many; see handover/
+# the paddle's work, in degrees from its place at the front of the bin
+pack = 22.0             # weeds are pressed against the back door up to here
+full = 18.0             # when the paddle cannot reach this any more, the bin counts as full
+half = 30.0             # shaking strokes at the open door go back to here
+out = 44.0              # the lower edge of the paddle is out of the back door
+locked = 28.0           # below this a lever on the paddle's gear keeps the back door shut
+pack_nm = 0.35          # N.m at the paddle while packing
+sweep_nm = 0.75         # and while sweeping out
+pack_strokes = 3        # after each weed; up to two more if the paddle does not get far enough
+sweeps = 3              # strokes out of the door when emptying, each followed by a short move forward
+
+[servos]                # maker's figures
+spindle = { part = "Feetech STS3250", stall = 4.90, rated = 1.57, no_load_rpm = 75.0, stall_a = 4.2, no_load_a = 0.28, volts = 12.0, mass = 74.5, count = 1 }
+lift = { part = "Waveshare ST3215-HS", stall = 1.96, no_load_rpm = 106.0, stall_a = 2.4, no_load_a = 0.24, volts = 12.0, mass = 55.0, count = 2 }
+small = { part = "Feetech STS3032", stall = 0.44, rated = 0.147, no_load_rpm = 111.0, stall_a = 1.2, no_load_a = 0.15, volts = 6.0, mass = 20.0, count = 10 }
+
+[battery]
+cells = "3 x Molicel P50B, 21700, in series"
+wh = 52.5               # maker's guaranteed minimum; 54 typical
+mass = 250.0            # cells and protection board, without the case
+usable = 0.80           # keep a fifth in reserve
+aged = 0.80
+converter = 0.93
+
+[electronics_w]         # average draw while working, estimates unless measured by others
+camera_and_computer = 2.0
+lamps = 0.3
+position_receiver = 0.5
+controller_and_radio = 0.6
+range_sensors = 0.6
+servo_idle = 1.0
+motor_relay = 0.4       # coil of the relay that the red button opens
+
+[watchdog]              # keeps the MOSFET in the motors' supply closed only while the safety controller's loop runs; circuit in firmware/interlocks.h
+loop_hz = 50.0          # turns of the loop; the pin toggles once per turn
+pin_volts = 3.3
+coupling_uf = 1.0       # with 0.1 the gate would never get enough voltage
+storage_uf = 2.2        # ceramic, X7R, 16 V or more: at a low rating they lose part of their value
+drain_kohm = 100.0      # empties the storage capacitor when the pulses stop
+series_kohm = 1.0       # in the pin's line, spares the pin the charging current
+gate_volts = 1.8        # the small transistor behind it must be specified to conduct at this voltage
+
+[tool]                  # the tower with the foot, the lift and the screw comes out in one piece
+screws = 6              # from below, into side plates and guides
+guides = [119.4, 28.2]  # pocket in the chassis that its side plates slide in
+plug = "Molex Micro-Fit 3.0, 2 x 6"
+plug_pins = ["12 V", "12 V", "ground", "ground", "servo data", "3.3 V", "feeler front", "feeler right", "feeler left", "lift at the top", "tool resistor", "tool resistor"]
+corkscrew_kohm = 10.0   # the resistor that says which tool this is
+
+[camera]
+height = 186.0
+ahead = 117.0            # mm in front of the screw
+tilt_deg = 28.0         # forward from straight down
+fov_across_deg = 67.0
+fov_along_deg = 53.0
+crown_error_mm = 8.3    # reported by the closest comparable student robot; the aim is 5
+
+[dock]                  # printed stand at the edge of the lawn. The robot drives in nose first and backs out again
+mark_ahead = 250.0      # middle of the printed mark on its plate, in front of the screw when the robot has docked
+near = 97.0             # how far ahead of the screw the dock begins and ends then
+far = 285.0
+half_width = 55.0
+contacts = 105.5        # of the dock, this far in front of the screw
+side = 8.0              # mm that they may miss the robot's strips to one side and still charge
+along = 7.0             # and that the robot may stop short of the right place or go too far
+yaw_deg = 6.0           # turned further than this, the two contacts no longer press evenly, guess
+
+[drop]                  # where the weeds go: a mat of weed-control fabric or a tarpaulin, 5.6 x 1.0 m, pegged flat on the lawn along its edge.
+                        # Every load gets its own place, row by row from the edge inward, so the robot never comes near a heap again
+columns = 18            # along the edge
+rows = 3                # and inward: 54 loads, enough for a lawn of 240 m2 (up to 51 loads in simulation)
+across = 300.0          # mm between columns: a heap is about 200 wide and the robot 212, which leaves 90 on either side
+inward = 250.0          # between rows
+first = 300.0           # from the lawn's edge to the screw at the outermost places; the mission's keep_out has to fit in
+rim = 100.0             # mat beyond the heaps at both ends, twice that at the inner side, guess
+turn = 500.0            # in front of the innermost row, beside the mat, the robot turns; from there it backs in and pulls out in a straight line
+
+[mission]
+hours = 2.0
+keep_out = 0.25         # metres from beds and paths
+keep_out_drop = 0.50    # metres from ponds and drops
+no_fix_limit_m = 1.0    # stop after this much driving without a position fix
+sun_margin_min = 60     # work only from an hour after sunrise to an hour before sunset
+search_speed_mps = 0.18
+lane = 0.23             # metres between passes
+
+[gears]                 # printed in nylon with carbon fibre; shape is the Lewis form factor for 25 degree teeth
+screw_module = 1.6
+screw_small = 16
+screw_large = 24
+screw_width = 9.6
+screw_shape = 0.35
+paddle_module = 1.5
+paddle_small = 12
+paddle_large = 36
+paddle_width = 6.0
+paddle_shape = 0.30

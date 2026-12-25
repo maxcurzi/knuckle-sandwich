@@ -1,0 +1,18 @@
+partdown 2
+part "Front bumper" {
+  material "TPU" (density: 0.00121 g/mm3)
+  color "#33423a"
+  made by print(walls: 2, infill: 15)
+  // Hangs from the shell. A hedgehog, a foot or a stone meets this bar before the wheels.
+  sketch plan on xy(35.5) {
+    outline = stroke([[-104, -125.5], [-58, -125.5], [-48, -117], [48, -117], [58, -125.5], [104, -125.5]], width: 3) + repeat(rect(3.6, 9, center: [0, -121.4]), at: [[-59.6, 0], [59.6, 0]])
+  }
+  bar = extrude(plan, 10)
+  // why: below the shell the arms are slimmer and further forward, because the turned tyres pass close behind them
+  sketch low_arms on xy(35.5) { outline = repeat(rect(3.6, 3.2, center: [0, -118.2]), at: [[-59.6, 0], [59.6, 0]]) }
+  arm_strips = extrude(low_arms, 72)
+  sketch arms on xy(101) { outline = repeat(rect(5.2, 3, center: [0, -117.2]), at: [[-60.4, 0], [60.4, 0]]) }
+  shell_strips = extrude(arms, 25)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(bar.bottom, at: [0, 0])
+}

@@ -74,36 +74,13 @@ def render(items, az: float, el: float, size=(900, 700), over: int = 2, only=Non
         tri, n = tri[keep], n[keep] / ln[keep][:, None]
         lit = 0.42 + 0.5 * np.clip(n @ sun, 0, 1) + 0.12 * n[:, 2]
         col = np.clip(np.power(np.clip(rgb[None] * lit[:, None], 0, 1), 1 / 2.2), 0, 1)
-        lo2 = np.floor(tri[:, :, :2].min(1)).astype(int)
-        span = (np.ceil(tri[:, :, :2].max(1)).astype(int) - lo2 + 1).max(1)
-        for c in (3, 6, 12, 24, 48, 96, 192, 384, 768, max(W, H) + 4):
-            sel = np.flatnonzero((span <= c) & (span > _prev(c)))
-            g = np.arange(c)
-            gx, gy = np.meshgrid(g, g)
-            gx, gy = gx.reshape(-1), gy.reshape(-1)
-            chunk = max(1, 3_000_000 // (c * c))
-            for q in range(0, len(sel), chunk):
-                i = sel[q:q + chunk]
-                t = tri[i]
-                X, Y = lo2[i, 0][:, None] + gx[None], lo2[i, 1][:, None] + gy[None]
-                x0, y0, x1, y1, x2, y2 = (t[:, a, b][:, None] for a in range(3) for b in range(2))
-                det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
-                det = np.where(np.abs(det) < 1e-12, 1e-12, det)
-                b1 = ((X + 0.5 - x0) * (y2 - y0) - (x2 - x0) * (Y + 0.5 - y0)) / det
-                b2 = ((x1 - x0) * (Y + 0.5 - y0) - (X + 0.5 - x0) * (y1 - y0)) / det
-                inside = (b1 >= -1e-6) & (b2 >= -1e-6) & (b1 + b2 <= 1 + 1e-6) & (X >= 0) & (X < W) & (Y >= 0) & (Y < H)
-                r, cc = np.nonzero(inside)
-                if not len(r):
-                    continue
-                z = t[r, 0, 2] + b1[r, cc] * (t[r, 1, 2] - t[r, 0, 2]) + b2[r, cc] * (t[r, 2, 2] - t[r, 0, 2])
-                px = Y[r, cc] * W + X[r, cc]
-                o = np.lexsort((z, px))                                                       # the nearest of this batch per pixel is the last of its run
-                last = np.r_[px[o][1:] != px[o][:-1], True]
-                o = o[last]
-                px, z, r = px[o], z[o], r[o]
-                win = z > depth[px]
-                px, z, r = px[win], z[win], r[win]
-                depth[px], owner[px], shade[px], direction[px] = z, k, col[i[r]], n[i[r]]
+        for q in _chunks(tri, H):
+            t, px, z = _pixels(tri[q], n[q], s, W, H)
+            win = z > depth[px]
+            t, px, z = t[win], px[win], z[win]
+            o = np.argsort(z, kind="stable")                                                  # the nearest is written last, so it stays
+            t, px = q[t[o]], px[o]
+            depth[px], owner[px], shade[px], direction[px] = z[o], k, col[t], n[t]
     d, own, img, nn = depth.reshape(H, W), owner.reshape(H, W), shade.reshape(H, W, 3), direction.reshape(H, W, 3)
     img = np.where(own[..., None] < 0, PAPER / 255.0, img)
     edge = np.zeros((H, W), bool)
@@ -120,9 +97,42 @@ def render(items, az: float, el: float, size=(900, 700), over: int = 2, only=Non
     return (img * 255).round().astype(np.uint8)
 
 
-def _prev(c: int) -> int:
-    k = (0, 3, 6, 12, 24, 48, 96, 192, 384, 768)
-    return max(x for x in k if x < c)
+def _chunks(tri: np.ndarray, H: int, most: int = 3_000_000):
+    """Triangles in batches that cover at most about `most` pixels together."""
+    x, y = tri[:, :, 0], tri[:, :, 1]
+    area = np.abs((x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])) / 2 + np.minimum(np.ptp(y, axis=1), H) + 1
+    part = (np.cumsum(area) // most).astype(int)
+    for c in range(part[-1] + 1 if len(part) else 0):
+        i = np.flatnonzero(part == c)
+        if len(i):
+            yield i
+
+
+def _pixels(tri: np.ndarray, n: np.ndarray, s: float, W: int, H: int):
+    """(triangle, pixel, depth) of every pixel whose centre a triangle covers. Row by row, so that a long thin triangle costs what it covers and not its bounding box."""
+    x, y, z = tri[:, :, 0], tri[:, :, 1], tri[:, :, 2]
+    r0 = np.clip(np.ceil(y.min(1) - 0.5), 0, H).astype(np.int64)
+    r1 = np.clip(np.floor(y.max(1) - 0.5), -1, H - 1).astype(np.int64)
+    rows = np.maximum(r1 - r0 + 1, 0)
+    T = np.repeat(np.arange(len(tri)), rows)
+    Y = np.arange(len(T)) - np.repeat(np.cumsum(rows) - rows, rows) + r0[T]
+    yc = Y + 0.5
+    left, right = np.full(len(T), np.inf), np.full(len(T), -np.inf)
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        ya, yb, xa, xb = y[T, a], y[T, b], x[T, a], x[T, b]
+        cut = (np.minimum(ya, yb) <= yc) & (yc <= np.maximum(ya, yb)) & (ya != yb)
+        at = np.where(cut, xa + (yc - ya) * (xb - xa) / np.where(cut, yb - ya, 1), 0)
+        left, right = np.where(cut, np.minimum(left, at), left), np.where(cut, np.maximum(right, at), right)
+    ok = right >= left
+    c0 = np.where(ok, np.clip(np.ceil(np.where(ok, left, 0) - 0.5 - 1e-6), 0, W), 0).astype(np.int64)
+    c1 = np.where(ok, np.clip(np.floor(np.where(ok, right, 0) - 0.5 + 1e-6), -1, W - 1), -1).astype(np.int64)
+    cols = np.maximum(c1 - c0 + 1, 0)
+    R = np.repeat(np.arange(len(T)), cols)
+    X = np.arange(len(R)) - np.repeat(np.cumsum(cols) - cols, cols) + c0[R]
+    t, Y = T[R], Y[R]
+    nz = np.maximum(n[t, 2], 1e-9)
+    depth = z[t, 0] - (n[t, 0] * (X + 0.5 - x[t, 0]) - n[t, 1] * (Y + 0.5 - y[t, 0])) / (s * nz)
+    return t, Y * W + X, np.clip(depth, z.min(1)[t], z.max(1)[t])
 
 
 def apart(items, explode: dict[str, list[float]], amount: float = 1.0):

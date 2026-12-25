@@ -326,7 +326,8 @@
    "scratch/bench-physics-rl/run_cleanrl.py",
    "scratch/bench-physics-rl/run_brax.py",
    "gpu-pc:knuckle-bench (GPU PC: venv, bench_warp.py, plant.py, common.py, warp_cache)"
-  ]
+  ],
+  "correction": "2026-12-24, quiet machine: on this first task Stable-Baselines3 passed 95 % in 25 s and the JAX PPO in 39 s. The rows and the winner text below were measured on a machine with a load above 70. The fair race on the finished joint is in bench/race."
  },
  "cad": {
   "topic": "bench-cad: parametric CAD for printed reducers (herringbone planetary + 15:1 cycloidal)",

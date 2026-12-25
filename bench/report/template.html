@@ -1,0 +1,128 @@
+<title>KnuckleSandwich Tool Bake-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+/* Layout: olive ground cut by one diagonal; each job is a slab with a black name plate, a verdict, one spider per tool, and the raw numbers. */
+:root{
+  --ground:#b4c88f; --ground-dot:#94ad6b; --ink:#10120e; --paper:#fbfaf2; --plate:#10120e; --plate-fg:#fbfaf2; --hot:#ff6aa9; --hot-ink:#10120e;
+  --fg:#10120e; --fg-2:#46493d; --rule:#d3d4c4; --grid:#dcddcf; --own:#2a62d6; --tool:#c9440a; --best:#8f9281; --shadow:#10120e;
+  --display:"Anybody","Arial Black",Impact,sans-serif; --text:"Archivo","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#10140d; --ground-dot:#2c381f; --paper:#1c2118; --plate:#a9c084; --plate-fg:#10120e; --fg:#f4f3e8; --fg-2:#bfc3b0; --rule:#3a4232; --grid:#333b2b;
+  --own:#5c84f0; --tool:#dd6a28; --best:#8d937e; --shadow:#5f7a43; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#10140d; --ground-dot:#2c381f; --paper:#1c2118; --plate:#a9c084; --plate-fg:#10120e; --fg:#f4f3e8; --fg-2:#bfc3b0; --rule:#3a4232; --grid:#333b2b;
+  --own:#5c84f0; --tool:#dd6a28; --best:#8d937e; --shadow:#5f7a43; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font:400 16px/1.5 var(--text);overflow-x:hidden}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+.hero{position:relative;background:var(--plate);color:var(--plate-fg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 30px);padding-bottom:74px;clip-path:polygon(0 0,100% 0,100% calc(100% - 52px),0 100%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 44px;align-items:end}
+.hero h1{font:900 clamp(3.4rem,11.5vw,8.4rem)/.8 var(--display);font-stretch:62%;text-transform:uppercase;transform:skewX(-9deg) rotate(-1.5deg);transform-origin:0 100%;letter-spacing:-.01em;padding-block:14px 6px}
+.hero h1 span{display:block}
+.hero h1 .cut{color:var(--hot-ink);background:var(--hot);width:max-content;padding:.08em .16em .02em .1em;margin-left:-.06em}
+.hero p{font-size:1.06rem;max-width:36em;padding-bottom:10px}
+.hero p+p{padding-top:2px}
+main{display:grid;gap:44px;padding-block:34px 64px}
+.slab{background:var(--paper);box-shadow:-9px 10px 0 var(--shadow);clip-path:polygon(-20px -20px,calc(100% + 20px) -20px,calc(100% + 20px) calc(100% + 30px),-20px calc(100% + 30px));padding:0 clamp(16px,3vw,34px) 28px;min-width:0}
+.plate{display:inline-block;background:var(--plate);color:var(--plate-fg);font:900 clamp(1.7rem,4.6vw,2.7rem)/1 var(--display);font-stretch:78%;text-transform:uppercase;padding:.34em .7em .26em .5em;margin:-18px 0 18px calc(-1*clamp(8px,2vw,24px));clip-path:polygon(0 0,100% 0,calc(100% - .5em) 100%,0 100%)}
+.plate i{font-style:normal;display:inline-block;transform:skewX(-9deg)}
+.verdict{font-size:1.16rem;font-weight:600;line-height:1.4;max-width:46em;text-wrap:pretty}
+.why{color:var(--fg-2);max-width:62em;padding-top:8px}
+.spiders{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:20px 18px;padding-block:22px 10px}
+@media (min-width:1000px){.spiders.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 8px}.five svg text{font-size:15px}}
+.sp{min-width:0}
+.sp h3{font:700 1rem/1.25 var(--text);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:13px;height:13px;flex:none;transform:skewX(-9deg)}
+.own .sw,.sw.own{background:var(--own)} .tool .sw,.sw.tool{background:var(--tool)}
+.pick{background:var(--hot);color:var(--hot-ink);font:800 .72rem/1 var(--text);text-transform:uppercase;letter-spacing:.05em;padding:4px 8px 4px 6px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--text);fill:var(--fg-2);font-size:12.5px}
+.web{fill:none;stroke:var(--grid);stroke-width:1}
+.own .shape{fill:var(--own);fill-opacity:.2;stroke:var(--own)} .tool .shape{fill:var(--tool);fill-opacity:.2;stroke:var(--tool)}
+.shape{stroke-width:2;stroke-linejoin:round}
+.own .pt{fill:var(--own)} .tool .pt{fill:var(--tool)} .pt{stroke:var(--paper);stroke-width:2}
+.hit{fill:transparent;cursor:default} .hit:focus-visible{outline:2px solid var(--hot)}
+.miss{fill:none;stroke:var(--fg-2);stroke-width:1.5;stroke-dasharray:2 2}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+td{white-space:nowrap}
+th,td{text-align:left;padding:8px 14px 8px 0;border-top:1px solid var(--rule);vertical-align:top}
+thead th{border-top:0;font-weight:600;color:var(--fg-2);font-size:.84rem;vertical-align:bottom}
+tbody th{font-weight:600;min-width:150px} td.nm{color:var(--fg-2)} td b{font-weight:700}
+tbody th .sw{display:inline-block;margin-right:7px;vertical-align:-1px}
+.sub{font:700 1.02rem/1.3 var(--text);padding-top:24px}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding-top:12px}
+.boards figure{margin:0;min-width:0} figcaption{font-size:.9rem;color:var(--fg-2);padding-top:6px} figcaption b{color:var(--fg)}
+.disc{fill:none;stroke:var(--fg);stroke-width:.5} .pad{fill:var(--best)} .f{stroke:var(--own)} .b{stroke:var(--tool)} .via{fill:var(--hot);stroke:var(--fg);stroke-width:.3} .trk{fill:none;stroke-linecap:round}
+.key{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:.9rem;color:var(--fg-2);align-items:center} .key span{display:inline-flex;gap:7px;align-items:center}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 34px;padding-top:16px}
+.score div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:baseline;padding-block:9px;border-top:1px solid var(--rule)}
+.score b{display:block;line-height:1.3} .score small{color:var(--fg-2);font-size:.92rem;line-height:1.4;display:block}
+.bars{display:grid;gap:9px;padding-top:20px}
+.bar{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:.94rem}
+.track{display:flex;align-items:center;gap:9px;min-width:0} .track i{height:16px;border-radius:0 4px 4px 0;flex:none} .track span{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.bar .own{background:var(--own)} .bar .tool{background:var(--tool)}
+.note{font-size:.9rem;color:var(--fg-2);padding-top:14px;max-width:62em}
+.line{fill:none;stroke-width:2;stroke-linejoin:round} .line.own{stroke:var(--own)} .line.tool{stroke:var(--tool)} .dash{stroke-dasharray:6 4}
+.ax{stroke:var(--fg-2);stroke-width:1} .g{stroke:var(--grid);stroke-width:1} text.lab{fill:var(--fg);font-weight:700;font-size:13px}
+.lim{stroke:var(--fg);stroke-width:1;stroke-dasharray:3 3}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:#fbfaf2;font-size:.86rem;line-height:1.35;padding:7px 11px;max-width:260px;border:1px solid var(--ground-dot)}
+ul.plain{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 34px} ul.plain li{border-top:1px solid var(--rule);padding-block:9px;font-size:.94rem;color:var(--fg-2)} ul.plain b{color:var(--fg)}
+@media (max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero p{padding-bottom:0}.bar{grid-template-columns:minmax(0,1fr)}.slab{box-shadow:-6px 7px 0 var(--shadow)}}
+</style>
+
+<header class="hero"><div class="wrap">
+  <h1><span>Tool</span><span class="cut">Bake-off</span></h1>
+  <div><p>Before KnuckleSandwich designed a robot joint, its tools had to earn their place. Every job got the same task, the same judge and the same machine, and "Claude just writes it" competed with the established tools.</p></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div id="tip" hidden></div>
+<script>
+const D=/*DATA*/null;
+const $=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild},esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"),M=document.getElementById("main");
+const key=`<div class="key"><span><i class="sw own"></i>Written by Claude for this project</span><span><i class="sw tool"></i>Established tool</span></div>`;
+const plate=t=>`<h2 class="plate"><i>${t}</i></h2>`;
+function pos(a,v){ // 0 = centre (worst), 1 = rim (best)
+  if(v==null) return null; if(a.yes) return v?1:0;
+  const f=a.log?x=>Math.log10(Math.max(x,1e-12)):x=>x, p=(f(v)-f(a.worst))/(f(a.best)-f(a.worst)); return Math.max(0,Math.min(1,p));
+}
+const show=(a,v)=>v==null?"not measured":a.yes?(v?"yes":"no"):(a.fmt?a.fmt.replace("#",fmt(v)):fmt(v));
+function fmt(v){if(typeof v!=="number")return v; if(v===0)return"0"; const x=Math.abs(v); if(x<1e-3)return v.toExponential(0).replace("e-","×10⁻").replace(/⁻(\d+)$/,(m,d)=>"⁻"+[...d].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("")); return x>=100?Math.round(v).toLocaleString("en-GB"):x>=10?(+v.toFixed(1)).toString():(+v.toPrecision(2)).toString()}
+function spider(r,c){
+  const W=290,H=226,cx=145,cy=112,R=72,n=r.axes.length,at=(i,p)=>{const t=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(t)*R*p,cy+Math.sin(t)*R*p]},L=p=>p.map(q=>q.map(x=>x.toFixed(1)).join(",")).join(" ");
+  const inner=.12, P=r.axes.map((a,i)=>{const p=pos(a,c.v[i]);return p==null?null:at(i,inner+(1-inner)*p)});
+  let s=[.34,.67,1].map(k=>`<polygon class="web" points="${L(r.axes.map((_,i)=>at(i,k)))}"/>`).join("")+r.axes.map((_,i)=>{const[x,y]=at(i,1);return`<line class="web" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`}).join("");
+  s+=`<polygon class="shape" points="${L(P.filter(Boolean))}"/>`;
+  r.axes.forEach((a,i)=>{const low=Math.sin(-Math.PI/2+i*2*Math.PI/n)>.95,[x,y]=at(i,low?1.28:1.17),cs=Math.cos(-Math.PI/2+i*2*Math.PI/n),anc=Math.abs(cs)<.2?"middle":cs>0?"start":"end",w=a.short.split("|"),up=y<cy-R*.9;
+    s+=w.map((t,k)=>`<text x="${x.toFixed(1)}" y="${(y+4+(k-(up?w.length-1:low?0:(w.length-1)/2))*14).toFixed(1)}" text-anchor="${anc}">${t}</text>`).join("");
+    const q=P[i]||at(i,1), lab=`${esc(c.name)}. ${esc(a.name)}: ${esc(show(a,c.v[i]))}`;
+    s+=(P[i]?`<circle class="pt" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5"/>`:`<circle class="miss" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5"/>`)+`<circle class="hit" tabindex="0" role="img" aria-label="${lab}" data-tip="${esc(`<b>${esc(a.name)}</b><br>${esc(show(a,c.v[i]))}`)}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="15"/>`});
+  return`<div class="sp ${c.kind}"><h3><i class="sw"></i>${c.name}${c.pick?`<span class="pick">${c.pick}</span>`:""}</h3><svg viewBox="0 0 ${W} ${H}">${s}</svg></div>`;
+}
+const table=r=>`<div class="tw"><table><thead><tr><th>Tool</th>${r.axes.map(a=>`<th>${a.name}</th>`).join("")}</tr></thead><tbody>${r.items.map(c=>`<tr><th><i class="sw ${c.kind}"></i>${c.name}</th>${r.axes.map((a,i)=>`<td class="${c.v[i]==null?"nm":""}">${show(a,c.v[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function board(b,name,note){
+  const[X,Y]=b.c,s=b.t.map(t=>`<line class="trk ${t[5]?"b":"f"}" x1="${t[0]-X}" y1="${t[1]-Y}" x2="${t[2]-X}" y2="${t[3]-Y}" stroke-width="${t[4]}"/>`).join("")+b.p.map(p=>`<circle class="pad" cx="${(p[0]-X).toFixed(2)}" cy="${(p[1]-Y).toFixed(2)}" r=".85"/>`).join("")+b.v.map(v=>`<circle class="via" cx="${(v[0]-X).toFixed(2)}" cy="${(v[1]-Y).toFixed(2)}" r="1"/>`).join("");
+  return`<figure><svg viewBox="-31 -31 62 62" role="img" aria-label="${esc(name)}: routed board"><circle class="disc" r="30"/>${s}</svg><figcaption><b>${name}</b><br>${note}</figcaption></figure>`}
+function curve(C){
+  const W=900,H=340,l=52,r=96,t=16,b=46,x0=Math.log10(.1),x1=Math.log10(1000),X=v=>l+(Math.log10(Math.max(v,.1))-x0)/(x1-x0)*(W-l-r),Y=v=>t+(1-v)*(H-t-b);
+  let s=[0,.25,.5,.75,1].map(v=>`<line class="g" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`).join("")+[.1,1,10,100,1000].map(v=>`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle">${v<1?v:v.toLocaleString("en-GB")} s</text>`).join("")+`<line class="lim" x1="${l}" x2="${W-r}" y1="${Y(.95)}" y2="${Y(.95)}"/><text x="${l+6}" y="${Y(.95)+17}">95% goal</text><text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">Training time, each step ten times longer</text>`;
+  C.forEach(c=>{const e=c.p[c.p.length-1];s+=`<polyline class="line ${c.kind} ${c.dash?"dash":""}" points="${c.p.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}"/><circle class="hit" r="14" cx="${X(e[0])}" cy="${Y(e[1])}" tabindex="0" role="img" aria-label="${esc(c.name)}" data-tip="${esc(`<b>${c.name}</b><br>${c.tip}`)}"/>`;
+    c.label.split("|").forEach((q,k)=>s+=`<text class="lab" x="${X(c.lx)}" y="${Y(c.ly)+k*16}" text-anchor="${c.anc||"start"}">${q}</text>`)});
+  return`<div class="tw"><svg viewBox="0 0 ${W} ${H}" style="min-width:560px" role="img" aria-label="Success rate over training time">${s}</svg></div>`}
+M.append($(`<section class="slab">${plate("The result")}<p class="verdict">${D.lead}</p><p class="why">${D.pattern}</p><div class="score">${D.score.map(s=>`<div><i class="sw ${s.kind}"></i><span><b>${s.job}: ${s.win}</b><small>${s.why}</small></span></div>`).join("")}</div><div style="padding-top:18px">${key}</div><p class="note">${D.timing}</p></section>`));
+D.rounds.forEach(r=>{
+  let h=plate(r.title)+`<p class="verdict">${r.verdict}</p><p class="why">${r.why}</p>`;
+  if(r.axes) h+=`<div class="spiders ${r.items.length>4?"five":""}">${r.items.map(c=>spider(r,c)).join("")}</div>`+table(r);
+  if(r.bars){const mx=Math.log10(Math.max(...r.bars.map(b=>b.v))),mn=Math.log10(r.base);h+=`<div class="bars">${r.bars.map(b=>`<div class="bar"><span>${b.name}</span><span class="track"><i class="${b.kind}" style="width:${(68*(Math.log10(b.v)-mn)/(mx-mn)).toFixed(1)}%"></i><span>${b.text}</span></span></div>`).join("")}</div>`}
+  if(r.curves) h+=`<div style="padding-top:18px">${curve(r.curves)}</div>`;
+  if(r.boards) h+=`<p class="sub">The same board, side by side</p><div class="boards">${r.boards.map(b=>board(D.tracks[b.id],b.name,b.note)).join("")}</div><div class="key" style="padding-top:12px"><span><i class="sw own"></i>Wire on the front</span><span><i class="sw tool"></i>Wire on the rear</span><span><i class="sw" style="background:var(--hot)"></i>Extra hole</span></div>`;
+  if(r.note) h+=`<p class="note">${r.note}</p>`;
+  M.append($(`<section class="slab">${h}</section>`));
+});
+M.append($(`<section class="slab">${plate("Not tested")}<p class="verdict">These never produced a number here, so this page says nothing about how good they are.</p><ul class="plain">${D.skipped.map(s=>`<li><b>${s[0]}.</b> ${s[1]}</li>`).join("")}</ul></section>`));
+const tip=document.getElementById("tip"),on=e=>{const t=e.target.closest?.("[data-tip]");if(!t){tip.hidden=true;return}tip.innerHTML=t.dataset.tip;tip.hidden=false;const b=t.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2))+"px";tip.style.top=Math.max(8,b.top-tip.offsetHeight-6)+"px"};
+addEventListener("pointerover",on);addEventListener("focusin",on);addEventListener("scroll",()=>tip.hidden=true,{passive:true});
+</script>

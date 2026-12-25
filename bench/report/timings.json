@@ -1,0 +1,110 @@
+{
+ "pcb.freerouting": {
+  "best": 4.552,
+  "median": 4.923,
+  "runs": 5
+ },
+ "pcb.freerouting_hard": {
+  "best": 4.5,
+  "median": 4.786,
+  "runs": 3
+ },
+ "pcb.own": {
+  "best": 1.195,
+  "median": 1.29,
+  "runs": 5
+ },
+ "cad.gearworks": {
+  "best": 5.234,
+  "median": 5.459,
+  "runs": 5
+ },
+ "cad.own_mesh": {
+  "best": 2.057,
+  "median": 2.146,
+  "runs": 5
+ },
+ "cad.own_step": {
+  "best": 5.325,
+  "median": 5.61,
+  "runs": 5
+ },
+ "fea.ccx": {
+  "best": 1.734,
+  "median": 2.057,
+  "runs": 5
+ },
+ "fea.skfem": {
+  "best": 6.513,
+  "median": 6.635,
+  "runs": 3
+ },
+ "fea.fenics": {
+  "best": 4.102,
+  "median": 5.422,
+  "runs": 3
+ },
+ "fea.jaxfem": {
+  "best": 16.266,
+  "median": 16.382,
+  "runs": 3
+ },
+ "model.rust": {
+  "best": 0.034,
+  "median": 0.054,
+  "runs": 3,
+  "note": "simulation only, without writing the result file"
+ },
+ "model.openmodelica": {
+  "best": 0.744,
+  "median": null,
+  "runs": 3,
+  "note": "translate, compile and simulate; simulation alone 0.25 s"
+ },
+ "model.scipy": {
+  "best": 1.43,
+  "median": null,
+  "runs": 3
+ },
+ "model.drake": {
+  "best": 0.62,
+  "median": null,
+  "runs": 3,
+  "note": "Runge-Kutta 3, accuracy 1e-6"
+ },
+ "dag.all": {
+  "rows": {
+   "own": [
+    0.112,
+    0.035,
+    1,
+    0
+   ],
+   "doit": [
+    0.2,
+    0.072,
+    1,
+    10
+   ],
+   "joblib": [
+    0.167,
+    0.091,
+    1,
+    0
+   ],
+   "snakemake": [
+    2.02,
+    0.4,
+    7,
+    10
+   ],
+   "bazel": [
+    15.5,
+    1.27,
+    1,
+    10
+   ]
+  }
+ },
+ "_note": "Re-timed one at a time on 2026-12-24, each run started only while less than 45 % of the processor was busy. Seconds, best run."
+}

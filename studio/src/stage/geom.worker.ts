@@ -1,7 +1,7 @@
 /** Off the main thread: smooth normals inside faces, hard ones at real edges, and the ink lines of the drawing.
  *  Works from positions only, so it does not matter which tool wrote the GLB. */
 export interface PrepIn { id: number; position: Float32Array; index: Uint32Array | null; color: Float32Array | null }
-export interface PrepOut { id: number; position: Float32Array; normal: Float32Array; edges: Float32Array; color: Float32Array | null }
+export interface PrepOut { id: number; position: Float32Array; normal: Float32Array; /** one direction per point, whatever the crease: the drawn outline grows along it */ smooth: Float32Array; edges: Float32Array; color: Float32Array | null }
 
 const CREASE = Math.cos((38 * Math.PI) / 180), EDGE = Math.cos((28 * Math.PI) / 180);
 
@@ -37,6 +37,13 @@ export function prepare({ id, position, index, color }: PrepIn): PrepOut {
   const fill = start.slice(0, nw), faces = new Uint32Array(nt * 3);
   for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) faces[fill[weld[corner[t * 3 + k]]]++] = t;
 
+  const wn = new Float32Array(nw * 3);
+  for (let i = 0; i < nw; i++) {
+    let x = 0, y = 0, z = 0;
+    for (let j = start[i]; j < start[i + 1]; j++) { const f = faces[j]; x += fn[f * 3]; y += fn[f * 3 + 1]; z += fn[f * 3 + 2]; }
+    const l = Math.hypot(x, y, z) || 1; wn[i * 3] = x / l; wn[i * 3 + 1] = y / l; wn[i * 3 + 2] = z / l;
+  }
+  const S = new Float32Array(nt * 9);
   const P = new Float32Array(nt * 9), N = new Float32Array(nt * 9), C = color ? new Float32Array(nt * 9) : null, cs = color ? color.length / nv : 0;
   const E: number[] = [];
   for (let t = 0; t < nt; t++) {
@@ -52,6 +59,7 @@ export function prepare({ id, position, index, color }: PrepIn): PrepOut {
       }
       const l = Math.hypot(x, y, z) || 1;
       N[o] = x / l; N[o + 1] = y / l; N[o + 2] = z / l;
+      S[o] = wn[w * 3]; S[o + 1] = wn[w * 3 + 1]; S[o + 2] = wn[w * 3 + 2];
       // the edge from this corner to the next: drawn when the two faces meet at an angle, or when it is open
       const v2 = corner[t * 3 + ((k + 1) % 3)], w2 = weld[v2];
       if (w === w2) continue;
@@ -64,13 +72,13 @@ export function prepare({ id, position, index, color }: PrepIn): PrepOut {
       if (area[t] > 1e-9) E.push(position[v * 3], position[v * 3 + 1], position[v * 3 + 2], position[v2 * 3], position[v2 * 3 + 1], position[v2 * 3 + 2]);
     }
   }
-  return { id, position: P, normal: N, edges: new Float32Array(E), color: C };
+  return { id, position: P, normal: N, smooth: S, edges: new Float32Array(E), color: C };
 }
 
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope)
   self.onmessage = (e: MessageEvent<PrepIn>) => {
     const r = prepare(e.data);
-    (self as unknown as Worker).postMessage(r, [r.position.buffer, r.normal.buffer, r.edges.buffer, ...(r.color ? [r.color.buffer] : [])]);
+    (self as unknown as Worker).postMessage(r, [r.position.buffer, r.normal.buffer, r.smooth.buffer, r.edges.buffer, ...(r.color ? [r.color.buffer] : [])]);
   };
 
 declare const WorkerGlobalScope: { new (): unknown; prototype: unknown };

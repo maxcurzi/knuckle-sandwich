@@ -1,7 +1,7 @@
 /** Write a control law and race it. Everybody gets the same joints, the same sensors, the same shoves and the same rules. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LinePlot, notify, num, seriesColor } from "../../kit";
-import { Row, Seg } from "./bits";
+import { calm, LinePlot, notify, num, seriesColor } from "../../kit";
+import { bring, inkFor, Row, Seg, sheetOf } from "./bits";
 import type { Firmware } from "./law";
 import type { Ranges, Values } from "./loop";
 import { jointKinds, LAP_HZ, points, RULES, SCENARIOS, type JointKind, type Lap, type Scenario } from "./scenarios";
@@ -45,6 +45,8 @@ export function Race({ twin, fw, values, rand, riders, swing }: { twin: Twin; fw
   const [state, setState] = useState<"idle" | "running" | string>("idle");
   const [res, setRes] = useState<{ sc: Scenario; joints: JointKind[]; laps: Record<string, Lap[]>; errors: Record<string, string>; ms: number } | null>(null);
   const [joint, setJoint] = useState("typical");
+  // an example never overwrites what somebody wrote: it waits under "Mine"
+  const own = !LAWS.some((l) => l.src === law), [mine, setMine] = useState(own ? law : "");
   const post = useRef<Post | null>(null), hear = useRef<(m: FromTwin) => void>(() => {}), timer = useRef(0);
   const open = () => new Post(twin.plant, fw, (m) => hear.current(m), (m) => { clearTimeout(timer.current); setState(m); });
   useEffect(() => { post.current = open(); return () => { clearTimeout(timer.current); post.current?.stop(); }; }, [twin, fw]);
@@ -65,11 +67,13 @@ export function Race({ twin, fw, values, rand, riders, swing }: { twin: Twin; fw
   return (
     <div className="mo-race">
       <div className="mo-code">
-        <div className="mo-row"><span className="k-h3">Your law</span><div className="k-seg" role="group" aria-label="Start from">{LAWS.map((l) => <button key={l.name} type="button" aria-pressed={law === l.src} onClick={() => { if (LAWS.some((x) => x.src === law) || law === START_LAW || confirm("Replace what you wrote?")) keepLaw(l.src); }}>{l.name}</button>)}</div></div>
+        <div className="mo-row"><span className="k-h3">Your law</span><div className="k-seg" role="group" aria-label="Start from">
+          {(mine || own) && <button type="button" aria-pressed={own} onClick={() => mine && keepLaw(mine)}>Mine</button>}
+          {LAWS.map((l) => <button key={l.name} type="button" aria-pressed={law === l.src} onClick={() => { if (own) setMine(law); keepLaw(l.src); }}>{l.name}</button>)}</div></div>
         <Editor value={law} onChange={keepLaw} />
         {lawError && <p className="mo-lawerr" role="alert">{lawError}</p>}
         <div className="mo-row">
-          <button className="k-btn small" aria-pressed={who === "code"} onClick={() => { setRig({ who: "code", flying: law, lawError: "" }); notify("Your law drives the live joint"); document.getElementById("mo-top")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>Drive the live joint with it</button>
+          <button className="k-btn small" aria-pressed={who === "code"} onClick={() => { setRig({ who: "code", flying: law, lawError: "" }); notify("Your law drives the live joint"); bring("mo-top"); }}>Drive the live joint with it</button>
           <span className="k-note">Runs in this browser only. Your law gets the sensor readings, not the truth, and the firmware's current limit.</span>
         </div>
       </div>
@@ -118,23 +122,20 @@ function Result({ res, names, joint, setJoint }: { res: { sc: Scenario; joints: 
 function Dials({ rows, j }: { rows: { id: string; name: string; ls: Lap[] }[]; j: number }) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = cv.current!, g = c.getContext("2d")!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const c = cv.current!, still = calm();
     let raf = 0; const t0 = performance.now(), n = rows[0].ls[j].q.length;
-    const css = (k: string) => getComputedStyle(c).getPropertyValue(k).trim();
     const draw = (now: number) => {
-      const dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-      const k = calm ? n - 1 : ((now - t0) / 1000) * LAP_HZ % (n + LAP_HZ), a = Math.min(n - 1, Math.floor(k)), b = Math.min(n - 1, a + 1), f = Math.min(1, k - a), cell = w / rows.length, R = Math.min(cell * 0.4, h * 0.4);
+      const [g, w, h] = sheetOf(c), ink = inkFor(c);
+      const k = still ? n - 1 : ((now - t0) / 1000) * LAP_HZ % (n + LAP_HZ), a = Math.min(n - 1, Math.floor(k)), b = Math.min(n - 1, a + 1), f = Math.min(1, k - a), cell = w / rows.length, R = Math.min(cell * 0.4, h * 0.4);
       rows.forEach((r, i) => {
         const l = r.ls[j], q = l.q[a] + (l.q[b] - l.q[a]) * f, ref = l.ref[a] + (l.ref[b] - l.ref[a]) * f, x = cell * (i + 0.5), y = h * 0.46;
-        g.strokeStyle = css("--rule-strong"); g.lineWidth = 1; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
-        g.strokeStyle = css("--ink"); g.setLineDash([6, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * Math.sin(ref), y + R * Math.cos(ref)); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = ink.is("rule-strong"); g.lineWidth = 1; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+        g.strokeStyle = ink.is("ink"); g.setLineDash([6, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * Math.sin(ref), y + R * Math.cos(ref)); g.stroke(); g.setLineDash([]);
         const tip = [x + R * 0.86 * Math.sin(q), y + R * 0.86 * Math.cos(q)];
-        g.strokeStyle = g.fillStyle = css(`--s${(SLOT[r.id] ?? 5) + 1}`); g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(tip[0], tip[1]); g.stroke(); g.fillRect(tip[0] - 8, tip[1] - 8, 16, 16);
-        g.fillStyle = css("--ink"); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.font = "650 13px Archivo, sans-serif"; g.textAlign = "center"; g.fillText(r.name, x, h - 8, cell - 6);
+        g.strokeStyle = g.fillStyle = ink.is(`s${(SLOT[r.id] ?? 5) + 1}`); g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(tip[0], tip[1]); g.stroke(); g.fillRect(tip[0] - 8, tip[1] - 8, 16, 16);
+        g.fillStyle = ink.is("ink"); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.font = ink.font(650, 13); g.textAlign = "center"; g.fillText(r.name, x, h - 8, cell - 6);
       });
-      if (!calm) raf = requestAnimationFrame(draw);
+      if (!still) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);

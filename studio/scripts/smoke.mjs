@@ -76,7 +76,13 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
 // ------------------------------------------------------------------ live server
 {
   const p = await open();
-  await step("verdict names the failing check", async () => { const t = await p.textContent(".verdict"); must(/Don't build yet/.test(t) && /Sun tooth/.test(t), t); });
+  await step("verdict names the failing check", async () => { const t = await p.textContent(".verdict"); must(/Don't build yet/i.test(t) && /Sun tooth/.test(t), t); });
+  await step("the band and the checks panel count the same, and a warning is not a pass", async () => {
+    const m = JSON.parse(readFileSync(join(DIST, "data/knuckle-one/v1/manifest.json"), "utf8")).checks.filter((c) => c.id !== "check:pack.release"), want = `${m.filter((c) => c.status === "pass").length} of ${m.length}`;
+    must((await p.textContent(".verdict-n")).includes(want), `band does not say ${want}`);
+    await p.click(".verdict-go"); const t = await p.textContent(".panel-body p"); must(t.includes(want), `panel: ${t.slice(0, 60)}, wanted ${want}`);
+    await p.click(".panel-tabs .close");
+  });
   await step("the example data say that they are examples", async () => must(/not a real design/.test(await p.textContent(".example")), "no label"));
   await step("3D model loads and a click picks a part", async () => {
     await ready(p);
@@ -113,7 +119,7 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
     await p.keyboard.press("Escape");
     await p.goto(`${base}#/knuckle-one/v1/overview?sel=check:thermal.winding`);
     await p.waitForSelector(".prompt-about");
-    await p.locator(".verdict").focus();
+    await p.locator(".verdict-go").focus();
     await p.keyboard.press("/");
     await p.keyboard.type("Can we run it cooler?");
     await p.keyboard.press("Enter");
@@ -153,11 +159,16 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
     await p.click(".sheet .acts button:has-text('Reject')");
     await p.waitForSelector(".notice:has-text('still being built')");
   });
+  await step("better and worse are words in the comparison, no colour of a check", async () => must(await p.locator(".ba td.bad small:text-is('worse')").count(), "no word for worse"));
+  await step("the version menu gives the focus back", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview`); await p.focus(".vsw-now"); await p.keyboard.press("Enter"); await p.waitForSelector(".vsw-menu"); await p.keyboard.press("Escape");
+    must(await p.evaluate(() => document.activeElement?.classList.contains("vsw-now")), "the focus is lost");
+  });
   await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {
     await p.goto(`${base}#/knuckle-one/v1/overview`);
     await p.waitForSelector(".ov");
-    await p.locator(".verdict").focus();
-    await p.keyboard.press("3"); await p.waitForSelector(".view-word:has-text('Gears')");
+    await p.locator(".verdict-go").focus();
+    await p.keyboard.press("3"); await p.waitForSelector(".head[data-layer=reducer]");
     await p.keyboard.press("0"); await p.waitForSelector(".ov");
   });
   await step("a click on a plot pins a comment there", async () => {
@@ -176,6 +187,63 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
     await p.click(".ctl-row button:has-text('Cut open')"); await p.waitForTimeout(700); await shot(p, "cut");
     await p.click(".ctl-row button:has-text('Turn gears')"); await p.waitForTimeout(700); await p.click(".ctl-row button:has-text('Stop gears')");
     await p.click(".ctl-row button:has-text('See through')"); await p.waitForTimeout(500); await shot(p, "xray");
+  });
+  await step("a skin changes at once and keeps the page, the selection and the 3D scene", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview?sel=part:sun`);
+    await ready(p);
+    await p.evaluate(() => { document.querySelector(".stage canvas").dataset.same = "1"; });
+    for (const s of ["Poster", "Zine", "Slash"]) {
+      await p.click(".look-box > .foot-btn"); await p.click(`.look-skins button:has-text('${s}')`); await p.keyboard.press("Escape");
+      must(await p.evaluate((s) => document.documentElement.dataset.skin === s.toLowerCase(), s), `${s} is not on`);
+      must(await p.locator(".stage canvas[data-same]").count() === 1, "the 3D scene was made again");
+      must(/sel=part:sun/.test(p.url()) && await p.locator(".who h2").count(), "the selection was lost");
+    }
+  });
+  await step("quiet is remembered and stops the theatre", async () => {
+    await p.click(".look-box > .foot-btn"); await p.click(".look-more button:has-text('Quiet')"); await p.keyboard.press("Escape");
+    await p.reload(); await p.waitForSelector(".verdict-word");
+    must(await p.evaluate(() => "quiet" in document.documentElement.dataset), "forgotten after a reload");
+    await p.click(".look-box > .foot-btn"); await p.click(".look-more button:has-text('Quiet')"); await p.keyboard.press("Escape");
+  });
+  await step("what broke: from a symptom to a swap with its part lit, and a clear page when there is no plan", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/broke`);
+    await p.click(".br-sym:has-text('clicks under load')");
+    await p.waitForSelector(".br-faults [aria-selected=true]:has-text('Sun gear')");
+    must(/18 min/.test(await p.textContent(".br-nums")), "no minutes");
+    await p.click(".br-faults button:has-text('planet bearing')");
+    must(/~planet-bearing/.test(p.url()), p.url());
+    await shot(p, "broke");
+    await p.goto(`${base}#/knuckle-one/v2/broke`);
+    await p.waitForSelector(".k-empty:has-text('no repair plan')");
+  });
+  await step("every layer has a page, and the failing tooth heads Gears and Strength", async () => {
+    for (const v of ["mechanics", "strength"]) {
+      await p.goto(`${base}#/knuckle-one/v1/${v}`);
+      await p.waitForSelector(".page .mb-row.fail:has-text('at most 9.6 MPa')");
+    }
+    for (const v of ["electronics", "build"]) { await p.goto(`${base}#/knuckle-one/v1/${v}`); await p.waitForSelector(".page .k-h2"); }
+    must(!(await p.locator(".k-empty:has-text('stopped with an error')").count()), "a page crashed");
+  });
+  await step("data that are missing are unknown, never a pass and never “undefined”", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/mechanics`); await p.waitForSelector(".k-empty:has-text('Nobody has looked for collisions') .k-stat.unknown");
+    must(!/undefined|NaN/.test(await p.innerText(".main")), "the page says undefined");
+  });
+  await step("a selected part that sits inside is shown on top of the joint, and the picture says so", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/overview?sel=part:sun`); await ready(p); await p.waitForSelector(".stage-inside:not([hidden])");
+  });
+  await step("virtual joint: a tick and a full second to arm, a new skin changes nothing, Escape disarms", async () => {
+    await p.goto(`${base}#/knuckle-one/v1/hardware`);
+    await p.click("button:has-text('Use the virtual joint')");
+    const word = () => p.textContent(".hw-say b"), arm = p.locator(".hw-arm");
+    await p.waitForSelector(".hw-say b:has-text('Disarmed')"); must(await arm.isDisabled(), "it arms without the tick");
+    await p.check(".hw-check input"); await arm.scrollIntoViewIfNeeded(); const b = await arm.boundingBox();
+    await p.mouse.move(b.x + 40, b.y + 20); await p.mouse.down(); await p.waitForTimeout(300); await p.mouse.up(); await p.waitForTimeout(300);
+    must(/Disarmed/.test(await word()), "a short press armed it");
+    await p.mouse.down(); await p.waitForSelector(".hw-say b:text-is('Armed')"); await p.mouse.up();
+    await p.click(".look-box > .foot-btn"); await p.click(".look-skins button:has-text('Zine')"); await p.click(".look-box > .foot-btn"); await p.waitForTimeout(400);
+    must((await word()) === "Armed", "a new skin disarmed it");
+    await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press("Escape"); await p.waitForSelector(".hw-say b:has-text('Disarmed')");
+    await p.click(".look-box > .foot-btn"); await p.click(".look-skins button:has-text('Slash')"); await p.keyboard.press("Escape");
   });
   await step("one prompt orders a new joint and the page waits for it", async () => {
     await p.click(".prompt-mode button:has-text('New joint')");
@@ -196,13 +264,15 @@ live = false;
   await step("without a server: readable, and it says why it cannot answer", async () => {
     await p.waitForSelector(".panel .composer textarea[disabled]");
     must(await p.locator(".prompt textarea[disabled]").count(), "prompt is not disabled");
-    must(/Read-only/.test(await p.textContent(".strip-link")), "no read-only label");
+    must(/Nothing has run on real hardware yet/.test(await p.textContent(".strip-real")), "it does not say that nothing ran on hardware");
   });
+  await step("phone: the example says that it is one", async () => must(await p.isVisible(".example"), "no label"));
   await step("phone: the stack opens as a poster and leads to a layer", async () => {
     await p.click(".panel-tabs .close");
-    await p.click(".band-stack"); await p.waitForSelector(".stack-full .slab .fitword text"); await p.waitForTimeout(300); await shot(p, "stack-phone");
-    await p.click(".stack-full [data-slab=board]"); await p.waitForSelector(".view-word:has-text('Wiring')");
+    await p.click(".band-stack"); await p.waitForSelector(".stack-full .slab .word text"); await p.waitForTimeout(300); await shot(p, "stack-phone");
+    await p.click(".stack-full [data-slab=board]"); await p.waitForSelector(".head[data-layer=board]");
     must(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page scrolls sideways");
+    must(!(await p.locator("[data-hot]").count()), "the tap left a layer lit");
   });
   await p.context().close();
 }

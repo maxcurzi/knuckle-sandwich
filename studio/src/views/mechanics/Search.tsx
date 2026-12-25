@@ -1,6 +1,6 @@
 /** The sizing search: every design it kept, what it cost, why the rest died. Click a point to read it and propose it as a new version. */
 import { useMemo, useState } from "react";
-import { act, api, Commentable, Figure, linear, num, paretoEdge, Pin, pinTo, plural, READ_ONLY, seriesColor, Tip, unitText, useDesign, useMode, usePlotPins, useSize, withUnit, metricInfo, type DesignPoint, type ScatterPoint } from "../../kit";
+import { act, api, Commentable, Figure, linear, num, paretoEdge, Pin, pinTo, Plate, plural, READ_ONLY, seriesColor, StatusMark, Tip, unitText, useDesign, useMode, usePlotPins, useSize, withUnit, metricInfo, type DesignPoint, type ScatterPoint } from "../../kit";
 import { samePoint } from "./lib";
 import type { Candidate, ParetoFile } from "./types";
 
@@ -34,9 +34,11 @@ export function Search({ data, size }: { data: ParetoFile; size: DesignPoint }) 
   const [ref, w] = useSize<HTMLDivElement>();
   const placed = usePlotPins("plot:sizing.pareto");
   const fams = useMemo(() => [...new Set(data.candidates.map((c) => c.family))], [data]);
+  // several candidates can share gears and motor and differ only in the driver or the housing: one of them is the design
+  const now = useMemo(() => { const same = data.candidates.filter((c) => samePoint(c, size)); return (same.find((c) => c.driver === size.driver && c.material_housing === size.material_housing) ?? same[0])?.id; }, [data, size]);
   const pts: (ScatterPoint & { c: Candidate })[] = useMemo(() => data.candidates.map((c) => ({
-    c, x: c.metrics[xk], y: c.metrics[yk], name: `${c.family} ${c.motor}, ${num(c.ratio)} : 1`, group: fams.indexOf(c.family), chosen: samePoint(c, size), out: Object.values(c.violations).some((v) => v > 0),
-  })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)), [data, xk, yk, fams, size]);
+    c, x: c.metrics[xk], y: c.metrics[yk], name: `${c.family} ${c.motor}, ${num(c.ratio)} : 1`, group: fams.indexOf(c.family), chosen: c.id === now, out: Object.values(c.violations).some((v) => v > 0),
+  })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y)), [data, xk, yk, fams, now]);
   const H = 320, L = 52, R = 18, T = 22, B = 36;
   const g = useMemo(() => {
     if (!w || !pts.length) return null;
@@ -90,7 +92,7 @@ export function Search({ data, size }: { data: ParetoFile; size: DesignPoint }) 
             <span><b>{d.family}</b>: {d.reason}{d.requirement !== "geometry" && <span className="k-note"> (needs: {d.requirement.replace(/_/g, " ")})</span>}</span>
             <span className="me-bar"><i style={{ width: `${(d.count / top) * 100}%` }} /></span><span className="k-num me-n">{d.count.toLocaleString("en-GB")}</span>
           </Commentable>))}</ul>
-        {data.infeasible && <p className="me-warn"><b>No design meets every requirement.</b> {data.infeasible.note ?? ""}</p>}
+        {data.infeasible && <p className="me-warn"><StatusMark status="fail" label="No design meets every requirement" /><span>{data.infeasible.note ?? ""}</span></p>}
         {Object.keys(data.space.excluded_motors).length > 0 && <p className="k-note">Left out of the search: {Object.entries(data.space.excluded_motors).map(([m, why]) => `${m} (${why})`).join("; ")}.</p>}
       </section>
     </div>
@@ -105,10 +107,11 @@ function Detail({ c, best, size, xk, yk, onClose }: { c: Candidate; best: Candid
   const lose = Object.keys(c.terms).map((k) => ({ k, d: c.terms[k] - best.terms[k] })).sort((a, b) => b.d - a.d).filter((x) => x.d > 0.02).slice(0, 3);
   const TERM: Record<string, string> = { cost: "parts cost", mass: "mass", length: "length", od: "diameter", backlash: "play", margin: "safety margin", risk: "supply risk", unc: "how many numbers are guesses", eff: "efficiency" };
   return (
-    <div className="me-detail">
+    <Plate role="card" seed="detail" hold={false} className="me-detail">
       <header><h3 className="k-h3">{c.family} gearbox, {c.motor}, {num(c.ratio)} : 1, {c.material_gears} gears</h3><button className="k-btn small" onClick={onClose}>Close</button></header>
-      <div className="k-scroll"><table className="k-table"><thead><tr><th /><th className="n">This design</th><th className="n">Current design</th></tr></thead>
+      <div className="k-scroll"><table className="k-table"><thead><tr><th /><th className="n">This design</th><th className="n">Current design, as the search estimated it</th></tr></thead>
         <tbody>{keys.map((k) => { const cur = size.predicted[k]; return <tr key={k} className={k === xk || k === yk ? "me-axis" : ""}><td>{label(k)}</td><td className="n">{withUnit(c.metrics[k], unit(k))}</td><td className="n">{cur == null ? "" : withUnit(cur, unit(k))}</td></tr>; })}</tbody></table></div>
+      <p className="k-note">Both columns are the search's own quick estimates, so they can be compared with each other. The later steps work the current design out in detail: those numbers are on the other pages, and they are the ones that count.</p>
       <p>{same ? "This is the design you have now." : c.id === best.id ? "This is the design the search ranked first." : lose.length ? <>It ranked below the best because of {lose.map((x) => TERM[x.k] ?? x.k).join(", ")}.</> : "It scores almost the same as the best."}{" "}
         {broken.length > 0 ? <b>It breaks {plural(broken.length, "requirement")}: {broken.map(([k]) => k.replace(/_/g, " ")).join(", ")}.</b> : "It meets every requirement."} Limited by: {Object.values(c.limits).join(", ")}.</p>
       <div className="me-row">
@@ -117,6 +120,6 @@ function Detail({ c, best, size, xk, yk, onClose }: { c: Candidate; best: Candid
         <button className="k-btn" onClick={() => pinTo("plot:sizing.pareto", c.metrics[xk], c.metrics[yk])}>Comment on this point</button>
         <span className="k-note">{same ? "" : `${plural(n, "change")}: ${Object.entries(ch).map(([k, v]) => `${k.slice(6)} ${v}`).join(", ")}`}</span>
       </div>
-    </div>
+    </Plate>
   );
 }

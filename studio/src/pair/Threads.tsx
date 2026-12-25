@@ -8,6 +8,7 @@ import type { Anchor, Message, Study, Thread } from "../data/types";
 import { StudyPlot } from "../charts/StudyPlot";
 import { checkChanges, metricChanges, MetricsTable } from "./BeforeAfter";
 import { RichText, StatusMark } from "./bits";
+import { Plate } from "../skins/Plate";
 import { select, useEntity } from "./entity";
 
 const SAYS: Record<Message["kind"], string> = { comment: "", explain: "Explains", study: "Ran a study", proposal: "Proposes a change", flag: "Wants you to check" };
@@ -50,7 +51,7 @@ function ProposalCard({ variant }: { variant: string }) {
   const moved = metricChanges(a, b).filter((c) => c.verdict !== "flat").length;
   const settled = ["accepted", "rejected", "previous"].includes(v.status) || v.id === head;
   return (
-    <div className="prop">
+    <Plate role="card" className="prop" seed={v.id}>
       <div className="prop-head"><b>{v.title}</b><span className="k-id">{v.id}</span></div>
       {turned.length > 0 && <ul style={{ display: "grid", gap: 6 }}>{turned.map((c) => <li key={c.id} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13.5 }}><StatusMark status={c.b!.status} bare /><span>{c.b!.title}: {withUnit(c.a?.value, c.b!.unit)} to <b>{withUnit(c.b!.value, c.b!.unit)}</b></span></li>)}</ul>}
       {moved > 0 && <MetricsTable a={a} b={b} aName={a.variant} bName={b.variant} changedOnly />}
@@ -60,7 +61,7 @@ function ProposalCard({ variant }: { variant: string }) {
       </div>
       {!settled && <VariantActions variant={v.id} disabled={mode !== "live"} small />}
       {settled && <p className="k-note">{v.id === head ? "This is the current design." : v.status === "accepted" ? "You accepted this." : v.status === "previous" ? "This was the current design once." : "You rejected this."}</p>}
-    </div>
+    </Plate>
   );
 }
 /** Accept and reject. Only the engineer decides, so these exist nowhere else. */
@@ -82,16 +83,17 @@ export function VariantActions({ variant, disabled, small }: { variant: string; 
   );
 }
 
+/** What you say is a pink note. What Knuckle says stays plain and level on the sheet, because it has numbers in it. */
 function MessageView({ m }: { m: Message }) {
-  const mine = m.author === "engineer";
-  return (
-    <div className={`msg ${m.author} ${m.kind}`}>
-      <div className="msg-by"><span>{mine ? "You" : "Knuckle"}</span>{!mine && SAYS[m.kind] && <span className={m.kind === "flag" ? "msg-kind" : undefined}>{SAYS[m.kind]}</span>}<time dateTime={m.ts}>{clock(m.ts)}</time></div>
-      <RichText text={m.text} />
-      {m.kind === "study" && m.ref && <StudyCard id={m.ref} />}
-      {m.kind === "proposal" && m.ref && <ProposalCard variant={m.ref} />}
-    </div>
-  );
+  const mine = m.author === "engineer", flag = m.kind === "flag";
+  const body = <>
+    <div className="msg-by">{flag && <StatusMark status="unknown" bare />}<span>{mine ? "You" : "Knuckle"}</span>{!mine && SAYS[m.kind] && <span className={flag ? "msg-kind" : undefined}>{SAYS[m.kind]}</span>}<time dateTime={m.ts}>{clock(m.ts)}</time></div>
+    <RichText text={m.text} />
+    {m.kind === "study" && m.ref && <StudyCard id={m.ref} />}
+    {m.kind === "proposal" && m.ref && <ProposalCard variant={m.ref} />}
+  </>;
+  if (mine || flag) return <Plate role={mine ? "talk" : "card"} className={`msg ${m.author} ${m.kind}`} seed={m.ts} hold={false}>{body}</Plate>;
+  return <div className={`msg ${m.author} ${m.kind}`}>{body}</div>;
 }
 
 const spot = (t: Thread) => t.anchor.point ? "One point on the part" : t.anchor.plot ? "One point on the plot" : "";

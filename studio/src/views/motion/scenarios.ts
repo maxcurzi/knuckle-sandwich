@@ -21,7 +21,10 @@ export function moving(t: number, centre: number): [number, number, number] {
   return [q, w, a];
 }
 
-export interface JointKind { id: string; title: string; over: Record<string, number> }
+export interface JointKind {
+  id: string; title: string; over: Record<string, number>;
+  /** the current command shaken at random by up to `amp` ampere: the same run again, as it might also have gone */ nudge?: { amp: number; seed: number };
+}
 /** The data sheet joint and the far ends of what plant.json allows for. */
 export function jointKinds(v: Values, r: Ranges, swingPayload: [number, number] | null, job: Job): JointKind[] {
   const hi = (k: string) => v[k] * (r[k]?.[1] ?? 1);

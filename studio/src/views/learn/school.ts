@@ -21,14 +21,14 @@ export interface Class {
 }
 export type Phase = "idle" | "starting" | "running" | "paused" | "failed";
 /** What the panels show. Changes a few times a second; the picture reads the classes directly. */
-interface Board { phase: Phase; task: Task; level: Level; seed: number; classes: number; envs: number; tick: number; error: string; stopped: boolean }
+interface Board { phase: Phase; task: Task; level: Level; seed: number; classes: number; envs: number; tick: number; error: string; stopped: boolean; /** it waited while somebody was on another page */ back: boolean }
 
 /** How much this computer can take without the page feeling it: one worker per class, half the threads stay free. */
 function size() {
   const n = navigator.hardwareConcurrency || 4, small = matchMedia("(max-width: 700px)").matches;
   return { classes: small ? Math.max(1, Math.min(2, Math.floor(n / 4))) : Math.max(1, Math.min(4, Math.floor(n / 3))), envs: small ? 512 : 1024 };
 }
-export const useSchool = create<Board>(() => ({ phase: "idle", task: "swingup", level: "printed", seed: 1, ...size(), tick: 0, error: "", stopped: false }));
+export const useSchool = create<Board>(() => ({ phase: "idle", task: "swingup", level: "printed", seed: 1, ...size(), tick: 0, error: "", stopped: false, back: false }));
 const set = useSchool.setState, get = useSchool.getState;
 
 export class School {
@@ -38,7 +38,7 @@ export class School {
   async start() {
     this.end();
     const mine = ++this.round, { task, level, seed, classes, envs } = get(), plant = levelPlant(this.plant, level);
-    set({ phase: "starting", error: "", stopped: false });
+    set({ phase: "starting", error: "", stopped: false, back: false });
     try {
       const core = await sharedCore();
       const made = Array.from({ length: classes }, (_, id): Class => ({ id, seed: seed + id, envs, horizon: 0, rateHz: 100, run: null, film: [], exams: [], reward: [], samples: 0, seconds: 0, speed: 0 }));
@@ -69,5 +69,24 @@ export class School {
     const policy = top?.cls.run?.best();
     return top && policy ? { ...top, policy } : null;
   }
-  close() { this.end(); clearInterval(this.timer); set({ phase: "idle" }); }
+  close() { this.end(); clearInterval(this.timer); set({ phase: "idle", back: false }); }
+}
+
+/** One school at a time, and it outlives the page: a visit to Control must not throw away half a minute of learning. It waits while nobody looks. */
+let kept: { school: School; running: boolean } | null = null;
+export function enter(plant: PlantFile): { school: School; fresh: boolean } {
+  if (kept?.school.plant === plant && get().phase !== "failed" && kept.school.classes.length) {
+    const { school, running } = kept; kept = null;
+    if (running) school.pause(false);
+    set({ back: true });
+    return { school, fresh: false };
+  }
+  kept?.school.close(); kept = null;
+  return { school: new School(plant), fresh: true };
+}
+export function leave(school: School) {
+  const p = get().phase;
+  if (p === "idle" || p === "failed" || (p === "starting" && !school.classes.some((c) => c.samples))) { school.close(); return; }
+  if (p !== "paused") school.pause(true);
+  kept = { school, running: p !== "paused" };
 }

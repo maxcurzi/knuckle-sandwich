@@ -1,0 +1,19 @@
+/* What Zine adds that tokens cannot say. Nothing here may touch the content of a view. */
+[data-skin="zine"] .ground { background: linear-gradient(var(--mat-line) 1px, transparent 1px) 0 0 / 100% 20px, linear-gradient(90deg, var(--mat-line) 1px, transparent 1px) 0 0 / 20px 100%, var(--ground); }
+[data-skin="zine"] .app > .ground > .g1 { left: var(--rail); right: 0; top: 0; bottom: 0; background: var(--page); clip-path: polygon(62% 0, 100% 0, 100% 100%, 44% 100%); }
+[data-skin="zine"] .app > .ground > .g2 { left: var(--rail); right: 0; top: 0; bottom: 0; background: var(--ink); opacity: .5; -webkit-mask: var(--pulp); mask: var(--pulp); clip-path: polygon(62% 0, 100% 0, 100% 100%, 44% 100%); }
+[data-skin="zine"] .app > .ground > .g3 { left: calc(var(--rail) + 14%); width: 46%; top: 0; bottom: 0; background: var(--shard); clip-path: polygon(52% 0, 88% 0, 48% 100%, 0 100%); -webkit-mask: linear-gradient(#000 0 0); }
+[data-skin="zine"] .app:not([data-view="overview"]) > .ground > .g3 { display: none; } [data-skin="zine"] .app:not([data-view="overview"]) > .ground > :is(.g1, .g2) { clip-path: none; }
+[data-skin="zine"] { --brand-cut: var(--ground); --on-brand: var(--on-slab-ink); --tag: var(--sheet); --on-tag: var(--ink); --vsw: var(--slab-ink); --vsw-ink: var(--on-slab-ink); --vsw-ink-2: var(--on-slab-ink); --vsw-cut: polygon(14px 0, 100% 0, 100% 96%, 4px 91%, 9px 70%, 3px 52%, 10px 30%); --mode-cut: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); --go-cut: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+  --prompt-cut: polygon(0 9px, 6% 5px, 11% 11px, 19% 4px, 27% 9px, 36% 3px, 44% 10px, 53% 5px, 61% 11px, 70% 4px, 79% 9px, 88% 3px, 95% 8px, 100% 4px, 100% 100%, 0 100%); --foot: var(--sheet); }
+[data-skin="zine"] .rail-top { padding: 0 0 0 20px; }
+[data-skin="zine"] .rail-top::before { content: ""; position: absolute; inset: 4px 30px 6px 7px; z-index: -1; background: var(--slab-ink); clip-path: polygon(0 4%, 97% 0, 100% 22%, 98% 44%, 100% 68%, 97% 100%, 1% 95%); }
+[data-skin="zine"] [data-panel] .rail-top::before { inset: 6px 6px 8px 4px; }
+[data-skin="zine"] .stack { margin: 0 22px 0 14px; } [data-skin="zine"] .stack.compact { margin: 0 10px 0 6px; }
+[data-skin="zine"] .slab:is(:hover, [data-hot], [aria-current="page"]) .slab-fill, [data-skin="zine"] .stack.full .slab-fill { display: block; }
+[data-skin="zine"] .slab-fill { transition: transform .16s var(--snap); } [data-skin="zine"] .slab[aria-current="page"] .slab-fill { transform: translate(74px, -4px) rotate(6deg); } [data-skin="zine"] .slab:not([aria-current="page"]):is(:hover, [data-hot]) .slab-fill { transform: translate(52px, 0) rotate(4deg); } [data-skin="zine"] .stack.full .slab-fill { transform: none !important; width: 112% !important; height: auto !important; }
+[data-skin="zine"] .slab:hover .slab-in, [data-skin="zine"] .slab[data-hot] .slab-in { transform: translateX(12px) rotate(-1.1deg); } [data-skin="zine"] .slab[aria-current="page"] .slab-in { transform: rotate(-1.8deg); }
+[data-skin="zine"] .stack.full { margin: 0 34px 0 26px; }
+[data-skin="zine"] .verdict-word { transform: skewX(-8deg); }
+[data-skin="zine"] .mv-half > .view { background: var(--page); } [data-skin="zine"] .mv-hand { color: var(--on-ground); rotate: 2deg; }
+[data-skin="zine"][data-quiet] .ground > :is(.g2, .g3) { display: none; } [data-skin="zine"][data-quiet] .slab-fill { display: none !important; } [data-skin="zine"][data-quiet] .slab-in { transform: none !important; }

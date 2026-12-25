@@ -1,0 +1,22 @@
+/* Self-hosted, open-licensed. The browser fetches a face only when something on screen uses it. Licences: src/skins/fonts/licences. */
+@font-face { font-family: "Anybody"; src: url("@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Anybody"; font-style: italic; src: url("@fontsource-variable/anybody/files/anybody-latin-wdth-italic.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+2070-209F; }
+@font-face { font-family: "Martian Mono"; src: url("@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+@font-face { font-family: "Alfa Slab One"; src: url("../skins/fonts/alfa-slab-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "UnifrakturCook"; src: url("../skins/fonts/unifrakturcook.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Abril Fatface"; src: url("../skins/fonts/abril-fatface.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Ultra"; src: url("../skins/fonts/ultra.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Shrikhand"; src: url("../skins/fonts/shrikhand.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Grenze Gotisch"; src: url("../skins/fonts/grenze-gotisch.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Bungee Inline"; src: url("../skins/fonts/bungee-inline.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Monoton"; src: url("../skins/fonts/monoton.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Matemasie"; src: url("../skins/fonts/matemasie.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Saira Stencil One"; src: url("../skins/fonts/saira-stencil-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Chango"; src: url("../skins/fonts/chango.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bowlby One"; src: url("../skins/fonts/bowlby-one.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Protest Strike"; src: url("../skins/fonts/protest-strike.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sedgwick Ave Display"; src: url("../skins/fonts/sedgwick-ave-display.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Permanent Marker"; src: url("../skins/fonts/permanent-marker.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("../skins/fonts/special-elite.woff2") format("woff2"); font-weight: 400; font-display: swap; }

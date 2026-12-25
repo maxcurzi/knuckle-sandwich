@@ -145,7 +145,8 @@ function warm(tw: number) {
 const say = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // ------------------------------------------------------------------ races
-function lap(d: DriverSpec, over: Record<string, number>, sc: Scenario): Lap {
+function lap(d: DriverSpec, { over, nudge }: JointKind, sc: Scenario): Lap {
+  let z = (nudge?.seed ?? 0) * 7919 + 1; const shake = nudge ? () => (((z = (z * 48271) % 2147483647) / 2147483647) * 2 - 1) * nudge.amp : () => 0;
   const b = new Bench(over), ts = nominal.dt_ctrl, n = Math.round(sc.seconds / ts), stride = Math.max(1, Math.round(1 / (sc.hz ?? LAP_HZ) / ts)), m = Math.floor(n / stride);
   const L: Lap = { q: new Float32Array(m), ref: new Float32Array(m), iq: new Float32Array(m), rms: 0, peak: 0, iqRms: 0, buzz: 0, tau: 0, ok: true, stand: null, fault: "" };
   // seed 1: the same start inside the play and the same sensor phases for everybody
@@ -168,7 +169,7 @@ function lap(d: DriverSpec, over: Record<string, number>, sc: Scenario): Lap {
       let iq = h.act(ref, b.at);
       if (sc.job === "swing") iq = Math.max(-nominal.i_cont, Math.min(nominal.i_cont, iq)); // the rule of this race
       let tau = 0; for (const [a, z, v] of sc.shoves) if (t >= a && t < z) tau = v;
-      b.step(iq, tau);
+      b.step(iq + shake(), tau);
       const s = b.read(), e = sc.job === "swing" ? Math.atan2(Math.sin(s[3] - Math.PI), Math.cos(s[3] - Math.PI)) : s[3] - ref[0];
       e2 += e * e; i2 += s[5] * s[5]; dq += Math.abs(iq - last); last = iq;
       L.peak = Math.max(L.peak, Math.abs(e)); L.tau = Math.max(L.tau, Math.abs(s[9]));
@@ -192,7 +193,7 @@ self.onmessage = async (ev: MessageEvent<ToTwin>) => {
       post({ type: "ready" });
     } else if (m.type === "race") {
       const t0 = performance.now(), laps: Record<string, Lap[]> = {}, errors: Record<string, string> = {};
-      for (const w of m.who) try { laps[w.id] = m.joints.map((j) => lap(w.driver, j.over, m.scenario)); } catch (e) { errors[w.id] = say(e); }
+      for (const w of m.who) try { laps[w.id] = m.joints.map((j) => lap(w.driver, j, m.scenario)); } catch (e) { errors[w.id] = say(e); }
       post({ type: "race", id: m.id, laps, errors, ms: performance.now() - t0 });
     }
     else if (!live) return;

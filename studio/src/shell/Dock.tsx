@@ -7,6 +7,7 @@ import { act, loadIndex, startJob, useDesign, useMode, useStore, type Job, type 
 import type { Manifest } from "../data/types";
 import { useEntity, useSelected } from "../pair/entity";
 import { askAgent } from "../pair/Threads";
+import { NOT_REAL_YET } from "../data/facts";
 
 const STEP: Record<string, string> = { size: "Sizing", layout: "Stack", electronics: "Circuit", carrier: "Carrier", mechanics: "Parts", plant: "Model", control: "Control", learn: "Learning", firmware: "Firmware", stress: "Stress", print: "Slicing", bom: "Shopping", guide: "Guide", pack: "Packing" };
 const ORDER = Object.keys(STEP);
@@ -40,6 +41,7 @@ export function BuildStrip() {
           const t = r.state === "running" && r.startedAt ? (Date.now() - r.startedAt) / 1000 : r.seconds ?? 0;
           return <span key={r.stage} className={`stp ${r.state}`} style={{ flexGrow: 1 + Math.log2(1 + t) }} title={`${stepName(r.stage)}: ${r.state === "cached" ? "reused" : r.state}, ${duration(t)}`}><em>{stepName(r.stage)}</em></span>;
         })}</span>
+        <span className="strip-real">{NOT_REAL_YET}</span>
         <span className="strip-link">{mode === "live" ? (linkUp ? "Live" : "Reconnecting") : mode === "checking" ? "" : "Read-only"}</span>
       </button>
       {open && (
@@ -103,6 +105,7 @@ export function PromptBar() {
   };
   return (
     <form className="prompt" onSubmit={(ev) => { ev.preventDefault(); void send(); }}>
+      <i className="prompt-paper" aria-hidden="true" />
       <div className="prompt-mode" role="group" aria-label="What to do">
         <button type="button" aria-pressed={what === "talk"} onClick={() => { setWhat("talk"); box.current?.focus(); }}>Talk</button>
         <button type="button" aria-pressed={what === "new"} onClick={() => { setWhat("new"); box.current?.focus(); }}>New joint</button>

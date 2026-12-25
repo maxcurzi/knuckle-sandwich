@@ -59,7 +59,7 @@ export function SpeedMap({ twin, values }: { twin: Twin; values: Values }) {
           {g.sx.ticks.map((t) => <text key={t} x={g.sx(t)} y={H - 13} textAnchor="middle">{num(t)}</text>)}
           <line className="ax" x1={g.sx(0)} x2={g.sx(0)} y1={20} y2={H - 30} /><line className="ax" x1={46} x2={w - 14} y1={g.sy(0)} y2={g.sy(0)} />
           <text className="unit" x={46} y={11}>Torque, Nm</text><text className="unit" x={w - 14} y={H - 1} textAnchor="end">Speed, rad/s</text>
-          {req && [[req.speed_min_rad_s, req.torque_cont_nm, `wanted: ${withUnit(req.torque_cont_nm, "Nm")} at ${withUnit(req.speed_min_rad_s, "rad/s")}`], [0, req.torque_peak_nm, `wanted: ${withUnit(req.torque_peak_nm, "Nm")} peak`]].map(([x, y, t]) => <g key={t}><path d={`M${g.sx(+x) - 5} ${g.sy(+y)}h10m-5-5v10`} stroke="var(--ink)" strokeWidth="2.500" /><text className="lab halo" x={w < 560 ? w - 16 : g.sx(+x) + 9} textAnchor={w < 560 ? "end" : "start"} y={g.sy(+y) - 8}>{t}</text></g>)}
+          {req && [[req.speed_min_rad_s, req.torque_cont_nm, `asked for: at least ${withUnit(req.torque_cont_nm, "Nm")} at ${withUnit(req.speed_min_rad_s, "rad/s")}`], [0, req.torque_peak_nm, `asked for: at least ${withUnit(req.torque_peak_nm, "Nm")} for a moment`]].map(([x, y, t]) => <g key={t}><path d={`M${g.sx(+x) - 5} ${g.sy(+y)}h10m-5-5v10`} stroke="var(--ink)" strokeWidth="2.500" /><text className="lab halo" x={w < 560 ? w - 16 : g.sx(+x) + 9} textAnchor={w < 560 ? "end" : "start"} y={g.sy(+y) - 8}>{t}</text></g>)}
           <path ref={trail} fill="none" stroke={seriesColor(0)} strokeWidth="2" strokeLinejoin="round" opacity=".55" /><circle ref={dot} className="ring" r="7" fill={seriesColor(0)} cx={g.sx(0)} cy={g.sy(0)} />
         </svg>}
       </div>

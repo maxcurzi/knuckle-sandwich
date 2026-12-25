@@ -103,14 +103,20 @@ export interface Answer { nominal: Loop; corners: Loop[]; worst: Margins & { sta
 export class LoopModel {
   readonly w: Float64Array;
   readonly count: number;
-  private plants: PlantD[];
-  constructor(readonly fw: Firmware, v: Values, rand: Ranges, points = 380) {
+  private plants: PlantD[] = [];
+  /** A quarter of a second of matrix work, done one joint at a time with the page drawn in between. Returns how to call it off. */
+  static make(fw: Firmware, v: Values, rand: Ranges, ready: (m: LoopModel) => void): () => void {
+    const m = new LoopModel(fw, v, rand), left = [v, ...cornersOf(v, rand)]; let t = 0;
+    const next = () => { const p = left.shift(); if (!p) { ready(m); return; } m.plants.push(plantOf(p, m.w)); t = window.setTimeout(next, 8); };
+    next();
+    return () => clearTimeout(t);
+  }
+  private constructor(readonly fw: Firmware, v: Values, rand: Ranges, points = 380) {
     const a = -1.3, b = Math.log10((Math.PI / TS) * 0.995);
     // even steps on the log scale, and more where the delay winds the curve up near the sampling limit
     const top = 10 ** b, fine = Array.from({ length: 110 }, (_, i) => 600 + ((top - 600) * (i + 0.5)) / 110);
     this.w = Float64Array.from([...Array.from({ length: points }, (_, i) => 10 ** (a + ((b - a) * i) / (points - 1))), ...fine]).sort();
-    this.plants = [v, ...cornersOf(v, rand)].map((p) => plantOf(p, this.w));
-    this.count = this.plants.length - 1;
+    this.count = cornersOf(v, rand).length;
   }
   solve(g: Gains, which: "cascade" | "velocity" = "cascade"): Answer {
     const t0 = performance.now(), k = controllerOf(this.fw, which === "velocity" ? { ...g, kpp: 0 } : g), n = this.w.length;

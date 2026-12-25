@@ -4,7 +4,7 @@ import { layerOf, type LayerId } from "../../data/layers";
 import { withUnit } from "../../data/format";
 import { useDesign } from "../../data/store";
 import { sortChecks, type Entity } from "../../data/types";
-import { ConfidenceMark, marginText, StatusMark } from "../../pair/bits";
+import { ConfidenceMark, Explain, limitText, roomText, StatusMark } from "../../pair/bits";
 import { TalkMark, useCommentable } from "../../pair/Commentable";
 import { entityIndex, kindOf, walk } from "../../pair/entity";
 import { JointStage } from "../../stage/JointStage";
@@ -16,9 +16,9 @@ function Row({ e, reach }: { e: Entity; reach: number }) {
   const { e: s, props } = useCommentable(e.id);
   return (
     <tr {...props}>
-      <td><b style={{ fontWeight: 650 }}>{e.title}</b>{e.note && <span className="k-note led-note">{e.note}</span>}<span className="led-narrow"><ConfidenceMark confidence={e.confidence} /></span></td>
+      <td><b style={{ fontWeight: 650 }}>{e.title}</b>{e.note && <span className="k-note led-note">{e.note}</span>}<span className="led-narrow"><ConfidenceMark confidence={e.confidence} source={e.source} /></span></td>
       <td className="n"><b>{e.value == null ? "" : withUnit(e.value, e.unit)}</b></td>
-      <td><ConfidenceMark confidence={e.confidence} /></td>
+      <td><ConfidenceMark confidence={e.confidence} source={e.source} /></td>
       <td className="n k-note">{reach || ""}</td>
       <td className="led-mark"><TalkMark count={s.open} /></td>
     </tr>
@@ -26,12 +26,13 @@ function Row({ e, reach }: { e: Entity; reach: number }) {
 }
 function CheckRow({ id }: { id: string }) {
   const { e, props } = useCommentable(id);
-  const c = e.check!;
+  // red is for a check that fails; a warning past its limit is amber, like its mark
+  const c = e.check!, tone = c.status === "fail" ? "failed" : c.status === "warn" && c.margin != null && c.margin < 0 ? "warned" : "";
   return (
     <tr {...props}>
-      <td><span className="led-check"><StatusMark status={c.status} bare /><span><b style={{ fontWeight: 650 }}>{c.title}</b><span className="k-note led-note">{c.method}</span>{c.margin != null && <span className={`led-narrow ${c.margin < 0 ? "failed" : ""}`}>{marginText(c.margin, c.sense)}</span>}</span></span></td>
-      <td className="n"><b>{withUnit(c.value, c.unit)}</b>{c.limit != null && <span className="k-note led-note">{c.sense === "min" ? "at least" : "at most"} {withUnit(c.limit, c.unit)}</span>}</td>
-      <td className={c.margin != null && c.margin < 0 ? "failed" : undefined}>{c.margin == null ? "" : marginText(c.margin, c.sense)}<span className="led-note"><ConfidenceMark confidence={c.confidence} /></span></td>
+      <td><span className="led-check"><StatusMark status={c.status} bare /><span><b style={{ fontWeight: 650 }}>{c.title}</b>{c.margin != null && <span className={`led-narrow ${tone}`}>{roomText(c)}</span>}<span className="k-note led-note"><Explain c={c} /></span></span></span></td>
+      <td className="n"><b>{withUnit(c.value, c.unit)}</b>{c.limit != null && <span className="k-note led-note">{limitText(c)}</span>}</td>
+      <td className={tone || undefined}>{c.margin == null ? "" : roomText(c)}</td>
       <td className="led-mark"><TalkMark count={e.open} /></td>
     </tr>
   );

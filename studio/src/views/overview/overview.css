@@ -1,52 +1,54 @@
-.ov { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 470px); }
-.ov-stage { min-width: 0; min-height: 0; position: relative; }
-.ov-stage .stage { position: absolute; inset: 0; }
-.ov-text { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 24px 48px 8px; display: grid; gap: 30px; align-content: start; grid-template-columns: minmax(0, 1fr); }
-.ov-head { display: grid; gap: 14px; }
-.ov-brief { padding: 2px 0; }
+.ov { height: 100%; overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr) minmax(470px, 1.04fr); align-items: start; }
+.ov-hero { container: hero / inline-size; position: sticky; top: 0; height: 100cqh; min-height: 440px; z-index: 1; }
+.ov-stage { position: absolute; inset: -20px -60px 0 -30px; } .ov-stage .stage { position: absolute; inset: 0; overflow: visible; }
+.ov-name { position: absolute; left: 22px; top: 44px; width: min(76%, 520px) !important; z-index: 3; pointer-events: none; }
+.ov-stage .stage-ctl { left: auto; right: 66px; bottom: 12px; max-width: 330px; padding-inline: 18px; } .ov-stage .ctl-row button { padding: 0 10px; }
+.ov-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; } .ov-ring path { fill: none; stroke: var(--fail); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ov-shout { position: absolute; left: 18px; bottom: 86px; z-index: 4; width: 244px; text-align: left; transition: translate .14s var(--snap); } .ov-hero.hero-strip .ov-shout { bottom: 212px; }
+.ov-shout:hover { translate: 5px -4px; }
+.ov-shout > .pp { display: grid; gap: 4px; padding: 16px 20px 16px 20px; } .ov-shout-t { display: flex; gap: 8px; align-items: flex-start; font: 700 14.5px/1.22 var(--text); } .ov-shout .k-stat > i { background: var(--on-tone); color: var(--tone); }
+.ov-shout b { font: 900 60px/.86 var(--display); font-style: var(--display-style); font-stretch: 62%; white-space: nowrap; } .ov-shout-l { font: 700 15px/1.2 var(--text); } .ov-shout-m { font: 650 13px/1.2 var(--text); }
+.ov-shout:focus-visible, .ov-wait:focus-visible { outline-offset: 6px; }
+.ov-wait { position: absolute; left: 30px; bottom: 18px; z-index: 5; max-width: 226px; text-align: left; transition: translate .14s var(--snap); } .ov-wait:hover { translate: 4px -3px; } .ov-wait .pp { display: grid; padding: 9px 16px 10px; font-size: 13.5px; line-height: 1.25; } .ov-wait b { font: 900 16px/1.1 var(--display); font-style: var(--display-style); font-stretch: 84%; text-transform: uppercase; }
+.ov-strip { position: absolute !important; left: -14px; right: -20px; bottom: 112px; height: 66px; z-index: 3; rotate: -4deg; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 20px; pointer-events: none; } .ov-strip b { font: 900 54px/.8 var(--display); font-stretch: 88%; text-transform: uppercase; transform: skewX(-8deg); } .ov-strip span { font: 750 14px/1.15 var(--text); max-width: 7em; }
+.ov-stamp { position: absolute; right: 8%; bottom: 112px; z-index: 4; pointer-events: none; font: 900 58px/.9 var(--display); font-style: var(--display-style); font-stretch: 78%; text-transform: uppercase; padding: .2em .3em .16em; border: .1em solid; color: var(--tone); background: #fbfaf2; rotate: -12deg; clip-path: polygon(0 4%, 97% 0, 100% 96%, 3% 100%); }
+.ov-stamp::after { content: ""; position: absolute; inset: -6px; background: #fbfaf2; -webkit-mask: var(--specks); mask: var(--specks); }
+.ov-stamp.tone-warn { color: #7a5200; }
+[data-quiet] :is(.ov-stamp, .ov-strip) { display: none; } [data-quiet] .ov-hero.hero-strip .ov-shout { bottom: 86px; } [data-quiet] .ov-shout b { font-size: 40px; }
+[data-quiet] .ov-ring path { stroke-width: 3; }
 
-.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.leaders path { fill: none; stroke: var(--ink); stroke-width: 1.25; opacity: .55; }
-.leaders circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.75; }
-.leaders g.on path { stroke-width: 4; stroke: var(--pink); opacity: 1; }
-.leaders g.on circle { fill: var(--pink); }
+.ov-text { min-width: 0; padding: 20px 26px 44px 8px; display: grid; gap: 24px; align-content: start; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; }
+.ov-brief { font-size: 16px; line-height: 1.42; } .ov-brief p { text-wrap: pretty; } .ov-brief .c9:hover { background: none; }
+.ov-sheet { padding: 14px 18px 12px 22px; }
+.ov-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
+.ov-facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px 18px; } .ov-fact { padding: 4px 6px 4px 0; } .ov-fact dt { font-size: 12.5px; color: var(--ink-2); } .ov-fact dd { font-weight: 750; font-size: 16px; } .ov-facts .k-note { margin-top: 6px; }
 
-/* ---------------- the rating plate ---------------- */
-.plate { position: relative; border: 3px solid var(--ink); padding: 14px 20px 8px; background: var(--sheet-up); }
-.plate > i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--sheet-down) 0 22%, var(--ink) 26%); }
-.plate > i:nth-child(1) { left: 5px; top: 5px; } .plate > i:nth-child(2) { right: 5px; top: 5px; } .plate > i:nth-child(3) { left: 5px; bottom: 5px; } .plate > i:nth-child(4) { right: 5px; bottom: 5px; }
-.plate-top { display: flex; gap: 4px 16px; align-items: baseline; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
-.plate-top b { font: 900 16px/1 var(--display); font-stretch: 100%; text-transform: uppercase; color: var(--ink); flex: 1; }
-/* the rules between the fields are the gaps, so any number of fields closes up neatly */
-.plate dl { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1px; background: var(--rule); }
-.plate-c { padding: 9px 6px 9px 8px; background: var(--sheet-up); }
-.plate-c:hover, .plate-c[data-hovered] { background: color-mix(in oklab, var(--pink) 22%, var(--sheet-up)); }
-.plate-c:last-child:nth-child(3n + 2) { grid-column: span 2; }
-.plate-c:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
-.plate-c dt { font-size: 12px; line-height: 1.2; color: var(--ink-2); }
-.plate-c dd { font-size: 13px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; }
-.plate-c dd b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.todo { display: grid; } .todo li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 11px 22px 11px 0; border-top: 1px solid var(--rule); align-items: start; } .todo li:first-child { border-top: 0; }
+.todo b { font-weight: 700; } .todo p { font-size: 14px; line-height: 1.4; color: var(--ink-2); max-width: 58ch; }
+.weak { display: grid; margin-top: 6px; } .weak li { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(46%); gap: 1px 14px; padding: 9px 22px 9px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+.weak-t { display: flex; min-width: 0; gap: 3px 10px; flex-wrap: wrap; align-items: baseline; } .weak-v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; } .weak-v.word { font-weight: 600; font-size: 14px; line-height: 1.3; } .weak-n { font-size: 13px; font-weight: 500; justify-self: start; }
+.todo-n { font-weight: 700; color: var(--ink) !important; font-variant-numeric: tabular-nums; } .todo-more { border-top: 1px solid var(--rule); } .todo-more summary { cursor: pointer; min-height: 40px; align-content: center; font-weight: 650; font-size: 14.5px; }
 
-.todo { display: grid; }
-.todo li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding: 11px 22px 11px 4px; border-bottom: 1px solid var(--rule); align-items: start; }
-.todo b { font-weight: 700; }
-.todo p { font-size: 14px; line-height: 1.4; color: var(--ink-2); max-width: 58ch; }
-.weak { display: grid; }
-.weak li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; padding: 9px 22px 9px 4px; border-bottom: 1px solid var(--rule); align-items: baseline; }
-.weak li > span:first-child { display: flex; gap: 3px 10px; flex-wrap: wrap; align-items: baseline; }
-.weak-v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.weak-n { font-size: 13px; font-weight: 500; justify-self: start; }
+.ov-tags a { position: absolute; left: 0; top: 0; z-index: 3; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; text-decoration: none; white-space: nowrap; font: 900 16px/1 var(--display); font-style: var(--display-style); font-stretch: 78%; text-transform: uppercase; background: var(--slab-ink); color: var(--on-slab-ink); clip-path: var(--btn); }
+.ov-tags a:focus-visible { clip-path: none; }
 
-@container view (max-width: 860px) {
-  .ov { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; height: 100%; }
-  .ov-stage { height: 560px; }
-  .ov-text { overflow: visible; padding: 8px 24px 40px 38px; }
+.ov-wait-row { display: none; text-align: left; transition: translate .14s var(--snap); } .ov-wait-row:hover { translate: 4px -2px; } .ov-wait-row .pp { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; padding: 9px 18px 10px; font-size: 14px; line-height: 1.25; } .ov-wait-row b { font: 900 16px/1.1 var(--display); font-style: var(--display-style); font-stretch: 84%; text-transform: uppercase; }
+/* a narrower page, mostly because somebody is talking: joint and table stay side by side, because the table is what the talk is about */
+@container view (max-width: 1180px) { .ov-wait { display: none; } .ov-wait-row { display: block; } }
+@container view (max-width: 1080px) { .ov { grid-template-columns: minmax(0, 1fr) minmax(400px, 1.1fr); } }
+@container view (max-width: 940px) { .ov-text { gap: 16px; padding: 14px 20px 32px 4px; } .ov-brief { font-size: 14.5px; line-height: 1.36; padding: 14px 20px 16px; } .ov-sheet { padding: 12px 14px 10px 16px; } .ov-asked .mb { font-size: 14px; } .ov-asked .mb-row { min-height: 34px; padding: 4px 0; } }
+@container view (max-width: 700px) { .ov { grid-template-columns: minmax(180px, .55fr) minmax(330px, 1fr); } }
+@container hero (max-width: 300px) { .ov-shout, .ov-stage .stage-ctl, .ov-strip { display: none; } .ov-name { left: 6px; width: 96% !important; } }
+@container view (max-width: 540px) {
+  .ov { grid-template-columns: minmax(0, 1fr); } .ov-hero { position: relative; height: min(560px, 74cqh); min-height: 0; } .ov-stage { inset: -10px 0 0 0; } .ov-text { padding: 8px 26px 40px 30px; }
 }
+@container hero (max-width: 520px) { .ov-stage .stage-ctl { left: 44px; right: 66px; max-width: none; } .ov-stamp { display: none; } .ov-shout { bottom: 98px; width: 206px; } .ov-shout > .pp { padding: 12px 14px 13px 16px; } .ov-shout b { font-size: 46px; } .ov-shout-t { font-size: 13.5px; } .ov-strip b { font-size: 44px; } .ov-strip { gap: 12px; } }
 @media (max-width: 860px) {
-  .ov-stage { height: min(66dvh, 540px); }
-  .ov-text { padding: 18px 16px 36px; }
-  .plate { padding: 14px 12px 8px; }
-  .leader-labels { position: absolute; right: 0; top: 0; }
-  .leader-labels a { position: absolute; right: 8px; top: 0; display: flex; gap: 6px; align-items: baseline; background: var(--ink); color: var(--sheet); padding: 0 8px; height: 24px; line-height: 24px; text-decoration: none; white-space: nowrap; font-size: 12px; }
-  .leader-labels b { font: 900 13px/24px var(--display); font-stretch: 88%; text-transform: uppercase; }
+  /* first the joint with a tag on every slice, then what it has to say: nothing may cover a tag */
+  .ov-hero { height: calc(100cqh + 110px); min-height: 600px; max-height: 780px; } .ov-stage { inset: 0 0 146px 0; } .ov-hero.hero-strip .ov-stage { inset-block-end: 236px; } .ov-name { left: 10px; top: 24px; width: 82% !important; }
+  .ov-shout, .ov-hero.hero-strip .ov-shout { left: 10px; bottom: 14px; width: 186px; } .ov-shout b { font-size: 46px; } .ov-shout > .pp { padding: 12px 14px; } .ov-wait { display: block; left: auto; right: 10px; bottom: 26px; max-width: 168px; } .ov-wait-row { display: none; }
+  .ov { grid-template-columns: minmax(0, 1fr); } .ov-text { padding: 12px 0 28px; gap: 18px; } .ov-sheet { padding: 16px 16px; } .ov-brief { font-size: 16px; line-height: 1.42; padding: 18px 16px 20px; } .weak li { grid-template-columns: minmax(0, 1fr); padding-right: 0; } .weak-v { text-align: left; } .ov-stamp { font-size: 36px; right: 5%; bottom: 40px; } .ov-hero:has(.ov-wait) .ov-stamp { display: none; }
+  .ov-strip { bottom: 188px; height: 50px; left: -6px; right: -6px; padding: 0 14px; rotate: -2.5deg; } .ov-strip b { font-size: 38px; }
 }
+@media (max-width: 860px) { .ov-stage .stage-ctl { display: none; } }
+@media (max-height: 800px) and (min-width: 861px) { .ov-strip { display: none; } .ov-hero.hero-strip .ov-shout { bottom: 86px; } .ov-name { top: 34px; width: min(62%, 420px) !important; } .ov-shout b { font-size: 48px; } }

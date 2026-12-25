@@ -1,37 +1,65 @@
 /** The band across the top: may this joint be built, yes or no, and which version are we looking at. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clock, plural, withUnit } from "../data/format";
 import { release } from "../data/metrics";
 import { go } from "../data/route";
 import { useDesign, useStore } from "../data/store";
 import type { VariantInfo } from "../data/types";
-import { StatusIcon } from "../pair/bits";
+import { limitText, StatusIcon } from "../pair/bits";
+import { calm } from "../skins/look";
+import { usePaper } from "../skins/Plate";
 
 export function verdict(m: ReturnType<typeof release>) {
-  const { fails, unknowns, warns, broken, ok, total } = m;
+  const { fails, unknowns, over, warns, broken, ok, total, passed } = m;
   if (fails.length || broken.length) return { tone: "fail" as const, word: "Don't build yet", why: fails.length
-    ? <><b>{plural(fails.length, "check")} {fails.length === 1 ? "fails" : "fail"}.</b> {fails[0].title}: {withUnit(fails[0].value, fails[0].unit)}, limit {withUnit(fails[0].limit, fails[0].unit)}</>
+    ? <><b>{plural(fails.length, "check")} {fails.length === 1 ? "fails" : "fail"}.</b> {fails[0].title}: {withUnit(fails[0].value, fails[0].unit)}, {limitText(fails[0])}</>
     : <><b>{plural(broken.length, "step")} did not finish:</b> {broken.map((b) => b.name).join(", ")}</> };
-  // the pipeline may release a design with open questions; the band still says that they are open
-  if (unknowns.length) return { tone: "warn" as const, word: "Measure first", why: <><b>Nothing fails, {unknowns.length === 1 ? "one thing is" : `${unknowns.length} things are`} still unknown.</b> {unknowns.map((c) => c.title).join(", ")}</> };
+  // the pipeline may release a design with open questions, or with a number past its own limit that it only warns about; the band still says so
+  const open = unknowns.length === 1 ? "one thing is still unknown" : `${unknowns.length} things are still unknown`, past = over.length === 1 ? "one number is over its own limit" : `${over.length} numbers are over their own limit`;
+  if (over.length) return { tone: "warn" as const, word: unknowns.length ? "Measure first" : "Mind the limits", why: <><b>Nothing fails, but {past}{unknowns.length > 0 && <> and {open}</>}.</b> {over.map((c) => `${c.title}: ${withUnit(c.value, c.unit)}, ${limitText(c)}`).join(". ")}</> };
+  if (unknowns.length) return { tone: "warn" as const, word: "Measure first", why: <><b>Nothing fails, {open}.</b> {unknowns.map((c) => c.title).join(", ")}</> };
   if (!total) return { tone: "warn" as const, word: "Not checked", why: <>The pipeline has not recorded a single check for this version</> };
   if (!ok) return { tone: "warn" as const, word: "Not released", why: <><b>No check fails,</b> but the pipeline has not released this version</> };
-  return { tone: "pass" as const, word: "Good to build", why: <><b>All {plural(total, "check")} are within limits.</b>{warns.length > 0 && ` ${plural(warns.length, "is", "are")} close.`}</> };
+  return { tone: "pass" as const, word: "Good to build", why: <><b>{warns.length ? `${passed} of ${plural(total, "check")} pass and nothing is over its limit.` : `All ${plural(total, "check")} pass.`}</b>{warns.length > 0 && ` ${plural(warns.length, "warning")} to read before you build.`}</> };
+}
+
+/** A verdict that no longer holds is not faded out: it is cut in two and falls off the page. */
+function useFall(tone: string, about: string) {
+  const ref = useRef<HTMLDivElement>(null), old = useRef<{ tone: string; about: string; copy: HTMLElement } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el || !tone) return; // still loading: remember what stood here before
+    const was = old.current;
+    if (was && was.about === about && was.tone !== tone && !["idle", ""].includes(was.tone) && tone !== "idle" && !calm() && document.visibilityState === "visible") {
+      const r = el.getBoundingClientRect();
+      [["polygon(-10% -40%,56% -40%,44% 160%,-10% 160%)", -90, -16], ["polygon(56% -40%,110% -40%,110% 160%,44% 160%)", 130, 20]].forEach(([clip, x, turn]) => {
+        const half = was.copy.cloneNode(true) as HTMLElement;
+        half.setAttribute("aria-hidden", "true"); half.classList.add("falling"); half.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:${clip}`;
+        document.body.append(half);
+        half.animate([{ transform: "none" }, { transform: `translate(${Math.sign(x as number) * 12}px,5px) rotate(${Math.sign(turn as number)}deg)`, offset: 0.2, easing: "cubic-bezier(.5,0,.9,.5)" }, { transform: `translate(${x}px,${innerHeight}px) rotate(${turn}deg)` }], { duration: 640, fill: "forwards" }).finished.finally(() => half.remove());
+      });
+      el.animate([{ transform: "translateX(104%) skewX(-18deg)" }, { transform: "translateX(104%) skewX(-18deg)", offset: 0.22, easing: "cubic-bezier(.1,.9,.2,1)" }, { transform: "none" }], { duration: 460 });
+    }
+    old.current = { tone, about, copy: el.cloneNode(true) as HTMLElement };
+  });
+  return ref;
 }
 
 export function StatusBlock() {
-  const { manifest, error, info, variant } = useDesign();
-  const v = manifest ? verdict(release(manifest)) : null;
-  const n = manifest ? release(manifest) : null;
-  if (!manifest && (info?.draft || variant?.status === "building" || variant?.built === false)) return <div className="verdict idle"><span className="verdict-word">In the making</span><span className="verdict-why">Nothing has been checked yet</span></div>;
-  if (!v || !n) return <div className="verdict idle"><span className="verdict-word">{error ? "No data" : "Loading"}</span><span className="verdict-why">{error}</span></div>;
+  const { manifest, error, info, variant, design } = useDesign();
+  const n = manifest ? release(manifest) : null, v = n ? verdict(n) : null;
+  const making = !manifest && (info?.draft || variant?.status === "building" || variant?.built === false), tone = making ? "idle" : v?.tone ?? "idle";
+  const fall = useFall(manifest ? tone : "", design), paper = usePaper<HTMLSpanElement>("blade", 3);
+  const word = making ? "In the making" : v?.word ?? (error ? "No data" : "Loading"), why = making ? "Nothing has been checked yet" : v?.why ?? error;
   return (
-    <button className={`verdict ${v.tone}`} onClick={() => useStore.setState({ panel: "checks" })} aria-label="Show every check">
-      <span className="verdict-mark"><StatusIcon status={v.tone} size={20} /></span>
-      <span className="verdict-word">{v.word}</span>
-      <span className="verdict-why">{v.why}</span>
-      <span className="verdict-n">{n.total - n.fails.length - n.unknowns.length} of {n.total} pass</span>
-    </button>
+    <div className={`verdict tone-${tone}`} ref={fall}>
+      <span className="verdict-paper pp" ref={paper} aria-hidden="true" />
+      <button className="verdict-go" disabled={!v} onClick={() => useStore.setState({ panel: "checks" })}>
+        {v && <span className="verdict-mark"><StatusIcon status={v.tone} size={26} /></span>}
+        <span className="verdict-word">{word}</span>
+        <span className="verdict-why">{why}</span>
+        {n && <span className="verdict-n">{n.passed} of {n.total} pass</span>}
+      </button>
+    </div>
   );
 }
 
@@ -45,9 +73,10 @@ export function VariantSwitch() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", off); document.addEventListener("keydown", off);
-    return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off); };
+    // Escape closes only this menu and gives the focus back to its button; without that the next Tab starts at the top of the page
+    const off = (e: Event) => { const key = e instanceof KeyboardEvent; if (key ? e.key !== "Escape" : box.current?.contains(e.target as Node)) return; setOpen(false); if (key) { e.stopPropagation(); box.current?.querySelector<HTMLElement>(".vsw-now")?.focus(); } };
+    document.addEventListener("pointerdown", off); document.addEventListener("keydown", off, true);
+    return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", off, true); };
   }, [open]);
   if (!info || !variant) return null;
   // parents before children, children indented
@@ -55,6 +84,7 @@ export function VariantSwitch() {
   const waiting = info.variants.filter((v) => v.id !== head && v.status === "proposed").length;
   return (
     <div className="vsw" ref={box}>
+      <i className="vsw-paper" aria-hidden="true" />
       <button className="vsw-now" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)}>
         <span className="vsw-t"><b>{info.title}</b><span>{variant.id}, {variantState(variant, head)}</span></span>
         {waiting > 0 && variant.id === head && <span className="vsw-wait" title={plural(waiting, "proposal waiting", "proposals waiting")}>{waiting}</span>}

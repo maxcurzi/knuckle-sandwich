@@ -6,7 +6,7 @@ import { StatusMark } from "../pair/bits";
 import { Commentable } from "../pair/Commentable";
 import { DataTable, Figure, seriesColor, Tip, useSize } from "./core";
 
-export interface Bar { name: ReactNode; key?: string; value: number; entity?: string; /** draws a tick at this value */ limit?: number; quiet?: boolean; note?: string }
+export interface Bar { name: ReactNode; key?: string; value: number; entity?: string; /** draws a tick at this value */ limit?: number; /** which side of the limit is safe; "max" (stay below) unless told otherwise */ sense?: "max" | "min"; quiet?: boolean; note?: string }
 /** One series, one colour. For ranked costs, masses, times. */
 export function Bars({ entity, title, sub, unit, bars, max }: { entity?: string; title?: ReactNode; sub?: ReactNode; unit?: string; bars: Bar[]; max?: number }) {
   const top = max ?? Math.max(...bars.flatMap((b) => [b.value, b.limit ?? 0]), 1e-9);
@@ -14,7 +14,7 @@ export function Bars({ entity, title, sub, unit, bars, max }: { entity?: string;
     <ul className="bars">{bars.map((b, i) => {
       const inner = <>
         <span>{b.name}{b.note && <span className="k-note"> {b.note}</span>}</span>
-        <span className="track"><span className="bar" style={{ width: `${(Math.max(0, b.value) / top) * 100}%`, background: b.quiet ? "var(--quiet)" : "var(--s1)" }} />{b.limit != null && <span className="lim" style={{ left: `calc(${(b.limit / top) * 100}% - 1px)` }} title={`Limit ${withUnit(b.limit, unit)}`} />}</span>
+        <span className="track"><span className="bar" style={{ width: `${(Math.max(0, b.value) / top) * 100}%`, background: b.quiet ? "var(--quiet)" : "var(--s1)" }} />{b.limit != null && <span className="lim" style={{ left: `calc(${(b.limit / top) * 100}% - 1px)` }} title={`${b.sense === "min" ? "at least" : "at most"} ${withUnit(b.limit, unit)}`} />}</span>
         <span className="val">{withUnit(b.value, unit)}</span>
       </>;
       return b.entity ? <Commentable as="li" look="row" entity={b.entity} key={b.key ?? i}>{inner}</Commentable> : <li key={b.key ?? i}>{inner}</li>;
@@ -34,29 +34,28 @@ export function Share({ parts, unit, label }: { parts: { name: string; value: nu
   );
 }
 
-export interface MarginRow { id: string; label: string; wanted: string; got: string; margin: number | null; status: Status }
-/** Spare room before the limit, all on one scale whatever the unit. Left of the line means the limit is broken. */
+export interface MarginRow { id: string; label: string; /** with its direction: "at least 3 Nm" */ wanted: string; got: string; margin: number | null; /** the same in words, from room(check): "12%", "64 °C" */ room?: string; status: Status; /** a word about where the number comes from */ note?: ReactNode; /** what it was before the last change */ was?: string }
+/** Asked for, got, and the room that is left, all on one scale whatever the unit. What fails comes first and is larger. Left of the line means over the limit. */
 export function MarginBars({ rows, span = 0.6 }: { rows: MarginRow[]; span?: number }) {
+  const rank = (r: MarginRow) => (r.status === "fail" ? 0 : 1), sorted = rows.map((r, i) => [r, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([r]) => r);
   return (
-    <div className="mb" role="table" aria-label="Asked for against achieved">
-      <div className="mb-head" role="row"><span role="columnheader">Asked for</span><span role="columnheader" className="n">Got</span><span role="columnheader" className="mb-scale"><span>over</span><i /><span>room to spare</span></span></div>
-      {rows.map((r) => {
-        const m = r.margin == null ? null : Math.max(-0.25, Math.min(span, r.margin)), zero = 0.25 / (0.25 + span);
+    <div className="mb-box"><div className="mb" role="table" aria-label="Asked for against achieved">
+      <div className="mb-head" role="row"><span role="columnheader" className="sr-only">Result</span><i /><span role="columnheader">Check</span><span role="columnheader" className="mb-w">Asked for</span><span role="columnheader" className="n">Got</span><span role="columnheader" className="mb-r">Room left</span></div>
+      {sorted.map((r) => {
+        const m = r.margin == null ? null : Math.max(-0.12, Math.min(span, r.margin)), zero = 0.12 / (0.12 + span), pc = r.margin == null ? "" : r.margin > 9.995 ? ">10×" : r.room ?? `${Math.abs(Math.round(r.margin * 100))}%`;
         return (
-          <Commentable key={r.id} entity={r.id} look="row" className="mb-row">
-            <span className="mb-l"><b>{r.label}</b><span className="k-note">{r.wanted}</span></span>
-            <span className="mb-g">{r.got}</span>
-            <span className="mb-b">
-              {m == null ? <StatusMark status="unknown" /> : <>
-                <span className="mb-t"><i className="z" style={{ left: `${zero * 100}%` }} />
-                  <i className={`f ${r.status}`} style={m >= 0 ? { left: `${zero * 100}%`, width: `max(3px, ${(m / (0.25 + span)) * 100}%)` } : { right: `${(1 - zero) * 100}%`, width: `max(3px, ${(-m / (0.25 + span)) * 100}%)` }} /></span>
-                <span className="mb-p">{r.margin! > span ? `${Math.round(r.margin! * 100)}%` : `${r.margin! < 0 ? "−" : ""}${Math.abs(Math.round(r.margin! * 100))}%`}{r.status !== "pass" && <> <StatusMark status={r.status} bare /></>}</span>
-              </>}
-            </span>
+          <Commentable key={r.id} entity={r.id} look="row" className={`mb-row ${r.status}`}>
+            <StatusMark status={r.status} bare />
+            <span className="mb-l"><b>{r.label}</b>{r.note && <span className="k-note">{r.note}</span>}<span className="k-note mb-under">{r.wanted}</span></span>
+            <span className="mb-w">{r.wanted}</span>
+            <span className="mb-g">{r.was && <em>was {r.was}</em>}{r.got}</span>
+            <span className="mb-r">{m == null ? r.status === "unknown" && <span className="k-note">not known yet</span> : <>
+              <span className="mb-t" aria-hidden="true"><i className="z" style={{ left: `${zero * 100}%` }} /><i className={`f ${r.status}`} style={m >= 0 ? { left: `${zero * 100}%`, width: `max(3px, ${(m / (0.12 + span)) * 100}%)` } : { right: `${(1 - zero) * 100}%`, width: `max(4px, ${(-m / (0.12 + span)) * 100}%)` }} /></span>
+              <span className="mb-p">{pc}{r.margin! < 0 && <b>{r.wanted.startsWith("at least") ? " short" : " over"}</b>}</span></>}</span>
           </Commentable>
         );
       })}
-    </div>
+    </div></div>
   );
 }
 

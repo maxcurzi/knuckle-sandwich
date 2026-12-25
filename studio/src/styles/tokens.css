@@ -1,58 +1,17 @@
-/* Layout idea: the joint cut into slabs. A painted machine frame on the left holds the stack of layers, a sheet of drawing paper fills the rest,
-   and everything that is conversation (prompt, selection, comments) is in pink highlighter. Status colours belong to checks only. */
-@font-face { font-family: "Anybody"; src: url("@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF, U+2070-209F; }
-@font-face { font-family: "Martian Mono"; src: url("@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
-
+/* Tokens that are the same in every skin. Colours and shapes come from src/skins/<name>/skin.ts and are written into the page by src/skins/look.ts.
+   The list of colour tokens a view may use is in studio/VIEWS.md. */
 :root {
-  color-scheme: light;
-  /* the machine: reseda green enamel */
-  --paint: #9fb08f; --paint-deep: #5d6f50; --paint-line: #7e9070; --on-deep: #f2f5ec; --rail-btn: #83957a; --on-rail-btn: #141a15;
-  /* the paper */
-  --sheet: #eef1e8; --sheet-up: #f6f8f1; --sheet-down: #e1e6d9; --rule: #c9d1bf; --rule-strong: #97a38c;
-  /* the ink */
-  --ink: #141a15; --ink-2: #4a564a; --ink-3: #5f6b5d;
-  --slab-ink: #141a15; --on-slab-ink: #eef1e8;
-  /* the highlighter: talk and selection, nothing else */
-  --pink: #ff9fbe; --pink-soft: #ffd3e0; --pink-ink: #a81e4d; --on-pink: #141a15;
-  /* checks only */
-  --fail: #c4182b; --on-fail: #ffffff; --fail-ink: #b01226; --warn: #f0a800; --on-warn: #141a15; --warn-ink: #7a5200;
-  --pass: #1b7a3d; --on-pass: #ffffff; --pass-ink: #16662f; --unknown: #4a564a; --on-unknown: #ffffff;
-  /* data series: fixed order, checked for colour blindness on --sheet-up */
-  --s1: #1f6fc4; --s2: #e0662a; --s3: #0f9a86; --s4: #b98a00; --s5: #8a4bc9; --s6: #5a7d1e;
-  --quiet: #a9b39f; --grid: #dce2d3; --axis: #a3ae98;
-  --hatch: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 6px);
-
   --display: "Anybody", "Arial Black", "Helvetica Neue", sans-serif;
   --text: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "Martian Mono", ui-monospace, "DejaVu Sans Mono", monospace;
-  --rail: 264px; --panel: 384px;
-  --gut: 16px;
+  --rail: 268px; --panel: 404px; --gut: 28px; --band: 74px;
+  --hatch: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 6px);
+  /* how far a thing without a value stands off the paper it is printed on: dark paper swallows more */
+  --off-paper: 15%;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paint: #2f3c2e; --paint-deep: #8a9c7a; --paint-line: #45563f; --on-deep: #141a15; --rail-btn: #45563f; --on-rail-btn: #e9eee2;
-    --sheet: #161b17; --sheet-up: #1d241e; --sheet-down: #101411; --rule: #323c32; --rule-strong: #5a6858;
-    --ink: #e9eee2; --ink-2: #adb8a8; --ink-3: #95a190;
-    --slab-ink: #e9eee2; --on-slab-ink: #141a15;
-    --pink: #f79ab8; --pink-soft: #542f3d; --pink-ink: #ffb3cb; --on-pink: #141a15;
-    --fail: #d8344a; --on-fail: #ffffff; --fail-ink: #ff8b93; --warn: #f2b01e; --on-warn: #141a15; --warn-ink: #f2b01e;
-    --pass: #4cba74; --on-pass: #101411; --pass-ink: #6fd193; --unknown: #adb8a8; --on-unknown: #101411;
-    --s1: #4a8fe6; --s2: #dd6a35; --s3: #17a183; --s4: #b98a10; --s5: #a274dd; --s6: #7a9a3a;
-    --quiet: #5d6a5a; --grid: #2a332a; --axis: #4d5a4b;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paint: #2f3c2e; --paint-deep: #8a9c7a; --paint-line: #45563f; --on-deep: #141a15; --rail-btn: #45563f; --on-rail-btn: #e9eee2;
-  --sheet: #161b17; --sheet-up: #1d241e; --sheet-down: #101411; --rule: #323c32; --rule-strong: #5a6858;
-  --ink: #e9eee2; --ink-2: #adb8a8; --ink-3: #95a190;
-  --slab-ink: #e9eee2; --on-slab-ink: #141a15;
-  --pink: #f79ab8; --pink-soft: #542f3d; --pink-ink: #ffb3cb; --on-pink: #141a15;
-  --fail: #d8344a; --on-fail: #ffffff; --fail-ink: #ff8b93; --warn: #f2b01e; --on-warn: #141a15; --warn-ink: #f2b01e;
-  --pass: #4cba74; --on-pass: #101411; --pass-ink: #6fd193; --unknown: #adb8a8; --on-unknown: #101411;
-  --s1: #4a8fe6; --s2: #dd6a35; --s3: #17a183; --s4: #b98a10; --s5: #a274dd; --s6: #7a9a3a;
-  --quiet: #5d6a5a; --grid: #2a332a; --axis: #4d5a4b;
-}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --off-paper: 46%; } }
+:root[data-theme="dark"] { --off-paper: 46%; }
+.tone-fail { --tone: var(--fail); --on-tone: var(--on-fail); }
+.tone-warn { --tone: var(--warn); --on-tone: var(--on-warn); }
+.tone-pass { --tone: var(--pass); --on-tone: var(--on-pass); }
+.tone-idle { --tone: var(--sheet-down); --on-tone: var(--ink); }

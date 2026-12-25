@@ -1,6 +1,6 @@
 # The physics core in the browser
 
-`knuckle_core.wasm` (262 KB, about 88 KB compressed) is the Rust crate in `/core`, compiled for WebAssembly with SIMD. The same source is
+`knuckle_core.wasm` (266 KB, about 87 KB compressed) is the Rust crate in `/core`, compiled for WebAssembly with SIMD. The same source is
 the native library the build uses and the FMU. No glue code, no dependencies: `index.ts` is the whole wrapper.
 
 | File | What it is |
@@ -74,6 +74,11 @@ tr.exportPolicy();          // PolicyFile
 one number per episode: `success rms_err max_err settle_s rms_iq max_iq mean_abs_diq max_w tw_max tw_est_err reward grav_nm tc_nm play_rad kt load_loss`
 (the last five describe the joint that was drawn). Equal seeds give every controller the same joints and trajectories.
 `fine: true` uses f64 and 20 us steps instead of f32 and 250 us. 256 swing-up episodes take about 0.2 s, 4 s with `fine`.
+
+What counts as success. Swing-up: within 0.2 rad of upright and slower than 1 rad/s for the whole last second. Tracking: never more than 0.3 rad
+from the target after the first half second, and within 50 mrad for the whole last second. The tracking exam is half sine waves and half single
+smooth moves, and most episodes are pushed from outside (0.1 to 0.6 Nm). `core.kinds({ task, plant, episodes, seed })` says which was which:
+`{ move, move_rad, push_nm, push_s }` per episode, in the order of `evaluate` with the same number and seed.
 
 ## Types worth knowing
 

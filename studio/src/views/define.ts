@@ -15,6 +15,8 @@ export interface ViewDef {
   needs?: string[];
   /** a plain component, or React.lazy(() => import("./View")) for anything heavy */
   component: ComponentType;
+  /** views without a layer: one sentence under the big title. Without it there is no page head */
+  lead?: string;
   /** true: the view gets the whole area and scrolls by itself (3D, canvas). Default: a padded, scrolling page */
   fill?: boolean;
 }

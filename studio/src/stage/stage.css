@@ -4,20 +4,22 @@
 .stage-cv > canvas { width: 100%; height: 100%; display: block; }
 .stage-say { position: absolute; left: 16px; right: 16px; top: 45%; text-align: center; font-weight: 650; pointer-events: none; }
 .stage-tip { position: absolute; z-index: 6; transform: translate(14px, 14px); pointer-events: none; background: var(--slab-ink); color: var(--on-slab-ink); padding: 6px 9px; font-size: 13px; line-height: 1.25; display: grid; max-width: 220px; }
+.stage-inside { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; background: var(--slab-ink); color: var(--on-slab-ink); padding: 5px 9px; font: 650 12.5px/1.2 var(--text); white-space: nowrap; }
 .stage-tip span { opacity: .8; font-variant-numeric: tabular-nums; }
 
-.stage-ctl { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 4; display: grid; gap: 6px; max-width: 520px; margin-inline: auto; pointer-events: none; background: var(--sheet); padding: 2px 10px; }
+.stage-ctl { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; width: fit-content; max-width: min(620px, calc(100% - 28px)); margin-inline: auto; pointer-events: none; background: var(--sheet); color: var(--ink); padding: 5px 16px; clip-path: var(--btn); }
+.stage-ctl:focus-within { clip-path: none; }
 .stage-ctl > * { pointer-events: auto; }
-.ctl-wide { display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; gap: 12px; font: 650 13px/1 var(--text); }
+.ctl-wide { display: grid; grid-template-columns: max-content minmax(110px, 1fr) max-content; align-items: center; gap: 10px; font: 650 13px/1 var(--text); flex: 1 1 230px; }
 .ctl-wide output { font-variant-numeric: tabular-nums; min-width: 56px; text-align: right; }
-.ctl-row { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
-.ctl-row button { min-height: 34px; padding: 0 12px; font: 650 13px/1 var(--text); background: var(--sheet-down); color: var(--ink); }
-.ctl-row button:hover { background: var(--rule); }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.ctl-row button { min-height: 32px; padding: 0 11px; font: 700 13px/1 var(--text); background: var(--sheet-down); color: var(--ink); clip-path: var(--chip); }
+.ctl-row button:hover { background: var(--rule); } .ctl-row button:focus-visible { clip-path: none; }
 .ctl-row button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-.ctl-zoom { display: inline-flex; gap: 2px; margin-left: 10px; }
+.ctl-zoom { display: inline-flex; gap: 3px; margin-left: 6px; }
 
 .pin3 { left: 0; top: 0; transform: translate(-999px, -999px); will-change: transform; }
 .pin3[data-hidden="true"] { opacity: .45; }
-@media (max-width: 560px) { .stage-ctl { left: 12px; right: 12px; bottom: 10px; } .ctl-row button { padding: 0 10px; } .ctl-zoom { margin-left: 4px; } }
+@media (max-width: 560px) { .stage-ctl { left: 8px; right: 8px; bottom: 8px; max-width: calc(100% - 16px); } .ctl-row button { padding: 0 9px; } .ctl-zoom { margin-left: 2px; } }
 /* fingers pinch: the plus and minus buttons only take room */
 @media (hover: none) { .ctl-zoom > button:not(:last-child) { display: none; } .ctl-row button { min-height: 40px; } }

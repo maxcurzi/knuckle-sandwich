@@ -28,7 +28,7 @@ export function Report({ learn, plant }: { learn: LearnFile; plant: PlantFile })
       <div className="ar-exam">
         <div className="ar-exam-l">
           <p className="mo-win">{line}</p>
-          <p className="k-prose">{r.exam.exam_episodes.toLocaleString("en-GB")} joints that were never used for training, tuning or choosing, simulated in fine steps. Both controllers get exactly the same ones.{up ? ` Only the network manages ${h.only_policy} of them, only the classic ${h.only_classic}, nobody ${h.neither}.` : ` The network is more accurate on ${pc(h.policy_more_accurate)} of them.`}</p>
+          <p className="k-prose">{r.exam.exam_episodes.toLocaleString("en-GB")} joints that were never used for training, tuning or choosing, simulated in fine steps. Both controllers get exactly the same ones.{!up && asks(r)}{up ? ` Only the network manages ${h.only_policy} of them, only the classic ${h.only_classic}, nobody ${h.neither}.` : ` The network is more accurate on ${pc(h.policy_more_accurate)} of them.`}</p>
           <Marksheet r={r} task={task} p={p} c={c} />
           <p className="k-note">Classic: {learn.method.classical[task]}, eight gains found by search on the same reward and the same kind of joints in {num(r.classic_tuning_s)} s. Network: trained for {num(r.training.seconds)} s on {r.training.envs.toLocaleString("en-GB")} joints and {r.training.threads} threads, {num(r.training.samples / 1e6)} million decisions.</p>
         </div>
@@ -39,10 +39,16 @@ export function Report({ learn, plant }: { learn: LearnFile; plant: PlantFile })
     </section>
   );
 }
+/** What the tracking exam asks for, counted from the build's own table. */
+function asks(r: TaskReport) {
+  const k = r.exam.by_kind; if (!k?.length) return "";
+  const all = k.reduce((a, x) => a + x.episodes, 0), share = (f: (n: string) => boolean) => Math.round((k.filter((x) => f(x.kind)).reduce((a, x) => a + x.episodes, 0) / all) * 100);
+  return ` ${share((n) => n.startsWith("one move"))}% make one smooth move, the others follow waves, and ${share((n) => !/no push/.test(n))}% get pushed on the way.`;
+}
 function Marksheet({ r, task, p, c }: { r: TaskReport; task: Task; p: Marks; c: Marks }) {
   const up = task === "swingup", n = useEntity(`block:policy.${task}`), k = useEntity(`block:classic.${task}`);
   const rows: [string, (m: Marks) => string, (m: Marks) => number, boolean][] = [
-    ...(up ? [["Swings up and stays", (m: Marks) => `${pc(m.success)}`, (m: Marks) => m.success, true], ["Failures", (m: Marks) => `${m.failures} of ${r.exam.exam_episodes.toLocaleString("en-GB")}`, (m: Marks) => m.failures, false], ["Time to stand, typical", (m: Marks) => (m.settle_median_s == null ? "–" : `${num(m.settle_median_s)} s`), (m: Marks) => m.settle_median_s ?? 99, false], ["Time to stand, slowest", (m: Marks) => (m.settle_worst_s == null ? "–" : `${num(m.settle_worst_s)} s`), (m: Marks) => m.settle_worst_s ?? 99, false]] as typeof rows : []),
+    ...(up ? [["Swings up and stays", (m: Marks) => `${pc(m.success)}`, (m: Marks) => m.success, true], ["Failures", (m: Marks) => `${m.failures} of ${r.exam.exam_episodes.toLocaleString("en-GB")}`, (m: Marks) => m.failures, false], ["Time to stand, typical", (m: Marks) => (m.settle_median_s == null ? "–" : `${num(m.settle_median_s)} s`), (m: Marks) => m.settle_median_s ?? 99, false], ["Time to stand, slowest", (m: Marks) => (m.settle_worst_s == null ? "–" : `${num(m.settle_worst_s)} s`), (m: Marks) => m.settle_worst_s ?? 99, false]] as typeof rows : [["Kept hold of the target", (m: Marks) => pc(m.success), (m: Marks) => m.success, true]] as typeof rows),
     [up ? "Lean when standing, typical" : "Error, typical", (m) => mrad(m.rms_median), (m) => m.rms_median, false], ["One joint in twenty is worse than", (m) => mrad(m.rms_p95), (m) => m.rms_p95, false],
     [up ? "Worst joint" : "Error, worst joint", (m) => mrad(m.rms_worst), (m) => m.rms_worst, false], ...(!up ? [["Largest slip at any moment", (m: Marks) => mrad(m.peak_worst), (m: Marks) => m.peak_worst, false]] as typeof rows : []),
     ["Rms current", (m) => `${num(m.rms_iq)} A`, (m) => m.rms_iq, false], [`Buzz: current change every ${num(1000 / r.rate_hz)} ms`, (m) => `${num(m.current_jerk)} A`, (m) => m.current_jerk, false],
@@ -58,12 +64,13 @@ function Runs({ r, up }: { r: TaskReport; up: boolean }) {
   const [k, setK] = useState(0), t = r.traces[k]; if (!t) return null;
   // a run that went up on the other side is mirrored, so both start at 0 and end at 180
   const off = (who: "policy" | "classic") => (up ? t.runs[who].q.map((v) => (v * ((t.runs[who].goal ?? 1) < 0 ? -1 : 1) * 180) / Math.PI) : t.runs[who].q.map((v, i) => (v - t.ref[i]) * 1e3));
+  const on = t.push_nm?.findIndex((v) => v !== 0) ?? -1, gone = on < 0 ? -1 : t.push_nm!.findIndex((v, i) => i > on && v === 0), push = on < 0 ? undefined : [{ x: t.t[on], label: `${num(t.push_nm![on])} Nm push` }, ...(gone > 0 ? [{ x: t.t[gone], label: "gone" }] : [])];
   return (
     <div className="ar-exam-r">
       <Seg label="Which joint" value={String(k)} onPick={(v) => setK(Number(v))} of={r.traces.map((x, i) => ({ id: String(i), name: x.joint.charAt(0).toUpperCase() + x.joint.slice(1) }))} />
       <LinePlot entity={`plot:learn.${up ? "swingup" : "track"}_run`} title={up ? "Angle on the way up" : "Distance from the target"} sub={`${num(t.payload_kg)} kg, ${num(t.friction_nm)} Nm gear friction, ${num(t.play_deg)}° play`} height={230} x={t.t} xAxis={{ label: "Time", unit: "s" }} yAxis={up ? { label: "Angle", unit: "deg" } : { label: "Error", unit: "mrad" }}
-        series={[{ name: "Network", y: off("policy"), slot: 0 }, { name: "Classic", y: off("classic"), slot: 1 }]} marks={up ? [{ y: 180, label: "upright" }] : undefined} />
-      <LinePlot entity={`plot:learn.${up ? "swingup" : "track"}_current`} title="Current it asked for" height={170} x={t.t} xAxis={{ label: "Time", unit: "s" }} yAxis={{ unit: "A" }} series={[{ name: "Network", y: t.runs.policy.iq, slot: 0 }, { name: "Classic", y: t.runs.classic.iq, slot: 1 }]} />
+        series={[{ name: "Network", y: off("policy"), slot: 0 }, { name: "Classic", y: off("classic"), slot: 1 }]} marks={up ? [{ y: 180, label: "upright" }] : push} />
+      <LinePlot entity={`plot:learn.${up ? "swingup" : "track"}_current`} title="Current it asked for" height={170} x={t.t} xAxis={{ label: "Time", unit: "s" }} yAxis={{ unit: "A" }} series={[{ name: "Network", y: t.runs.policy.iq, slot: 0 }, { name: "Classic", y: t.runs.classic.iq, slot: 1 }]} marks={push?.map((m) => ({ x: m.x }))} />
     </div>
   );
 }
@@ -71,8 +78,8 @@ function Worst({ r, up }: { r: TaskReport; up: boolean }) {
   const show = (rows: TaskReport["hardest_for_policy"], who: string, id: string) => (
     <Commentable entity={id} className="ar-hard">
       <h3 className="k-h3">Hardest for the {who}</h3>
-      <div className="k-scroll"><table className="k-table"><thead><tr><th>Result</th><th className="n">Load</th><th className="n">Friction</th><th className="n">Play</th><th className="n">Lost in the gears</th></tr></thead>
-        <tbody>{rows.slice(0, 4).map((h, i) => <tr key={i}><td>{h.success ? mrad(h.rms_err) : <b>failed, {num(h.rms_err)} rad off</b>}</td><td className="n">{num(h.gravity_nm)} Nm</td><td className="n">{num(h.friction_nm)} Nm</td><td className="n">{num(h.play_deg)}°</td><td className="n">{pc(h.load_loss)}</td></tr>)}</tbody></table></div>
+      <div className="k-scroll"><table className="k-table"><thead><tr><th>Result</th><th className="n">Load</th><th className="n">Friction</th><th className="n">Play</th><th className="n">Lost in gears</th></tr></thead>
+        <tbody>{rows.slice(0, 4).map((h, i) => <tr key={i}><td className="ar-nw">{h.success ? mrad(h.rms_err) : <><b>Failed</b><small className="k-note ar-block">{num(h.rms_err)} rad off</small></>}</td><td className="n">{num(h.gravity_nm)} Nm</td><td className="n">{num(h.friction_nm)} Nm</td><td className="n">{num(h.play_deg)}°</td><td className="n">{pc(h.load_loss)}</td></tr>)}</tbody></table></div>
     </Commentable>
   );
   return (
@@ -128,12 +135,12 @@ function Again({ task, r, plant }: { task: Task; r: TaskReport; plant: PlantFile
         {ran === "full" && sheets.network && !same && <p className="mo-lawerr">Not the same as the build: {Math.round(sheets.network.success * r.exam.exam_episodes)} joints pass here, {Math.round(r.exam.policy.success * r.exam.exam_episodes)} there. The physics core in this studio is not the one this version was built with. Build the learn step again.</p>}
         {same && <p className="k-note">Same result as the build: {Math.round(r.exam.policy.success * r.exam.exam_episodes)} of {r.exam.exam_episodes} joints pass, typical error {mrad(sheets.network.median)} here and {mrad(r.exam.policy.rms_median)} there.</p>}
       </div>
-      {a && b && <Scatter entity={`plot:live.exam_${task}`} title={`Every joint: ${aName} against the classic`} sub={`One dot per joint. High: ${aName === "yours" ? "yours" : "the network"} is far off. Right: the classic is far off. Hollow: one of them failed`} height={340} xAxis={{ label: "Error of the classic", unit: "mrad", log: true }} yAxis={{ label: `Error of ${aName}`, unit: "mrad", log: true }} points={dots(a, b)} />}
+      {a && b && <Scatter entity={`plot:live.exam_${task}`} title={`Every joint: ${aName} against the classic`} sub={`One dot per joint. High: ${aName === "yours" ? "yours" : "the network"} is far off. Right: the classic is far off. Hollow: one of them failed`} height={340} xAxis={{ label: "Error of the classic", unit: "mrad", log: true }} yAxis={{ label: `Error of ${aName}`, unit: "mrad", log: true }} groups={up ? undefined : ["Left alone", "Pushed from outside"]} points={dots(a, b)} />}
     </div>
   );
 }
 function dots(a: Sheet, b: Sheet): ScatterPoint[] {
   const n = Math.min(a.rms.length, b.rms.length), step = Math.max(1, Math.floor(n / 700)), out: ScatterPoint[] = [];
-  for (let i = 0; i < n; i++) { const bad = !a.ok[i] || !b.ok[i]; if (i % step && !bad) continue; out.push({ name: `Joint ${i + 1}`, x: Math.max(0.1, b.rms[i] * 1e3), y: Math.max(0.1, a.rms[i] * 1e3), out: bad, more: [{ name: "load", text: `${num(a.gravity[i])} Nm` }, { name: "friction", text: `${num(a.friction[i])} Nm` }, { name: "play", text: `${num((a.play[i] * 180) / Math.PI)}°` }] }); }
+  for (let i = 0; i < n; i++) { const bad = !a.ok[i] || !b.ok[i]; if (i % step && !bad) continue; const k = a.kinds[i]; out.push({ name: `Joint ${i + 1}`, group: k && k.push_nm !== 0 ? 1 : 0, x: Math.max(0.1, b.rms[i] * 1e3), y: Math.max(0.1, a.rms[i] * 1e3), out: bad, more: [...(k ? [{ name: "asked for", text: `${k.move ? `one move of ${num(k.move_rad)} rad` : "waves"}${k.push_nm ? `, ${num(k.push_nm)} Nm push` : ""}` }] : []), { name: "load", text: `${num(a.gravity[i])} Nm` }, { name: "friction", text: `${num(a.friction[i])} Nm` }, { name: "play", text: `${num((a.play[i] * 180) / Math.PI)}°` }] }); }
   return out;
 }

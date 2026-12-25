@@ -2174,6 +2174,7 @@
   "sizing.json": "size/sizing.json",
   "layout.json": "layout/layout.json",
   "plant.json": "plant/plant.json",
-  "control.json": "control/control.json"
+  "control.json": "control/control.json",
+  "repair.json": "repair.json"
  }
 }

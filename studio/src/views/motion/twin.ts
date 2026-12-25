@@ -14,6 +14,13 @@ export interface Rig {
   speed: number; paused: boolean; gains: Gains | null;
   /** use the policy trained in this tab instead of the one from the build */ fresh: boolean;
   /** the text in the editor, and the version that was put at the wheel */ law: string; flying: string; lawError: string; fault: string; error: string; ready: boolean;
+  /** a scene somebody asked for, until the live joint has taken it; then its title while it plays */ demo: Demo | null; showing: string;
+}
+/** A scene for the live joint: the conditions, and what happens when. Times are simulated seconds from a fresh start, hanging down. */
+export interface Demo {
+  title: string; who: Who; job?: Job; payload?: number | null; friction?: number; play?: number;
+  /** target changes: [time, angle] */ moves: [number, number][]; /** pushes on the arm: [time, Nm, seconds] */ shoves?: [number, number, number][];
+  /** the part worth seeing slowly: [from, to] */ slow?: [number, number]; end: number;
 }
 export const START_LAW = `// Runs 1000 times per second. Return the motor current in ampere.
 // s: q (rad), w (rad/s), qm (motor angle), iq (A), tw (°C), limit (A)
@@ -26,7 +33,7 @@ function control(s, ref, mem, p) {
 }`;
 const KEEP = "knuckle.law";
 const kept = () => { try { return localStorage.getItem(KEEP) || START_LAW; } catch { return START_LAW; } };
-export const REST = { who: "cascade" as Who, job: "go" as Job, target: 0.8, payload: null, friction: 1, play: 1, volts: null, speed: 1, paused: false, gains: null, fresh: false, fault: "", lawError: "", error: "", ready: false };
+export const REST = { who: "cascade" as Who, job: "go" as Job, target: 0.8, payload: null, friction: 1, play: 1, volts: null, speed: 1, paused: false, gains: null, fresh: false, fault: "", lawError: "", error: "", ready: false, demo: null, showing: "" };
 export const useRig = create<Rig>(() => ({ ...REST, law: kept(), flying: "" }));
 export const setRig = useRig.setState;
 export const keepLaw = (law: string) => { setRig({ law, lawError: "" }); try { localStorage.setItem(KEEP, law); } catch { /* private window: it lives until the tab closes */ } };
@@ -84,6 +91,8 @@ export class Twin {
     if (f.ticks) this.load += ((f.work / f.ticks) - this.load) * 0.05; // ms of work per simulated ms
     this.frame = f;
     if (f.fault !== useRig.getState().fault) setRig({ fault: f.fault });
+    // a scene starts when its reset has come through: simulated time jumps back
+    if (this.film) { const t = f.state[0]; if (!this.film.on && t < 0.15) this.film.on = true; if (this.film.on) while (this.film.steps.length && t >= this.film.steps[0][0]) this.film.steps.shift()![1](); if (!this.film.steps.length) this.film = null; }
     for (const h of this.on) h(f);
   }
   private loop = (now: number) => {
@@ -114,6 +123,19 @@ export class Twin {
   }
   private flying: DriverSpec["kind"] = "off"; private wheel: DriverSpec | null = null;
   drive(driver: DriverSpec) { this.flying = driver.kind; this.wheel = driver; this.send({ type: "drive", driver }); }
+  private film: { on: boolean; steps: [number, () => void][] } | null = null;
+  /** Play a scene from the start. The conditions are already set; whoever touches the joint meanwhile simply joins in. */
+  show(d: Demo) {
+    const steps: [number, () => void][] = [
+      ...d.moves.map(([t, q]): [number, () => void] => [t, () => setRig({ target: q })]),
+      ...(d.shoves ?? []).map(([t, tau, seconds]): [number, () => void] => [t, () => this.send({ type: "shove", tau, seconds })]),
+      ...(d.slow ? [[d.slow[0], () => setRig({ speed: 0.1 })], [d.slow[1], () => setRig({ speed: 1 })]] as [number, () => void][] : []),
+      [d.end, () => setRig({ showing: "" })],
+    ];
+    this.clear(); this.send({ type: "reset", q: 0, warm: null });
+    this.film = { on: false, steps: steps.sort((a, b) => a[0] - b[0]) };
+  }
+  cut() { this.film = null; setRig({ showing: "" }); }
   clear() { for (const b of Object.values(this.scopes)) b.clear(); }
   private restart() { this.post.stop(); this.asked = 0; setRig({ ready: false }); this.post = this.open(); for (const m of this.kept) this.post.send(m); if (this.wheel && this.wheel.kind !== "code") this.post.send({ type: "drive", driver: this.wheel }); }
   stop() { this.gone = true; cancelAnimationFrame(this.raf); this.post.stop(); setRig({ ready: false }); }

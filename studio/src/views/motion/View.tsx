@@ -1,16 +1,19 @@
-/** Control: the joint alive in the browser, and the design of its loops underneath. */
+/** The joint alive in the browser. On Control the loops follow underneath, on Swing the physics; the joint and everything set on it are the same. */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Commentable, fileUrl, hasFile, num, Scope, StatusMark, useArtifact, useDesign, withUnit } from "../../kit";
+import { calm, Commentable, fileUrl, go, hasFile, num, Plate, Scope, StatusMark, useArtifact, useDesign, withUnit } from "../../kit";
 import type { PlantFile, PolicyFile } from "../../core";
-import { Fast, Head, Knob, Origin, Seg } from "./bits";
+import { Concerns, Fast, Head, Knob, mrad, Origin, Seg } from "./bits";
 import { Diagram } from "./Diagram";
 import { useFresh, type Fresh } from "./fresh";
 import { designedGains, FAULT, readHeader, type Firmware } from "./law";
 import type { Ranges, Values } from "./loop";
+import { Limits } from "./Limits";
 import { Race, type Rider } from "./Race";
 import { Recorded } from "./Recorded";
+import { Referees } from "./Referees";
 import type { Job } from "./scenarios";
 import { SpeedMap } from "./SpeedMap";
+import { Strip } from "./Strip";
 import { Tuning, type ControlFile } from "./Tuning";
 import { TwinStage } from "./TwinStage";
 import { REST, setRig, Twin, useRig, type Who } from "./twin";
@@ -23,8 +26,11 @@ export function useMaybe<T>(name: string): T | undefined {
   return has ? a.data : undefined;
 }
 let lastPlant: PlantFile | null = null;
+/** Swing opens with a show, once per visit to the studio; Control takes over an untouched joint in its ordinary state. */
+let show: "due" | "on" | "over" = "due";
 const OFF: DriverSpec = { kind: "off" };
-interface LearnFile { tasks: Partial<Record<"swingup" | "track", { payload_kg: [number, number]; classic_gains_raw: number[] }>> }
+interface Shoved { episodes: number; policy_success: number; policy_peak_worst: number; classic_peak_worst: number }
+interface LearnFile { tasks: Partial<Record<"swingup" | "track", { payload_kg: [number, number]; classic_gains_raw: number[]; exam?: { shove?: Shoved } }>> }
 
 /** ctrl_gains.h is C, not JSON. "none" when this variant has no such file. */
 function useFirmware(): Firmware | "none" | null {
@@ -41,14 +47,16 @@ function useFirmware(): Firmware | "none" | null {
   return !manifest ? null : !url ? "none" : got?.url === url ? got.fw : null;
 }
 
-export default function View() {
+/** Which page the joint is on: the loops (Control) or the world they work in (Swing). */
+export type Place = "loops" | "world";
+export default function View({ place = "loops" }: { place?: Place }) {
   const { data: plant, error } = useArtifact<PlantFile>("plant.json"), fw = useFirmware();
   if (error) return <div className="page"><p className="k-note">{error}</p></div>;
   if (!plant || !fw) return <div className="page"><p className="k-note">Loading…</p></div>;
-  return <Room plant={plant} fw={fw === "none" ? null : fw} />;
+  return <Room plant={plant} fw={fw === "none" ? null : fw} place={place} />;
 }
 
-function Room({ plant, fw }: { plant: PlantFile; fw: Firmware | null }) {
+function Room({ plant, fw, place }: { plant: PlantFile; fw: Firmware | null; place: Place }) {
   const [twin, setTwin] = useState<Twin | null>(null);
   const control = useMaybe<ControlFile>("control.json"), learn = useMaybe<LearnFile>("learn.json"), up = useMaybe<PolicyFile>("policy_swingup.json"), follow = useMaybe<PolicyFile>("policy_track.json");
   const trained = useFresh((s) => s.fresh), fresh = trained?.plant === plant ? trained : null;
@@ -87,12 +95,27 @@ function Room({ plant, fw }: { plant: PlantFile; fw: Firmware | null }) {
     const mid = swing ? (swing[0] + swing[1]) / 2 : null;
     setRig({ ...REST, ready: useRig.getState().ready, fresh: true, who: "learned", job: fresh.task === "swingup" ? "swing" : "follow", payload: fresh.task === "swingup" ? mid : null });
   }, [fresh, swing]);
+  // a scene from the limits or from the exam: set the conditions, keep the gains somebody turned, let them reach the simulation, then roll
+  useEffect(() => {
+    const d = rig.demo; if (!twin || !rig.ready || !d) return;
+    setRig({ ...REST, gains: useRig.getState().gains, ready: true, showing: d.title, who: d.who, job: d.job ?? "go", target: 0, payload: d.payload ?? null, friction: d.friction ?? 1, play: d.play ?? 1 });
+    setTimeout(() => twin.show(d), 60);
+  }, [twin, rig.ready, rig.demo]);
+  // the weight is too heavy to lift: the network has to swing it up. Only while nobody has touched anything, and not for people who asked for calm
+  useEffect(() => {
+    if (!twin || !rig.ready || !swing) return;
+    const staged = rig.who === "learned" && rig.job === "swing", fresh = rig.who === REST.who && rig.job === REST.job && rig.target === REST.target && !rig.gains && rig.payload == null && !rig.demo && !rig.showing;
+    if (place === "world" && show === "due" && learned && fresh && !calm()) { show = "on"; setRig({ who: "learned", job: "swing", payload: (swing[0] + swing[1]) / 2 }); }
+    else if (place === "loops" && show === "on") { show = "over"; if (staged) setRig({ who: REST.who, job: REST.job, payload: null }); }
+  }, [twin, rig.ready, swing, learned]);
   useEffect(() => { if (missing && rig.who === "cascade" && !fw) setRig({ who: "off" }); }, [missing]);
 
   const job = (j: Job) => setRig({ job: j, payload: j === "swing" ? (swing ? (swing[0] + swing[1]) / 2 : rig.payload) : rig.job === "swing" ? null : rig.payload });
   const armMm = values.arm_l * 1000;
   return (
     <div className="page mo">
+      {twin && <Strip twin={twin} />}
+      <Concerns layer={place === "loops" ? "motor" : "load"} />
       <section className="mo-live" id="mo-top" aria-label="The live joint">
         <div className="mo-a">
           {twin ? <TwinStage twin={twin} armMm={armMm}><Banner twin={twin} missing={missing} /><div className="mo-tag"><Origin live /></div></TwinStage> : <div className="mo-stage" />}
@@ -100,7 +123,7 @@ function Room({ plant, fw }: { plant: PlantFile; fw: Firmware | null }) {
           {twin && <Numbers twin={twin} />}
         </div>
         <div className="mo-b">
-          <Desk riders={riders} swing={swing} setJob={job} trained={fresh} />
+          <Desk riders={riders} swing={swing} setJob={job} trained={fresh} shoved={learn?.tasks.track?.exam?.shove} />
           {twin && <Scopes twin={twin} speed={rig.speed} />}
         </div>
         <div className="mo-knobs">
@@ -112,22 +135,29 @@ function Room({ plant, fw }: { plant: PlantFile; fw: Firmware | null }) {
         <p className="k-note mo-honest">The physics is the compiled core the build itself uses, in its finest steps, and the controller is called once per millisecond. The cascade is the firmware's C code carried over line by line with the constants of <code>ctrl_gains.h</code>; it, the learned controller and your own law see encoder readings with their steps, delay and wobble, never the true state.</p>
       </section>
 
-      {twin && control && control.blocks.length > 0 && <section className="k-section"><Head title="How it is controlled" live note="Drawn from the build's design" /><Diagram data={control} twin={twin} /></section>}
-      {twin && control && fw && <section className="k-section"><Head title="Turn the gains" live /><Tuning key={twin.id} control={control} fw={fw} twin={twin} values={values} rand={rand} /></section>}
-      {twin && <section className="k-section"><Head title="Race your own law" live /><Race key={twin.id} twin={twin} fw={fw} values={values} rand={rand} riders={riders} swing={swing} /></section>}
-      {twin && <section className="k-section"><Head title="Room to move" live /><SpeedMap twin={twin} values={values} /></section>}
-      {control && control.steps.length > 0 && <section className="k-section"><Head title="What the build proved" /><Recorded control={control} /></section>}
-      {!control && <p className="k-note">The control stage has not run for this version, so there are no loops to show.</p>}
+      {place === "loops" ? <>
+        {twin && !!control?.limits?.length && <section className="k-section" id="mo-limits"><Head title="What it cannot do well" /><Limits key={twin.id} control={control} fw={fw} twin={twin} values={values} rand={rand} /></section>}
+        {control && !control.limits?.length && <section className="k-section"><Head title="What it cannot do well" /><p className="k-note">This version was built before the control step wrote its limits down. Build it again and they appear here, with the scenes that show them.</p></section>}
+        {twin && control && fw && <section className="k-section" id="mo-gains"><Head title="Turn the gains" live /><Tuning key={twin.id} control={control} fw={fw} twin={twin} values={values} rand={rand} /></section>}
+        {twin && control && control.blocks.length > 0 && <section className="k-section"><Head title="How it is controlled" live note="Drawn from the build's design" /><Diagram data={control} twin={twin} /></section>}
+        {twin && <section className="k-section"><Head title="Race your own law" live /><Race key={twin.id} twin={twin} fw={fw} values={values} rand={rand} riders={riders} swing={swing} /></section>}
+        {control && control.steps.length > 0 && <section className="k-section"><Head title="What the build proved" /><Recorded control={control} /></section>}
+        {!control && <p className="k-note">The control stage has not run for this version, so there are no loops to show.</p>}
+      </> : <>
+        {twin && <section className="k-section"><Head title="Room to move" live /><SpeedMap twin={twin} values={values} /></section>}
+        <section className="k-section"><Head title="Can you trust this physics?" /><Referees /></section>
+      </>}
+      <p className="k-note">{place === "loops" ? "How much torque is left at which speed, and three programs checking the physics: " : "The loops, their limits, the gains and the race for your own law: "}<button className="k-link" onClick={() => { go({ view: place === "loops" ? "swing" : "motion", at: undefined }); }}>{place === "loops" ? "go to Swing" : "go to Control"}</button>. The joint keeps its settings.</p>
     </div>
   );
 }
 const range = (r: [number, number] | null | undefined, v: number, unit: string): ReactNode => (r ? `printed joints: ${withUnit(v * r[0], "")} to ${num(v * r[1])}${unit === "°" ? "" : " "}${unit}` : undefined);
 
-function Desk({ riders, swing, setJob, trained }: { riders: Rider[]; swing: [number, number] | null; setJob: (j: Job) => void; trained: Fresh | null }) {
+function Desk({ riders, swing, setJob, trained, shoved }: { riders: Rider[]; swing: [number, number] | null; setJob: (j: Job) => void; trained: Fresh | null; shoved?: Shoved }) {
   const { who, job, fresh, gains } = useRig(), f = trained?.task === (job === "swing" ? "swingup" : "track") ? trained : null, lawError = useRig((s) => s.lawError);
   const says: Record<Who, string> = {
     cascade: gains ? "The firmware's own loops with the gains you turned below." : job === "swing" ? "Not its job, but it has the peak current: it heaves the weight straight up. The other two make do with the continuous current." : "The firmware's own loops with the designed gains.",
-    learned: `${fresh && f ? `The policy you trained ${f.success >= 0.995 ? "" : `(${Math.round(f.success * 100)}% in its exam) `}a moment ago in the arena.` : "A small neural network from the build."}${job === "go" ? " It practised following, not shoves: push it hard with a heavy load and it can lose the target." : ""}`,
+    learned: `${fresh && f ? `The policy you trained ${f.success >= 0.995 ? "" : `(${Math.round(f.success * 100)}% in its exam) `}a moment ago in the arena.` : "A small neural network from the build."}${job === "swing" ? " The weight is too heavy to lift with the continuous current, so it has to swing it up. Throw it off balance." : shoved && !f ? ` In its exam it kept ${shoved.policy_success >= 0.9995 ? "hold in every hard shove" : `hold in ${num(shoved.policy_success * 100)}% of hard shoves`} on a heavy arm, but was once ${mrad(shoved.policy_peak_worst)} off, the classic never more than ${mrad(shoved.classic_peak_worst)}.` : job === "go" ? " Push it hard with a heavy load and it can lose the target." : ""}`,
     classic: job === "swing" ? "Energy pumping, then a caught pendulum. Tuned as hard as the network was trained." : "Computed torque with friction compensation, tuned as hard as the network was trained.",
     code: "The JavaScript you wrote below.", off: "0 A. Only friction and gravity are left.",
   };
@@ -142,18 +172,19 @@ function Desk({ riders, swing, setJob, trained }: { riders: Rider[]; swing: [num
 }
 
 function Banner({ twin, missing }: { twin: Twin; missing: boolean }) {
-  const { fault, error, ready } = useRig();
+  const { fault, error, ready, showing, speed } = useRig();
   if (error) return <div className="mo-banner" role="alert"><b>The simulation stopped.</b><span>{error}</span></div>;
-  if (fault) return <div className="mo-banner" role="alert"><StatusMark status="fail" label="The firmware switched the motor off" /><span>{FAULT[fault] ?? fault}</span><button className="k-btn small" onClick={() => twin.send({ type: "clear" })}>Clear the fault</button></div>;
+  if (fault) return <div className="mo-banner bad" role="alert"><StatusMark status="fail" label="The firmware switched the motor off" /><span>{FAULT[fault] ?? fault}</span><button className="k-btn small" onClick={() => twin.send({ type: "clear" })}>Clear the fault</button></div>;
   if (!ready) return <div className="mo-banner"><span>Starting the physics…</span></div>;
   if (missing) return <div className="mo-banner"><span>This version has no such controller yet. The motor is off.</span></div>;
+  if (showing) return <div className="mo-scene-bar" role="status"><b>{showing}</b><span>{speed < 1 ? "1/10 speed" : "real time"}</span><button className="k-link" onClick={() => { twin.cut(); setRig({ speed: 1 }); }}>Stop</button></div>;
   return <Hint twin={twin} />;
 }
 /** Shown until somebody has grabbed the arm once. */
 function Hint({ twin }: { twin: Twin }) {
   const [done, set] = useState(() => sessionStorage_("mo-grabbed"));
   useEffect(() => { if (done) return; const f = () => { if (Math.abs(twin.frame?.hand ?? 0) > 0.3) { set(true); try { sessionStorage.setItem("mo-grabbed", "1"); } catch { /* fine */ } } }; twin.on.add(f); return () => { twin.on.delete(f); }; }, [twin, done]);
-  return done ? null : <div className="mo-hint"><b>Grab the weight and throw it.</b><span> Drag the triangle to move the target.</span></div>;
+  return done ? null : <Plate role="tag" className="mo-hint"><b>Grab the weight and throw it.</b><span> Drag the triangle to move the target.</span></Plate>;
 }
 const sessionStorage_ = (k: string) => { try { return !!sessionStorage.getItem(k); } catch { return false; } };
 
@@ -162,7 +193,7 @@ function Clock({ twin, hot }: { twin: Twin; hot: number }) {
   return (
     <div className="mo-clock">
       <button className="k-btn small" aria-pressed={paused} onClick={() => setRig({ paused: !paused })}>{paused ? "Run" : "Pause"}</button>
-      <button className="k-btn small" onClick={() => { twin.clear(); twin.send({ type: "reset", q: 0, warm: null }); setRig({ payload: useRig.getState().job === "swing" ? useRig.getState().payload : null, friction: 1, play: 1, volts: null, paused: false }); }}>Reset</button>
+      <button className="k-btn small" onClick={() => { twin.cut(); twin.clear(); twin.send({ type: "reset", q: 0, warm: null }); setRig({ payload: useRig.getState().job === "swing" ? useRig.getState().payload : null, friction: 1, play: 1, volts: null, paused: false }); }}>Reset</button>
       <button className="k-btn small" onClick={() => twin.send({ type: "shove", tau: 2, seconds: 0.1 })}>Shove</button>
       <button className="k-btn small" title="As if it had worked hard for half an hour. Watch the current limit come down." onClick={() => twin.send({ type: "warm", tw: hot })}>Heat to {num(hot)} °C</button>
       <Seg label="Speed of time" value={String(speed)} onPick={(v) => { twin.clear(); setRig({ speed: Number(v), paused: false }); }} of={[{ id: "0.1", name: "1/10" }, { id: "1", name: "Real time" }, { id: "60", name: "1 min per s" }]} />
@@ -172,9 +203,10 @@ function Clock({ twin, hot }: { twin: Twin; hot: number }) {
 
 function Numbers({ twin }: { twin: Twin }) {
   const s = (i: number) => twin.frame?.state[i] ?? NaN, one = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d).replace(/^-(0\.?0*)$/, "$1").replace("-", "−") : "–");
+  const off = () => { const f = twin.frame; if (!f) return "–"; const r = useRig.getState(), to = r.job === "swing" ? Math.PI : r.job === "follow" ? f.ref : r.target, e = Math.atan2(Math.sin(f.state[3] - to), Math.cos(f.state[3] - to)) * 1e3; return Math.abs(e) >= 100 ? one(e, 0) : one(e, 1); };
   const all: [string, string, () => string, string][] = [
-    ["signal:q", "Angle", () => one((s(3) * 180) / Math.PI, 1), "°"], ["signal:w", "Speed", () => one(s(4), 1), "rad/s"], ["signal:tau_out", "Torque", () => one(s(9), 2), "Nm"], ["signal:iq", "Current", () => one(s(5), 2), "A"],
-    ["signal:i_bus", "Supply", () => one(s(10) * (useRig.getState().volts ?? twin.plant.params.v_bus.value), 1), "W"], ["signal:Tw", "Winding", () => one(s(7), 1), "°C"],
+    ["signal:q", "Angle", () => one((s(3) * 180) / Math.PI, 1), "°"], ["block:ctrl.pos_loop", "Off target", off, "mrad"], ["signal:w", "Speed", () => one(s(4), 1), "rad/s"], ["signal:tau_out", "Torque", () => one(s(9), 2), "Nm"],
+    ["signal:iq", "Current", () => one(s(5), 2), "A"], ["signal:i_bus", "Supply", () => one(s(10) * (useRig.getState().volts ?? twin.plant.params.v_bus.value), 1), "W"], ["signal:Tw", "Winding", () => one(s(7), 1), "°C"], ["signal:Th", "Housing", () => one(s(8), 1), "°C"],
   ];
   return <ul className="mo-nums">{all.map(([id, name, read, unit]) => <Commentable as="li" key={id} entity={id}><span>{name}</span><b><Fast read={read} />{unit === "°" ? "" : " "}<small>{unit}</small></b></Commentable>)}</ul>;
 }

@@ -52,6 +52,12 @@ export function logScale(d0: number, d1: number, r0: number, r1: number): Scale 
   f.domain = [d0, d1]; f.log = true;
   return f;
 }
+/** Ticks for an axis that has to be readable at any moment, so never fewer than two labels: the step gets finer until there are two. */
+export function twoTicks(d0: number, d1: number, r0: number, r1: number, n: number): Scale {
+  let s = linear(d0, d1, r0, r1, n, false);
+  for (let k = 0; k < 4 && s.ticks.length < 2; k++) s = linear(d0, d1, r0, r1, (n *= 1.7), false);
+  return s;
+}
 export function extent(...arrays: ArrayLike<number>[]): [number, number] {
   let a = Infinity, b = -Infinity;
   for (const xs of arrays) for (let i = 0; i < xs.length; i++) { const v = xs[i]; if (v < a) a = v; if (v > b) b = v; }

@@ -1,4 +1,4 @@
-/** Shapes of the files the gearbox view reads: pareto.json (size stage), stress.json (stress stage), mechanics.json (mechanics stage). */
+/** Shapes of the files the gearbox view reads: pareto.json (size stage), mechanics.json (mechanics stage). */
 export interface Candidate {
   id: string; family: "planetary" | "cycloidal"; motor: string; driver: string; reducer_type: string; ratio: number;
   reducer: Record<string, number>; material_gears: string; material_housing: string; material_carrier: string;
@@ -11,13 +11,6 @@ export interface ParetoFile {
   stats: { space: number; variants_valid: number; variants_total: number; rows_exact: number; seconds: number; pareto_total: number; [k: string]: number };
   weights: Record<string, number>; infeasible: { requirement?: string; note?: string; [k: string]: unknown } | null;
   space: { motors: string[]; reducer_types: string[]; materials: string[]; excluded_motors: Record<string, string>; note: string };
-}
-export interface StressLegend { file: string; quantity: string; unit: string; min: number; max: number; colormap?: string }
-export interface StressFile {
-  legends: Record<string, StressLegend>;
-  parts: Record<string, Record<string, unknown>>;
-  loads?: Record<string, number>; required_safety_factors?: Record<string, number>;
-  thermal?: Record<string, unknown>;
 }
 export interface MechFile {
   mass_total_g?: number; backlash_deg?: number | null; backlash?: Record<string, number>; transmission_error_arcmin?: number | null;

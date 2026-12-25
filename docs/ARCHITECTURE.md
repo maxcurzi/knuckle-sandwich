@@ -1,7 +1,8 @@
 # KnuckleSandwich: architecture and contract
 
-KnuckleSandwich turns one prompt into a robotic joint you can build: requirements, motor and gearbox choice, printable parts, a printed
-circuit carrier with wire channels, firmware, simulation, control, reinforcement learning, print files, parts list and assembly guide.
+KnuckleSandwich is a general-purpose engineering design tool. Its automatic route designs one thing so far, a motorised joint, and most of this
+document describes that route: requirements, motor and gearbox choice, printable parts, a printed circuit carrier with wire channels, firmware,
+simulation, control, reinforcement learning, print files, parts list and assembly guide. Opening the route to any design is the current work.
 The engineer and the agent work like two people pair-programming. The engineer can comment on anything and gets back an explanation, a study,
 or a redesign as a variant next to the current design, which the engineer accepts or rejects.
 

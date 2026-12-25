@@ -599,7 +599,7 @@ def cmd_doctor(a):
 
 # ------------------------------------------------------------------ entry
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="knuckle", description="Turns one prompt into a robotic joint you can build.")
+    ap = argparse.ArgumentParser(prog="knuckle", description="Engineering design from a brief. The automatic route designs motorised joints so far.")
     ap.add_argument("--version", action="version", version=f"knuckle {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("new", help="start a design from a brief")

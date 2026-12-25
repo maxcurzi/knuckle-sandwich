@@ -1,0 +1,16 @@
+partdown 2
+part "Lead screw gear, 28 teeth" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  param bore: length = 8.2 in 4..10 "Bore"
+  param turned: angle = 0 in 0..14 "Turned by"
+  // Three notches key the epoxy that holds the gear on the smooth lead screw
+  let notch = bore / 2
+  sketch plan on xy { outline = turn(gear(28, module: 1, backlash: 0.15), turned) - circle(d: bore) - spin(circle(d: 2, center: [notch, 0]), count: 3) - spin(circle(d: 4.6, center: [8.2, 0]), count: 6) }
+  body = extrude(plan, 7)
+  sketch collar_plan on body.bottom { outline = circle(d: 11.6) - circle(d: bore) - spin(circle(d: 2, center: [notch, 0]), count: 3) }
+  hub = extrude(collar_plan, 0.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

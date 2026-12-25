@@ -1,0 +1,10 @@
+partdown 2
+part "Ball bearing 688" {
+  mass 4 g
+  color "#c9cdd2"
+  bought
+  designation "688ZZ ball bearing, 8 x 16 x 5"
+  sketch plan on xy { outline = circle(d: 16) - circle(d: 8.05) }
+  ring = extrude(plan, 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

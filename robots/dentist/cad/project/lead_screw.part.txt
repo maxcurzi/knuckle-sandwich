@@ -1,0 +1,19 @@
+partdown 2
+part "Lead screw T8x8" {
+  mass 52 g
+  color "#b9bec4"
+  bought
+  designation "T8 lead screw, 8 mm lead, sawn to 170 mm"
+  // z = 0 is its lower end, in its printed foot.
+  param long: length = 170 in 120..220 "Length"
+  sketch plan on xy { outline = circle(d: 8) }
+  rod = extrude(plan, long)
+  sketch lines on xy { outline = circle(d: 9) - circle(d: 7.2) }
+  ends = chamfer(edges(rod.top, rod.sides) + edges(rod.bottom, rod.sides), 0.8)
+  // rough: the thread is shown as shallow rings
+  sketch ring_plan on xz { rings = repeat(polygon([[3.3, 0], [4.2, -0.9], [4.2, 0.9]]), at: row(from: [0, 12], to: [0, 160], count: 38)) }
+  thread_look = cut(ring_plan, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame gear_seat = place(origin: [0, 0, 161.6], z: [0, 0, 1], x: [1, 0, 0])
+  frame nut_way = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

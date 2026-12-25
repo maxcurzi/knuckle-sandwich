@@ -1,0 +1,26 @@
+partdown 2
+part "Paddle gear" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  // Same axes as the paddle. The shaft runs in the bin's left wall and ends in a hexagon that turns the paddle.
+  param turned: angle = 0 in -10..10 "Turned by"
+  sketch plan on xy(-48.2) {
+    wedge = polygon([[0, 6], [-38, -20], [-38, -50], [20, -50], [20, -22], [6, 6]])
+    outline = turn(gear(36, module: 1.5, pressure_angle: 25 deg, backlash: 0.15), turned) & wedge + circle(d: 17)
+  }
+  body = extrude(plan, 6)
+  // why: the back door's lever rests against this rim, which locks the door while weeds are packed
+  sketch rim_plan on xy(-52) {
+    pie = polygon([[0, 0], [40 * cos(-29 deg), 40 * sin(-29 deg)], [44, -10], [40 * cos(3 deg), 40 * sin(3 deg)]])
+    outline = (circle(r: 28.9) & pie) + circle(d: 17)
+  }
+  rim = extrude(rim_plan, 3.8)
+  sketch shaft_plan on xy(-43) { outline = circle(d: 10) }
+  shaft = extrude(shaft_plan, 12.4)
+  sketch hex_plan on shaft.top { outline = rect(8, 20) & turn(rect(8, 20), 60 deg) & turn(rect(8, 20), 120 deg) }
+  hexagon = extrude(hex_plan, 4.8)
+  tap = hole(hexagon.top, at: [0, 0], d: 2.6, depth: 14)
+  frame axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(rim.bottom, at: [0, 0])
+}

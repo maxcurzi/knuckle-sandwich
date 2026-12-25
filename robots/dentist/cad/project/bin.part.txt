@@ -1,0 +1,57 @@
+partdown 2
+part "Weed bin" {
+  material "PETG"
+  color "#7f9a5a"
+  made by print(walls: 3, infill: 30)
+  // Robot axes. Weeds fall in from the tipped corkscrew. A paddle that swings along the curved floor packs them
+  // against the back door, and later sweeps the pile out through it.
+  param y0: length = 24.8 in 22..30 "Front, just behind the release disc on its way down"
+  param y1: length = 113 in 90..120 "Back"
+  param z2: length = 170 in 140..185 "Top"
+  param axis_y: length = 69 in 60..80 "Paddle axis, to the back"
+  param axis_z: length = 152 in 140..160 "Paddle axis, height"
+  param reach: length = 115.2 in 100..120 "Curved floor's radius"
+  let mid = (y0 + y1) / 2
+  sketch side_plan on yz(31.6) { outline = rect(y1 - y0, 140, center: [mid, z2 - 70]) & circle(r: reach + 2, center: [axis_y, axis_z]) }
+  side_r = extrude(side_plan, 1.9)
+  side_l = mirror(side_r, across: yz)
+  sketch floor_plan on yz(-33.5) { outline = (circle(r: reach + 2, center: [axis_y, axis_z]) - circle(r: reach, center: [axis_y, axis_z])) & rect(y1 - y0, 40, center: [mid, 46]) }
+  floor = extrude(floor_plan, 67)
+  sketch back_plan on yz(-33.5) { outline = rect(1.9, z2 - 103, center: [y1 - 0.95, (z2 + 103) / 2]) }
+  back = extrude(back_plan, 67)
+  // why: the release disc comes past this edge with the upright corkscrew, and the corkscrew's tip has a few millimetres of play
+  sketch scoop_plan on xy(60) { outline = circle(d: 54.6, center: [0, 0]) }
+  scoop = cut(scoop_plan, depth: 30)
+  // why: loose soil sifts back onto the lawn. The slots run the way the paddle sweeps, and are narrower than most root ends, so few can catch in them
+  sketch sieve_plan on xy(70) { outline = repeat(slot(from: [0, 34], to: [0, 98], width: 2.4), at: [[-26.0, 0], [-20.8, 0], [-15.6, 0], [-10.4, 0], [-5.2, 0], [0.0, 0], [5.2, 0], [10.4, 0], [15.6, 0], [20.8, 0], [26.0, 0]]) }
+  sieve = cut(sieve_plan, depth: 40)
+  // Bearing for the paddle's shaft
+  sketch boss_plan on yz(-41.6) { outline = circle(d: 17, center: [axis_y, axis_z]) }
+  boss = extrude(boss_plan, 8.2)
+  sketch bore_plan on yz(-31) { outline = circle(d: 10.2, center: [axis_y, axis_z]) }
+  bore = cut(bore_plan, depth: 14)
+  // The rib that holds the release disc still, in line with the tipped corkscrew
+  sketch wing_plan on yz(31.6) { outline = polygon([[37, 150], [37, 170], [20, 176], [12.5, 176], [12.5, 166]]) }
+  wing = extrude(wing_plan, 1.9)
+  sketch rib_plan on yz(25.2) { outline = stroke([[14.4, 170.2], [86, 120.1]], width: 3) }
+  rib = extrude(rib_plan, 6.5)
+  sketch rim_plan on xy(103) { outline = rect(80, 29, center: [0, 98.9], corner: 2) - rect(66, 80, center: [0, 72], corner: 1.5) }
+  rim = extrude(rim_plan, 2)
+  // Two ears: one screw through each holds the bin and the back of the deck down on the chassis
+  sketch ear_plan on xy(102.4) { outline = rect(17, 10, center: [41, 98], corner: 1.5) }
+  ear_r = extrude(ear_plan, 2.6)
+  ear_screw = hole(ear_r.top, at: [[44.5, 98]], d: 3.3)
+  // why: the paddle's gear turns right above the left ear, so its screw comes from below, into a heat-set insert
+  sketch ear_plan_l on xy(102.4) { outline = rect(17, 8.5, center: [-41, 74.2], corner: 1.5) }
+  ear_l = extrude(ear_plan_l, 6.6)
+  ear_insert = hole(ear_l.top, at: [[-44.5, 74.6]], d: 3.3, counterbore_d: 4, counterbore_depth: 5)
+  sketch lug_plan on yz(31) { outline = polygon([[108, 101.6], [119, 101.6], [119, 95], [113, 92.5], [108, 92.5]], corner: 1.5) - circle(d: 2.2, center: [115.8, 98.5]) }
+  hinge_lug = extrude(lug_plan, 1.8)
+  hinge_lug_l = mirror(hinge_lug, across: yz)
+  sketch axle_plan on yz(-28) { outline = circle(d: 5.3, center: [115.8, 98.5]) }
+  axle_way = cut(axle_plan, depth: 8)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame rear_hinge = place(origin: [0, 115.8, 98.5], z: [1, 0, 0], x: [0, 1, 0])
+  frame paddle_axis = place(origin: [0, axis_y, axis_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [0, 69, 34.8], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Pivot pin" {
+  material "304 stainless"
+  bought
+  designation "{d} mm steel dowel pin, {long} mm long"
+  param d: length = 6 in 3..8 "Diameter"
+  param long: length = 20 in 6..24 "Length"
+  sketch plan on yz { outline = circle(d: d) }
+  pin = extrude(plan, long)
+  frame base = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Door lever" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  // Hinge axes as the back door. A sleeve that is glued over the hex key's short leg and makes it longer. Its round tip
+  // rests against the paddle gear's rim, so the door cannot open while weeds are packed.
+  sketch plan on xy(-53.6) { outline = turn(rect(8.6, 30, center: [0, 21.5], corner: 2) + circle(d: 6, center: [0, 40.3]) + polygon([[-4.3, 34], [4.3, 34], [3, 40.3], [-3, 40.3]]), 24.3 deg) }
+  body = extrude(plan, 5.4)
+  sketch slot_plan on xy(-48) { outline = turn(rect(4.15, 34, center: [0, 10.4]), 24.3 deg) }
+  key_slot = cut(slot_plan, depth: 4.1)
+  frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.start, at: [0, 0])
+}

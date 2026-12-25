@@ -1,0 +1,12 @@
+partdown 2
+part "Satellite antenna" {
+  mass 26 g
+  color "#f2b705"
+  bought
+  designation "Helical multi-band RTK antenna, 28 x 56 mm, 26 g"
+  sketch plan on xy { outline = circle(d: 28) }
+  cup = extrude(plan, 56)
+  dome = fillet(edges(cup.top, cup.sides), 12)
+  chin = fillet(edges(cup.bottom, cup.sides), 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

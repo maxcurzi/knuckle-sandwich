@@ -1,0 +1,18 @@
+partdown 2
+part "Camera" {
+  mass 12 g
+  color "#1f7a4a"
+  bought
+  designation "Raspberry Pi AI Camera, 25 x 24 x 12 mm"
+  // z is the way it looks; z = 0 is the front of the lens, y = 0 its middle. rough: outside size from the maker, connectors left out.
+  sketch board_plan on xy(-8) { outline = rect(25, 24, center: [0, -2.4], corner: 2) - repeat(circle(d: 2.2), at: mirrored([[10.5, 7.6], [10.5, -4.9]], across: y)) }
+  board = extrude(board_plan, 1.2, down: true)
+  sketch housing_plan on xy(-8) { outline = rect(12, 12, corner: 1) }
+  housing = extrude(housing_plan, 4)
+  sketch lens_plan on housing.top { outline = circle(d: 9) }
+  lens = extrude(lens_plan, 4)
+  color housing.sides "#22282b"
+  color lens.sides "#0d1113"
+  color lens.top "#0d1113"
+  frame aim = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

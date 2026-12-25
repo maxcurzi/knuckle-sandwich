@@ -50,6 +50,10 @@ size → layout → electronics → carrier → mechanics → plant → control 
 
 Next to it, `robots/little` is the start of a small walking humanoid, under 50 cm tall.
 
+[`robots/dentist`](robots/dentist/) is a design on paper for a small robot that pulls dandelions out of a lawn with a corkscrew
+and carries them away: 3D model and print files, the driving program, safety rules, and simulations of the pull, the bin and whole days on a lawn.
+Nothing of it has been built yet. The studio shows it too.
+
 ## Try it
 
 You need [uv](https://docs.astral.sh/uv/), Rust, Node, KiCad 9, CalculiX, PlatformIO and, for print files, Bambu Studio.

@@ -1,0 +1,61 @@
+partdown 2
+part "Battery case" {
+  material "PETG"
+  color "#d9a400"
+  made by print(walls: 3, infill: 25)
+  // Robot axes. Slides out of the robot's nose. You grab it around the round bar in front, which is one of the cells.
+  param wall: length = 1.2 in 1..2 "Wall"
+  let back = -60.3
+  let low = 47.4
+  let high = 105.4
+  sketch core_plan on yz(-37) {
+    rear = rect(25.7, 46.8, center: [back - 12.85, low + 23.4], corner: 2)
+    bar = circle(r: 10.95 + wall, center: [-91.55, 70.7]) + rect(16, 14, center: [-86, 70.7]) + rect(10, 15.6, center: [-100.2, 70.7], corner: 1)
+    tray = rect(51.7, high - 94.2, center: [back - 25.85, (high + 94.2) / 2])
+    outline = rear + bar + tray
+  }
+  core = extrude(core_plan, 74)
+  sketch cheek_plan on yz(31.5) { outline = rect(51.7, high - low, center: [back - 25.85, (high + low) / 2], corner: 1) }
+  cheek_r = extrude(cheek_plan, 5.5)
+  cheek_l = mirror(cheek_r, across: yz)
+  // The front frame covers the bay's edges, with a strip of foam glued behind it
+  sketch frame_plan on xz(112) { 
+    ring = rect(79.6, 60, center: [0, 76.2], corner: 3) - rect(64, 46.6, center: [0, 70.8], corner: 3)
+    // the pull tongue goes through this slot
+    outline = ring + rect(24, 9, center: [0, 90.6], corner: 2) - rect(10.6, 2.6, center: [0, 90.4])
+  }
+  front = extrude(frame_plan, 2)
+  // Room for the cells and, on top, for the protection board, the ideal diode and the two fuses. The lid closes this side.
+  sketch room_plan on yz(38) {
+    cells = repeat(circle(r: 10.95), at: [[-72.5, 59.7], [-72.5, 81.7], [-91.55, 70.7]]) + rect(20, 20, center: [-74, 70.7])
+    tray = rect(51.7 - 2 * wall, high - 94.2 - 2 * wall, center: [back - 25.85, (high + 94.2) / 2])
+    outline = cells + tray + rect(4, 10, center: [-82.5, 90.8])
+  }
+  room = cut(room_plan, depth: 73.9)
+  // The robot's plug reaches into this well from behind
+  sketch well_plan on xy(94.8) { outline = rect(25.4, 18.6, center: [0, back - 9.3]) }
+  well = extrude(well_plan, high - 94.8)
+  sketch plug_plan on xy(high) { outline = rect(23, 18.2, center: [0, back - 8.1]) }
+  plug_way = cut(plug_plan, depth: 10.9)
+  sketch socket_plan on xz(94) { outline = rect(16.3, 8.4, center: [0, 100.3]) }
+  socket_way = cut(socket_plan, depth: 20)
+  // Dimples for the two spring plungers that hold the pack in
+  dimple_r = hole(place(origin: [37, -98, 89], z: [1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 4, depth: 1.2)
+  dimple_l = hole(place(origin: [-37, -98, 89], z: [-1, 0, 0], x: [0, 1, 0]), at: [[0, 0]], d: 4, depth: 1.2)
+  // A solid wall behind each contact, from under the front bar up to the tray. Two steel cable ties lie on it side by side.
+  sketch pad_plan on yz(9) { outline = polygon([[-105.2, 62.9], [-105.2, 95], [-96, 95], [-96, 83], [-103.2, 79.5], [-103.2, 62.9]]) }
+  pad_r = extrude(pad_plan, 18)
+  pad_l = mirror(pad_r, across: yz)
+  // Threaded inserts for the M3 screws that clamp each contact and its wire, and holes that take the wires up into the tray
+  pad_inserts = hole(place(origin: [0, -105.2, 88], z: [0, -1, 0], x: [1, 0, 0]), at: [[-18, 0], [18, 0]], d: 4, depth: 7)
+  wire_ways = hole(place(origin: [0, -108.4, 94.2], z: [0, 0, -1], x: [1, 0, 0]), at: [[-22, 0], [22, 0]], d: 3.2, depth: 1.3)
+  // Two M2 screws hold the lid, whose ears lie in shallow pockets
+  sketch ear_plan on yz(37) { outline = stroke([[-72.5, 57], [-84.2, 49.6]], width: 5.3) + stroke([[-72.5, 85], [-62.9, 91.8]], width: 4.9) }
+  ear_seats = cut(ear_plan, depth: 1.1)
+  lid_taps = hole(place(origin: [35.9, 0, 0], z: [1, 0, 0], x: [0, 1, 0]), at: [[-84.2, 49.6], [-62.9, 91.8]], d: 1.7, depth: 7)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame band_r = place(origin: [18, -105.2, 70.7], z: [0, -1, 0], x: [1, 0, 0])
+  frame band_l = place(origin: [-18, -105.2, 70.7], z: [0, -1, 0], x: [1, 0, 0])
+  frame nose = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -60.3, 76], z: [0, 1, 0], x: [1, 0, 0])
+}

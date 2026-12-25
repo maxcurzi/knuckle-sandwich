@@ -1,0 +1,18 @@
+partdown 2
+part "Soft mount" {
+  material "TPU" (density: 0.00121 g/mm3)
+  color "#33423a"
+  made by print(walls: 4, infill: 100)
+  // Right-hand version, robot axes, y = 0 is its flat side. Its foot is glued over the deck's rim and its head is screwed
+  // to the shell. The thin post between them bends, so a touch moves the shell a little.
+  param post: length = 3.6 in 2.5..6 "Post, square"
+  sketch foot_plan on xz { outline = polygon([[93.5, 102.4], [99.4, 102.4], [99.4, 107.6], [102, 107.6], [102, 110.4], [93.5, 110.4]]) }
+  foot = extrude(foot_plan, 14, down: true)
+  sketch post_plan on xz { outline = rect(post, 18, center: [96.6, 118]) }
+  stem = extrude(post_plan, post, down: true)
+  sketch head_plan on xz { outline = rect(9, 10, center: [99.8, 131], corner: 1) }
+  head = extrude(head_plan, 12, down: true)
+  insert = hole(place(origin: [104.3, 6, 131], z: [1, 0, 0]), at: [0, 0], d: 4, depth: 6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [98, 0, 118], z: [0, -1, 0], x: [1, 0, 0])
+}

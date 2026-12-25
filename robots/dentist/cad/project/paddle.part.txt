@@ -1,0 +1,27 @@
+partdown 2
+part "Bin paddle" {
+  material "PETG"
+  color "#d9a400"
+  made by print(walls: 3, infill: 40)
+  // Axes: z along the paddle's shaft (to the robot's right), x to the back, y up. The blade hangs straight down.
+  // It packs each new weed against the back door, and at the drop-off spot it sweeps the whole pile out.
+  param tip: length = 114.2 in 100..118 "Shaft to lower edge"
+  param top: length = 62.5 in 55..80 "Shaft to upper edge. Higher, and the release disc would hit it while the screw tips over the bin"
+  sketch blade_plan on xy(-30.4) {
+    outline = rect(3, tip - top, center: [-0.7, -(tip + top) / 2])
+  }
+  blade = extrude(blade_plan, 60.8)
+  sketch arm_plan on xy(-30.4) {
+    outline = stroke([[0, 0], [-6, -top + 4]], width: 13) + polygon([[-12.5, -top + 6], [0.8, -top + 6], [0.8, -tip + 6], [-2.2, -tip + 6]]) + circle(d: 17)
+  }
+  arm = extrude(arm_plan, 5)
+  sketch hub_plan on xy(-30.4) { outline = circle(d: 17) }
+  hub = extrude(hub_plan, 8)
+  sketch hex_plan on xy(-25.4) { outline = rect(8.15, 20) & turn(rect(8.15, 20), 60 deg) & turn(rect(8.15, 20), 120 deg) }
+  hex_socket = cut(hex_plan, depth: 5)
+  // why: the release disc's edge passes 1 mm in front of this hub while it pushes a weed off, so the hub is bevelled and the screw's head sits flush
+  bevel = chamfer(edges(hub.top, hub.sides), 2.5)
+  clamp = hole(hub.top, at: [0, 0], d: 3.3, countersink_d: 6.2)
+  frame axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, -80, -30.4], z: [0, 0, -1], x: [1, 0, 0])
+}

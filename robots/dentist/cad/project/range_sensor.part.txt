@@ -1,0 +1,10 @@
+partdown 2
+part "Range sensor window" {
+  mass 3 g
+  color "#22282b"
+  bought
+  designation "VL53L5CX range sensor board behind a clear window"
+  sketch plan on xy { outline = rect(17, 11, corner: 5) }
+  body = extrude(plan, 3, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

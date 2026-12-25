@@ -1,0 +1,29 @@
+partdown 2
+part "Mast side plate" {
+  material "PETG"
+  color "#5d6b57"
+  made by print(walls: 4, infill: 40)
+  // Mast axes: z = 0 is the underside of the foot.
+  param z0: length = 5 in 3..8 "Lower end"
+  param z1: length = 165 in 120..200 "Upper end"
+  param yoke: count = 1 in 0..1 "With the slot for the foot crank"
+  sketch plan on yz(55.4) {
+    blade = rect(27.6, z1 - z0, center: [0, (z0 + z1) / 2], corner: 1)
+    arm = polygon([[8, 92], [13, 103.4], [[13.5, 51][yoke], 103.4], [[13.5, 51][yoke], 126], [8, 142]])
+    window = slot(from: [0, 40], to: [0, 90], width: 12)
+    top_window = slot(from: [-2, 112], to: [-2, 148], width: 9)
+    // The slot is open below at its far end: with the crank turned there, the tower lifts off the crank's pin
+    tool_exit = rect(12, 12, center: [47.7 + 200 * (1 - yoke), 108])
+    outline = blade + arm - window - top_window - slot(from: [[17.5, 16.9][yoke], 114], to: [[18, 45.1][yoke], 114], width: 6.2) - tool_exit
+  }
+  plate = extrude(plan, 4)
+  sketch lugs on xy(z0) { outline = repeat(rect(8, 6.4, center: [55.4, 0], corner: 1), at: [[0, 10.4], [0, -10.4]]) }
+  lower_lugs = extrude(lugs, 6)
+  sketch lugs_top on xy(z1) { outline = repeat(rect(8, 7.4, center: [55.4, 0], corner: 1), at: [[0, 10.1], [0, -10.1]]) }
+  upper_lugs = extrude(lugs_top, 13, down: true)
+  lower_inserts = hole(lower_lugs.bottom, at: [[55, 10.4], [55, -10.4]], d: 4, depth: 5)
+  upper_inserts = hole(upper_lugs.top, at: [[55, 10.4], [55, -10.4]], d: 4, depth: 8)
+  frame yoke_way = place(origin: [59.4, 31, 114], z: [-1, 0, 0], x: [0, 1, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [59.4, 0, 90], z: [1, 0, 0], x: [0, 1, 0])
+}

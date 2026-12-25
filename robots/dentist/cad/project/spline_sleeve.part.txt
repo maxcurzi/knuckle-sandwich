@@ -1,0 +1,13 @@
+partdown 2
+part "Toothed sleeve for the motor shaft" {
+  mass 0.9 g
+  color "#b9bec4"
+  bought
+  designation "ServoCity 525146 servo shaft, 25 teeth, 3/8 inch wide, 0.280 inch long, aluminium"
+  // z = 0 is the end toward the motor. rough: width and length from the shop's name for it; the inside is drawn plain
+  sketch plan on xy { outline = circle(d: 9.52) }
+  sleeve = extrude(plan, 7.1)
+  teeth_way = hole(sleeve.bottom, at: [0, 0], d: 5.7, depth: 4.2)
+  screw_way = hole(sleeve.top, at: [0, 0], d: 3.2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

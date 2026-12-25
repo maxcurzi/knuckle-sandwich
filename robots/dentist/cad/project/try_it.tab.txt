@@ -1,0 +1,4955 @@
+{
+ "title": "Try it",
+ "about": "The bin comes out empty here. From most other starting positions, one or two weeds stay behind in this quick simulation. In a finer one with bendy weeds, the bin came out empty in 29 of 42 loads.",
+ "show": "world",
+ "format": "3.154",
+ "physics": 8,
+ "result": "simulated",
+ "place": "garden",
+ "floor": {
+  "material": "lawn",
+  "friction": 0.1
+ },
+ "design": {
+  "friction": 0.1,
+  "at": [
+   0,
+   300,
+   0
+  ],
+  "hollow": [
+   "bin"
+  ],
+  "flexible": [
+   "tub",
+   "deck",
+   "battery",
+   "door_key",
+   "door_lever",
+   "battery_case",
+   "battery_lid",
+   "bands",
+   "battery_socket",
+   "battery_plug",
+   "plungers",
+   "tongue",
+   "plug_holder",
+   "knuckle_r",
+   "knuckle_l",
+   "rims",
+   "tyres",
+   "drive",
+   "steer",
+   "lower_races",
+   "upper_races",
+   "foot",
+   "side_r",
+   "side_l",
+   "mast_top",
+   "guide_r",
+   "guide_l",
+   "crank",
+   "crank_servo",
+   "shim",
+   "screws",
+   "thrust",
+   "top_bearings",
+   "lift_motors",
+   "screw_gears",
+   "rod_feet",
+   "cover_r",
+   "cover_l",
+   "motor_gears",
+   "fins",
+   "flaps",
+   "shoe_r",
+   "shoe_l",
+   "cradle",
+   "cap",
+   "nuts",
+   "pivot_pins",
+   "guide_pins",
+   "screw_motor",
+   "shaft",
+   "coil",
+   "lower_race",
+   "upper_race",
+   "motor_gear",
+   "sleeve",
+   "disc",
+   "paddle_sector",
+   "paddle_pinion",
+   "paddle_servo",
+   "shell",
+   "bumper",
+   "eye",
+   "eye_mount",
+   "board_wall",
+   "pi",
+   "motor_board",
+   "rtk",
+   "stalk",
+   "stop",
+   "face",
+   "pupils",
+   "antenna",
+   "antenna_root",
+   "antenna_leaves",
+   "antenna_cap",
+   "lamps",
+   "range_r",
+   "range_l",
+   "soft_mounts",
+   "start",
+   "power",
+   "tool_plug"
+  ],
+  "standIns": {
+   "tub": [],
+   "deck": [],
+   "battery": [],
+   "door_key": [],
+   "door_lever": [],
+   "battery_case": [],
+   "battery_lid": [],
+   "bands": [],
+   "battery_socket": [],
+   "battery_plug": [],
+   "plungers": [],
+   "tongue": [],
+   "plug_holder": [],
+   "knuckle_r": [],
+   "knuckle_l": [],
+   "rims": [],
+   "drive": [],
+   "steer": [],
+   "lower_races": [],
+   "upper_races": [],
+   "foot": [],
+   "side_r": [],
+   "side_l": [],
+   "mast_top": [],
+   "guide_r": [],
+   "guide_l": [],
+   "crank": [],
+   "crank_servo": [],
+   "shim": [],
+   "screws": [],
+   "thrust": [],
+   "top_bearings": [],
+   "lift_motors": [],
+   "screw_gears": [],
+   "rod_feet": [],
+   "cover_r": [],
+   "cover_l": [],
+   "motor_gears": [],
+   "fins": [],
+   "flaps": [],
+   "shoe_r": [],
+   "shoe_l": [],
+   "cradle": [],
+   "cap": [],
+   "nuts": [],
+   "pivot_pins": [],
+   "guide_pins": [],
+   "screw_motor": [],
+   "shaft": [],
+   "coil": [],
+   "lower_race": [],
+   "upper_race": [],
+   "motor_gear": [],
+   "sleeve": [],
+   "disc": [],
+   "paddle_sector": [],
+   "paddle_pinion": [],
+   "paddle_servo": [],
+   "shell": [],
+   "bumper": [],
+   "eye": [],
+   "eye_mount": [],
+   "board_wall": [],
+   "pi": [],
+   "motor_board": [],
+   "rtk": [],
+   "stalk": [],
+   "stop": [],
+   "face": [],
+   "pupils": [],
+   "antenna": [],
+   "antenna_root": [],
+   "antenna_leaves": [],
+   "antenna_cap": [],
+   "lamps": [],
+   "range_r": [],
+   "range_l": [],
+   "soft_mounts": [],
+   "start": [],
+   "power": [],
+   "tool_plug": [],
+   "bin": [
+    {
+     "box": [
+      2.3999999999999986,
+      89,
+      133
+     ],
+     "at": [
+      32.8,
+      68.5,
+      103.5
+     ]
+    },
+    {
+     "box": [
+      2.3999999999999986,
+      89,
+      133
+     ],
+     "at": [
+      -32.8,
+      68.5,
+      103.5
+     ]
+    },
+    {
+     "box": [
+      66,
+      2,
+      71
+     ],
+     "at": [
+      0.0,
+      114.0,
+      134.5
+     ]
+    },
+    {
+     "box": [
+      66,
+      14.487336456479289,
+      6
+     ],
+     "at": [
+      0,
+      29.34,
+      41.07
+     ],
+     "turn": [
+      -19.67,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      14.03735874766679,
+      6
+     ],
+     "at": [
+      0,
+      42.37,
+      37.23
+     ],
+     "turn": [
+      -13.06,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      13.785411816315817,
+      6
+     ],
+     "at": [
+      0,
+      55.4,
+      34.96
+     ],
+     "turn": [
+      -6.63,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      13.700145692466794,
+      6
+     ],
+     "at": [
+      0,
+      68.44,
+      34.18
+     ],
+     "turn": [
+      -0.27,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      13.771703066171103,
+      6
+     ],
+     "at": [
+      0,
+      81.47,
+      34.84
+     ],
+     "turn": [
+      6.07,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      14.00833146998097,
+      6
+     ],
+     "at": [
+      0,
+      94.5,
+      36.98
+     ],
+     "turn": [
+      12.5,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      66,
+      14.439203892247116,
+      6
+     ],
+     "at": [
+      0,
+      107.53,
+      40.68
+     ],
+     "turn": [
+      19.09,
+      0,
+      0
+     ]
+    }
+   ],
+   "rear_door": [
+    {
+     "box": [
+      3.4,
+      60,
+      61
+     ],
+     "at": [
+      1.9,
+      -32.2,
+      0
+     ]
+    }
+   ],
+   "paddle": [
+    {
+     "box": [
+      7,
+      51,
+      60.8
+     ],
+     "at": [
+      -3.5,
+      -88.5,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "joints": {
+  "sweep": {
+   "start": -22.4,
+   "damping": "0.0008 N\u00b7m\u00b7s/deg"
+  },
+  "foot_crank": {
+   "start": 180
+  },
+  "release": {
+   "start": -1032
+  },
+  "roll_fr": {
+   "sound": "motor"
+  },
+  "roll_rr": {
+   "sound": "motor"
+  },
+  "roll_fl": {
+   "sound": "motor"
+  },
+  "roll_rl": {
+   "sound": "motor"
+  },
+  "spin": {
+   "sound": "motor"
+  },
+  "lift": {
+   "sound": "motor"
+  },
+  "door": {
+   "spring": "0.002 N\u00b7m/deg",
+   "rest": 0,
+   "damping": "0.0002 N\u00b7m\u00b7s/deg"
+  }
+ },
+ "props": {
+  "dandelion": {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "ball": [
+      62,
+      13,
+      2.4
+     ],
+     "at": [
+      34.0,
+      0.0,
+      3.0
+     ],
+     "turn": [
+      0,
+      -6,
+      0
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "ball": [
+      52,
+      13,
+      2.4
+     ],
+     "at": [
+      19.8,
+      21.2,
+      3.6
+     ],
+     "turn": [
+      0,
+      -6,
+      47
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "ball": [
+      42,
+      13,
+      2.4
+     ],
+     "at": [
+      4.2,
+      23.6,
+      4.2
+     ],
+     "turn": [
+      0,
+      -6,
+      80
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "ball": [
+      62,
+      13,
+      2.4
+     ],
+     "at": [
+      -20.5,
+      27.2,
+      3.0
+     ],
+     "turn": [
+      0,
+      -6,
+      127
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "ball": [
+      52,
+      13,
+      2.4
+     ],
+     "at": [
+      -27.3,
+      9.9,
+      3.6
+     ],
+     "turn": [
+      0,
+      -6,
+      160
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "ball": [
+      42,
+      13,
+      2.4
+     ],
+     "at": [
+      -21.4,
+      -10.9,
+      4.2
+     ],
+     "turn": [
+      0,
+      -6,
+      207
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "ball": [
+      62,
+      13,
+      2.4
+     ],
+     "at": [
+      -17.0,
+      -29.4,
+      3.0
+     ],
+     "turn": [
+      0,
+      -6,
+      240
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "ball": [
+      52,
+      13,
+      2.4
+     ],
+     "at": [
+      8.5,
+      -27.7,
+      3.6
+     ],
+     "turn": [
+      0,
+      -6,
+      287
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "ball": [
+      42,
+      13,
+      2.4
+     ],
+     "at": [
+      18.4,
+      -15.4,
+      4.2
+     ],
+     "turn": [
+      0,
+      -6,
+      320
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       2,
+       1,
+       2
+      ],
+      [
+       4,
+       2,
+       16
+      ],
+      [
+       3,
+       4,
+       30
+      ]
+     ],
+     "d": 3,
+     "color": "#8fae55",
+     "ghost": true
+    },
+    {
+     "ball": [
+      24,
+      24,
+      11
+     ],
+     "at": [
+      3,
+      4,
+      33
+     ],
+     "color": "#f2c400",
+     "ghost": true
+    }
+   ]
+  },
+  "hole": {
+   "at": [
+    0,
+    0,
+    0.4
+   ],
+   "opacity": 0,
+   "shapes": [
+    {
+     "cylinder": [
+      40,
+      0.6
+     ],
+     "color": "#3a2a1c",
+     "ghost": true
+    },
+    {
+     "ball": [
+      7,
+      7.700000000000001,
+      5.6000000000000005
+     ],
+     "at": [
+      12,
+      -9,
+      2.1
+     ],
+     "color": "#5b4330",
+     "ghost": true
+    },
+    {
+     "ball": [
+      5,
+      5.5,
+      4.0
+     ],
+     "at": [
+      -14,
+      6,
+      1.5
+     ],
+     "color": "#6b5038",
+     "ghost": true
+    },
+    {
+     "ball": [
+      9,
+      9.9,
+      7.2
+     ],
+     "at": [
+      -6,
+      -15,
+      2.6999999999999997
+     ],
+     "color": "#503a29",
+     "ghost": true
+    },
+    {
+     "ball": [
+      4,
+      4.4,
+      3.2
+     ],
+     "at": [
+      18,
+      10,
+      1.2
+     ],
+     "color": "#6b5038",
+     "ghost": true
+    },
+    {
+     "ball": [
+      6,
+      6.6000000000000005,
+      4.800000000000001
+     ],
+     "at": [
+      3,
+      17,
+      1.7999999999999998
+     ],
+     "color": "#5b4330",
+     "ghost": true
+    },
+    {
+     "ball": [
+      5,
+      5.5,
+      4.0
+     ],
+     "at": [
+      -19,
+      -8,
+      1.5
+     ],
+     "color": "#503a29",
+     "ghost": true
+    }
+   ]
+  },
+  "weed_on_screw": {
+   "on": "disc",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "opacity": 0,
+   "shapes": [
+    {
+     "tube": [
+      [
+       0,
+       0,
+       -4
+      ],
+      [
+       1,
+       0,
+       -30.0
+      ],
+      [
+       -1.5,
+       1,
+       -55.0
+      ],
+      [
+       1,
+       0,
+       -80.0
+      ]
+     ],
+     "d": [
+      11,
+      9,
+      6.5,
+      3.5
+     ],
+     "color": "#c9a56e",
+     "ghost": true
+    },
+    {
+     "ball": [
+      13,
+      13,
+      9
+     ],
+     "at": [
+      0,
+      0,
+      -4
+     ],
+     "color": "#7f8f4a",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       3.0,
+       0.5,
+       -4
+      ],
+      [
+       20.7,
+       3.6,
+       -9
+      ],
+      [
+       23.6,
+       4.2,
+       -37.6
+      ],
+      [
+       21.7,
+       3.8,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       1.7,
+       2.5,
+       -4
+      ],
+      [
+       12.0,
+       17.2,
+       -9
+      ],
+      [
+       13.8,
+       19.7,
+       -31.0
+      ],
+      [
+       12.6,
+       18.0,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -0.5,
+       3.0,
+       -4
+      ],
+      [
+       -3.6,
+       20.7,
+       -9
+      ],
+      [
+       -4.2,
+       23.6,
+       -42.0
+      ],
+      [
+       -3.8,
+       21.7,
+       -69
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -2.5,
+       1.7,
+       -4
+      ],
+      [
+       -17.2,
+       12.0,
+       -9
+      ],
+      [
+       -19.7,
+       13.8,
+       -37.6
+      ],
+      [
+       -18.0,
+       12.6,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -3.0,
+       -0.5,
+       -4
+      ],
+      [
+       -20.7,
+       -3.6,
+       -9
+      ],
+      [
+       -23.6,
+       -4.2,
+       -31.0
+      ],
+      [
+       -21.7,
+       -3.8,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -1.7,
+       -2.5,
+       -4
+      ],
+      [
+       -12.0,
+       -17.2,
+       -9
+      ],
+      [
+       -13.8,
+       -19.7,
+       -42.0
+      ],
+      [
+       -12.6,
+       -18.0,
+       -69
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       0.5,
+       -3.0,
+       -4
+      ],
+      [
+       3.6,
+       -20.7,
+       -9
+      ],
+      [
+       4.2,
+       -23.6,
+       -37.6
+      ],
+      [
+       3.8,
+       -21.7,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       2.5,
+       -1.7,
+       -4
+      ],
+      [
+       17.2,
+       -12.0,
+       -9
+      ],
+      [
+       19.7,
+       -13.8,
+       -31.0
+      ],
+      [
+       18.0,
+       -12.6,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       6,
+       4,
+       -4
+      ],
+      [
+       16.0,
+       14.0,
+       -14
+      ],
+      [
+       18.0,
+       17.0,
+       -34
+      ]
+     ],
+     "d": 3,
+     "color": "#8fae55",
+     "ghost": true
+    },
+    {
+     "ball": [
+      20,
+      20,
+      12
+     ],
+     "at": [
+      18.0,
+      17.0,
+      -38
+     ],
+     "color": "#f2c400",
+     "ghost": true
+    }
+   ]
+  },
+  "weed": {
+   "at": [
+    "design",
+    0,
+    80,
+    128
+   ],
+   "grams": 14,
+   "opacity": 0,
+   "material": "soft",
+   "shapes": [
+    {
+     "tube": [
+      [
+       0,
+       0,
+       -4
+      ],
+      [
+       1,
+       0,
+       -30.0
+      ],
+      [
+       -1.5,
+       1,
+       -55.0
+      ],
+      [
+       1,
+       0,
+       -80.0
+      ]
+     ],
+     "d": [
+      11,
+      9,
+      6.5,
+      3.5
+     ],
+     "color": "#c9a56e"
+    },
+    {
+     "ball": [
+      13,
+      13,
+      9
+     ],
+     "at": [
+      0,
+      0,
+      -4
+     ],
+     "color": "#7f8f4a"
+    },
+    {
+     "ball": [
+      24,
+      24,
+      46
+     ],
+     "at": [
+      0,
+      0,
+      -30
+     ],
+     "color": "#3f7429"
+    },
+    {
+     "tube": [
+      [
+       1.8,
+       0.3,
+       -4
+      ],
+      [
+       12.8,
+       2.3,
+       -9
+      ],
+      [
+       14.7,
+       2.6,
+       -37.6
+      ],
+      [
+       13.4,
+       2.4,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       1.1,
+       1.5,
+       -4
+      ],
+      [
+       7.5,
+       10.7,
+       -9
+      ],
+      [
+       8.5,
+       12.2,
+       -31.0
+      ],
+      [
+       7.8,
+       11.2,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -0.3,
+       1.8,
+       -4
+      ],
+      [
+       -2.3,
+       12.8,
+       -9
+      ],
+      [
+       -2.6,
+       14.7,
+       -42.0
+      ],
+      [
+       -2.4,
+       13.4,
+       -69
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -1.5,
+       1.1,
+       -4
+      ],
+      [
+       -10.7,
+       7.5,
+       -9
+      ],
+      [
+       -12.2,
+       8.5,
+       -37.6
+      ],
+      [
+       -11.2,
+       7.8,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -1.8,
+       -0.3,
+       -4
+      ],
+      [
+       -12.8,
+       -2.3,
+       -9
+      ],
+      [
+       -14.7,
+       -2.6,
+       -31.0
+      ],
+      [
+       -13.4,
+       -2.4,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       -1.1,
+       -1.5,
+       -4
+      ],
+      [
+       -7.5,
+       -10.7,
+       -9
+      ],
+      [
+       -8.5,
+       -12.2,
+       -42.0
+      ],
+      [
+       -7.8,
+       -11.2,
+       -69
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       0.3,
+       -1.8,
+       -4
+      ],
+      [
+       2.3,
+       -12.8,
+       -9
+      ],
+      [
+       2.6,
+       -14.7,
+       -37.6
+      ],
+      [
+       2.4,
+       -13.4,
+       -61
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#3f7429",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       1.5,
+       -1.1,
+       -4
+      ],
+      [
+       10.7,
+       -7.5,
+       -9
+      ],
+      [
+       12.2,
+       -8.5,
+       -31.0
+      ],
+      [
+       11.2,
+       -7.8,
+       -49
+      ]
+     ],
+     "d": [
+      4,
+      9,
+      8,
+      3
+     ],
+     "color": "#4f8a34",
+     "ghost": true
+    },
+    {
+     "tube": [
+      [
+       6,
+       4,
+       -4
+      ],
+      [
+       9.92,
+       8.68,
+       -14
+      ],
+      [
+       11.16,
+       10.54,
+       -34
+      ]
+     ],
+     "d": 3,
+     "color": "#8fae55",
+     "ghost": true
+    },
+    {
+     "ball": [
+      20,
+      20,
+      12
+     ],
+     "at": [
+      11.16,
+      10.54,
+      -38
+     ],
+     "color": "#f2c400",
+     "ghost": true
+    }
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   62,
+   9
+  ],
+  "at": [
+   0,
+   60,
+   95
+  ],
+  "span": 520
+ },
+ "scenes": [
+  {
+   "title": "Swap the battery",
+   "seconds": 9,
+   "expect": [
+    "design stays upright"
+   ],
+   "design": {
+    "friction": 0.1,
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "hollow": [
+     "bin"
+    ],
+    "flexible": [
+     "tub",
+     "deck",
+     "battery",
+     "door_key",
+     "door_lever",
+     "battery_case",
+     "battery_lid",
+     "bands",
+     "battery_socket",
+     "battery_plug",
+     "plungers",
+     "tongue",
+     "plug_holder",
+     "knuckle_r",
+     "knuckle_l",
+     "rims",
+     "tyres",
+     "drive",
+     "steer",
+     "lower_races",
+     "upper_races",
+     "foot",
+     "side_r",
+     "side_l",
+     "mast_top",
+     "guide_r",
+     "guide_l",
+     "crank",
+     "crank_servo",
+     "shim",
+     "screws",
+     "thrust",
+     "top_bearings",
+     "lift_motors",
+     "screw_gears",
+     "rod_feet",
+     "cover_r",
+     "cover_l",
+     "motor_gears",
+     "fins",
+     "flaps",
+     "shoe_r",
+     "shoe_l",
+     "cradle",
+     "cap",
+     "nuts",
+     "pivot_pins",
+     "guide_pins",
+     "screw_motor",
+     "shaft",
+     "coil",
+     "lower_race",
+     "upper_race",
+     "motor_gear",
+     "sleeve",
+     "disc",
+     "paddle_sector",
+     "paddle_pinion",
+     "paddle_servo",
+     "shell",
+     "bumper",
+     "eye",
+     "eye_mount",
+     "board_wall",
+     "pi",
+     "motor_board",
+     "rtk",
+     "stalk",
+     "stop",
+     "face",
+     "pupils",
+     "antenna",
+     "antenna_root",
+     "antenna_leaves",
+     "antenna_cap",
+     "lamps",
+     "range_r",
+     "range_l",
+     "soft_mounts",
+     "start",
+     "power",
+     "tool_plug"
+    ],
+    "standIns": {
+     "tub": [],
+     "deck": [],
+     "battery": [],
+     "door_key": [],
+     "door_lever": [],
+     "battery_case": [],
+     "battery_lid": [],
+     "bands": [],
+     "battery_socket": [],
+     "battery_plug": [],
+     "plungers": [],
+     "tongue": [],
+     "plug_holder": [],
+     "knuckle_r": [],
+     "knuckle_l": [],
+     "rims": [],
+     "drive": [],
+     "steer": [],
+     "lower_races": [],
+     "upper_races": [],
+     "foot": [],
+     "side_r": [],
+     "side_l": [],
+     "mast_top": [],
+     "guide_r": [],
+     "guide_l": [],
+     "crank": [],
+     "crank_servo": [],
+     "shim": [],
+     "screws": [],
+     "thrust": [],
+     "top_bearings": [],
+     "lift_motors": [],
+     "screw_gears": [],
+     "rod_feet": [],
+     "cover_r": [],
+     "cover_l": [],
+     "motor_gears": [],
+     "fins": [],
+     "flaps": [],
+     "shoe_r": [],
+     "shoe_l": [],
+     "cradle": [],
+     "cap": [],
+     "nuts": [],
+     "pivot_pins": [],
+     "guide_pins": [],
+     "screw_motor": [],
+     "shaft": [],
+     "coil": [],
+     "lower_race": [],
+     "upper_race": [],
+     "motor_gear": [],
+     "sleeve": [],
+     "disc": [],
+     "paddle_sector": [],
+     "paddle_pinion": [],
+     "paddle_servo": [],
+     "shell": [],
+     "bumper": [],
+     "eye": [],
+     "eye_mount": [],
+     "board_wall": [],
+     "pi": [],
+     "motor_board": [],
+     "rtk": [],
+     "stalk": [],
+     "stop": [],
+     "face": [],
+     "pupils": [],
+     "antenna": [],
+     "antenna_root": [],
+     "antenna_leaves": [],
+     "antenna_cap": [],
+     "lamps": [],
+     "range_r": [],
+     "range_l": [],
+     "soft_mounts": [],
+     "start": [],
+     "power": [],
+     "tool_plug": [],
+     "bin": [
+      {
+       "box": [
+        2.3999999999999986,
+        89,
+        133
+       ],
+       "at": [
+        32.8,
+        68.5,
+        103.5
+       ]
+      },
+      {
+       "box": [
+        2.3999999999999986,
+        89,
+        133
+       ],
+       "at": [
+        -32.8,
+        68.5,
+        103.5
+       ]
+      },
+      {
+       "box": [
+        66,
+        2,
+        71
+       ],
+       "at": [
+        0.0,
+        114.0,
+        134.5
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.487336456479289,
+        6
+       ],
+       "at": [
+        0,
+        29.34,
+        41.07
+       ],
+       "turn": [
+        -19.67,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.03735874766679,
+        6
+       ],
+       "at": [
+        0,
+        42.37,
+        37.23
+       ],
+       "turn": [
+        -13.06,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.785411816315817,
+        6
+       ],
+       "at": [
+        0,
+        55.4,
+        34.96
+       ],
+       "turn": [
+        -6.63,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.700145692466794,
+        6
+       ],
+       "at": [
+        0,
+        68.44,
+        34.18
+       ],
+       "turn": [
+        -0.27,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.771703066171103,
+        6
+       ],
+       "at": [
+        0,
+        81.47,
+        34.84
+       ],
+       "turn": [
+        6.07,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.00833146998097,
+        6
+       ],
+       "at": [
+        0,
+        94.5,
+        36.98
+       ],
+       "turn": [
+        12.5,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.439203892247116,
+        6
+       ],
+       "at": [
+        0,
+        107.53,
+        40.68
+       ],
+       "turn": [
+        19.09,
+        0,
+        0
+       ]
+      }
+     ],
+     "rear_door": [
+      {
+       "box": [
+        3.4,
+        60,
+        61
+       ],
+       "at": [
+        1.9,
+        -32.2,
+        0
+       ]
+      }
+     ],
+     "paddle": [
+      {
+       "box": [
+        7,
+        51,
+        60.8
+       ],
+       "at": [
+        -3.5,
+        -88.5,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "props": {
+    "dandelion": null,
+    "hole": null,
+    "weed_on_screw": null,
+    "weed": null
+   },
+   "camera": {
+    "from": [
+     -35,
+     16
+    ],
+    "at": [
+     0,
+     -70,
+     100
+    ],
+    "span": 470
+   },
+   "steps": [
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "lift",
+     "to": 137,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "tip",
+     "to": 55,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "foot_crank",
+     "to": 180,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "release",
+     "to": -1032,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "spin",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 0.4,
+     "for": 1.6,
+     "drive": "swap",
+     "to": 89,
+     "hold": 999,
+     "button": "Swap the battery"
+    },
+    {
+     "t": 2.0,
+     "for": 0.5,
+     "camera": {
+      "from": [
+       -28,
+       22
+      ],
+      "at": [
+       0,
+       -110,
+       80
+      ],
+      "span": 330
+     }
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "battery_case",
+     "opacity": 0
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "battery",
+     "opacity": 0
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "battery_lid",
+     "opacity": 0
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "battery_socket",
+     "opacity": 0
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "tongue",
+     "opacity": 0
+    },
+    {
+     "t": 2.6,
+     "for": 0.6,
+     "change": "bands",
+     "opacity": 0
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "battery_case",
+     "opacity": 1
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "battery",
+     "opacity": 1
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "battery_lid",
+     "opacity": 1
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "battery_socket",
+     "opacity": 1
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "tongue",
+     "opacity": 1
+    },
+    {
+     "t": 3.8,
+     "for": 0.6,
+     "change": "bands",
+     "opacity": 1
+    },
+    {
+     "t": 4.8,
+     "for": 1.4,
+     "drive": "swap",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 6.4,
+     "for": 1.2,
+     "camera": {
+      "from": [
+       -35,
+       16
+      ],
+      "at": [
+       0,
+       -70,
+       100
+      ],
+      "span": 470
+     }
+    }
+   ]
+  },
+  {
+   "title": "Pull a weed",
+   "seconds": 21.5,
+   "expect": [
+    "design stays upright",
+    "weed on bin"
+   ],
+   "steps": [
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "door",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 0.4,
+     "for": 2.4,
+     "carry": "design",
+     "to": [
+      0,
+      0,
+      0
+     ],
+     "lift": 0,
+     "hand": false,
+     "button": "Pull the dandelion"
+    },
+    {
+     "t": 2.3,
+     "for": 0.7,
+     "drive": "sweep",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 2.6,
+     "for": 0.4,
+     "drive": "steer_fr",
+     "to": 50,
+     "hold": 999
+    },
+    {
+     "t": 2.6,
+     "for": 0.4,
+     "drive": "steer_rr",
+     "to": -50,
+     "hold": 999
+    },
+    {
+     "t": 2.6,
+     "for": 0.4,
+     "drive": "steer_fl",
+     "to": -50,
+     "hold": 999
+    },
+    {
+     "t": 2.6,
+     "for": 0.4,
+     "drive": "steer_rl",
+     "to": 50,
+     "hold": 999
+    },
+    {
+     "t": 3.0,
+     "for": 0.7,
+     "drive": "tip",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 3.0,
+     "for": 0.7,
+     "drive": "lift",
+     "to": 125.5,
+     "hold": 999
+    },
+    {
+     "t": 3.75,
+     "for": 0.5,
+     "drive": "foot_crank",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 4.2,
+     "for": 1.0,
+     "drive": "lift",
+     "to": 52,
+     "hold": 999
+    },
+    {
+     "t": 5.2,
+     "for": 0.3,
+     "change": "dandelion",
+     "opacity": 0
+    },
+    {
+     "t": 5.2,
+     "for": 0.3,
+     "change": "weed_on_screw",
+     "opacity": 1
+    },
+    {
+     "t": 5.3,
+     "for": 3.0,
+     "drive": "lift",
+     "to": 10,
+     "hold": 999
+    },
+    {
+     "t": 5.3,
+     "for": 3.0,
+     "drive": "spin",
+     "to": -1032,
+     "hold": 999
+    },
+    {
+     "t": 5.3,
+     "for": 3.0,
+     "drive": "release",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 8.3,
+     "for": 0.3,
+     "change": "hole",
+     "opacity": 1
+    },
+    {
+     "t": 8.7,
+     "for": 2.6,
+     "drive": "lift",
+     "to": 125.5,
+     "hold": 999
+    },
+    {
+     "t": 11.3,
+     "for": 0.9,
+     "drive": "lift",
+     "to": 137,
+     "hold": 999
+    },
+    {
+     "t": 11.3,
+     "for": 0.9,
+     "drive": "tip",
+     "to": 55,
+     "hold": 999
+    },
+    {
+     "t": 11.5,
+     "for": 0.7,
+     "drive": "foot_crank",
+     "to": 180,
+     "hold": 999
+    },
+    {
+     "t": 12.2,
+     "for": 0.5,
+     "drive": "sweep",
+     "to": -22.4,
+     "hold": 999
+    },
+    {
+     "t": 12.7,
+     "for": 2.6,
+     "drive": "spin",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 12.7,
+     "for": 2.6,
+     "drive": "release",
+     "to": -1032,
+     "hold": 999
+    },
+    {
+     "t": 12.4,
+     "for": 1.8,
+     "carry": "weed",
+     "to": [
+      0,
+      58,
+      131
+     ],
+     "turn": [
+      32,
+      0,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 14.25,
+     "for": 0.08,
+     "change": "weed_on_screw",
+     "opacity": 0
+    },
+    {
+     "t": 14.2,
+     "for": 0.08,
+     "change": "weed",
+     "opacity": 1
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "shell",
+     "opacity": 0.06
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "tub",
+     "opacity": 0.22
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "deck",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "side_r",
+     "opacity": 0.25
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "bin",
+     "opacity": 0.4
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "bumper",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "face",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "screws",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "lift_motors",
+     "opacity": 0.15
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "mast_top",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "cover_r",
+     "opacity": 0.15
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "cover_l",
+     "opacity": 0.15
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "guide_r",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "guide_l",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "steer",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "shoe_r",
+     "opacity": 0.5
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "top_bearings",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "screw_gears",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "motor_gears",
+     "opacity": 0.2
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "board_wall",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "battery",
+     "opacity": 0.5
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "tyres",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "rims",
+     "opacity": 0.3
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "cradle",
+     "opacity": 0.5
+    },
+    {
+     "t": 3.0,
+     "for": 0.6,
+     "change": "cap",
+     "opacity": 0.5
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "shell",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "tub",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "deck",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "side_r",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "bin",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "bumper",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "face",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "screws",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "lift_motors",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "mast_top",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "cover_r",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "cover_l",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "guide_r",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "guide_l",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "steer",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "shoe_r",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "top_bearings",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "screw_gears",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "motor_gears",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "board_wall",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "battery",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "tyres",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "rims",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "cradle",
+     "opacity": 1
+    },
+    {
+     "t": 17.0,
+     "for": 0.5,
+     "change": "cap",
+     "opacity": 1
+    },
+    {
+     "t": 2.6,
+     "for": 1.2,
+     "camera": {
+      "from": [
+       90,
+       8
+      ],
+      "at": [
+       0,
+       8,
+       100
+      ],
+      "span": 430
+     }
+    },
+    {
+     "t": 11.4,
+     "for": 1.2,
+     "camera": {
+      "from": [
+       80,
+       12
+      ],
+      "at": [
+       0,
+       42,
+       112
+      ],
+      "span": 380
+     }
+    },
+    {
+     "t": 17.2,
+     "for": 1.6,
+     "camera": {
+      "from": [
+       48,
+       10
+      ],
+      "at": [
+       0,
+       -130,
+       80
+      ],
+      "span": 760
+     }
+    },
+    {
+     "t": 16.3,
+     "for": 0.9,
+     "drive": "sweep",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 16.6,
+     "for": 0.5,
+     "drive": "steer_fr",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 16.6,
+     "for": 0.5,
+     "drive": "steer_rr",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 16.6,
+     "for": 0.5,
+     "drive": "steer_fl",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 16.6,
+     "for": 0.5,
+     "drive": "steer_rl",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 17.4,
+     "for": 2.2,
+     "carry": "design",
+     "to": [
+      0,
+      -300,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    }
+   ]
+  },
+  {
+   "title": "Empty the bin",
+   "seconds": 20.2,
+   "expect": [
+    "design stays upright",
+    "weed_1 on floor",
+    "weed_2 on floor",
+    "weed_3 on floor",
+    "weed_4 on floor"
+   ],
+   "design": {
+    "friction": 0.1,
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "hollow": [
+     "bin"
+    ],
+    "flexible": [
+     "tub",
+     "deck",
+     "battery",
+     "door_key",
+     "door_lever",
+     "battery_case",
+     "battery_lid",
+     "bands",
+     "battery_socket",
+     "battery_plug",
+     "plungers",
+     "tongue",
+     "plug_holder",
+     "knuckle_r",
+     "knuckle_l",
+     "rims",
+     "tyres",
+     "drive",
+     "steer",
+     "lower_races",
+     "upper_races",
+     "foot",
+     "side_r",
+     "side_l",
+     "mast_top",
+     "guide_r",
+     "guide_l",
+     "crank",
+     "crank_servo",
+     "shim",
+     "screws",
+     "thrust",
+     "top_bearings",
+     "lift_motors",
+     "screw_gears",
+     "rod_feet",
+     "cover_r",
+     "cover_l",
+     "motor_gears",
+     "fins",
+     "flaps",
+     "shoe_r",
+     "shoe_l",
+     "cradle",
+     "cap",
+     "nuts",
+     "pivot_pins",
+     "guide_pins",
+     "screw_motor",
+     "shaft",
+     "coil",
+     "lower_race",
+     "upper_race",
+     "motor_gear",
+     "sleeve",
+     "disc",
+     "paddle_sector",
+     "paddle_pinion",
+     "paddle_servo",
+     "shell",
+     "bumper",
+     "eye",
+     "eye_mount",
+     "board_wall",
+     "pi",
+     "motor_board",
+     "rtk",
+     "stalk",
+     "stop",
+     "face",
+     "pupils",
+     "antenna",
+     "antenna_root",
+     "antenna_leaves",
+     "antenna_cap",
+     "lamps",
+     "range_r",
+     "range_l",
+     "soft_mounts",
+     "start",
+     "power",
+     "tool_plug"
+    ],
+    "standIns": {
+     "tub": [],
+     "deck": [],
+     "battery": [],
+     "door_key": [],
+     "door_lever": [],
+     "battery_case": [],
+     "battery_lid": [],
+     "bands": [],
+     "battery_socket": [],
+     "battery_plug": [],
+     "plungers": [],
+     "tongue": [],
+     "plug_holder": [],
+     "knuckle_r": [],
+     "knuckle_l": [],
+     "rims": [],
+     "drive": [],
+     "steer": [],
+     "lower_races": [],
+     "upper_races": [],
+     "foot": [],
+     "side_r": [],
+     "side_l": [],
+     "mast_top": [],
+     "guide_r": [],
+     "guide_l": [],
+     "crank": [],
+     "crank_servo": [],
+     "shim": [],
+     "screws": [],
+     "thrust": [],
+     "top_bearings": [],
+     "lift_motors": [],
+     "screw_gears": [],
+     "rod_feet": [],
+     "cover_r": [],
+     "cover_l": [],
+     "motor_gears": [],
+     "fins": [],
+     "flaps": [],
+     "shoe_r": [],
+     "shoe_l": [],
+     "cradle": [],
+     "cap": [],
+     "nuts": [],
+     "pivot_pins": [],
+     "guide_pins": [],
+     "screw_motor": [],
+     "shaft": [],
+     "coil": [],
+     "lower_race": [],
+     "upper_race": [],
+     "motor_gear": [],
+     "sleeve": [],
+     "disc": [],
+     "paddle_sector": [],
+     "paddle_pinion": [],
+     "paddle_servo": [],
+     "shell": [],
+     "bumper": [],
+     "eye": [],
+     "eye_mount": [],
+     "board_wall": [],
+     "pi": [],
+     "motor_board": [],
+     "rtk": [],
+     "stalk": [],
+     "stop": [],
+     "face": [],
+     "pupils": [],
+     "antenna": [],
+     "antenna_root": [],
+     "antenna_leaves": [],
+     "antenna_cap": [],
+     "lamps": [],
+     "range_r": [],
+     "range_l": [],
+     "soft_mounts": [],
+     "start": [],
+     "power": [],
+     "tool_plug": [],
+     "bin": [
+      {
+       "box": [
+        2.3999999999999986,
+        89,
+        133
+       ],
+       "at": [
+        32.8,
+        68.5,
+        103.5
+       ]
+      },
+      {
+       "box": [
+        2.3999999999999986,
+        89,
+        133
+       ],
+       "at": [
+        -32.8,
+        68.5,
+        103.5
+       ]
+      },
+      {
+       "box": [
+        66,
+        2,
+        71
+       ],
+       "at": [
+        0.0,
+        114.0,
+        134.5
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.487336456479289,
+        6
+       ],
+       "at": [
+        0,
+        29.34,
+        41.07
+       ],
+       "turn": [
+        -19.67,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.03735874766679,
+        6
+       ],
+       "at": [
+        0,
+        42.37,
+        37.23
+       ],
+       "turn": [
+        -13.06,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.785411816315817,
+        6
+       ],
+       "at": [
+        0,
+        55.4,
+        34.96
+       ],
+       "turn": [
+        -6.63,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.700145692466794,
+        6
+       ],
+       "at": [
+        0,
+        68.44,
+        34.18
+       ],
+       "turn": [
+        -0.27,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        13.771703066171103,
+        6
+       ],
+       "at": [
+        0,
+        81.47,
+        34.84
+       ],
+       "turn": [
+        6.07,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.00833146998097,
+        6
+       ],
+       "at": [
+        0,
+        94.5,
+        36.98
+       ],
+       "turn": [
+        12.5,
+        0,
+        0
+       ]
+      },
+      {
+       "box": [
+        66,
+        14.439203892247116,
+        6
+       ],
+       "at": [
+        0,
+        107.53,
+        40.68
+       ],
+       "turn": [
+        19.09,
+        0,
+        0
+       ]
+      }
+     ],
+     "rear_door": [
+      {
+       "box": [
+        3.4,
+        60,
+        61
+       ],
+       "at": [
+        1.9,
+        -32.2,
+        0
+       ]
+      }
+     ],
+     "paddle": [
+      {
+       "box": [
+        7,
+        51,
+        60.8
+       ],
+       "at": [
+        -3.5,
+        -88.5,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "floor": {
+    "material": "lawn",
+    "friction": 0.1
+   },
+   "props": {
+    "dandelion": null,
+    "hole": null,
+    "weed_on_screw": null,
+    "weed": null,
+    "mat": {
+     "at": [
+      0,
+      330,
+      0
+     ],
+     "shapes": [
+      {
+       "box": [
+        420,
+        620,
+        1.2
+       ],
+       "at": [
+        0,
+        0,
+        0.6
+       ],
+       "color": "#b08d57",
+       "finish": "fabric",
+       "ghost": true
+      }
+     ]
+    },
+    "weed_1": {
+     "at": [
+      "design",
+      -14.1,
+      66.6,
+      106.8
+     ],
+     "turn": [
+      11.2,
+      0,
+      -24.3
+     ],
+     "grams": 20,
+     "material": "soft",
+     "shapes": [
+      {
+       "tube": [
+        [
+         0,
+         0,
+         -4
+        ],
+        [
+         1,
+         0,
+         -17.25
+        ],
+        [
+         -1.5,
+         1,
+         -31.624999999999996
+        ],
+        [
+         1,
+         0,
+         -46.0
+        ]
+       ],
+       "d": [
+        11,
+        9,
+        6.5,
+        3.5
+       ],
+       "color": "#c9a56e",
+       "ghost": true
+      },
+      {
+       "ball": [
+        13,
+        13,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "color": "#7f8f4a",
+       "ghost": true
+      },
+      {
+       "ball": [
+        24,
+        24,
+        44
+       ],
+       "at": [
+        0,
+        0,
+        -32
+       ],
+       "color": "#3f7429"
+      },
+      {
+       "tube": [
+        [
+         1.6,
+         0.3,
+         -4
+        ],
+        [
+         11.4,
+         2.0,
+         -9
+        ],
+        [
+         13.0,
+         2.3,
+         -37.6
+        ],
+        [
+         11.9,
+         2.1,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.9,
+         1.4,
+         -4
+        ],
+        [
+         6.6,
+         9.5,
+         -9
+        ],
+        [
+         7.6,
+         10.8,
+         -31.0
+        ],
+        [
+         6.9,
+         9.9,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.3,
+         1.6,
+         -4
+        ],
+        [
+         -2.0,
+         11.4,
+         -9
+        ],
+        [
+         -2.3,
+         13.0,
+         -42.0
+        ],
+        [
+         -2.1,
+         11.9,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.4,
+         0.9,
+         -4
+        ],
+        [
+         -9.5,
+         6.6,
+         -9
+        ],
+        [
+         -10.8,
+         7.6,
+         -37.6
+        ],
+        [
+         -9.9,
+         6.9,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.6,
+         -0.3,
+         -4
+        ],
+        [
+         -11.4,
+         -2.0,
+         -9
+        ],
+        [
+         -13.0,
+         -2.3,
+         -31.0
+        ],
+        [
+         -11.9,
+         -2.1,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.9,
+         -1.4,
+         -4
+        ],
+        [
+         -6.6,
+         -9.5,
+         -9
+        ],
+        [
+         -7.6,
+         -10.8,
+         -42.0
+        ],
+        [
+         -6.9,
+         -9.9,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.3,
+         -1.6,
+         -4
+        ],
+        [
+         2.0,
+         -11.4,
+         -9
+        ],
+        [
+         2.3,
+         -13.0,
+         -37.6
+        ],
+        [
+         2.1,
+         -11.9,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.4,
+         -0.9,
+         -4
+        ],
+        [
+         9.5,
+         -6.6,
+         -9
+        ],
+        [
+         10.8,
+         -7.6,
+         -31.0
+        ],
+        [
+         9.9,
+         -6.9,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         6,
+         4,
+         -4
+        ],
+        [
+         8.8,
+         7.700000000000001,
+         -14
+        ],
+        [
+         9.9,
+         9.350000000000001,
+         -34
+        ]
+       ],
+       "d": 3,
+       "color": "#8fae55",
+       "ghost": true
+      },
+      {
+       "ball": [
+        20,
+        20,
+        12
+       ],
+       "at": [
+        9.9,
+        9.350000000000001,
+        -38
+       ],
+       "color": "#f2c400",
+       "ghost": true
+      }
+     ]
+    },
+    "weed_2": {
+     "at": [
+      "design",
+      17.5,
+      66.5,
+      108.3
+     ],
+     "turn": [
+      7.6,
+      0,
+      21.2
+     ],
+     "grams": 20,
+     "material": "soft",
+     "shapes": [
+      {
+       "tube": [
+        [
+         0,
+         0,
+         -4
+        ],
+        [
+         1,
+         0,
+         -15.0
+        ],
+        [
+         -1.5,
+         1,
+         -27.5
+        ],
+        [
+         1,
+         0,
+         -40.0
+        ]
+       ],
+       "d": [
+        11,
+        9,
+        6.5,
+        3.5
+       ],
+       "color": "#c9a56e",
+       "ghost": true
+      },
+      {
+       "ball": [
+        13,
+        13,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "color": "#7f8f4a",
+       "ghost": true
+      },
+      {
+       "ball": [
+        24,
+        24,
+        44
+       ],
+       "at": [
+        0,
+        0,
+        -32
+       ],
+       "color": "#3f7429"
+      },
+      {
+       "tube": [
+        [
+         1.4,
+         0.8,
+         -4
+        ],
+        [
+         10.0,
+         5.8,
+         -9
+        ],
+        [
+         11.4,
+         6.6,
+         -37.6
+        ],
+        [
+         10.5,
+         6.0,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.4,
+         1.6,
+         -4
+        ],
+        [
+         3.0,
+         11.2,
+         -9
+        ],
+        [
+         3.4,
+         12.8,
+         -31.0
+        ],
+        [
+         3.1,
+         11.7,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.8,
+         1.4,
+         -4
+        ],
+        [
+         -5.8,
+         10.0,
+         -9
+        ],
+        [
+         -6.6,
+         11.4,
+         -42.0
+        ],
+        [
+         -6.0,
+         10.5,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.6,
+         0.4,
+         -4
+        ],
+        [
+         -11.2,
+         3.0,
+         -9
+        ],
+        [
+         -12.8,
+         3.4,
+         -37.6
+        ],
+        [
+         -11.7,
+         3.1,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.4,
+         -0.8,
+         -4
+        ],
+        [
+         -10.0,
+         -5.8,
+         -9
+        ],
+        [
+         -11.4,
+         -6.6,
+         -31.0
+        ],
+        [
+         -10.5,
+         -6.1,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.4,
+         -1.6,
+         -4
+        ],
+        [
+         -3.0,
+         -11.2,
+         -9
+        ],
+        [
+         -3.4,
+         -12.8,
+         -42.0
+        ],
+        [
+         -3.1,
+         -11.7,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.8,
+         -1.4,
+         -4
+        ],
+        [
+         5.8,
+         -10.0,
+         -9
+        ],
+        [
+         6.6,
+         -11.4,
+         -37.6
+        ],
+        [
+         6.1,
+         -10.5,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.6,
+         -0.4,
+         -4
+        ],
+        [
+         11.2,
+         -3.0,
+         -9
+        ],
+        [
+         12.8,
+         -3.4,
+         -31.0
+        ],
+        [
+         11.7,
+         -3.1,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         6,
+         4,
+         -4
+        ],
+        [
+         8.8,
+         7.700000000000001,
+         -14
+        ],
+        [
+         9.9,
+         9.350000000000001,
+         -34
+        ]
+       ],
+       "d": 3,
+       "color": "#8fae55",
+       "ghost": true
+      },
+      {
+       "ball": [
+        20,
+        20,
+        12
+       ],
+       "at": [
+        9.9,
+        9.350000000000001,
+        -38
+       ],
+       "color": "#f2c400",
+       "ghost": true
+      }
+     ]
+    },
+    "weed_3": {
+     "at": [
+      "design",
+      -16.7,
+      99.4,
+      100.1
+     ],
+     "turn": [
+      -1.1,
+      0,
+      -6.1
+     ],
+     "grams": 20,
+     "material": "soft",
+     "shapes": [
+      {
+       "tube": [
+        [
+         0,
+         0,
+         -4
+        ],
+        [
+         1,
+         0,
+         -14.25
+        ],
+        [
+         -1.5,
+         1,
+         -26.125
+        ],
+        [
+         1,
+         0,
+         -38.0
+        ]
+       ],
+       "d": [
+        11,
+        9,
+        6.5,
+        3.5
+       ],
+       "color": "#c9a56e",
+       "ghost": true
+      },
+      {
+       "ball": [
+        13,
+        13,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "color": "#7f8f4a",
+       "ghost": true
+      },
+      {
+       "ball": [
+        24,
+        24,
+        44
+       ],
+       "at": [
+        0,
+        0,
+        -32
+       ],
+       "color": "#3f7429"
+      },
+      {
+       "tube": [
+        [
+         1.2,
+         1.2,
+         -4
+        ],
+        [
+         8.2,
+         8.2,
+         -9
+        ],
+        [
+         9.3,
+         9.3,
+         -37.6
+        ],
+        [
+         8.6,
+         8.6,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.0,
+         1.7,
+         -4
+        ],
+        [
+         0.0,
+         11.6,
+         -9
+        ],
+        [
+         0.0,
+         13.2,
+         -31.0
+        ],
+        [
+         0.0,
+         12.1,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.2,
+         1.2,
+         -4
+        ],
+        [
+         -8.2,
+         8.2,
+         -9
+        ],
+        [
+         -9.3,
+         9.3,
+         -42.0
+        ],
+        [
+         -8.6,
+         8.6,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.7,
+         0.0,
+         -4
+        ],
+        [
+         -11.6,
+         0.0,
+         -9
+        ],
+        [
+         -13.2,
+         0.0,
+         -37.6
+        ],
+        [
+         -12.1,
+         0.0,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.2,
+         -1.2,
+         -4
+        ],
+        [
+         -8.2,
+         -8.2,
+         -9
+        ],
+        [
+         -9.3,
+         -9.3,
+         -31.0
+        ],
+        [
+         -8.6,
+         -8.6,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.0,
+         -1.7,
+         -4
+        ],
+        [
+         -0.0,
+         -11.6,
+         -9
+        ],
+        [
+         -0.0,
+         -13.2,
+         -42.0
+        ],
+        [
+         -0.0,
+         -12.1,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.2,
+         -1.2,
+         -4
+        ],
+        [
+         8.2,
+         -8.2,
+         -9
+        ],
+        [
+         9.3,
+         -9.3,
+         -37.6
+        ],
+        [
+         8.6,
+         -8.6,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.7,
+         -0.0,
+         -4
+        ],
+        [
+         11.6,
+         -0.0,
+         -9
+        ],
+        [
+         13.2,
+         -0.0,
+         -31.0
+        ],
+        [
+         12.1,
+         -0.0,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         6,
+         4,
+         -4
+        ],
+        [
+         8.8,
+         7.700000000000001,
+         -14
+        ],
+        [
+         9.9,
+         9.350000000000001,
+         -34
+        ]
+       ],
+       "d": 3,
+       "color": "#8fae55",
+       "ghost": true
+      },
+      {
+       "ball": [
+        20,
+        20,
+        12
+       ],
+       "at": [
+        9.9,
+        9.350000000000001,
+        -38
+       ],
+       "color": "#f2c400",
+       "ghost": true
+      }
+     ]
+    },
+    "weed_4": {
+     "at": [
+      "design",
+      16.2,
+      97.5,
+      101.6
+     ],
+     "turn": [
+      2.1,
+      0,
+      -7.7
+     ],
+     "grams": 20,
+     "material": "soft",
+     "shapes": [
+      {
+       "tube": [
+        [
+         0,
+         0,
+         -4
+        ],
+        [
+         1,
+         0,
+         -15.0
+        ],
+        [
+         -1.5,
+         1,
+         -27.5
+        ],
+        [
+         1,
+         0,
+         -40.0
+        ]
+       ],
+       "d": [
+        11,
+        9,
+        6.5,
+        3.5
+       ],
+       "color": "#c9a56e",
+       "ghost": true
+      },
+      {
+       "ball": [
+        13,
+        13,
+        9
+       ],
+       "at": [
+        0,
+        0,
+        -4
+       ],
+       "color": "#7f8f4a",
+       "ghost": true
+      },
+      {
+       "ball": [
+        24,
+        24,
+        44
+       ],
+       "at": [
+        0,
+        0,
+        -32
+       ],
+       "color": "#3f7429"
+      },
+      {
+       "tube": [
+        [
+         0.8,
+         1.4,
+         -4
+        ],
+        [
+         5.8,
+         10.0,
+         -9
+        ],
+        [
+         6.6,
+         11.4,
+         -37.6
+        ],
+        [
+         6.1,
+         10.5,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.4,
+         1.6,
+         -4
+        ],
+        [
+         -3.0,
+         11.2,
+         -9
+        ],
+        [
+         -3.4,
+         12.8,
+         -31.0
+        ],
+        [
+         -3.1,
+         11.7,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.4,
+         0.8,
+         -4
+        ],
+        [
+         -10.0,
+         5.8,
+         -9
+        ],
+        [
+         -11.4,
+         6.6,
+         -42.0
+        ],
+        [
+         -10.5,
+         6.0,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -1.6,
+         -0.4,
+         -4
+        ],
+        [
+         -11.2,
+         -3.0,
+         -9
+        ],
+        [
+         -12.8,
+         -3.4,
+         -37.6
+        ],
+        [
+         -11.7,
+         -3.1,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         -0.8,
+         -1.4,
+         -4
+        ],
+        [
+         -5.8,
+         -10.0,
+         -9
+        ],
+        [
+         -6.6,
+         -11.4,
+         -31.0
+        ],
+        [
+         -6.1,
+         -10.5,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         0.4,
+         -1.6,
+         -4
+        ],
+        [
+         3.0,
+         -11.2,
+         -9
+        ],
+        [
+         3.4,
+         -12.8,
+         -42.0
+        ],
+        [
+         3.1,
+         -11.7,
+         -69
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.4,
+         -0.8,
+         -4
+        ],
+        [
+         10.0,
+         -5.8,
+         -9
+        ],
+        [
+         11.4,
+         -6.6,
+         -37.6
+        ],
+        [
+         10.5,
+         -6.1,
+         -61
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#3f7429",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         1.6,
+         0.4,
+         -4
+        ],
+        [
+         11.2,
+         3.0,
+         -9
+        ],
+        [
+         12.8,
+         3.4,
+         -31.0
+        ],
+        [
+         11.7,
+         3.1,
+         -49
+        ]
+       ],
+       "d": [
+        4,
+        9,
+        8,
+        3
+       ],
+       "color": "#4f8a34",
+       "ghost": true
+      },
+      {
+       "tube": [
+        [
+         6,
+         4,
+         -4
+        ],
+        [
+         8.8,
+         7.700000000000001,
+         -14
+        ],
+        [
+         9.9,
+         9.350000000000001,
+         -34
+        ]
+       ],
+       "d": 3,
+       "color": "#8fae55",
+       "ghost": true
+      },
+      {
+       "ball": [
+        20,
+        20,
+        12
+       ],
+       "at": [
+        9.9,
+        9.350000000000001,
+        -38
+       ],
+       "color": "#f2c400",
+       "ghost": true
+      }
+     ]
+    }
+   },
+   "camera": {
+    "from": [
+     142,
+     14
+    ],
+    "at": [
+     0,
+     60,
+     85
+    ],
+    "span": 520
+   },
+   "steps": [
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "lift",
+     "to": 137,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "tip",
+     "to": 55,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "foot_crank",
+     "to": 180,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "release",
+     "to": -1032,
+     "hold": 999
+    },
+    {
+     "t": 0,
+     "for": 0.2,
+     "drive": "spin",
+     "to": 0,
+     "hold": 999
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "shell",
+     "opacity": 0.08,
+     "button": "Empty the bin"
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "tub",
+     "opacity": 0.25
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "deck",
+     "opacity": 0.35
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "side_r",
+     "opacity": 0.3
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "bin",
+     "opacity": 0.35
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "screws",
+     "opacity": 0.2
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "lift_motors",
+     "opacity": 0.2
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "mast_top",
+     "opacity": 0.25
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "cover_r",
+     "opacity": 0.2
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "cover_l",
+     "opacity": 0.2
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "guide_r",
+     "opacity": 0.25
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "guide_l",
+     "opacity": 0.25
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "steer",
+     "opacity": 0.4
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "board_wall",
+     "opacity": 0.3
+    },
+    {
+     "t": 0.3,
+     "for": 0.6,
+     "change": "battery",
+     "opacity": 0.5
+    },
+    {
+     "t": 1.0,
+     "for": 1.4,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 2.4,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 2.75,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 3.0999999999999996,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 3.4499999999999997,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 3.8,
+     "for": 0.8,
+     "drive": "sweep",
+     "to": -22.4,
+     "hold": 999
+    },
+    {
+     "t": 4.6,
+     "for": 0.7,
+     "carry": "design",
+     "to": [
+      0,
+      -70,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 5.35,
+     "for": 1.4,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 6.75,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 7.1,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 7.45,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 7.8,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 8.15,
+     "for": 0.8,
+     "drive": "sweep",
+     "to": -22.4,
+     "hold": 999
+    },
+    {
+     "t": 8.95,
+     "for": 0.7,
+     "carry": "design",
+     "to": [
+      0,
+      -140,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 9.700000000000001,
+     "for": 1.4,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 11.100000000000001,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 11.450000000000001,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 11.8,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 12.15,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 12.5,
+     "for": 0.8,
+     "drive": "sweep",
+     "to": -22.4,
+     "hold": 999
+    },
+    {
+     "t": 13.3,
+     "for": 0.7,
+     "carry": "design",
+     "to": [
+      0,
+      -185,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 14.05,
+     "for": 1.4,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 15.450000000000001,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 15.8,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 16.150000000000002,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 9.600000000000001,
+     "hold": 999
+    },
+    {
+     "t": 16.500000000000004,
+     "for": 0.35,
+     "drive": "sweep",
+     "to": 21.6,
+     "hold": 999,
+     "most": "0.75 N\u00b7m"
+    },
+    {
+     "t": 16.85,
+     "for": 0.8,
+     "drive": "sweep",
+     "to": -22.4,
+     "hold": 999
+    },
+    {
+     "t": 17.65,
+     "for": 0.7,
+     "carry": "design",
+     "to": [
+      0,
+      -230,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 18.4,
+     "for": 1.0,
+     "carry": "design",
+     "to": [
+      0,
+      -420,
+      0
+     ],
+     "lift": 0,
+     "hand": false
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "shell",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "tub",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "deck",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "side_r",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "bin",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "screws",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "lift_motors",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "mast_top",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "cover_r",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "cover_l",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "guide_r",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "guide_l",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "steer",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "board_wall",
+     "opacity": 1
+    },
+    {
+     "t": 18.4,
+     "for": 0.5,
+     "change": "battery",
+     "opacity": 1
+    }
+   ]
+  }
+ ]
+}

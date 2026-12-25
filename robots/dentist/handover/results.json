@@ -1,0 +1,815 @@
+{
+ "as designed": {
+  "loads": 45,
+  "weeds": 171,
+  "lost": 3,
+  "emptied": 42,
+  "loads_with_one_left_inside": 13,
+  "most_left_inside": 2,
+  "rows": [
+   {
+    "seed": 0,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.8,
+     21.6
+    ],
+    "lock_nm": 0.11,
+    "left_inside": 0
+   },
+   {
+    "seed": 0,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.7,
+     21.8,
+     21.5
+    ],
+    "lock_nm": 0.36,
+    "left_inside": 0
+   },
+   {
+    "seed": 1,
+    "on_board_before": 0,
+    "pulled": 3,
+    "lost": 1,
+    "paddle_deg": [
+     21.9,
+     18.4,
+     19.2
+    ],
+    "lock_nm": 0.33
+   },
+   {
+    "seed": 2,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.1,
+     21.8,
+     21.2
+    ],
+    "lock_nm": 0.08,
+    "left_inside": 1
+   },
+   {
+    "seed": 2,
+    "on_board_before": 1,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.8,
+     21.7,
+     20.9,
+     19.4
+    ],
+    "lock_nm": 2.04,
+    "left_inside": 0
+   },
+   {
+    "seed": 3,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.9
+    ],
+    "lock_nm": 0.02,
+    "left_inside": 0
+   },
+   {
+    "seed": 3,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.7,
+     21.7,
+     21.6,
+     21.5
+    ],
+    "lock_nm": 0.29,
+    "left_inside": 1
+   },
+   {
+    "seed": 4,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     22.0,
+     21.9,
+     21.9
+    ],
+    "lock_nm": 0.04,
+    "left_inside": 1
+   },
+   {
+    "seed": 4,
+    "on_board_before": 1,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.7,
+     21.5,
+     21.0,
+     21.5
+    ],
+    "lock_nm": 1.4,
+    "left_inside": 1
+   },
+   {
+    "seed": 5,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     20.4,
+     20.0,
+     20.0,
+     19.7
+    ],
+    "lock_nm": 1.02,
+    "left_inside": 0
+   },
+   {
+    "seed": 5,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.8,
+     17.1
+    ],
+    "lock_nm": 0.4,
+    "left_inside": 0
+   },
+   {
+    "seed": 6,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.9,
+     21.8,
+     21.8
+    ],
+    "lock_nm": 0.08,
+    "left_inside": 0
+   },
+   {
+    "seed": 6,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.6,
+     21.8,
+     21.6
+    ],
+    "lock_nm": 0.06,
+    "left_inside": 0
+   },
+   {
+    "seed": 7,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.8,
+     21.8,
+     21.7,
+     21.6
+    ],
+    "lock_nm": 0.19,
+    "left_inside": 0
+   },
+   {
+    "seed": 7,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.1,
+    "left_inside": 0
+   },
+   {
+    "seed": 8,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     22.0,
+     21.9,
+     21.9
+    ],
+    "lock_nm": 1.36,
+    "left_inside": 1
+   },
+   {
+    "seed": 8,
+    "on_board_before": 1,
+    "pulled": 3,
+    "lost": 0,
+    "paddle_deg": [
+     20.4,
+     18.2,
+     16.7
+    ],
+    "lock_nm": 2.33,
+    "left_inside": 2
+   },
+   {
+    "seed": 9,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.5,
+     21.5,
+     21.6
+    ],
+    "lock_nm": 0.12,
+    "left_inside": 2
+   },
+   {
+    "seed": 9,
+    "on_board_before": 2,
+    "pulled": 2,
+    "lost": 0,
+    "paddle_deg": [
+     19.0,
+     17.2
+    ],
+    "lock_nm": 0.36,
+    "left_inside": 0
+   },
+   {
+    "seed": 10,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.9
+    ],
+    "lock_nm": 0.62,
+    "left_inside": 2
+   },
+   {
+    "seed": 10,
+    "on_board_before": 2,
+    "pulled": 3,
+    "lost": 0,
+    "paddle_deg": [
+     21.7,
+     21.8,
+     17.3
+    ],
+    "lock_nm": 2.38,
+    "left_inside": 1
+   },
+   {
+    "seed": 11,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.9,
+     21.8,
+     20.8
+    ],
+    "lock_nm": 1.04,
+    "left_inside": 0
+   },
+   {
+    "seed": 11,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.02,
+    "left_inside": 0
+   },
+   {
+    "seed": 12,
+    "on_board_before": 0,
+    "pulled": 2,
+    "lost": 1,
+    "paddle_deg": [
+     21.9,
+     21.6
+    ],
+    "lock_nm": 0.18
+   },
+   {
+    "seed": 13,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     18.9,
+     19.9,
+     21.1,
+     21.2
+    ],
+    "lock_nm": 0.3,
+    "left_inside": 0
+   },
+   {
+    "seed": 13,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     18.4
+    ],
+    "lock_nm": 1.2,
+    "left_inside": 0
+   },
+   {
+    "seed": 14,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.7,
+     21.7,
+     21.5
+    ],
+    "lock_nm": 0.19,
+    "left_inside": 0
+   },
+   {
+    "seed": 14,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     19.7,
+     18.3
+    ],
+    "lock_nm": 1.42,
+    "left_inside": 0
+   },
+   {
+    "seed": 15,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     22.0,
+     22.0,
+     22.0
+    ],
+    "lock_nm": 0.19,
+    "left_inside": 0
+   },
+   {
+    "seed": 15,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.8,
+     21.8,
+     21.8
+    ],
+    "lock_nm": 0.12,
+    "left_inside": 0
+   },
+   {
+    "seed": 16,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.9,
+     21.8,
+     21.8
+    ],
+    "lock_nm": 0.08,
+    "left_inside": 1
+   },
+   {
+    "seed": 16,
+    "on_board_before": 1,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.0,
+     21.8,
+     21.4
+    ],
+    "lock_nm": 0.68,
+    "left_inside": 1
+   },
+   {
+    "seed": 17,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.09,
+    "left_inside": 0
+   },
+   {
+    "seed": 17,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.04,
+    "left_inside": 0
+   },
+   {
+    "seed": 18,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.8,
+     21.8,
+     18.8
+    ],
+    "lock_nm": 0.74,
+    "left_inside": 0
+   },
+   {
+    "seed": 18,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.03,
+    "left_inside": 0
+   },
+   {
+    "seed": 19,
+    "on_board_before": 0,
+    "pulled": 2,
+    "lost": 1,
+    "paddle_deg": [
+     21.8,
+     21.7
+    ],
+    "lock_nm": 0.2
+   },
+   {
+    "seed": 20,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.6,
+     21.6,
+     21.6
+    ],
+    "lock_nm": 0.11,
+    "left_inside": 0
+   },
+   {
+    "seed": 20,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.7,
+     21.7,
+     21.6
+    ],
+    "lock_nm": 0.33,
+    "left_inside": 0
+   },
+   {
+    "seed": 21,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.7,
+     21.7,
+     18.8
+    ],
+    "lock_nm": 0.19,
+    "left_inside": 1
+   },
+   {
+    "seed": 21,
+    "on_board_before": 1,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.9,
+     21.4,
+     21.5
+    ],
+    "lock_nm": 1.24,
+    "left_inside": 0
+   },
+   {
+    "seed": 22,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.5,
+     21.9,
+     21.9
+    ],
+    "lock_nm": 0.28,
+    "left_inside": 0
+   },
+   {
+    "seed": 22,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.8,
+     21.2,
+     20.8
+    ],
+    "lock_nm": 1.32,
+    "left_inside": 0
+   },
+   {
+    "seed": 23,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.04,
+    "left_inside": 1
+   },
+   {
+    "seed": 23,
+    "on_board_before": 1,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.7,
+     21.1,
+     20.9,
+     19.9
+    ],
+    "lock_nm": 0.23,
+    "left_inside": 0
+   }
+  ]
+ },
+ "stickier weeds, friction 0.6": {
+  "loads": 6,
+  "weeds": 22,
+  "lost": 1,
+  "emptied": 5,
+  "loads_with_one_left_inside": 1,
+  "most_left_inside": 2,
+  "rows": [
+   {
+    "seed": 0,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.2,
+     21.0,
+     19.0
+    ],
+    "lock_nm": 0.34,
+    "left_inside": 0
+   },
+   {
+    "seed": 1,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.6,
+     21.3
+    ],
+    "lock_nm": 0.3,
+    "left_inside": 0
+   },
+   {
+    "seed": 2,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.7,
+     21.7,
+     21.1
+    ],
+    "lock_nm": 0.1,
+    "left_inside": 0
+   },
+   {
+    "seed": 3,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.6,
+     21.8
+    ],
+    "lock_nm": 0.04,
+    "left_inside": 2
+   },
+   {
+    "seed": 4,
+    "on_board_before": 0,
+    "pulled": 2,
+    "lost": 1,
+    "paddle_deg": [
+     21.8,
+     21.9
+    ],
+    "lock_nm": 0.05
+   },
+   {
+    "seed": 5,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.8,
+     21.9
+    ],
+    "lock_nm": 0.18,
+    "left_inside": 0
+   }
+  ]
+ },
+ "slippery weeds, friction 0.25": {
+  "loads": 6,
+  "weeds": 24,
+  "lost": 0,
+  "emptied": 6,
+  "loads_with_one_left_inside": 1,
+  "most_left_inside": 2,
+  "rows": [
+   {
+    "seed": 0,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.8,
+     21.8,
+     21.5
+    ],
+    "lock_nm": 0.2,
+    "left_inside": 0
+   },
+   {
+    "seed": 1,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.26,
+    "left_inside": 0
+   },
+   {
+    "seed": 2,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.5,
+     21.5,
+     20.6
+    ],
+    "lock_nm": 0.24,
+    "left_inside": 2
+   },
+   {
+    "seed": 3,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     22.0,
+     21.9,
+     21.9,
+     21.8
+    ],
+    "lock_nm": 0.02,
+    "left_inside": 0
+   },
+   {
+    "seed": 4,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     21.9,
+     21.9,
+     21.8,
+     21.3
+    ],
+    "lock_nm": 0.17,
+    "left_inside": 0
+   },
+   {
+    "seed": 5,
+    "on_board_before": 0,
+    "pulled": 4,
+    "lost": 0,
+    "paddle_deg": [
+     20.3,
+     20.2,
+     20.1,
+     20.0
+    ],
+    "lock_nm": 1.53,
+    "left_inside": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Ground flap" {
+  material "TPU 95A"
+  color "#2b2f33"
+  made by print(walls: 3, infill: 100)
+  // A springy tongue under the foot ring. z = 0 is the face that lies on the grass. The left end is glued into the ring;
+  // the right end hangs 2.5 mm lower and is pressed flush when the ring lies on the ground. A 4 x 2 mm magnet sits in it.
+  param drop: length = 2.5 in 1..4 "Free end hangs lower by"
+  sketch side on xz { outline = polygon([[-11, 2.7], [-4, 2.7], [11, 2.7 - drop], [11, 0.1 - drop], [-4, 0.1], [-11, 0.1]]) }
+  tongue = extrude(side, 10, both: true)
+  magnet_hole = hole(xy(2.7), at: [[7, 0]], d: 4.15, depth: 3.8)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(tongue.end, at: [0, 0])
+}

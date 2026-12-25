@@ -1,0 +1,13 @@
+partdown 2
+part "Charging contact (two steel cable ties)" {
+  mass 1.7 g
+  color "#c9ccd0"
+  bought
+  designation "Stainless steel cable tie, 7.9 x 0.25 mm: two pieces side by side, 45 mm long, cut with snips"
+  // x is across, y is up, z points out of the robot's nose. The lower end folds back under the battery case's front bar,
+  // the upper end is clamped by the M3 screw that also holds the wire.
+  sketch side on yz(-7.9) { outline = stroke([[-7.92, -4.2], [-7.92, 0.13], [21, 0.13]], width: 0.25) }
+  bands = extrude(side, 15.8) 
+  screw_way = hole(place(origin: [0, 17.3, 0.3], z: [0, 0, 1], x: [1, 0, 0]), at: [[0, 0]], d: 3.4, depth: 2)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,55 @@
+partdown 2
+part "Foot ring" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#8a9a5b"
+  made by print(walls: 5, infill: 60)
+  // z = 0 is the face that lies on the grass.
+  param across: length = 118.8 in 100..124 "Side to side"
+  param front: length = 60 in 45..66 "Screw to front edge"
+  param rear: length = 58 in 36..62 "Screw to rear edge"
+  param fin_r: length = 50 in 42..52 "Fins' distance from the screw"
+  param id: length = 57 in 40..64 "Opening"
+  param thick: length = 5 in 3..8 "Thickness"
+  param screw_x: length = 44 in 40..50 "Lead screws, each side"
+  sketch plan on xy {
+    // why: a wide foot spreads the pull, so the lawn isn't dented
+    ring = rect(across, front + rear, center: [0, (rear - front) / 2], corner: 42)
+    ears = rect(across, 27.6, corner: 2)
+    outline = ring + ears - circle(d: id)
+  }
+  plate = extrude(plan, thick)
+  // Housings for the two thrust bearings that carry the pull
+  sketch cups on plate.top { outline = repeat(circle(d: 19.6), at: [[-screw_x, 0], [screw_x, 0]]) & rect(110, 40) - rect(71.6, 40) }
+  housings = extrude(cups, 6)
+  sketch seat_plan on housings.top { outline = repeat(circle(d: 16.15), at: [[-screw_x, 0], [screw_x, 0]]) }
+  // 1.5 mm of floor is left under each bearing: the ground carries it
+  bearing_pockets = cut(seat_plan, depth: thick + 4.5)
+  // Slots for four thin steel fins, cut from strip, that stand radially. They sink into the turf under the robot's weight before the
+  // screw touches the ground, and stop the robot from turning around its screw.
+  sketch fin_plan on plate.bottom {
+    one = rect(13, 1, center: [fin_r, 0])
+    outline = turn(one, 38 deg) + turn(one, 142 deg) + turn(one, -38 deg) + turn(one, -142 deg)
+  }
+  fin_slots = cut(fin_plan, depth: 4)
+  side_screws = hole(plate.bottom, at: mirrored([[55, 10.4]], across: both), d: 3.3, countersink_d: 6.2)
+  guide_screws = hole(plate.bottom, at: [[-34.8, -16.4], [34.8, -16.4]], d: 3.3, countersink_d: 6.2)
+  // Three springy flaps feel whether the whole ring lies flat on the ground. A magnet in each flap works a sensor glued into the ring's top.
+  sketch flap_plan on xy(2.8) { outline = rect(23, 10.6, center: [0, -50], corner: 1) + rect(23, 10.6, center: [17.5, 47], corner: 1) + rect(23, 10.6, center: [-17.5, 47], corner: 1) }
+  flap_ways = cut(flap_plan, depth: 4)
+  sketch sensor_plan on plate.top { outline = rect(4.6, 3.6, center: [7, -50]) + rect(4.6, 3.6, center: [24.5, 47]) + rect(4.6, 3.6, center: [-10.5, 47]) }
+  sensor_ways = cut(sensor_plan, depth: 1.7)
+  soft = fillet(edges(plate.bottom, plate.side(ring)), 1.5)
+  let fin_at = 38 deg
+  frame fin_1 = place(origin: [fin_r * cos(fin_at), fin_r * sin(fin_at), 4], z: [0, 0, -1], x: [cos(fin_at), sin(fin_at), 0])
+  frame fin_2 = place(origin: [-fin_r * cos(fin_at), fin_r * sin(fin_at), 4], z: [0, 0, -1], x: [-cos(fin_at), sin(fin_at), 0])
+  frame fin_3 = place(origin: [fin_r * cos(fin_at), -fin_r * sin(fin_at), 4], z: [0, 0, -1], x: [cos(fin_at), -sin(fin_at), 0])
+  frame fin_4 = place(origin: [-fin_r * cos(fin_at), -fin_r * sin(fin_at), 4], z: [0, 0, -1], x: [-cos(fin_at), -sin(fin_at), 0])
+  frame flap_front = place(origin: [0, -50, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame flap_r = place(origin: [17.5, 47, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame flap_l = place(origin: [-17.5, 47, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame screw_r = place(origin: [screw_x, 0, 1.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_l = place(origin: [-screw_x, 0, 1.5], z: [0, 0, 1], x: [1, 0, 0])
+  frame rail = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

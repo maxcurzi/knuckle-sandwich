@@ -1,0 +1,14 @@
+partdown 2
+part "Motor and safety board" {
+  mass 40 g
+  color "#1d4f8c"
+  bought
+  designation "ESP32-S3 board, servo bus adapter, 6 V 5.5 A regulator, BNO085 on one carrier"
+  // rough: four small boards drawn as one 90 x 46 mm carrier.
+  sketch plan on xy(4) { outline = rect(90, 46, corner: 3) }
+  board = extrude(plan, 1.6)
+  sketch chips on board.top { outline = rect(18, 25, center: [-30, 6]) + rect(17, 17, center: [12, 8]) + rect(9, 9, center: [34, 12]) + rect(60, 6, center: [5, -17]) }
+  parts = extrude(chips, 4)
+  color parts.top "#22282b"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

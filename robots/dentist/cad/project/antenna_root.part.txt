@@ -1,0 +1,14 @@
+partdown 2
+part "Antenna root" {
+  material "TPU" (density: 0.00121 g/mm3)
+  color "#4b7d2e"
+  made by print(walls: 3, infill: 40)
+  // Soft, so that the stalk gives way when something pushes it. Glued on the deck, through the hole in the shell.
+  sketch plan on xy { outline = circle(d: 22) }
+  foot = extrude(plan, 5)
+  sketch neck_plan on foot.top { outline = circle(d: 13) }
+  neck = extrude(neck_plan, 26, draft: 3 deg)
+  tube_way = hole(neck.top, at: [0, 0], d: 6.1, depth: 25)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(foot.bottom, at: [0, 0])
+}

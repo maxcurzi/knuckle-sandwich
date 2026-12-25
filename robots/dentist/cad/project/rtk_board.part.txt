@@ -1,0 +1,14 @@
+partdown 2
+part "Satellite receiver" {
+  mass 18 g
+  color "#6b2f7a"
+  bought
+  designation "UM980 RTK receiver board"
+  // rough: outside size of a typical carrier board.
+  sketch plan on xy { outline = rect(52, 42, corner: 2.5) }
+  board = extrude(plan, 1.6)
+  sketch chips on board.top { outline = rect(22, 17, center: [-6, 0]) + rect(7, 8, center: [20, 12]) }
+  parts = extrude(chips, 3)
+  color parts.top "#c9cdd2"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

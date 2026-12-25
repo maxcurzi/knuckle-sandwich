@@ -1,0 +1,13 @@
+partdown 2
+part "Paddle pinion" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 4, infill: 100)
+  // z = 0 sits on the servo's neck.
+  param turned: angle = 0 in -15..15 "Turned by"
+  sketch plan on xy { outline = turn(gear(12, module: 1.5, pressure_angle: 25 deg, backlash: 0.15), turned) - circle(d: 2.6) }
+  body = extrude(plan, 6)
+  spline = hole(body.bottom, at: [0, 0], d: 4.7, depth: 2.6)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

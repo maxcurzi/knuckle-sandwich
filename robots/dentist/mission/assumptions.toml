@@ -1,0 +1,122 @@
+# What the simulated world assumes beyond params.toml. None of these is measured on this robot.
+# "guess" marks a plain engineering guess; the results lean on those most.
+
+[lawn]
+weeds = [60, 200]               # drawn evenly per seed
+clustered = 0.5                 # share of plants that stand in clumps, guess
+clump_spread_m = 0.6
+least_spacing_m = 0.10
+lookalikes_per_m2 = 0.03        # plantain, clover and leaves that can fool the camera, guess
+map_error_mm = 15.0             # the robot's map comes from a survey: error of each corner, one axis, guess
+unmapped_objects = 2            # a toy, a chair leg
+visits_per_hour = 2.0           # a pet or person stands in the way for a while, guess
+touches_per_hour = 1.0          # somebody touches the shell, guess
+pushes_per_hour = 0.2           # a dog, a ball or a foot shoves the robot without lifting it, guess
+push_m = [0.1, 0.4]             # so far, guess
+push_clear_m = 0.17             # but never closer to an edge than this: half the robot's diagonal. A shove over the edge is not the program's doing
+
+[crown]
+radius_mm = [4.0, 6.0]          # root crown 8 to 12 mm across
+root_holds = 0.95               # chance that a well-centred plant comes up with its root in one piece to the coil's depth, guess
+cut_off = 0.0                   # chance that a crown that is hit but not won loses its leaves: out of sight, root still there. Not known
+own_share = 0.5                 # share of the crown error variance that belongs to the plant and repeats at a second look, guess
+
+[camera]
+blind_mm = 156.0                # from the last look at the crown to the screw
+frames_per_s = 10
+easy_plants = 0.9               # share of plants that are easy to see
+recall_easy = 0.97              # chance that a pass over the plant shows it at all, guess
+recall_hard = 0.50              # small rosettes in long grass, guess
+frame_hit = 0.8                 # then: share of frames with a detection
+moving_noise_mm = 10.0
+frame_noise_mm = 2.0
+lookalike_moving = 0.6          # chance that a lookalike is taken for a dandelion while driving
+lookalike_still = 0.25          # and when looked at standing still
+lying_seen = 0.9                # chance that a pass shows a pulled weed that lies on the ground, on its side or upside down, guess
+
+[position]
+rate_hz = 5
+noise_mm = 8.0                  # white, one axis
+wander_mm = 12.0                # slow drift of a full-accuracy fix, one axis
+wander_s = 120.0
+gap_every_s = 900.0             # short gaps in the open
+gap_s = 12.0
+canopy_good_s = 2.0             # under the tree the fix comes and goes
+canopy_bad_s = 15.0
+canopy_false = 0.15             # share of the fixes under the tree that claim full accuracy but are wrong
+canopy_false_s = 20.0           # such a false one lasts this long on average. A receiver can hold on to it for minutes, guess
+false_error_m = [0.15, 0.80]      # all of them jump. One that slides away slowly, below about 0.05 m/s, is not noticed, and is not simulated
+hedge_m = 0.0                   # width of a strip along one edge with the same poor fix as under the tree (a hedge, a house wall)
+hedge_edge = 2                  # which edge of the outline: 0 is the dock side, 2 the far end of the lanes
+yaw_drift_deg_per_min = 0.3
+yaw_wander_deg_per_sqrt_s = 0.03
+
+[dock]
+mark = true                     # the camera sees the printed mark on the dock's plate
+mark_noise_mm = 2.0             # one sighting of the printed mark, one axis
+mark_noise_deg = 0.7
+mark_bias_mm = 2.0              # what the camera's calibration and the way the dock was set up leave over, one axis, guess
+sensor_mm = 12.0                # the magnet in the dock is felt from this far off
+touched = 0.05                  # chance, each time the robot comes to the dock or leaves it, that a person bending over it touches it there, guess
+low_thing = 0.01                # chance, each time it comes home, that a shoe or a toy lies in the way, too low for the range sensors, guess
+low_thing_s = 600.0             # and stays for this long on average, guess
+mains_fails_per_hour = 0.01     # the plug is pulled or the power fails while it charges, guess
+mains_back_s = 3600.0           # and comes back after this long on average, guess
+
+[drop]                          # the mat for the weeds
+laid_mm = 30.0                  # the owner lays it this far off the place on the map, one axis, guess
+behind_mm = [0.0, 50.0]         # where a weed comes to lie behind the door it is swept out of; from a few loads in ../handover
+side_mm = 30.0                  # and how far to the side, one standard deviation
+weed_mm = 30.0                  # radius of the ground that one covers there
+
+[drive]
+accel = 0.5                     # m/s2
+slip_mean = 0.03                # wheels turn this much more than the robot moves
+slip_spread = 0.03
+side_slip = 0.015               # sideways drift per metre driven
+spins_per_hour = 1.0            # the wheels spin on a wet patch or in a hollow, so often per hour of driving, guess
+spin_s = [0.5, 2.5]             # for so long, while the robot hardly moves, guess
+holes_per_hour = 0.02           # it gets stuck: a wheel in a hole, or the belly on a root. The wheels turn, and it stays where it is, guess
+hole_back = 0.7                 # chance that it gets out of there backwards, or forwards if it came backwards, guess
+texture_error = 0.02            # scale error of slow driving, when the camera follows the grass
+rolling = 0.15                  # rolling resistance of small soft wheels in grass
+slope = 0.03                    # average climb worked against
+resteer_s = 0.3                 # to turn the wheels to a new pattern
+resteer_j = 4.0
+
+[pull]                          # what one pull does; the first block is the outcome of ../pull and ../handover
+soil_kpa = 15.0                 # average shear strength of the lawn, a day or two after rain; varies from plant to plant
+soil_spread = 0.20              # by this share (log-normal), guess
+holds_up_to_kpa = 21.0          # firmer soil turns the robot instead of letting the screw in
+servo_nm_per_kpa = 0.107        # screw servo at full depth
+lift_n_per_kpa = 8.7            # pull needed to break the plug loose
+wedges = 0.035                  # chance that a weed gets stuck between paddle and door, so that the bin counts as full early (6 of 171)
+left_behind = 0.45              # chance that a weed stays inside through one stroke of the paddle; 9 % after three (16 of 178)
+falls = 0.018                   # chance that a weed slips off the screw early and lands on the lawn (3 of 171)
+falls_mm = 70.0                 # how far from the screw it comes to lie, one axis, guess
+loose_grip = 0.5                # chance that the screw takes up a weed that lies loose on the ground, guess
+slips_from_mm = 10.0            # depth at which the robot starts to turn in soil that is too firm
+slips_deg_s = 10.0              # how fast, guess
+stone = 0.015                   # chance of a stone that stops the screw
+screw_efficiency = 0.4          # T8x8 lead screw, plastic nut
+plug_ml = [30.0, 70.0]          # soil and plant in the bin per pull, after shaking; missed plants fill it with turf just the same. Guess
+packed_ml = 500.0               # room behind the paddle
+uneven = 0.05                   # share of places so uneven that not all three feelers of the foot touch the ground, guess
+foot_s = 0.8
+foot_w = 3.0
+paddle_deg_s = 60.0
+paddle_w = 2.0
+
+[servos]
+answer_s = 0.1                  # after their supply has come on, guess
+data_age_s = 0.05               # age of a sensor's or servo's value when the computer gets it
+
+[battery]
+ohm = 0.08                      # pack with protection board and wires
+ohm_aged = 0.13
+charger_w = 40.0                # until the voltage reaches its limit
+charger_v = 12.6                # then the current falls
+
+[day]
+since_sunrise_min = 180.0       # at the start
+to_sunset_min = 720.0

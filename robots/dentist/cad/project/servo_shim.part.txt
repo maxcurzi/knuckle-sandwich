@@ -1,0 +1,11 @@
+partdown 2
+part "Crank servo shim" {
+  material "PETG"
+  color "#33423a"
+  made by print(walls: 4, infill: 100)
+  // Goes in last, between the foot's servo and its post, so that the servo can first slide onto the crank.
+  sketch plan on xy { outline = rect(24, 23, corner: 1) - rect(3.4, 9, center: [6.5, 0], corner: 1) }
+  body = extrude(plan, 2.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

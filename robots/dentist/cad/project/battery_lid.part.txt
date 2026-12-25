@@ -1,0 +1,19 @@
+partdown 2
+part "Battery case lid" {
+  material "PETG"
+  color "#d9a400"
+  made by print(walls: 3, infill: 25)
+  // Robot axes. Closes the right side of the battery case, glued with silicone and held by two M2 screws.
+  sketch plan on yz(35.9) {
+    cells = repeat(circle(r: 10.8), at: [[-72.5, 59.7], [-72.5, 81.7], [-91.55, 70.7]]) + rect(19.7, 19.7, center: [-74, 70.7])
+    tray = rect(49, 8.5, center: [-86.15, 99.8])
+    outline = cells + tray + rect(3.7, 9.7, center: [-82.5, 90.8])
+  }
+  plate = extrude(plan, 1.1)
+  // Two ears lie sunk in the case's side, each with a countersunk M2 screw
+  sketch ears_plan on yz(35.9) { outline = stroke([[-72.5, 57], [-84.2, 49.6]], width: 5) + stroke([[-72.5, 85], [-62.9, 91.8]], width: 4.6) }
+  ears = extrude(ears_plan, 1.1)
+  ear_screws = hole(plate.end, at: [[-84.2, 49.6], [-62.9, 91.8]], d: 2.3, countersink_d: 3.9)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.end, at: [0, 0])
+}

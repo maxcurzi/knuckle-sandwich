@@ -1,0 +1,18 @@
+partdown 2
+part "Antenna adapter" {
+  material "PETG"
+  color "#f2b705"
+  made by print(walls: 4, infill: 50)
+  // Glued onto the tube's upper end. A screw-in SMA socket sits in its roof, and the antenna screws onto that.
+  // The cable leaves through the open side and runs down beside the tube.
+  sketch plan on xy { outline = circle(d: 20) }
+  body = extrude(plan, 27)
+  tube_way = hole(body.bottom, at: [0, 0], d: 6.1, depth: 9)
+  sketch side_plan on xz(12) { outline = rect(11, 14, center: [0, 17]) }
+  cable_room = cut(side_plan, depth: 17.5)
+  // rough: 6.5 mm suits the thread of a common SMA socket, measure yours
+  socket_way = hole(body.top, at: [0, 0], d: 6.5, depth: 5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(body.top, at: [0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

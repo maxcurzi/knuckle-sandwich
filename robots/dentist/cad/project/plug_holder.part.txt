@@ -1,0 +1,16 @@
+partdown 2
+part "Battery plug holder" {
+  material "PETG"
+  color "#33423a"
+  made by print(walls: 4, infill: 60)
+  // Robot axes. Holds the robot's half of the battery plug. Its groove slides onto the strip of deck behind the battery bay, with
+  // epoxy. Pushing the battery in presses it against that strip. It is a part of its own so that the deck prints flat, without supports.
+  sketch side on yz(-10.2) {
+    outline = polygon([[-76.8, 94.9], [-53.4, 94.9], [-53.4, 98.8], [-60.1, 98.8], [-60.1, 102.6], [-53.4, 102.6], [-53.4, 104.2], [-62, 104.2], [-64, 102.4], [-76.8, 102.4]])
+  }
+  block = extrude(side, 20.4)
+  sketch plug_plan on xy(110) { outline = rect(16.4, 22.4, center: [0, -71]) }
+  plug_seat = cut(plug_plan, depth: 13.8)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(block.bottom, at: [0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 2
+part "Cradle cap" {
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#c8553d"
+  made by print(walls: 4, infill: 60)
+  // z = 0 is the top of the cradle. The two gears turn under this cap.
+  sketch plan on xy(12) {
+    a = circle(d: 46)
+    b = circle(d: 36, center: [-8.5, -30.85])
+    joined = polygon([[-19.7, 5.4], [19.7, -5.4], [8.9, -35.4], [-25.9, -26.3]])
+    ears = repeat(circle(d: 7), at: [[-17.6, 17.6], [17.6, 17.6]])
+    outline = a + b + joined + ears
+  }
+  roof = extrude(plan, 5)
+  sketch pillars on xy { outline = repeat(circle(d: 6), at: [[-17.6, 17.6], [17.6, 17.6]]) }
+  legs = extrude(pillars, 14)
+  // why: this skirt joins the two legs, because the gears push the cap sideways. It also keeps soil out of the teeth.
+  sketch skirt_plan on xy { outline = (circle(d: 47) - circle(d: 42.6)) & rect(48, 24, center: [0, 17]) }
+  skirt = extrude(skirt_plan, 14)
+  leg_screws = hole(roof.top, at: [[-17.6, 17.6], [17.6, 17.6]], d: 3.3)
+  bearing_seat = hole(roof.bottom, at: [0, 0], d: 18.1, depth: 3.5)
+  shaft_way = hole(roof.top, at: [0, 0], d: 13)
+  rim = fillet(edges(roof.top, roof.sides), 2.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(roof.top, at: [0, 0])
+}

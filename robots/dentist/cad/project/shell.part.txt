@@ -1,0 +1,54 @@
+partdown 2
+part "Shell" {
+  material "PETG"
+  color "#f4efe2"
+  made by print(walls: 3, infill: 20, supports: false)
+  // Robot axes. It floats on four soft mounts, so a touch anywhere moves it and trips the bump switches.
+  param length_y: length = 242 in 236..270 "Length"
+  param width: length = 212 in 206..230 "Width"
+  param z0: length = 107 in 104..130 "Lower edge"
+  param top: length = 226.5 in 222..240 "Height"
+  param wall: length = 1.6 in 1.2..3 "Wall"
+  let mid = -1
+  sketch plan on xy(z0) { outline = rect(width, length_y, center: [0, mid], corner: 44) }
+  body = extrude(plan, top - z0)
+  // The face leans back under the brow, so nothing blocks the camera's view of the grass
+  sketch face_side on yz(56) {
+    outline = polygon([[-130, z0 - 1], [-111.5, z0 - 1], [-111.5, 172], [-103, 206], [-130, 206]])
+  }
+  face = cut(face_side, depth: 112)
+  // why: the shell prints upside down in one piece. A straight 45 degree bevel needs no supports there, a round edge would
+  bevel = chamfer(edges(body.top, body.sides), 14)
+  crown = fillet(edges(bevel, body.sides), 16)
+  rim = fillet(edges(body.top, bevel), 2)
+  hollow = shell(open: body.bottom, wall: wall)
+  // why: four ribs inside the brow carry its underside while it prints, so nothing needs supports
+  sketch rib_plan on yz(-57.7) { outline = polygon([[-121, 205.4], [-101.2, 205.4], [-101.2, 225.6], [-107.4, 225.6], [-118.4, 214.6], [-121, 209]]) }
+  rib_a = extrude(rib_plan, 1.4)
+  rib_b = extrude(rib_plan, 1.4, from: 38)
+  rib_c = extrude(rib_plan, 1.4, from: 76)
+  rib_d = extrude(rib_plan, 1.4, from: 114)
+  // Two windows for the range sensors, turned 25 degrees outward
+  let turn_out = 25 deg
+  let win_x = width / 2 - 44 + 44 * sin(turn_out)
+  let win_y = mid - length_y / 2 + 44 - 44 * cos(turn_out)
+  frame range_r = place(origin: [win_x, win_y, 128], z: [sin(turn_out), -cos(turn_out), 0], x: [cos(turn_out), sin(turn_out), 0])
+  frame range_l = place(origin: [-win_x, win_y, 128], z: [-sin(turn_out), -cos(turn_out), 0], x: [cos(turn_out), -sin(turn_out), 0])
+  sketch window_r on range_r { outline = rect(17.4, 11.4, corner: 5.2) }
+  opening_r = cut(window_r, depth: 8, from: -3)
+  sketch window_l on range_l { outline = rect(17.4, 11.4, corner: 5.2) }
+  opening_l = cut(window_l, depth: 8, from: -3)
+  // The eye, the stop button and the antenna come through here
+  // A dark face plate closes this window. It carries the camera and the two lamps. Its slanted lower corners print without supports
+  sketch face_window on xz(126) { outline = polygon([[-49, 199], [49, 199], [49, 128], [24, 113], [-24, 113], [-49, 128]]) }
+  window = cut(face_window, depth: 36)
+  sketch top_holes on xy(top) { outline = circle(d: 16.4, center: [0, 74]) + circle(d: 12.2, center: [30, 84]) + circle(d: 24, center: [-65.5, 100]) }
+  top_openings = cut(top_holes, depth: 30)
+  // One M3 screw through each side wall into each of the four soft mounts
+  screws_r = hole(place(origin: [width / 2, 0, 131], z: [1, 0, 0], x: [0, 1, 0]), at: [[-46, 0], [53, 0]], d: 3.3, depth: 4)
+  screws_l = hole(place(origin: [-width / 2, 0, 131], z: [-1, 0, 0], x: [0, -1, 0]), at: [[46, 0], [-53, 0]], d: 3.3, depth: 4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame stop_seat = place(origin: [0, 74, top], z: [0, 0, 1], x: [1, 0, 0])
+  frame start_seat = place(origin: [30, 84, top], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

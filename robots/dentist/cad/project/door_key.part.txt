@@ -1,0 +1,13 @@
+partdown 2
+part "Hex key 4 mm" {
+  material "Alloy steel" (density: 0.00785 g/mm3)
+  color "#3b3f42"
+  bought
+  designation "4 mm hex key, L-shaped, 74 x 29 mm (the back door's axle and lock)"
+  // An ordinary L-shaped 4 mm hex key, 74 x 29 mm (ISO 2936). Long leg: the back door's axle. Short leg: its locking lever.
+  sketch bar_plan on xy(-48) { outline = turn(rect(4, 2.309), 0) + turn(rect(4, 2.309), 60 deg) + turn(rect(4, 2.309), 120 deg) }
+  long_leg = extrude(bar_plan, 70)
+  sketch short_plan on xy(-52) { outline = turn(rect(4, 29, center: [0, 12.5]), 24.3 deg) }
+  short_leg = extrude(short_plan, 4)
+  frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

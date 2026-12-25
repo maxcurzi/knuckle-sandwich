@@ -1,0 +1,5 @@
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-24T11:46:00Z"},"title":"Small dandelion-pulling robot","units":"engineering","couldInjure":true,"risks":["injury"],"suggest":[
+ {"title":"Try it","about":"Pull a dandelion and bin it"},
+ {"title":"Build it","about":"Print it, buy the rest, wire it"},
+ {"title":"Test foot","about":"Does the foot ring hold the pull?"},
+ {"title":"Simulate slope","about":"Will it tip on a steep bank?"}],"safetyCheck":{"risks":["injury"],"outcome":"done","at":"2026-12-24T15:30:12.180Z"}}

@@ -1,0 +1,38 @@
+partdown 2
+part "Charging dock" {
+  material "PETG"
+  color "#33423a"
+  made by print(walls: 4, infill: 40)
+  // Robot axes, as the robot stands when it has docked: x right, its nose at -y, z = 0 on the ground.
+  // Peg it down with the narrow end toward the lawn. The robot drives in nose first and backs out.
+  param contacts: length = 18 in 16..20 "Contacts, each side of the middle"
+  param mark: length = 60 in 40..70 "Printed mark"
+  sketch plan on xy {
+    foot = rect(110, 158, center: [0, -206], corner: 8)
+    tongue = rect(26, 40, center: [0, -117], corner: 5)
+    outline = foot + tongue
+  }
+  plate = extrude(plan, 4)
+  // The magnet sits high under the robot's nose, below its belly
+  sketch pillar_plan on xy(4) { outline = circle(d: 17, center: [0, -104]) }
+  pillar = extrude(pillar_plan, 18, draft: 4 deg)
+  magnet_seat = hole(pillar.top, at: [[0, -104]], d: 10.2, depth: 5.2)
+  // Two posts in front of the bumper bar. A stainless M5 screw slides in each, pushed toward the robot by a spring
+  sketch post_plan on xy(4) { outline = repeat(rect(14, 8, center: [0, -135], corner: 1), at: [[-contacts, 0], [contacts, 0]]) }
+  posts = extrude(post_plan, 75)
+  sketch rib_plan on yz(-2) { outline = polygon([[-137, 3], [-137, 58], [-146, 50], [-176, 4], [-176, 3]]) }
+  rib_r = extrude(rib_plan, 4, from: contacts)
+  rib_l = extrude(rib_plan, 4, from: -contacts)
+  sketch bridge_plan on xz(139) { outline = rect(2 * contacts, 8, center: [0, 40]) }
+  bridge = extrude(bridge_plan, 8, down: true)
+  pin_ways = hole(place(origin: [0, -131, 70.7], z: [0, 1, 0], x: [1, 0, 0]), at: [[-contacts, 0], [contacts, 0]], d: 5.5, depth: 9)
+  // The mark lies in a shallow pocket, so that it sits straight: a printed square, 60 mm across, from the project's code
+  sketch mark_plan on xy(4) { outline = rect(mark + 0.6, mark + 0.6, center: [0, -250]) }
+  mark_seat = cut(mark_plan, depth: 0.6)
+  pegs = hole(plate.top, at: [[-46, -138], [46, -138], [-46, -276], [46, -276]], d: 6.5)
+  // Where a contact's tip stands when no robot is there
+  frame pin_r = place(origin: [contacts, -95, 70.7], z: [0, 1, 0], x: [1, 0, 0])
+  frame pin_l = place(origin: [-contacts, -95, 70.7], z: [0, 1, 0], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

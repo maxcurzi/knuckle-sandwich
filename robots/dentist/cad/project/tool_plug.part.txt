@@ -1,0 +1,13 @@
+partdown 2
+part "Tool plug" {
+  mass 6 g
+  color "#22282b"
+  bought
+  designation "Molex Micro-Fit 3.0 plug and socket, 12-way (2 x 6), latching"
+  // The only cable between the robot and the tool tower. rough: outside size of the mated pair.
+  sketch plan on xy { outline = rect(22.4, 10.4, corner: 0.5) }
+  body = extrude(plan, 22)
+  sketch latch_plan on xz(-5.2) { outline = rect(5, 14, center: [0, 14]) }
+  latch = extrude(latch_plan, 2, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

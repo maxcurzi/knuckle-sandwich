@@ -1,0 +1,1466 @@
+{
+ "title": "Build it",
+ "about": "Print it, buy the rest, wire it",
+ "show": "build",
+ "format": "3.154",
+ "buy": [
+  {
+   "name": "{material} filament",
+   "parts": [
+    "tub.part",
+    "deck.part",
+    "bin.part",
+    "rear_door.part",
+    "knuckle.part",
+    "rim.part",
+    "mast_side.part",
+    "mast_top.part",
+    "paddle.part",
+    "shell.part",
+    "board_wall.part",
+    "face_plate.part",
+    "servo_shim.part",
+    "battery_case.part",
+    "battery_lid.part",
+    "gear_cover.part",
+    "eye_mount.part",
+    "plug_holder.part",
+    "antenna_leaves.part",
+    "antenna_cap.part"
+   ],
+   "note": "About {grams as mass}, plus about 100 g for dock and drill guide and 150 g for supports. Textured or engineering plate. Take the printer's glass lid off",
+   "count": 1
+  },
+  {
+   "name": "TPU 95A filament",
+   "parts": [
+    "tyre.part",
+    "bumper.part",
+    "soft_mount.part",
+    "foot_flap.part",
+    "battery_tongue.part",
+    "antenna_root.part"
+   ],
+   "note": "About {grams as mass}. It can't go through the AMS, so hang it on the spool holder outside. Dry it first",
+   "count": 1
+  },
+  {
+   "name": "PA6-CF filament",
+   "parts": [
+    "foot.part",
+    "cradle.part",
+    "cradle_cap.part",
+    "spindle.part",
+    "rod_foot.part",
+    "shoe.part",
+    "tip_guide.part",
+    "crank.part",
+    "release_disc.part",
+    "spur.part",
+    "lift_gear.part",
+    "lift_motor_gear.part",
+    "upright_guide.part",
+    "paddle_sector.part",
+    "paddle_pinion.part",
+    "door_lever.part"
+   ],
+   "note": "About {grams as mass}. Nylon with carbon fibre, for the parts that carry the load. The X1C's own hardened 0.4 mm nozzle prints it. Dry it at 80 °C for 8 to 12 hours, use glue stick on the engineering plate, and keep the lid and door closed",
+   "count": 1
+  },
+  {
+   "name": "6 x 8 mm plastic bush, 5 mm long",
+   "note": "For the two pivot pins",
+   "count": 2
+  },
+  {
+   "name": "M3 heat-set insert, 4 mm hole, 5 mm long",
+   "note": "8 for the mast's side plates, 4 for the soft mounts, 2 for the charging contacts, 2 for the gear covers, 1 for the bin",
+   "count": 17
+  },
+  {
+   "name": "Set of M3 screws, 6 to 25 mm",
+   "note": "With washers and nuts. Include countersunk ones, 8, 10 and 16 mm long",
+   "count": 1
+  },
+  {
+   "name": "M2.5 x 8 screw",
+   "note": "For the computer, the motor board and the power switch. They cut their own thread in the printed posts",
+   "count": 10
+  },
+  {
+   "name": "Set of M2 screws, 5 to 10 mm",
+   "note": "Include countersunk ones, 6 and 8 mm long: 2 for the battery lid, 8 for the two lift motors",
+   "count": 1
+  },
+  {
+   "name": "M2.3 screws: x 10 four times, x 6 four times, x 8 once, x 5 countersunk once",
+   "note": "For the shafts of the small servos, which have an M2.3 thread. An M2 screw turns in it without gripping. Check first how deep the thread in your servo's shaft is",
+   "count": 1
+  },
+  {
+   "name": "10 A blade fuse with holder",
+   "note": "Inside the battery case, first thing after the cells",
+   "count": 1
+  },
+  {
+   "name": "5 A blade fuse with holder",
+   "note": "One each for the large motors, the 6 V regulator and the charging contacts",
+   "count": 3
+  },
+  {
+   "name": "Ideal diode board, 12 V, 5 A",
+   "note": "Inside the battery case, between the charging contacts and the cells, so that the bare contacts are never live",
+   "count": 1
+  },
+  {
+   "name": "3-axis magnetic sensor board and a 6 x 3 mm magnet",
+   "note": "Feels the shell move when something touches it or someone lifts it",
+   "count": 1
+  },
+  {
+   "name": "Linear Hall sensor, 3-pin, such as SS49E",
+   "note": "Three for the foot ring, one for the top of the lift, one for the dock",
+   "count": 5
+  },
+  {
+   "name": "4 x 2 mm round magnet",
+   "note": "Three for the foot ring, one for the top of the lift",
+   "count": 4
+  },
+  {
+   "name": "10 x 5 mm round magnet",
+   "note": "One in the dock, which the robot feels under its nose. One for the test stand, since the motors start only over a magnet",
+   "count": 2
+  },
+  {
+   "name": "5 V regulator, 3 A",
+   "note": "For the computer and the safety controller",
+   "count": 1
+  },
+  {
+   "name": "Small parts for the watchdog: BAT54S double diode, small N-channel transistor that is specified at 1.8 V on its gate, such as AO3416 (two, one is for the lamps), 1 µF and 2.2 µF ceramic capacitors (X7R, 16 V), 100 kΩ and 1 kΩ resistors",
+   "note": "They cut the motors when the safety controller's program hangs",
+   "count": 1
+  },
+  {
+   "name": "Resistors: 10 kΩ twice, 33 kΩ once",
+   "note": "One 10 kΩ tells the robot which tool is fitted. The other two let the safety controller measure the battery",
+   "count": 1
+  },
+  {
+   "name": "Stainless steel strip, about 12.7 x 0.7 mm, 100 mm long",
+   "note": "Becomes the four fins under the foot. Model shops sell it as K&S strip, 1/2 inch wide. Between 0.6 and 0.8 mm thick is fine",
+   "count": 1
+  },
+  {
+   "name": "Stainless steel cable tie, bare, 7.9 mm wide, 200 mm long or more",
+   "note": "Not a black coated one, which doesn't conduct. Four pieces of 45 mm become the robot's two charging contacts",
+   "count": 1
+  },
+  {
+   "name": "M3 ring cable lug and M5 ring cable lug",
+   "note": "Two of each, for the charging contacts",
+   "count": 2
+  },
+  {
+   "name": "SIM or Wi-Fi link to a position correction service, or a second receiver as base",
+   "note": "The receiver needs corrections for centimetre positions",
+   "count": 1
+  },
+  {
+   "name": "M5 x 60 stainless button-head screw, three M5 nuts",
+   "note": "The dock's two contacts",
+   "count": 2
+  },
+  {
+   "name": "Stainless compression spring, 8 x 35 mm, 0.7 mm wire",
+   "note": "Pushes a dock contact out. Any spring that slips over an M5 screw and presses about 2 to 5 N will do",
+   "count": 2
+  },
+  {
+   "name": "Tent peg",
+   "note": "Hold the dock down",
+   "count": 4
+  },
+  {
+   "name": "Weed-control fabric or tarpaulin, light brown or grey, 5.6 x 1.0 m, with pegs",
+   "note": "The mat where the robot empties its bin. It has 54 places, one for each load",
+   "count": 1
+  },
+  {
+   "name": "12.6 V lithium-ion charger, 3.3 A",
+   "note": "Keep the charger indoors, on a socket with a residual current device. Only its 12.6 V cable goes out to the dock",
+   "count": 1
+  },
+  {
+   "name": "Second set of cells, protection board, fuses, diode, contacts and plug",
+   "note": "Only if you want a spare battery to swap in",
+   "count": 1
+  },
+  {
+   "name": "Foam strip, 2 x 3 mm, sticky on one side",
+   "note": "Seals the battery's front frame. About 30 cm",
+   "count": 1
+  },
+  {
+   "name": "M5 tap",
+   "note": "For the two ball plungers",
+   "count": 1
+  },
+  {
+   "name": "Steel-filled epoxy, such as J-B Weld",
+   "note": "For the sleeve in the corkscrew motor's gear and the gears on the lead screws. Takes a day to harden",
+   "count": 1
+  },
+  {
+   "name": "Crimp contacts for the tool plug",
+   "note": "24 pieces for Molex Micro-Fit 3.0, or ready-made leads with contacts on them",
+   "count": 1
+  },
+  {
+   "name": "Hole board, 90 x 46 mm",
+   "note": "Carries the safety controller, the servo bus adapter, the 6 V regulator and the motion sensor. Holes for its four screws are 82 x 38 mm apart",
+   "count": 1
+  },
+  {
+   "name": "SMA socket on a thin cable, 0.6 m",
+   "note": "From the antenna to the receiver. The socket is the kind that is held by a nut in a 6.5 mm hole. The other end must fit your receiver",
+   "count": 1
+  },
+  {
+   "name": "Threadlocker, medium strength",
+   "note": "Only for the corkscrew's bolt. It can crack printed PETG",
+   "count": 1
+  },
+  {
+   "name": "Reclosable tape",
+   "note": "Holds the face plate on the shell. About 20 cm",
+   "count": 1
+  },
+  {
+   "name": "M2 x 8 screw",
+   "note": "8 hold the four wheel servos by their tabs, 4 the steering servos, 1 is the back door's right hinge pin",
+   "count": 13
+  },
+  {
+   "name": "Epoxy, flexible superglue, neutral silicone, grease, silicone wire of 1 mm² and 0.25 mm², cable ties",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Bambu Lab X1C, or another printer with a 250 x 250 mm bed that prints nylon with carbon fibre",
+  "Hacksaw and file",
+  "Hand drill with a 3.2 mm bit for stainless steel",
+  "Vice",
+  "Tin snips",
+  "Soldering iron",
+  "Small screwdrivers",
+  "1.5, 2 and 2.5 mm hex keys, short ones",
+  "Calipers",
+  "Multimeter",
+  "Kitchen scale",
+  "Mechanical bathroom scale with a needle",
+  "Hanging scale up to 50 kg, and two straps",
+  "5.5 mm open spanner",
+  "Hole saw, 60 mm",
+  "Two clamps that reach 80 mm",
+  "Holder for the M5 tap",
+  "Crimp tool for the tool plug",
+  "Work gloves",
+  "Safety glasses"
+ ],
+ "inputs": [
+  "6 mm <= coil.wire <= 6.5 mm",
+  "7 mm <= coil.shank <= 7.5 mm"
+ ],
+ "before": [
+  {
+   "title": "Know what is missing",
+   "note": "Nobody has built this robot yet.\nThe driving program and its safety rules have run only in simulation.\nThe dandelion detector and the motor controller's drivers still have to be written.\nUntil then, it's a robot to move by hand control only."
+  },
+  {
+   "title": "Measure the corkscrew before you print",
+   "note": "Measure wire, width, pitch and shank with calipers.\nType them into the Corkscrew part. The disc, the shaft and the drill guide follow.\nThe drawing uses guesses for everything but the 40 mm width."
+  },
+  {
+   "title": "Measure the servos before you print",
+   "note": "Buy one of each first: STS3032, ST3215-HS and STS3250.\nMeasure the small one's length with and without its two mounting tabs, how high the tabs sit, and where the shaft is.\nType that into the Small servo part. The wheel arms and the deck follow. The drawing uses the maker's outside size and guesses for the rest.\nIf yours has no tabs, stop here: the wheel arms and the deck need another way to hold it.\nCheck the four screw holes on the large servo against the mast's top. Print one wheel arm and try it before you print the rest."
+  },
+  {
+   "title": "Print the plates",
+   "note": "Three materials, nothing else: PETG, TPU 95A and PA6-CF. The files carry walls and infill.\nKeep all parts clear of the bed's front left corner, 18 x 28 mm, which the X1C can't reach. The plates here do that already.\nThe shell prints upside down in one piece, without supports.\nAdd a 5 mm brim to the release disc, the pull tongue and everything in nylon.\nTake supports off the nylon within two hours, before it draws water from the air."
+  },
+  {
+   "title": "Try it on your own lawn by hand",
+   "note": "Pull ten dandelions a day after rain.\nCheck that the coil brings up crown and root, and note how hard it turns."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "coil.part"
+   ],
+   "inputs": [
+    "method = buy"
+   ],
+   "steps": [
+    {
+     "title": "Saw off the corkscrew's handle",
+     "note": "Hold the shank in the vice, never the coil.\nLeave {coil.shank_long as length} of straight shank. If yours has less, 30 mm will do. Measure what is left and type it into the Corkscrew part, because the drill guide follows it.\nThe tip is sharp, so cover it with a cork.",
+     "do": {
+      "tool": "hacksaw",
+      "on": "stem.top",
+      "in": "vise"
+     }
+    },
+    {
+     "title": "Drill one hole through the shank",
+     "note": "Print the drill guide after you have typed in your corkscrew's sizes. The ready file in robots/dentist/cad/print only fits a 7 mm shank, 41.5 mm long.\nPush it onto the sawn end until it stops.\nClamp guide and shank in the vice and drill 3.2 mm through both, slowly, with a drop of oil.\nThis is the only hole in metal in the whole robot."
+    }
+   ]
+  },
+  {
+   "parts": [
+    "fin.part"
+   ],
+   "inputs": [
+    "method = buy"
+   ],
+   "steps": [
+    {
+     "title": "Cut the four fins",
+     "note": "Clamp the strip between two pieces of wood and saw off four pieces, 16 mm long.\nFile all edges smooth, then round two corners at one end of each.",
+     "do": [
+      {
+       "tool": "hacksaw",
+       "on": "blade.sides",
+       "in": "vise"
+      },
+      {
+       "tool": "file",
+       "on": "ends",
+       "in": "vise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "lead_screw.part"
+   ],
+   "inputs": [
+    "method = buy"
+   ],
+   "steps": [
+    {
+     "title": "Saw the lead screws to length",
+     "note": "{lead_screw.long as length}, both the same.\nFile the ends until a nut runs on by hand.",
+     "do": [
+      {
+       "tool": "hacksaw",
+       "on": "rod.top",
+       "in": "vise"
+      },
+      {
+       "tool": "file",
+       "on": "ends",
+       "in": "vise"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Stretch the tyres onto the wheels",
+   "note": "Warm the tyres in hot water first.\nA line of flexible glue inside keeps them from creeping.",
+   "moves": [
+    {
+     "add": "tyres[0]",
+     "on": "rims[0]",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "tyres[1]",
+     "on": "rims[1]",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "tyres[2]",
+     "on": "rims[2]",
+     "from": "-x",
+     "by": "press"
+    },
+    {
+     "add": "tyres[3]",
+     "on": "rims[3]",
+     "from": "-x",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Press the wheel bearings into the deck",
+   "note": "One from below and one from above in each tower.\nThey must sit flush.",
+   "moves": [
+    {
+     "add": "lower_races",
+     "on": "deck",
+     "from": "-z",
+     "by": "press"
+    },
+    {
+     "add": "upper_races",
+     "on": "deck",
+     "from": "+z",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Fit the drive servos into the wheel arms",
+   "note": "Give each servo its number on the bus first, one at a time.\nIt goes in from the wheel's side, cable first, until its two tabs lie flat. Two M2 x 8 screws through the tabs hold it.\nLead the cable out at the back and up the arm.",
+   "moves": [
+    {
+     "add": "drive[0]",
+     "on": "knuckle_r[0]",
+     "from": "+x",
+     "by": "screw"
+    },
+    {
+     "add": "drive[1]",
+     "on": "knuckle_r[1]",
+     "from": "+x",
+     "by": "screw"
+    },
+    {
+     "add": "drive[2]",
+     "on": "knuckle_l[0]",
+     "from": "-x",
+     "by": "screw"
+    },
+    {
+     "add": "drive[3]",
+     "on": "knuckle_l[1]",
+     "from": "-x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Push the four arms up through the deck",
+   "note": "The arms must turn freely. If one sticks, sand its round pin until it slides in by hand.\nThe ring under the pin carries the robot's weight into the bearing. Nothing holds the arms from below yet.",
+   "moves": [
+    {
+     "add": "knuckle_r",
+     "on": "deck",
+     "from": "-z"
+    },
+    {
+     "add": "knuckle_l",
+     "on": "deck",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Press the steering servos on top",
+   "note": "Set each servo to its middle first and point the arm straight ahead.\nOne M2 x 8 screw from above through the servo's inner tab into the post.\nOne M2.3 x 10 screw from below, deep up inside the arm, holds servo and arm together, so that no wheel drops off when you lift the robot.",
+   "moves": [
+    {
+     "add": "steer",
+     "on": "deck",
+     "from": "+z",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Press on the wheels",
+   "note": "Only now, since they cover the screws of the arms.\nWarm the wheel's hub with a hair dryer and push it onto the servo's toothed shaft. The teeth press their own grooves.\nThen one M2.3 x 6 screw in the middle.",
+   "moves": [
+    {
+     "add": "rims[0]",
+     "on": "drive[0]",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "rims[1]",
+     "on": "drive[1]",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "rims[2]",
+     "on": "drive[2]",
+     "from": "-x",
+     "by": "press"
+    },
+    {
+     "add": "rims[3]",
+     "on": "drive[3]",
+     "from": "-x",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Fit the two ball plungers",
+   "note": "Cut an M5 thread into the hole of each front lug.\nScrew the plungers in until the ball just reaches into the battery bay. The battery's click is set here later.",
+   "moves": [
+    {
+     "add": "plungers[0]",
+     "on": "tub",
+     "from": "+x",
+     "by": "screw"
+    },
+    {
+     "add": "plungers[1]",
+     "on": "tub",
+     "from": "-x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Set the deck on the chassis",
+   "note": "Slide the plug holder onto the strip of deck behind the battery bay, with epoxy in its groove.\nGlue the robot's half of the battery plug into it with silicone, contacts to the front.\nGlue the dock's Hall sensor flat into its nest behind the nose, its wire out through the small hole on the right.\nTwo M3 x 8 countersunk screws in front. The back is screwed down together with the bin.",
+   "moves": [
+    {
+     "add": "plug_holder",
+     "on": "deck",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "battery_plug",
+     "on": "plug_holder",
+     "from": "-y",
+     "glue": true
+    },
+    {
+     "add": "deck",
+     "on": "tub",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Hang the back door",
+   "note": "Hold the door between the two lugs of the bin.\nSlide the hex key's long leg through from the left. It reaches only partway.\nOn the right, an M2 x 8 screw through the bin's lug is the other half of the hinge.\nPress a heat-set insert into the bin's thick left ear, from above.",
+   "moves": [
+    {
+     "add": "rear_door",
+     "on": "bin",
+     "from": "+y"
+    },
+    {
+     "add": "door_key",
+     "on": "rear_door",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Glue the lever onto the key",
+   "note": "Epoxy inside the slot. The round tip points away from the hinge.\nThe door must still swing freely.",
+   "moves": [
+    {
+     "add": "door_lever",
+     "on": "door_key",
+     "from": "-x",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Fit the paddle and its gear",
+   "note": "Hold the paddle inside the bin.\nPush the gear's shaft in from the left until the hexagon sits in the paddle, then one countersunk M3 x 16 screw.\nIts head has to sit flush, because the release disc passes 1 mm in front of it.",
+   "moves": [
+    {
+     "add": "paddle",
+     "on": "bin",
+     "from": [
+      0,
+      -0.9245,
+      0.3811
+     ]
+    },
+    {
+     "add": "paddle_sector",
+     "on": "paddle",
+     "from": "-x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Fit the paddle's servo and small gear",
+   "note": "Set the servo to its middle. Press the small gear on, with one M2.3 x 8 screw.\nThe servo sits between the two low walls of its shelf. Two cable ties go over it and through the shelf's windows.",
+   "moves": [
+    {
+     "add": "paddle_pinion",
+     "on": "paddle_servo",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "paddle_servo",
+     "on": "deck",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Lower the bin in and screw it down",
+   "note": "Paddle upright, door shut. Let the gear teeth mesh.\nOn the right, one M3 x 10 screw goes through the ear and the deck into the chassis.\nOn the left, an M3 x 16 screw comes from below, through the chassis and the deck into the ear's insert, because the paddle's gear turns right above it.",
+   "moves": [
+    {
+     "add": "bin",
+     "on": "deck",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Drop in the mast's side plates",
+   "note": "Press four heat-set inserts into each plate first.\nThe plate with the long slot goes on the right.\nThey must slide up and down without rattling. A little grease helps.",
+   "moves": [
+    {
+     "add": "side_r",
+     "on": "tub",
+     "from": "+z"
+    },
+    {
+     "add": "side_l",
+     "on": "tub",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Glue the fins into the foot",
+   "note": "Glue each fin's square end into its slot with epoxy, 4 mm deep, so that 12 mm stand out.\nWear gloves. The fins point up at you now.\nThe thrust bearings sit loose, in grease.",
+   "moves": [
+    {
+     "add": "fins",
+     "on": "foot",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "thrust",
+     "on": "foot",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the three ground sensors",
+   "note": "Glue a magnet into each flap, all with the same side up.\nGlue each flap's flat end into its pocket. The other end hangs 2.5 mm down and must move freely.\nA Hall sensor goes into the slot above each magnet, in epoxy, with its cable along the plate.",
+   "moves": [
+    {
+     "add": "flaps[0]",
+     "on": "foot",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "flaps[1]",
+     "on": "foot",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "flaps[2]",
+     "on": "foot",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Screw the foot to the side plates",
+   "note": "From below, four M3 x 10 countersunk screws.\nKeep your fingers out of the ring.",
+   "moves": [
+    {
+     "add": "foot",
+     "on": "side_r",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Glue the toothed sleeve into the small gear",
+   "note": "A printer can't make the 25 fine teeth of the strongest motor's shaft, so a small bought sleeve brings them.\nFile six shallow grooves along its outside, so that the glue gets a grip.\nFill the gear's pocket halfway with steel epoxy and push the sleeve in, flush, teeth to the open side.\nKeep the epoxy off the teeth. Leave it for a day.",
+   "moves": [
+    {
+     "add": "sleeve",
+     "on": "motor_gear",
+     "from": [
+      0,
+      0.8192,
+      -0.5736
+     ],
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Put motor and bearing into the cradle",
+   "note": "The motor is the stronger one, the STS3250. It goes in from below, before anything else is there.\nA few dabs of silicone keep it in its pocket. Press the larger bearing in from above.",
+   "moves": [
+    {
+     "add": "screw_motor",
+     "on": "cradle",
+     "from": [
+      0,
+      0.8192,
+      -0.5736
+     ],
+     "glue": true
+    },
+    {
+     "add": "lower_race",
+     "on": "cradle",
+     "from": [
+      0,
+      -0.8192,
+      0.5736
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Put in the shaft and the small gear",
+   "note": "Glue an M3 nut into the pocket in the shaft's side first.\nThe shaft goes in from above, through the bearing, until its shoulder sits on it.\nPush the small gear onto the motor's teeth, fix it with one M3 x 8 screw, and grease the teeth.",
+   "moves": [
+    {
+     "add": "shaft",
+     "on": "cradle",
+     "from": [
+      0,
+      -0.8192,
+      0.5736
+     ],
+     "by": "press"
+    },
+    {
+     "add": "motor_gear",
+     "on": "screw_motor",
+     "from": [
+      0,
+      -0.8192,
+      0.5736
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Close the cradle with its cap",
+   "note": "Press the smaller bearing into the cap first.\nTwo M3 x 25 screws. If they bite in the cap, open its two holes to 3.2 mm, or the cap won't close.\nTurn the shaft by hand. It must run smoothly.",
+   "moves": [
+    {
+     "add": "upper_race",
+     "on": "cap",
+     "from": [
+      0,
+      0.8192,
+      -0.5736
+     ],
+     "by": "press"
+    },
+    {
+     "add": "cap",
+     "on": "cradle",
+     "from": [
+      0,
+      -0.8192,
+      0.5736
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Wind the disc onto the corkscrew",
+   "note": "Turn it on like a nut, from the tip up, teeth toward the tip.\nWear gloves. The tip is sharp.",
+   "moves": [
+    {
+     "add": "disc",
+     "on": "coil",
+     "from": [
+      0,
+      0.8192,
+      -0.5736
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Bolt the corkscrew into the shaft",
+   "note": "Push the shank up into the shaft. Turn both until the holes line up with the round window in the cradle's back.\nAn M3 x 20 bolt goes in through that window, with a drop of threadlocker. It holds the corkscrew both ways.\nPut a cork on the tip until the robot is finished.",
+   "moves": [
+    {
+     "add": "coil",
+     "on": "shaft",
+     "from": [
+      0,
+      0.8192,
+      -0.5736
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Press in the four pins",
+   "note": "The 6 mm pins, 20 mm long, carry the cradle. Leave 9.8 mm of each standing out.\nThe 5 mm pins keep the corkscrew upright and tip it at the top. The left one sits low, the right one high. Leave 2.9 mm of each standing out.",
+   "moves": [
+    {
+     "add": "pivot_pins[0]",
+     "on": "cradle",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "pivot_pins[1]",
+     "on": "cradle",
+     "from": "-x",
+     "by": "press"
+    },
+    {
+     "add": "guide_pins[0]",
+     "on": "cradle",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "guide_pins[1]",
+     "on": "cradle",
+     "from": "-x",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Slide on guides, shoes and nuts",
+   "note": "The brass nuts go under the shoes, neck up. Two countersunk M3 x 16 screws each come from above and grip in the threads of the nut's flange. The pull then presses the flange against the shoe.\nThen the guides, groove toward the cradle: the one that opens to the front goes on the right. Last the shoes with their plastic bushes.",
+   "moves": [
+    {
+     "add": "guide_r",
+     "on": "guide_pins[0]",
+     "from": "+x"
+    },
+    {
+     "add": "guide_l",
+     "on": "guide_pins[1]",
+     "from": "-x"
+    },
+    {
+     "add": "nuts[0]",
+     "on": "shoe_r",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "nuts[1]",
+     "on": "shoe_l",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "shoe_r",
+     "on": "pivot_pins[0]",
+     "from": "+x"
+    },
+    {
+     "add": "shoe_l",
+     "on": "pivot_pins[1]",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Glue the feet onto the lead screws",
+   "note": "One printed cup on the lower end of each, with epoxy, pushed on until it stops.\nThe whole pull of the lift goes through these two. Stand them up straight and leave them overnight.",
+   "moves": [
+    {
+     "add": "rod_feet[0]",
+     "on": "screws[0]",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "rod_feet[1]",
+     "on": "screws[1]",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Run the lead screws up through the nuts",
+   "note": "Start both at the same height, or the carriage will jam.\nGrease them well.",
+   "moves": [
+    {
+     "add": "screws[0]",
+     "on": "nuts[0]",
+     "from": "-z"
+    },
+    {
+     "add": "screws[1]",
+     "on": "nuts[1]",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Lower the carriage onto the foot",
+   "note": "The feet of the lead screws drop into the thrust bearings.\nOne M3 x 10 countersunk screw from below into each guide.",
+   "moves": [
+    {
+     "add": "cradle",
+     "on": "foot",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Prepare the mast's top",
+   "note": "Press in the two bearings.\nThe lift motors hang below. Four countersunk M2 x 8 screws each go in from above, flush, because the gears turn right over them.\nIf your motor's top has a raised label, cut a pocket for it into the plate first.",
+   "moves": [
+    {
+     "add": "top_bearings",
+     "on": "mast_top",
+     "from": "+z",
+     "by": "press"
+    },
+    {
+     "add": "lift_motors",
+     "on": "mast_top",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Close the mast",
+   "note": "Lower it over both lead screws.\nFour M3 x 10 screws into the side plates, two into the guides. All six countersunk, because the gears turn right above them.",
+   "moves": [
+    {
+     "add": "mast_top",
+     "on": "side_r",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Fit the four lift gears",
+   "note": "The inner pair has three notches in its hole. Glue it to the lead screws with steel epoxy, flat on the bearings.\nWarm the outer pair and press it onto the motors. One M3 x 8 screw in each clamps the gear, its head sunk inside.\nTurn both sides together until the carriage is level.",
+   "moves": [
+    {
+     "add": "screw_gears",
+     "on": "screws",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "motor_gears",
+     "on": "lift_motors",
+     "from": "+z",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Cover the lift gears",
+   "note": "They pull hard enough to break a finger, so never run the lift without the covers. Two M3 x 20 screws each.\nPress an insert into each cover first. The M3 x 12 screw in it stops the lead screw from rising.\nTurn it down until it touches, then back an eighth of a turn, and lock it with a nut on top. No threadlocker here, it can crack the cover.",
+   "moves": [
+    {
+     "add": "cover_r",
+     "on": "mast_top",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "cover_l",
+     "on": "mast_top",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Fit the servo that lifts the foot",
+   "note": "Warm the crank and press it onto the servo. One countersunk M2.3 x 5 screw goes in from the pin's side.\nHook the crank's pin into the long slot and push the servo down into its place.\nThe slot is open below at its far end. That's how the tower comes off the crank later.\nSlide the shim in behind the servo, then a tight cable tie around servo, shim and post.",
+   "moves": [
+    {
+     "add": "crank",
+     "on": "side_r",
+     "from": "+z",
+     "slide": [
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "add": "crank_servo",
+     "on": "crank",
+     "from": "+z",
+     "slide": [
+      2.6,
+      0,
+      0
+     ]
+    },
+    {
+     "add": "shim",
+     "on": "deck",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Dress the shell",
+   "note": "Red and green button on top, range sensors behind their windows.\nGive them plugs, so that the shell comes off.",
+   "moves": [
+    {
+     "add": "stop",
+     "on": "shell",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "start",
+     "on": "shell",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "range_r",
+     "on": "shell",
+     "from": [
+      0.42,
+      -0.91,
+      0
+     ]
+    },
+    {
+     "add": "range_l",
+     "on": "shell",
+     "from": [
+      -0.42,
+      -0.91,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fit the electronics",
+   "note": "Screw the empty wall to the deck first: two M3 x 10 screws with nuts under the deck. Later the motor board covers them.\nThen the power switch, the computer and the motor board go on the wall's posts, and the position receiver on its three posts.\nThe shell's magnetic sensor goes on the deck, its magnet on the shell beside it.\nThe fourth Hall sensor goes under the mast's top, its magnet on the right shoe. It has to switch when the lift is 1 to 3 mm below its very top.",
+   "moves": [
+    {
+     "add": "board_wall",
+     "on": "deck",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "power",
+     "on": "board_wall",
+     "from": "-y",
+     "by": "screw"
+    },
+    {
+     "add": "pi",
+     "on": "board_wall",
+     "from": "-y",
+     "by": "screw"
+    },
+    {
+     "add": "motor_board",
+     "on": "board_wall",
+     "from": "-y",
+     "by": "screw"
+    },
+    {
+     "add": "rtk",
+     "on": "deck",
+     "from": "-x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Mount the camera",
+   "note": "Screw the camera into its housing with four M2 x 5 screws, its cable out through the slit at the back.\nTwo M3 x 10 screws with nuts hold the arm on the board wall. Nothing may touch the shell later.",
+   "moves": [
+    {
+     "add": "eye",
+     "on": "eye_mount",
+     "from": [
+      0,
+      -0.4695,
+      -0.8829
+     ],
+     "by": "screw"
+    },
+    {
+     "add": "eye_mount",
+     "on": "board_wall",
+     "from": "-y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Wire the power first",
+   "note": "Battery, 10 A fuse, then the motor power switch, all in 1 mm² wire.\nThe red button's first contact feeds the relay's coil. The safety controller works the MOSFET. Either one alone cuts the motors.\nThen two branches with a 5 A fuse each: 12 V to two pins of the tool's plug, for the three large motors, and the 6 V regulator.\nThe computer and the safety controller get their 5 V from a regulator before the switch.",
+   "show": [
+    "battery_plug",
+    "power",
+    "motor_board"
+   ]
+  },
+  {
+   "title": "Build the watchdog",
+   "note": "It cuts the motors when the controller's program hangs. The drawing is in robots/dentist/firmware/interlocks.h.\nThe controller's pulsing pin feeds the 1 µF capacitor through 1 kΩ. The double diode pumps that into the 2.2 µF capacitor.\n100 kΩ across it drains it again. The small transistor on it holds the MOSFET closed.\nNever bridge it to get a motor running.",
+   "show": [
+    "power",
+    "motor_board"
+   ]
+  },
+  {
+   "title": "Wire the small motors",
+   "note": "They take 6 V. 12 V destroys them and can start a fire.\nFeed them from the regulator in three groups, never through a large motor's plug.\nBetween large and small motors run only the data wire and ground. Pull the power pin out of that cable.\nMeasure every plug before you push it in.",
+   "show": [
+    "motor_board",
+    "drive",
+    "steer",
+    "crank_servo",
+    "paddle_servo"
+   ]
+  },
+  {
+   "title": "Wire the corkscrew tower to one plug",
+   "note": "Everything on the tower runs to this 12-way plug: three motors, the ring's three sensors, the lift's sensor.\nTwo pins each for 12 V and ground, one each for the data wire, 3.3 V and the four sensors.\nThe last two carry a 10 kΩ resistor. It tells the robot which tool is fitted. With an unknown tool, the motors stay off.",
+   "moves": [
+    {
+     "add": "tool_plug",
+     "on": "board_wall",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Wire the signals",
+   "note": "Camera and position receiver go to the computer.\nMotion sensor, range sensors, shell sensor, all five Hall sensors, the green button and the red button's second contact go to the safety controller.\nSo does the battery's voltage, taken before the switch, through 33 kΩ with 10 kΩ to ground.\nThat second contact is closed while the button is out, so a broken wire counts as pressed.\nThe lamps get a second small transistor, so that the safety controller can flash them for 3 seconds before anything moves.\nIts rules are in the project's code, in robots/dentist.",
+   "show": [
+    "motor_board",
+    "pi",
+    "rtk"
+   ]
+  },
+  {
+   "title": "Put the soft mounts on the deck",
+   "note": "Press an insert into each head.\nGlue the feet over the deck's rim with flexible glue.",
+   "moves": [
+    {
+     "add": "soft_mounts[0]",
+     "on": "deck",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "soft_mounts[1]",
+     "on": "deck",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "soft_mounts[2]",
+     "on": "deck",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "soft_mounts[3]",
+     "on": "deck",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Put on the shell",
+   "note": "Hold the shell 2 cm further forward than its place and lower it past the camera's arm.\nStop when its back edge is just above the bin, about 6.5 cm above its place. Slide it back, then lower it the rest.\nOne short M3 x 6 screw into each soft mount, four in all.\nPush the shell from every side. It must spring back.",
+   "moves": [
+    {
+     "add": "shell",
+     "on": "soft_mounts[0]",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Glue the bumper into the shell",
+   "note": "Its two arms go up inside the front, with flexible superglue.\nThe bar must hang clear of the wheels when they turn.",
+   "moves": [
+    {
+     "add": "bumper",
+     "on": "shell",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Set the antenna's stalk on the deck",
+   "note": "Cut the tube to length with the hacksaw, under a wet cloth. Its dust itches, so wear gloves and a mask.\nGlue the soft root onto its lower end and the adapter onto its upper end.\nScrew the cable's socket into the adapter's roof and lead the cable down beside the tube, into the shell.\nEpoxy the root onto the deck, through the hole in the shell. Then snap the leaves on. They hold the cable too.",
+   "moves": [
+    {
+     "add": "antenna_root",
+     "on": "deck",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "stalk",
+     "on": "antenna_root",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "antenna_cap",
+     "on": "stalk",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "antenna_leaves",
+     "on": "stalk",
+     "from": "+y",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Fit the face",
+   "note": "The lamps clip into the plate. Reclosable tape holds the plate on the shell, so you can reach the boards.\nStick soft foam around the camera's housing to close the gap. It must not press.",
+   "moves": [
+    {
+     "add": "lamps",
+     "on": "face",
+     "from": "-y"
+    },
+    {
+     "add": "pupils",
+     "on": "lamps[0]",
+     "from": "-y"
+    },
+    {
+     "add": "face",
+     "on": "shell",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the antenna",
+   "moves": [
+    {
+     "add": "antenna",
+     "on": "antenna_cap",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Fit the charging contacts and the pull tongue",
+   "note": "Do this before the cells go in. Cut four pieces of steel cable tie, 45 mm long, and round their corners.\nTwo lie side by side on each wall in front, their lower ends bent back under the round bar.\nAbove, an M3 x 8 screw with a washer and a ring lug clamps both. The wire goes up through the hole into the top.\nA dab of epoxy under the bar holds the lower ends. The tongue's wide end squeezes through its slot.\nThe contact on the robot's right, the side the lid closes, is plus. Use red wire for it and mark it with a red dot.",
+   "moves": [
+    {
+     "add": "bands[0]",
+     "on": "battery_case",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "bands[1]",
+     "on": "battery_case",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "tongue",
+     "on": "battery_case",
+     "from": "-y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Make the battery",
+   "note": "Have a battery shop weld the three cells and wire the protection board. Never solder on cells yourself.\nThe 10 A fuse, the ideal diode and the 5 A fuse go beside the board, in the top of the case.\nThe cells slide in from the side, wires up.\nAfterwards a meter must read 0 V between the two contacts in front.",
+   "moves": [
+    {
+     "add": "battery",
+     "on": "battery_case",
+     "from": "+x"
+    },
+    {
+     "add": "battery_socket",
+     "on": "battery_case",
+     "from": "+y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Close the battery case",
+   "note": "A line of silicone around the edge, then two countersunk M2 x 6 screws.\nStick the foam behind the front frame.",
+   "moves": [
+    {
+     "add": "battery_lid",
+     "on": "battery_case",
+     "from": "+x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Slide the battery in",
+   "note": "Push until both sides click. Turn the ball plungers in until it holds, but still comes out with a firm pull on the tongue.\nTo swap it: red button in, push the robot back about 10 cm, off the dock. Pull the tongue, push in the full one until both sides click.\nPush the robot onto the dock again until both screw heads press on the metal strips. Red button out, green button.\nAway from the dock it won't start after a swap, because it no longer knows which way it faces.\nCharge it in the robot on the dock, or on its own through the same two contacts.",
+   "moves": [
+    {
+     "add": "battery_case",
+     "on": "tub",
+     "from": "-y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Set up the dock",
+   "note": "Print the dock and its mark. The files are in robots/dentist/cad/print.\nSlip a spring over each M5 screw and push it through its post, head toward the lawn. Behind the post: a nut, the ring lug, two more nuts.\nThe heads must stand 36 mm out and spring back when you push them. Plus goes to the robot's right.\nGlue the big magnet into its round seat. The mark must lie flat, its top edge away from the lawn.\nPeg the dock down at the edge of the lawn, narrow end toward the lawn, under open sky.",
+   "show": [
+    "bands",
+    "battery_case"
+   ]
+  },
+  {
+   "title": "Lay out the drop-off mat",
+   "note": "Peg it flat along the edge of the lawn, at least 2 m from trees and walls, and mark its place in the robot's map.\nKeep 0.6 m of lawn in front of it free, so the robot can turn there and back in.\nEvery load gets its own place. When all 54 are used, the robot drives home and calls you.\nCarry the heaps away before you press start, and take the mat up after the job.",
+   "show": [
+    "bin",
+    "rear_door"
+   ]
+  },
+  {
+   "title": "Make a test stand",
+   "note": "Lay a strong board on two blocks, at least 100 mm high, and clamp everything to a table.\nCut a 60 mm hole for the corkscrew and four slots, 15 mm long, for the foot's fins.\nGlue the spare magnet on a strip of wood, so that it sits just below the robot's nose. Without it, the motors won't start. Take it away when the tests are done.\nThe robot stands on the board. Its foot presses on the wood, and the corkscrew turns in the air below.\nNobody reaches under the board while the battery is in.",
+   "show": [
+    "foot",
+    "fins",
+    "coil"
+   ]
+  },
+  {
+   "title": "First test: the sensors",
+   "note": "Keep the red button in, so that the motors have no power.\nLift each flap of the foot with a pencil. Only its own reading may change, and it must rise. If it falls, turn that magnet round.\nPull a wire off the red button's second contact: the controller must read it as pressed. Lift the shell, tilt the robot, touch every side: each must show.\nWith the lift at its very top and the disc at the corkscrew's tip, store the angles of the lift servo and the corkscrew servo in the controller. It counts their turns from there.",
+   "show": [
+    "flaps",
+    "stop",
+    "shell"
+   ]
+  },
+  {
+   "title": "Second test: the motors stop",
+   "note": "On the stand, hands away. Pull the red button out: nothing may start by itself.\nPress the green button for a second and let go: the lamps flash for 3 seconds first.\nWith a motor turning, press the red button: every motor must go limp.\nUnplug the computer: the motors must stop within half a second.\nMeasure at the small transistor's gate: above 1.8 V while it runs. Halt the controller's program: below 0.8 V within half a second, and every motor limp.",
+   "show": [
+    "stop",
+    "start",
+    "motor_board"
+   ]
+  },
+  {
+   "title": "Third test: the foot must feel the ground",
+   "note": "Send the foot down and let the corkscrew turn slowly in the air. It must turn.\nPress the red button, take the battery out and lift the robot off the board. Only now saw the wood away under one of the three flaps, so that only this one hangs free.\nPut the robot back, then the battery, and step back. Do the test again.\nThis time the corkscrew must refuse to turn.",
+   "show": [
+    "foot",
+    "flaps",
+    "coil"
+   ]
+  },
+  {
+   "title": "Fourth test: the lift lets go",
+   "note": "Red button in and battery out until everything is in place, and again before you change anything.\nClamp the foot ring to the board with two strong clamps. Otherwise the robot just lifts itself and the test proves nothing.\nUnder the hole put the scale with the needle, and on it a round block, 45 mm wide, that stands 20 mm above the board. Never use a finger. Then the battery goes in, and hands go away.\nBy hand command, not by the pull program, send the lift down onto the block at its push limit and hold it there for 3 seconds. Read the needle when it rests.\nIt must stay below 7 kg. If it shows more, lower the program's limit for pushing. If the ring lifts off the board, the test doesn't count.\nThen let the pull program do it: it must go back up within half a second, without turning.",
+   "show": [
+    "cradle",
+    "foot",
+    "lift_motors"
+   ]
+  },
+  {
+   "title": "Fifth test: pull and twist as hard as it ever will",
+   "note": "Printed parts differ from printer to printer, so load the tower once before it goes near a lawn. Wear safety glasses.\nBattery out. Raise the board until a hanging scale fits under the hole, and clamp everything again, the foot ring too. Hang the scale from the corkscrew with a strap, and strap its lower end to something that can't move, such as a bar clamped under the table.\nBattery in, one hand on the red button, nobody else near. By hand command, take the lift up slowly until the scale shows 25 kg, and hold it for 10 seconds. The firmest soil it is made for needs 22.\nBattery out. Take the scale off and push a hardwood stick through the coil, so that it lies against two blocks screwed to the board.\nBattery in, hands away. Turn the corkscrew the way it digs, at its limit of 2.2 N·m, for 3 seconds. Do it five times.\nBattery out, covers off. Look for cracks, white lines, bent teeth and loose bolts. If you find any, print the part again, drier and slower, and repeat the test.",
+   "show": [
+    "cradle",
+    "coil",
+    "screw_gears",
+    "lift_motors"
+   ]
+  },
+  {
+   "title": "Later: swap the whole tool",
+   "note": "Battery out first. Unscrew the antenna and unclip its leaves. Four screws, then lift the shell 6.5 cm, slide it 2 cm forward and lift it past the camera.\nPull the tool's plug. Turn the crank to the back by hand, then take out the six screws under the foot ring.\nThe ring comes off below and the whole corkscrew tower lifts out. Another tool fits the same guides, screws and plug.\nCover the corkscrew's tip with a cork.",
+   "show": [
+    "side_r",
+    "side_l",
+    "mast_top",
+    "cradle",
+    "foot",
+    "tool_plug"
+   ]
+  },
+  {
+   "title": "If it lost power in the middle of a pull",
+   "note": "It won't start again until the lift is at the top. The same goes when the computer's program started anew, or the robot says it has lost its place.\nPress the red button, take the battery out and put gloves on. Take off the shell and the gear covers.\nTurn both lift gears together by hand until the corkscrew's tip is out of the ground, and stop there. Turn the foot's crank to the back by hand until the foot is up. Now you can lift the robot.\nTake the weed off and wind the disc to the tip. Turn the corkscrew until the bolt's head shows in the window at the cradle's back, then a quarter turn further, the way it screws into the ground. In any other place the disc would bend when the corkscrew tips back.\nOnly then turn the lift gears on, until the corkscrew has tipped back over the bin and the lift is at its very top. Never stop part of the way: the robot can't notice whole turns made by hand. With the foot down, the corkscrew would hit the bin.\nPut the gear covers and the shell back on, carry the robot to its dock, and start it there.",
+   "show": [
+    "screw_gears",
+    "motor_gears",
+    "shaft",
+    "disc"
+   ]
+  },
+  {
+   "title": "First time on the lawn",
+   "note": "Mark cables, hoses and pipes. The corkscrew goes 73 mm deep.\nKeep children and pets off the lawn while it works.\nPress the red button before you touch or lift the robot. Its fins and corkscrew are sharp.\nBring it in when it rains. The electronics aren't waterproof.",
+   "show": [
+    "stop"
+   ]
+  }
+ ],
+ "flexible": [
+  "disc",
+  "tongue"
+ ]
+}

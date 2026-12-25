@@ -1,0 +1,25 @@
+partdown 2
+part "Lift gear cover" {
+  material "PETG"
+  color "#5d6b57"
+  made by print(walls: 4, infill: 40)
+  // Mast axes, right side. Keeps fingers out of the lift's gears. The small screw in it touches the top of the lead screw,
+  // so that the rod cannot rise when the corkscrew is pushed down.
+  param screw_x: length = 44 in 40..50 "Lead screw, to the side"
+  sketch plan on xy(180) { outline = rect(58.4, 34, center: [60.9, 0], corner: 3) + circle(d: 9, center: [58, 18]) + circle(d: 9, center: [50, -21]) }
+  roof = extrude(plan, 2.4)
+  // Open toward the corkscrew, where the carriage passes
+  sketch rim_plan on xy(170) {
+    outer = rect(58.4, 34, center: [60.9, 0], corner: 3)
+    outline = (outer - offset(outer, -1.6)) & rect(48, 40, center: [66, 0])
+  }
+  skirt = extrude(rim_plan, 10)
+  sketch post_plan on xy(169) { outline = circle(d: 7, center: [58, 18.5]) + circle(d: 7, center: [50, -21]) }
+  posts = extrude(post_plan, 11)
+  sketch boss_plan on xy(182.4) { outline = circle(d: 8, center: [screw_x, 0]) }
+  boss = extrude(boss_plan, 2.8)
+  end_screw = hole(boss.top, at: [[screw_x, 0]], d: 4, depth: 5.2)
+  cover_screws = hole(roof.top, at: [[58, 18.5], [50, -21]], d: 3.3)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame print_bed = place(origin: [90.1, 0, 176], z: [1, 0, 0], x: [0, 1, 0])
+}

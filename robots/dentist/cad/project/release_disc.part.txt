@@ -1,0 +1,31 @@
+partdown 2
+part "Release disc" {
+  use coil = part("coil.part")
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#d9a400"
+  made by print(walls: 4, infill: 100)
+  // Rides on the corkscrew like a nut. When its springy leaf is held, the turning coil winds this disc down and pushes the weed out.
+  // Print it only after measuring the real coil: the channel follows its width, wire and pitch.
+  param od: length = 48 in 40..54 "Diameter"
+  param thick: length = 4 in 3..6 "Thickness"
+  // Where the wire crosses this disc when it sits at the top of the coil
+  let start = 360 deg * ((-4.2 - coil.above) / coil.pitch - 0.35)
+  sketch plan on xy {
+    disc = circle(d: od)
+    // why: this leaf trails when the screw turns forward, so it clicks past the rib. Backward, its end catches the rib and holds the disc.
+    // It is kept inside the foot ring's opening, and the disc's edge makes way for it when it bends.
+    room = stroke([[23.8 * cos(36 deg), 23.8 * sin(36 deg)], [23.8 * cos(52 deg), 23.8 * sin(52 deg)], [23.8 * cos(76 deg), 23.8 * sin(76 deg)]], width: 3.4)
+    leaf = stroke([[20.6 * cos(20 deg), 20.6 * sin(20 deg)], [24.4 * cos(38 deg), 24.4 * sin(38 deg)], [26 * cos(66 deg), 26 * sin(66 deg)]], width: 2)
+    outline = disc - room + leaf
+  }
+  body = extrude(plan, thick)
+  // The leaf stands taller than the disc, because sticky soil can make it carry about 60 N
+  sketch tall_plan on xy(thick) { outline = stroke([[24.4 * cos(38 deg), 24.4 * sin(38 deg)], [26 * cos(66 deg), 26 * sin(66 deg)]], width: 2) }
+  tall = extrude(tall_plan, 4.8)
+  sketch teeth_plan on body.bottom { outline = spin(slot(from: [6, 0], to: [10, 0], width: 1.8), count: 5) }
+  teeth = extrude(teeth_plan, 2)
+  // The wire runs through this channel at its own slope, as in a nut
+  wire_way = cut(along: helix(d: coil.od - coil.wire, pitch: coil.pitch, turns: 0.7, about: place(origin: [0, 0, -0.35 * coil.pitch], z: [0, 0, 1], x: [cos(start), sin(start), 0])), d: coil.wire + 1)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

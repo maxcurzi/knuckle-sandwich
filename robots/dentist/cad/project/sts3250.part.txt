@@ -1,0 +1,19 @@
+partdown 2
+part "Corkscrew servo (STS3250)" {
+  mass 74.5 g
+  color "#1c1f22"
+  bought
+  designation "Feetech STS3250, 12 V serial bus servo, 4.9 N·m"
+  // z is the output shaft; z = 0 is the output face. Same case size as the ST3215, but metal and stronger.
+  // rough: 45.2 x 24.7 x 35 from the maker; where the shaft sits along the case is estimated.
+  sketch case_plan on xy { outline = rect(45.2, 24.7, center: [12.4, 0], corner: 1.5) }
+  case = extrude(case_plan, 35, down: true)
+  sketch neck_plan on case.top { outline = circle(d: 12.5) }
+  neck = extrude(neck_plan, 1.2)
+  // Drawn at the root of its 25 fine teeth; over the teeth it measures 5.9 mm
+  sketch shaft_plan on neck.top { outline = circle(d: 5.6) }
+  shaft = extrude(shaft_plan, 4)
+  frame output = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame gear_seat = place(origin: [0, 0, 4.6], z: [0, 0, 1], x: [1, 0, 0])
+  color case.top "#8f959b"
+}

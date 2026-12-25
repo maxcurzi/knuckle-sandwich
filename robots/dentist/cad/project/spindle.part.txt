@@ -1,0 +1,29 @@
+partdown 2
+part "Screw shaft with gear" {
+  use coil = part("coil.part")
+  material "PA6-CF" (density: 0.00118 g/mm3)
+  color "#2a2f33"
+  made by print(walls: 6, infill: 100)
+  // Screw axes: z = 0 is the soil surface when the screw is all the way in.
+  // 0.1 mm thinner than its two bearings, because printed faces come out a little proud.
+  // Shaft and gear in one printed piece, trapped between its two bearings. The corkscrew's own steel shank runs up
+  // through the middle and carries the bending, so the layers only have to take the turning and the pull.
+  param bore_play: length = 0.2 in 0.05..0.4 "Shank to bore"
+  sketch half on xz {
+    outline = polygon([[0, 19], [9.95, 19], [9.95, 41], [11.6, 41], [11.6, 42.4], [6.8, 42.4], [6.8, 52.3], [5.95, 52.3], [5.95, 57], [0, 57]])
+  }
+  shaft = revolve(half, axis: y)
+  sketch gear_plan on xy(42.4) { outline = gear(24, module: 1.6, pressure_angle: 25 deg, backlash: 0.15) }
+  teeth = extrude(gear_plan, 9.6)
+  shank_way = hole(shaft.bottom, at: [0, 0], d: coil.shank + bore_play)
+  // One bolt right through the shank locks the corkscrew both ways, since the screw also turns backward.
+  // Its head sits on a flat at the back, its nut in a pocket in front. The hole in the cradle's back wall lets the key in.
+  sketch bolt_plan on xz(-20) { outline = circle(d: 3.2, center: [0, 25.5]) }
+  bolt_way = cut(bolt_plan)
+  head_flat = hole(place(origin: [0, 10, 25.5], z: [0, 1, 0], x: [1, 0, 0]), at: [[0, 0]], d: 6.6, depth: 1)
+  sketch nut_plan on xz(10.5) { outline = polygon([[0, 28.762], [2.825, 27.131], [2.825, 23.869], [0, 22.238], [-2.825, 23.869], [-2.825, 27.131]]) }
+  nut_pocket = cut(nut_plan, depth: 3.5)
+  ends = chamfer(edges(shaft.top, shaft.sides), 0.5)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(shaft.top, at: [0, 0])
+}

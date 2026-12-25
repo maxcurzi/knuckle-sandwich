@@ -1,0 +1,14 @@
+partdown 2
+part "Ball plunger" {
+  mass 1.4 g
+  color "#c9ccd0"
+  bought
+  designation "M5 ball spring plunger, 12 mm long, about 10 N"
+  // Screwed into a front lug of the chassis. Its ball clicks into the battery case.
+  // rough: the thread is drawn as a plain rod at its root.
+  sketch plan on xy { outline = circle(d: 4.2) }
+  body = extrude(plan, 12)
+  sketch ball_plan on body.top { outline = circle(d: 3) }
+  ball = extrude(ball_plan, 1.9)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

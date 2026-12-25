@@ -1,0 +1,15 @@
+partdown 2
+part "Motor power switch" {
+  mass 16 g
+  color "#1d4f8c"
+  bought
+  designation "12 V relay, 10 A, on a small board, with a MOSFET switch in series"
+  // rough: drawn as one 20 x 32 mm board. The red button feeds the relay's coil, the safety controller drives the MOSFET.
+  sketch plan on xy(3) { outline = rect(20, 32, corner: 1.5) }
+  board = extrude(plan, 1.6)
+  sketch relay_plan on board.top { outline = rect(15.5, 16, center: [0, 6]) + rect(10, 9, center: [0, -10]) }
+  relay = extrude(relay_plan, 9)
+  color relay.top "#22282b"
+  color relay.sides "#22282b"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

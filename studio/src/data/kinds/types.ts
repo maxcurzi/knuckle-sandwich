@@ -46,7 +46,7 @@ export interface Kind {
   /** the short list on the overview: label, value, element */
   short(m: Manifest, size: DesignPoint | undefined): [string, string, string][];
   /** 3D: how far a cut may move from the axis (mm), how far apart the overview pulls the model, whether it carries an arm */
-  stage: { cut: number; hero?: number | "auto"; arm: boolean };
+  stage: { cut: number; hero?: number | "auto"; arm: boolean; /** the overview shows it in one piece first, its problems glow through the shell, and a tap takes it apart */ whole?: true };
   /** said in the prompt bar when nobody can answer, and whether a phone keeps the bar just to say it. `always`: the server can neither
    *  answer for this kind nor build it, so its designs are read-only even while it runs. It does keep the comments on them, and `always` is what the
    *  comment box says about that */

@@ -23,3 +23,14 @@
 @media (max-width: 560px) { .stage-ctl { left: 8px; right: 8px; bottom: 8px; max-width: calc(100% - 16px); } .ctl-row button { padding: 0 9px; } .ctl-zoom { margin-left: 2px; } }
 /* fingers pinch: the plus and minus buttons only take room */
 @media (hover: none) { .ctl-zoom > button:not(:last-child) { display: none; } .ctl-row button { min-height: 40px; } }
+
+/* problems that shine through the model: a sharp print of the parts under a soft one. Only the style moves, so the model is not drawn again for it */
+.stage-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: k-glow 3.4s ease-in-out infinite; }
+.stage-glow > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .stage-glow > canvas:first-child { filter: blur(11px) saturate(1.25); } .stage-glow > canvas:last-child { opacity: .42; filter: blur(1.5px); }
+@keyframes k-glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+[data-quiet] .stage-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stage-glow { animation: none; } }
+/* one button, in the strip of controls or, where a small screen has no room for the strip, on its own */
+.ctl-row .ctl-split, .ctl-row .ctl-split:hover { background: var(--ink); color: var(--sheet); }
+.stage-apart { display: none; position: absolute; right: 14px; bottom: 14px; z-index: 5; min-height: 44px; padding: 0 18px; font: 800 15px/1 var(--text); background: var(--ink); color: var(--sheet); clip-path: var(--btn); }
+.stage-apart:focus-visible { clip-path: none; }

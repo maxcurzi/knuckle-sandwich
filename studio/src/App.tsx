@@ -1,6 +1,6 @@
-import { Component, Suspense, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { layerFacts } from "./data/facts";
-import { layerById, LAYERS, type LayerId } from "./data/layers";
+import { KIND, layerById, LAYERS, type LayerId } from "./data/layers";
 import { getRoute, go, routeHref, useRoute } from "./data/route";
 import { hasFile, useArtifact, useDesign, useStore, useThreads } from "./data/store";
 import type { DesignPoint } from "./data/types";
@@ -21,7 +21,7 @@ import { calm } from "./skins/look";
 import { Plate, usePaper } from "./skins/Plate";
 import { useArt } from "./stage/press";
 import { Ledger } from "./views/_ledger/Ledger";
-import { viewById, viewsOf, type ViewDef } from "./views/registry";
+import { viewById, viewHere, viewsOf, type ViewDef } from "./views/registry";
 import "./shell/shell.css";
 
 class Guard extends Component<{ name: string; children: ReactNode }, { error: string }> {
@@ -52,7 +52,7 @@ function Stage({ view }: { view: string }) {
   if (!info) return <Lone><div className="page"><div className="k-empty"><b>{index == null ? "Loading…" : indexError ? "No designs to show" : "No joint here yet"}</b><p className="k-prose">{indexError ? `${indexError}. The studio reads data/index.json next to this page.` : index != null && "Describe one in the bar below and choose “New joint”."}</p></div></div></Lone>;
   if (!manifest && (info.draft || variant?.status === "building" || variant?.built === false)) return <InTheMaking />;
   if (!manifest) return error ? <Lone><div className="page"><div className="k-empty"><b>This version cannot be opened.</b><p className="k-prose">{error}</p></div></div></Lone> : <div className="view" />;
-  if (!tab) return <Lone><div className="page"><div className="k-empty"><b>There is no view called “{view}”.</b><a className="k-link" href={routeHref({ view: "overview", at: undefined })}>Back to the joint</a></div></div></Lone>;
+  if (!tab) return <Lone><div className="page"><div className="k-empty"><b>There is no view called “{view}”.</b><a className="k-link" href={routeHref({ view: "overview", at: undefined })}>Back to the {KIND.noun}</a></div></div></Lone>;
   const L = layer ? layerById(layer)! : null, tabs = layer ? viewsOf(layer) : [];
   const missing = tab !== "ledger" ? (tab.needs ?? []).filter((f) => !hasFile(manifest, f)) : [];
   const Body = tab === "ledger" ? null : tab.component, key = tab === "ledger" ? `${layer}.all` : tab.id;
@@ -118,12 +118,13 @@ function useShown(box: React.RefObject<HTMLElement | null>): string {
     const { shown: was, arts: a, manifest: m, size: s } = now.current;
     if (r.view === was) return;
     const from = resolve(was), to = resolve(r.view), el = box.current, view = el?.querySelector<HTMLElement>(":scope > .view") ?? null;
-    if (calm() || !el || !m || (from.layer === to.layer && !!to.layer) || document.visibilityState !== "visible") { skipMove(); setShown(r.view); return; }
+    if (calm() || !el || !m || !from.tab || (from.layer === to.layer && !!to.layer) || document.visibilityState !== "visible") { skipMove(); setShown(r.view); return; }
     void play({ layer: to.layer ? layerById(to.layer)! : null, from: from.layer ? layerById(from.layer)! : null, art: to.layer ? a[to.layer] : undefined, facts: to.layer ? layerFacts(to.layer, m, s) : [], box: el, view, swap: () => setShown(getRoute().view) });
   }, [r.view]);
   // whatever happens to an entrance, the address wins
   useEffect(() => { if (shown === r.view) return; const t = setTimeout(() => setShown(getRoute().view), 1500); return () => clearTimeout(t); }, [r.view, shown]);
-  return shown;
+  // the page of the design before may not exist in this one
+  return resolve(shown).tab ? shown : r.view;
 }
 
 export function App() {
@@ -132,6 +133,8 @@ export function App() {
   const panel = useStore((s) => s.panel), notice = useStore((s) => s.notice), sel = useSelected();
   const [map, setMap] = useState(false), [stack, setStack] = useState(false);
   const { layer } = resolve(r.view), side = usePaper<HTMLDivElement>("side", 5);
+  // the version menu and old links keep the view when the design changes, also from a joint to a robot
+  useLayoutEffect(() => { const view = viewHere(r.view); if (info && view !== r.view) go({ view, at: undefined }, true); }, [info, r.view]);
   // a link with a selection opens its panel
   useEffect(() => { if (sel && !useStore.getState().panel) useStore.setState({ panel: "talk" }); }, [sel]);
   useEffect(() => { if (panel !== "knock") setMap(false); }, [panel]);
@@ -153,9 +156,9 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the content</a>
       <Ground />
       <div className="rail">
-        <a className="rail-top" href={home} aria-label="KnuckleSandwich, back to the whole joint" aria-current={r.view === "overview" ? "page" : undefined}><RailMark /></a>
+        <a className="rail-top" href={home} aria-label="KnuckleSandwich, back to the overview" aria-current={r.view === "overview" ? "page" : undefined}><RailMark /></a>
         <Stack active={layer} />
-        <a className="broke" href={broke} aria-current={r.view === "broke" ? "page" : undefined}>What broke?</a>
+        {viewById("broke") && <a className="broke" href={broke} aria-current={r.view === "broke" ? "page" : undefined}>What broke?</a>}
         <div className="rail-foot"><LookButton /><button className="foot-btn" onClick={() => useStore.setState({ panel: panel ? null : "talk" })} aria-pressed={!!panel}>Talk</button></div>
       </div>
       <header className="band">
@@ -176,7 +179,7 @@ export function App() {
           <Ground />
           <div className="stack-full-top"><a href={home} onClick={() => setStack(false)}><Wordmark w={170} /></a><button className="k-btn solid" onClick={() => setStack(false)}>Close</button></div>
           <Stack active={layer} full onPick={() => setStack(false)} />
-          <a className="broke" href={broke} onClick={() => setStack(false)}>What broke?</a>
+          {viewById("broke") && <a className="broke" href={broke} onClick={() => setStack(false)}>What broke?</a>}
           <LookSwitch />
         </div>
       )}

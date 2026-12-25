@@ -7,7 +7,7 @@ import { withUnit } from "../data/format";
 import { hoverEntity, select, useEntity, useHovered, useKnockOn, useSelected } from "../pair/entity";
 import { whenStill } from "../skins/engine/stillness";
 import { calm as lookCalm, inkOf, useLook } from "../skins/look";
-import { isRig, layersNamed } from "../data/layers";
+import { isRig, KIND, layersNamed } from "../data/layers";
 import { JointScene, type Pick } from "./JointScene";
 import type { Tint } from "./materials";
 import { readKinematics } from "./kinematics";
@@ -62,7 +62,7 @@ const dropped = new WeakSet<JointScene>(), turned = new WeakSet<JointScene>();
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function JointStage(p: JointStageProps) {
-  const { variant, extra = WIRES, controls = ALL, focus = null, load, rig, wheel, padding, onReady, onPick, className = "", style, label = "The joint in 3D", children, cut, hero, tones } = p;
+  const { variant, extra = WIRES, controls = ALL, focus = null, load, rig, wheel, padding, onReady, onPick, className = "", style, label = `The ${KIND.noun} in 3D`, children, cut, hero, tones } = p;
   const here = useDesign();
   const v = variant ?? here.variantId;
   const manifest = useStore((s) => s.manifests[`${here.design}/${v}`]);
@@ -87,13 +87,15 @@ export function JointStage(p: JointStageProps) {
     return () => { off(); stop(); };
   }, []);
   const start = () => {
+    // the page may have been left while this waited for its turn
+    if (!holder.current || !box.current) return () => {};
     // the scene brings its canvas along, not React: it is handed on from page to page with all the graphics chip knows
     let s: JointScene;
     try { s = new JointScene(); } catch { setState("This browser could not start 3D graphics. Everything else still works."); return () => {}; }
-    holder.current!.append(s.canvas); setStage(s);
+    holder.current.append(s.canvas); setStage(s);
     const ro = new ResizeObserver(() => { const b = box.current; if (b) s.resize(b.clientWidth, b.clientHeight); });
-    ro.observe(box.current!);
-    s.resize(box.current!.clientWidth, box.current!.clientHeight);
+    ro.observe(box.current);
+    s.resize(box.current.clientWidth, box.current.clientHeight);
     return () => { ro.disconnect(); s.dispose(); setStage(null); };
   };
   const look = useLook(), lie = look.skin.hero;
@@ -138,7 +140,7 @@ export function JointStage(p: JointStageProps) {
   const pad0 = padding?.[0] ?? 0.04, pad1 = padding?.[1] ?? (controls.length ? 0.19 : 0.04);
   useEffect(() => { stage?.setPadding(pad0, pad1, padding?.[2]); }, [stage, pad0, pad1, padding?.[2]]);
   const req = manifest?.intent.requirements;
-  useEffect(() => { stage?.setLoad((load || (hero && state === "ready" && ![...stage.nodes.keys()].some(isRig))) && req ? { length_mm: req.arm_length_m * 1000, payload_kg: req.payload_kg } : null); }, [stage, load, req, state]);
+  useEffect(() => { stage?.setLoad(KIND.stage.arm && (load || (hero && state === "ready" && ![...stage.nodes.keys()].some(isRig))) && req ? { length_mm: req.arm_length_m * 1000, payload_kg: req.payload_kg } : null); }, [stage, load, req, state]);
   useEffect(() => {
     if (!stage || !spin || !kin) return;
     // slow enough to follow a tooth with the eye: one output turn in eight seconds
@@ -207,7 +209,7 @@ export function JointStage(p: JointStageProps) {
       <span className="stage-inside" ref={inside} hidden>Sits inside, shown on top</span>
       {tip && !down.current && <PartTip {...tip} />}
       {children}
-      {state !== "ready" && <div className="stage-say" role="status">{state === "loading" ? "Loading the joint…" : state === "none" ? "The 3D model has not been built for this variant yet." : state}</div>}
+      {state !== "ready" && <div className="stage-say" role="status">{state === "loading" ? `Loading the ${KIND.noun}…` : state === "none" ? "The 3D model has not been built for this variant yet." : state}</div>}
       {controls.length > 0 && stage && state === "ready" && (
         <div className="stage-ctl">
           {controls.includes("explode") && <label className="ctl-wide ctl-pull"><span>Pull apart</span><Slider value={explode} min={0} max={1} step={0.01} onChange={setExplode} label="Pull apart" /></label>}
@@ -217,7 +219,7 @@ export function JointStage(p: JointStageProps) {
             {controls.includes("spin") && kin && <button aria-pressed={spin} onClick={() => setSpin(!spin)}>{spin ? "Stop gears" : "Turn gears"}</button>}
             {controls.includes("zoom") && <span className="ctl-zoom"><button aria-label="Closer" onClick={() => stage.zoomBy(1.25)}>+</button><button aria-label="Further away" onClick={() => stage.zoomBy(0.8)}>−</button><button onClick={() => stage.resetView()}>Reset</button></span>}
           </div>
-          {section != null && <label className="ctl-wide"><span>Cut at</span><Slider value={section} min={-44} max={44} step={0.5} onChange={setSection} label="Where to cut, mm from the axis" /><output>{section > 0 ? "+" : section < 0 ? "−" : ""}{Math.abs(section)} mm</output></label>}
+          {section != null && <label className="ctl-wide"><span>Cut at</span><Slider value={section} min={-KIND.stage.cut} max={KIND.stage.cut} step={0.5} onChange={setSection} label="Where to cut, mm from the axis" /><output>{section > 0 ? "+" : section < 0 ? "−" : ""}{Math.abs(section)} mm</output></label>}
         </div>
       )}
     </div>

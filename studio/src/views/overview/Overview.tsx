@@ -1,7 +1,7 @@
 /** The whole joint, cut into its layers and lying on the page: what was asked for, what came out, and what stands between it and the bench. */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, useArtifact, useDesign, useEntity,
+  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, KIND, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, useArtifact, useDesign, useEntity,
   useManifest, useStore, useThreads, weakest, withUnit, type Check, type DesignPoint, type JointScene, type LayerId, type Manifest, type MarginRow,
 } from "../../kit";
 import { scribble } from "../../skins/engine/paper";
@@ -23,7 +23,7 @@ export function Overview() {
       <section className={`ov-hero hero-${hero.stamp}`} aria-label={info.title}>
         <h1 className="sr-only">{info.title}</h1>
         <div className="ov-stage" style={{ ["--hero-turn" as string]: `${hero.turn}deg` } as CSSProperties}>
-          <JointStage hero rig explode={hero.explode} intro onReady={ready} padding={[hero.pad[0], hero.pad[1], hero.shift]} controls={["explode", "section", "xray", "spin"]} label={`${info.title}, cut into its layers`}>
+          <JointStage hero rig explode={KIND.stage.hero ?? hero.explode} intro onReady={ready} padding={[hero.pad[0], hero.pad[1], hero.shift]} controls={["explode", "section", "xray", "spin"]} label={`${info.title}, cut into its layers`}>
             {stage && <Marks stage={stage} fail={worst} />}
           </JointStage>
         </div>
@@ -61,11 +61,14 @@ function rows(m: Manifest, before?: Manifest): MarginRow[] {
 /** The one result that decides, as loud as it gets. */
 function Shout({ c, more }: { c: Check; more: number }) {
   const known = c.value != null && c.limit != null;
+  // a sign that belongs to the figure stays with it; a word such as Nm goes on the small line
+  const whole = known ? withUnit(c.value, c.unit) : "", sign = whole.match(/[°%]$/)?.[0] ?? "", unit = whole.replace(/^[−\d.,×⁰-⁹⁻]+\s?/, "").replace(/^[°%]$/, "");
+  const small = [unit, c.sense !== "info" && limitText(c)].filter(Boolean).join(", ");
   return (
     <button className="ov-shout" onClick={() => select(c.id)} aria-label={`${c.title}. Talk about it`}>
       <Plate as="span" role="shout" tone={c.status} seed="shout" hold={false}>
         <span className="ov-shout-t"><StatusMark status={c.status} bare /><span>{c.title}</span></span>
-        {known && <><b>{num(c.value!)}</b><span className="ov-shout-l">{withUnit(c.value, c.unit).replace(/^[−\d.,×⁰-⁹⁻]+\s?/, "")}{c.sense !== "info" && `, ${limitText(c)}`}</span></>}
+        {known && <><b>{num(c.value!)}{sign}</b><span className="ov-shout-l">{small}</span></>}
         {more > 0 && <span className="ov-shout-m">and {more} more</span>}
       </Plate>
     </button>
@@ -99,9 +102,8 @@ function FlagText({ entity, text }: { entity: string; text: string }) { const e 
 
 /** What the table above does not say. */
 function Facts({ m, created }: { m: Manifest; created: string }) {
-  const size = useArtifact<DesignPoint>("sizing.json").data, ids = new Set(m.entities.map((e) => e.id));
-  const f: [string, string, string][] = [["Supply", withUnit(m.intent.requirements.bus_v, "V"), "req:bus_v"], ...(size ? [["Gearbox", `${num(size.ratio)} : 1, ${size.reducer_type}`, "param:reducer.ratio"] as [string, string, string]] : []),
-    ...(m.metrics.print_h == null ? [] : [["Printing", withUnit(m.metrics.print_h, "h"), ids.has("check:print.time") ? "check:print.time" : "param:print.layer_mm"] as [string, string, string]]), ["Version", m.variant, `design:${m.design}`]];
+  const size = useArtifact<DesignPoint>("sizing.json").data;
+  const f: [string, string, string][] = [...KIND.short(m, size), ["Version", m.variant, `design:${m.design}`]];
   return <Plate as="section" role="card" seed="facts" className="ov-facts" hold={false}><h2 className="sr-only">In short</h2><dl>{f.map(([k, v, id]) => <Commentable key={k} entity={id} look="row" className="ov-fact"><dt>{k}</dt><dd>{v}</dd></Commentable>)}</dl>{created && <p className="k-note">Built {clock(created)}</p>}</Plate>;
 }
 
@@ -141,12 +143,15 @@ function Marks({ stage, fail }: { stage: JointScene; fail?: Check }) {
         if (k !== last) { last = k; if (r) ring.current.setAttribute("d", scribble(r.cx, r.cy, r.rx, r.ry, 5)); else ring.current.removeAttribute("d"); }
       }
       if (tags.current.size) {
-        let y = -99;
-        for (const l of LAYERS) {
-          const el = tags.current.get(l.id), b = stage.layerBox(l.id); if (!el) continue;
-          el.style.visibility = b ? "" : "hidden"; if (!b) continue;
-          const w = stage.canvas.clientWidth, top = Math.max(y, 112, Math.min(stage.canvas.clientHeight - 54, l.id === "load" ? b.y1 - 46 : (b.y0 + b.y1) / 2 - 20)); y = top + 46;
-          el.style.transform = `translate(${Math.min(w - el.offsetWidth - 4, b.x1 - 10)}px, ${top}px)`;
+        const { clientWidth: w, clientHeight: h } = stage.canvas, at = LAYERS.flatMap((l) => {
+          const el = tags.current.get(l.id), b = stage.layerBox(l.id); if (el) el.style.visibility = b ? "" : "hidden";
+          return el && b ? [{ el, b, y: Math.min(h - 54, l.id === "load" ? b.y1 - 46 : (b.y0 + b.y1) / 2 - 20) }] : [];
+        });
+        // from the top down as they lie on the screen, each at its slice or right below the tag before; what lies to the left has its tag on the left, where it covers nothing
+        const x0 = Math.min(...at.map((t) => t.b.x0)), x1 = Math.max(...at.map((t) => t.b.x1)), free = { left: 112, right: 112 };
+        for (const { el, b, y } of at.sort((p, q) => p.y - q.y)) {
+          const side = (b.x0 + b.x1) / 2 < x0 + (x1 - x0) / 3 ? "left" : "right", top = Math.max(free[side], y); free[side] = top + 46;
+          el.style.transform = `translate(${side === "left" ? Math.max(4, b.x0 + 10 - el.offsetWidth) : Math.min(w - el.offsetWidth - 4, b.x1 - 10)}px, ${top}px)`;
         }
       }
     };

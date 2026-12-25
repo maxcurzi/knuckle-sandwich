@@ -3,8 +3,8 @@
  *  (`setCut`) and, on the overview, come apart into crooked slices, one per layer (`setSlices`). All of it is worked out from the model, so any joint gets it. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { acceleratedRaycast, MeshBVH } from "three-mesh-bvh";
+import { readGlb } from "./glb";
 import type { Kinematics, Layout, Part } from "../data/types";
 import { bands, isRig, LAYERS, layerOfPart, type LayerId } from "../data/layers";
 import type { InkLook } from "../skins/types";
@@ -50,7 +50,7 @@ export function loadGlb(url: string): Promise<Prepared[]> {
   const hit = cache.get(url);
   if (hit) { cache.delete(url); cache.set(url, hit); return hit; }
   const job = (async () => {
-    const gltf = await new GLTFLoader().loadAsync(url);
+    const gltf = await readGlb(url);
     gltf.scene.updateMatrixWorld(true);
     // one bucket per id: a part may be split into several meshes
     const groups = new Map<string, THREE.Mesh[]>();
@@ -305,10 +305,12 @@ export class JointScene {
     const h0 = this.box0.max.z - this.box0.min.z, h1 = this.box1.max.z - this.box1.min.z, d = Math.min(this.box0.max.x - this.box0.min.x, this.box0.max.y - this.box0.min.y);
     return h1 - h0 < 1 ? 0 : Math.round(Math.max(0.25, Math.min(1, (3.9 * d - h0) / (h1 - h0))) * 100) / 100;
   }
+  private motion: ((id: string) => THREE.Matrix4 | null) | null = null;
   private place() {
     const T = new THREE.Matrix4();
     for (const n of this.nodes.values()) {
-      pose(n.pose, n.part.role, n.part.index, this.kin, this.motor, this.output);
+      if (this.motion) { const own = this.motion(n.id); if (own) n.pose.copy(own); else n.pose.identity(); }
+      else pose(n.pose, n.part.role, n.part.index, this.kin, this.motor, this.output);
       const e = n.explode, a = this.amount;
       n.mesh.matrix.multiplyMatrices(T.makeTranslation(e.x * a, e.y * a, e.z * a), n.pose);
       n.mesh.matrixWorldNeedsUpdate = true;
@@ -329,7 +331,10 @@ export class JointScene {
     this.axis.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
     this.axis.visible = this.amount > 0.03;
   }
-  private moved() { this.place(); this.run(0); }
+  /** Parts that move in their own way, for instance a robot's (data/robot/motion.ts): `f` gives the movement of a part against the model as drawn, null leaves it.
+   *  Call it again, or `moved()`, whenever the movement has changed. */
+  setMotion(f: ((id: string) => THREE.Matrix4 | null) | null) { this.motion = f; this.moved(); }
+  moved() { this.place(); this.run(0); }
 
   // ---------------------------------------------------------------- looks
   setTint(f: (id: string) => Tint) { this.tints = f; this.applyTints(); }

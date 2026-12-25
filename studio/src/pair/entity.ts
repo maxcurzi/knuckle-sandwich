@@ -4,7 +4,7 @@ import { getRoute, go, useRoute } from "../data/route";
 import { NO_ANCHOR, useDesign, useStore, useThreads } from "../data/store";
 import { STATUS_ORDER } from "../data/types";
 import type { Anchor, Check, Entity, Lock, Manifest, Status, Thread } from "../data/types";
-import { layerOf, type LayerId } from "../data/layers";
+import { KIND, layerOf, type LayerId } from "../data/layers";
 
 export interface EntityIndex {
   byId: Map<string, Entity>;
@@ -48,8 +48,8 @@ export function walk(idx: EntityIndex, from: string, dir: "up" | "down", limit =
   return seen;
 }
 
-const KIND: Record<string, string> = { req: "Requirement", param: "Parameter", part: "Part", module: "Board", net: "Net", wire: "Wire", pin: "Pin", block: "Block", signal: "Signal", plot: "Plot", check: "Check", step: "Step", file: "File", design: "Joint" };
-export const kindOf = (id: string) => KIND[id.split(":")[0]] ?? "Element";
+const WORD: Record<string, string> = { req: "Requirement", param: "Parameter", part: "Part", module: "Board", net: "Net", wire: "Wire", pin: "Pin", block: "Block", signal: "Signal", plot: "Plot", check: "Check", step: "Step", file: "File", design: "Design" };
+export const kindOf = (id: string) => WORD[id.split(":")[0]] ?? "Element";
 export const nameOf = (id: string) => { const s = id.slice(id.indexOf(":") + 1).replace(/[._]/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 export const worst = (cs: { status: Status }[]): Status | null => cs.reduce<Status | null>((a, c) => (a == null || STATUS_ORDER[c.status] < STATUS_ORDER[a] ? c.status : a), null);
 
@@ -107,7 +107,7 @@ export function useEntity(id: string): UseEntity {
   const doSelect = useCallback((a?: Partial<Anchor>) => select(id, a), [id]);
   const doHover = useCallback((on: boolean) => { if (on) hoverEntity(id); else if (useStore.getState().hover === id) hoverEntity(null); }, [id]);
   return {
-    id, entity, title: entity?.title || check?.title || (id.startsWith("design:") ? "The whole joint" : nameOf(id)), kind: kindOf(id), layer: entity || check ? layerOf((entity ?? check)!) : null,
+    id, entity, title: entity?.title || check?.title || (id.startsWith("design:") ? `The whole ${KIND.noun}` : nameOf(id)), kind: kindOf(id), layer: entity || check ? layerOf((entity ?? check)!) : null,
     check, checks, status: check ? check.status : worst(checks), threads: mine, open: mine.filter((t) => t.status !== "resolved").length,
     lock: (locks ?? manifest?.intent.locks)?.find((l) => l.target === id), selected: sel === id, hovered, affected: knock.get(id),
     select: doSelect, hover: doHover, dependsOn: entity?.depends_on ?? NONE, usedBy: idx?.down.get(id) ?? NONE,

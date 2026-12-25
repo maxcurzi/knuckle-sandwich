@@ -1,0 +1,79 @@
+/* ---- the instrument: picture, sliders, bars. One column on a phone, two on a small laptop, three where all of it fits side by side ---- */
+.fo { --fo-stage: clamp(210px, 28vh, 300px); }
+.fo-top { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.fo-verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; } .fo-verdict .k-stat { margin-top: 2px; } .fo-verdict .k-lead { max-width: 74ch; } .fo-verdict b { font-weight: 750; }
+.fo-main { display: grid; gap: 22px 30px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.fo-pin { position: sticky; top: 0; z-index: 4; background: var(--sheet); min-width: 0; display: grid; gap: 6px; padding-bottom: 6px; border-bottom: 3px solid var(--ink); }
+.fo-stage { position: relative; height: var(--fo-stage); background: var(--sheet-up); overflow: hidden; } .fo-stage > .stage { position: absolute; inset: 0; min-height: 0; }
+.fo-side, .fo-list { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; }
+/* one line on a phone, where the picture stays on top; the whole sentence where there is room */
+.fo-waysay span:first-child { display: none; }
+.fo-left { display: contents; } .fo-pin { order: 1; } .fo-side { order: 2; } .fo-tries { order: 3; } .fo-list { order: 4; }
+.fo-list { scroll-margin-top: calc(var(--fo-stage) + 84px); }
+@container view (max-width: 739.9px) { .fo-stage .stage-ctl { display: none; } }
+@container view (min-width: 740px) {
+  .fo-main { grid-template-columns: minmax(0, 11fr) minmax(330px, 10fr); }
+  .fo-pin { grid-row: 1 / span 3; border-bottom: 0; padding-top: 6px; } .fo-stage { height: clamp(330px, calc(100vh - 350px), 640px); } .fo-waysay span:first-child { display: inline; } .fo-waysay span:last-child { display: none; } .fo-list { scroll-margin-top: 6px; }
+}
+/* sliders and bars in sight at the same time: what gives shows while the finger is still on the slider */
+@container view (min-width: 1000px) {
+  .fo-main { grid-template-columns: minmax(0, 1fr) 280px 334px; gap: 22px 26px; }
+  .fo-left { display: grid; gap: 14px; position: sticky; top: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); } .fo-pin { grid-row: auto; position: static; } .fo-stage { height: clamp(330px, calc(100vh - 410px), 600px); } .fo-side { position: sticky; top: 0; padding-top: 6px; gap: 12px; } .fo-pin .fo-nine { display: none; } .fo-list { padding-top: 6px; }
+  .fo-dials { gap: 12px; } .fo-say { font-size: 13.5px; }
+}
+
+/* ---- on the picture ---- */
+.fo-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 1; }
+.fo-lines path[data-r] { fill: none; stroke-linejoin: round; stroke-linecap: butt; } .fo-lines .under { stroke: var(--sheet-up); stroke-width: 7; opacity: .75; }
+.fo-lines .way { stroke: var(--way); stroke-width: 3.5; stroke-dasharray: 11 5; } .fo-lines marker path { fill: var(--way); }
+.fo-stage[data-near] path[data-r] { display: none; }
+.fo-stage[data-moving="true"] .way { animation: fo-run .5s linear infinite; } @keyframes fo-run { to { stroke-dashoffset: -16; } }
+.fo-lines line { stroke: var(--ink); stroke-width: 1.5; } .fo-lines circle { fill: var(--ink); stroke: var(--sheet-up); stroke-width: 2; }
+.fo-flag { position: absolute; left: 6px; top: 6px; z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 12px); padding: 6px 10px 6px 7px; background: var(--slab-ink); color: var(--on-slab-ink); font: 700 13px/1.2 var(--text); }
+.fo-ways { display: flex; gap: 3px; flex-wrap: wrap; } .fo-ways > button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 10px; font: 700 13.5px/1 var(--text); background: var(--sheet-down); clip-path: var(--chip); white-space: nowrap; }
+.fo-ways i { width: 14px; height: 4px; background: var(--way); flex: none; } .fo-ways > button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); } .fo-ways > [aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--sheet); } .fo-ways > button:focus-visible { clip-path: none; }
+.fo-whole { position: absolute; right: 6px; bottom: 6px; z-index: 5; display: none; min-height: 40px; padding: 0 14px; font: 700 13.5px/1 var(--text); background: var(--ink); color: var(--sheet); clip-path: var(--chip); } .fo-whole[data-on], .fo-stage[data-free="true"] .fo-whole { display: block; } .fo-whole:focus-visible { clip-path: none; }
+/* the nine at a glance, always in the same order, for when the list is out of sight */
+.fo-nine { position: absolute; left: 6px; bottom: 6px; z-index: 5; display: flex; align-items: flex-end; gap: 3px; height: 48px; padding: 0 2px; background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% / 3) / 100% 2px no-repeat; }
+.fo-nine i { position: relative; width: 9px; height: 100%; } .fo-nine b { position: absolute; left: 0; right: 0; bottom: 0; background: var(--pass); outline: 1px solid var(--sheet); transition: height .12s linear; } .fo-nine .warn b { background: var(--warn); } .fo-nine .fail b { background: var(--fail); } .fo-nine [data-on] b { outline: 2px solid var(--ink); }
+
+/* ---- sliders ---- */
+.fo-dials { display: grid; gap: 16px; } .fo-dial { display: grid; gap: 3px; min-width: 0; }
+.fo-dial-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 650 14px/1.25 var(--text); } .fo-dial-top output { font: 800 21px/1 var(--display); font-stretch: 84%; white-space: nowrap; }
+.fo-dial-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+.fo-step { height: 40px; font: 800 20px/1 var(--text); text-align: center; background: var(--sheet-down); clip-path: var(--chip); } .fo-step:active:not(:disabled) { background: var(--ink); color: var(--sheet); } .fo-step:disabled { color: var(--ink-3); } .fo-step:focus-visible { clip-path: none; }
+.fo-slide { position: relative; height: 42px; } .fo-slide .k-range { position: relative; z-index: 1; height: 42px; touch-action: pan-y; }
+.fo-slide .k-range::-webkit-slider-thumb { width: 18px; height: 34px; margin-top: -14px; } .fo-slide .k-range::-moz-range-thumb { width: 18px; height: 34px; }
+/* the scale runs under the middle of the thumb, which never reaches the very ends */
+.fo-scale { position: absolute; left: 9px; right: 9px; top: 0; bottom: 0; pointer-events: none; }
+.fo-scale .fo-zone { position: absolute; top: 27px; height: 6px; } .fo-scale .fo-mark { position: absolute; top: 2px; height: 14px; translate: -50% 0; }
+.fo-zone { background: repeating-linear-gradient(-45deg, var(--fail) 0 3px, transparent 3px 5.5px); } .fo-mark { width: 3px; background: var(--ink-2); }
+.fo-say { font-size: 14px; line-height: 1.35; } .fo-first { margin-top: 1px; } .fo-dial[data-over] .fo-first { color: var(--fail-ink); font-weight: 650; }
+.fo-tries { display: flex; flex-wrap: wrap; gap: 6px; } .fo-tries .k-btn { min-height: 42px; padding: 0 14px; font-size: 13.5px; }
+.fo-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; } .fo-legend span { display: inline-flex; align-items: center; gap: 8px; } .fo-legend .fo-mark { height: 14px; } .fo-legend .fo-zone { width: 26px; height: 6px; }
+
+/* ---- the nine ---- */
+.fo-links { display: grid; } .fo-link { border-top: 1px solid var(--rule); min-width: 0; } .fo-link:last-child { border-bottom: 1px solid var(--rule); } .fo-link[data-open] { border-top: 3px solid var(--ink); }
+.fo-hit { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; align-items: start; padding: 9px 0 10px; }
+.fo-hit:focus-visible { outline-offset: 0; box-shadow: none; }
+.fo-name { display: grid; gap: 1px; font-size: 14.5px; line-height: 1.25; } .fo-name b { font-weight: 700; }
+.fo-fill { font: 800 21px/1 var(--display); font-stretch: 84%; text-align: right; display: grid; justify-items: end; gap: 1px; } .fo-fill small { font: 500 12px/1 var(--text); color: var(--ink-2); }
+.fo-track { grid-column: 2 / -1; position: relative; height: 12px; margin-top: 3px; background: var(--rule); }
+.fo-bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pass); transition: width .12s linear; } .warn .fo-bar { background: var(--warn); } .fail .fo-bar { background: var(--fail); }
+.fo-bar[data-cut] { background: linear-gradient(90deg, transparent calc(100% - 13px), var(--sheet) 0 calc(100% - 10px), var(--fail) 0 calc(100% - 6px), var(--sheet) 0 calc(100% - 3px), var(--fail) 0), var(--fail); }
+.fo-lim { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--ink); } .fo-was { position: absolute; top: 3px; height: 6px; width: 6px; margin-left: -3px; background: var(--ink); outline: 1.5px solid var(--sheet); }
+.fo-nums { grid-column: 2 / -1; display: flex; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; font-size: 13px; line-height: 1.3; color: var(--ink-2); } .fo-nums b { color: var(--ink); font-weight: 700; } .fo-room { font-weight: 650; } .fail .fo-room { color: var(--fail-ink); }
+.fo-tell { display: grid; gap: 9px; padding: 2px 0 16px 30px; font-size: 14.5px; line-height: 1.42; }
+.fo-moves { display: grid; background: var(--sheet-down); padding: 4px 12px; } .fo-moves li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; padding: 6px 0; font-size: 13.5px; } .fo-moves li + li { border-top: 1px solid var(--rule); } .fo-moves b { font-weight: 700; }
+.fo-key { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; } .fo-key::before { content: ""; width: 14px; height: 4px; background: var(--way); }
+
+/* ---- the rest ---- */
+.fo-two { display: grid; gap: 14px 34px; grid-template-columns: minmax(0, 1fr); align-items: start; } .fo-two + .fo-two { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 6px; }
+@container view (min-width: 820px) { .fo-two { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); } .fo-two.even { grid-template-columns: 1fr 1fr; } }
+.fo-words { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.fo-guess { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; } .fo-guess b { font: 900 40px/.9 var(--display); font-stretch: 72%; white-space: nowrap; }
+
+.fo-beware { padding: 12px 14px; background: var(--warn-wash); font-size: 16.5px; font-weight: 650; line-height: 1.4; text-wrap: pretty; }
+
+/* thumb-sized, also where the kit is smaller */
+@container view (max-width: 739px) { .page.fo .cm-more { min-height: 40px; } }

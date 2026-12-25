@@ -36,9 +36,9 @@ export function money(x: number | null | undefined, exact = false): string {
   const a = Math.abs(x), d = !exact && a >= 99.995 ? 0 : 2;
   return `${x < 0 ? "−" : ""}£${fmt(a, d, d)}`;
 }
-/** A long time as people say it: "6 h 39 min". */
+/** A long time as people say it, to the nearest minute: "6 h 39 min". */
 export function hours(s: number): string {
-  const m = Math.floor(s / 60 + 1e-6), h = Math.floor(m / 60);
+  const m = Math.round(s / 60), h = Math.floor(m / 60);
   return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
 }
 /** "£142", "0.52°", "3.1 Nm", "7 : 1" */

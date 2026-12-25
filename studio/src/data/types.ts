@@ -1,5 +1,8 @@
-import type { Check, Confidence, Status } from "./schema";
+import type { Check, Confidence, Layout as JointLayout, Status } from "./schema";
 export type * from "./schema";
+
+/** layout.json. A robot has no axis to stack things on; it says what every layer weighs instead. */
+export interface Layout extends JointLayout { mass_g?: Partial<Record<string, number>> }
 
 /** data/index.json */
 export interface VariantInfo {
@@ -14,6 +17,8 @@ export interface DesignInfo {
   /** Only the example data set carries this. The studio then says so on every screen. */
   fixture?: boolean;
   brief?: string;
+  /** a joint, unless it says something else: see kinds/ */
+  kind?: string;
   /** a brief without an accepted build yet */
   draft?: boolean;
 }

@@ -1,0 +1,67 @@
+.pu-top { display: grid; gap: 18px 28px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pu-left, .pu-right { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.pu-right { gap: 20px; }
+.pu-scene { min-width: 0; } .pu-strip { display: none; }
+.pu-stage { position: relative; height: 344px; background: var(--sheet-up); overflow: hidden; }
+.pu-stage .stage { position: absolute; inset: 0; }
+/* never as wide as the picture: a browser that leaves out what an opaque box covers cuts the wrong end off the picture then */
+.pu-say { position: absolute; left: 0; top: 0; z-index: 2; max-width: calc(100% - 20px); padding: 7px 12px; background: var(--slab-ink); color: var(--on-slab-ink); font: 700 15px/1.3 var(--text); pointer-events: none; }
+.pu-say:empty { display: none; }
+.pu-tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 3px 7px; background: var(--sheet); color: var(--ink); font: 750 13px/1.3 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; border-left: 4px solid var(--ink); }
+.pu-incline { position: absolute; right: 8px; top: 8px; z-index: 2; width: 96px; height: auto; padding: 5px 6px 4px; background: var(--sheet); color: var(--ink); pointer-events: none; }
+.pu-flag { position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 6px 10px 6px 7px; background: var(--sheet); pointer-events: none; }
+.pu-tools { position: absolute; right: 8px; bottom: 8px; z-index: 3; display: flex; gap: 3px; }
+.pu-tools button { min-height: 40px; padding: 0 11px; font: 700 13px/1 var(--text); background: var(--sheet-down); color: var(--ink); clip-path: var(--chip); }
+.pu-tools button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.pu-tools button:focus-visible { clip-path: none; }
+
+.pu-transport { display: grid; gap: 8px; }
+.pu-play { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pu-play .k-btn { min-height: 52px; font-size: 16px; padding: 0 10px; }
+.pu-scrub { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 50px; align-items: center; gap: 0 10px; padding-top: 22px; } .pu-scrub output { text-align: right; }
+.pu-range { height: 44px; }
+.pu-flags { position: absolute; left: 7px; right: 67px; top: 0; height: 30px; pointer-events: none; }
+.pu-flags button { position: absolute; bottom: -4px; min-height: 40px; display: flex; align-items: flex-end; padding: 0 0 6px 8px; background: linear-gradient(var(--ink), var(--ink)) left bottom / 2px 21px no-repeat; font: 650 12.5px/1.2 var(--text); white-space: nowrap; pointer-events: auto; }
+.pu-flags button[data-end] { transform: translateX(-100%); padding: 0 8px 6px 0; background-position: right bottom; }
+
+.pu-tale, .pu-end > div { display: grid; gap: 8px; justify-items: start; } .pu-end { display: grid; } .pu-end > * { grid-area: 1 / 1; } .pu-end[data-told="false"] > div { visibility: hidden; } .pu-tale .k-stat { font-size: 15px; } .pu-steep { padding: 10px 14px; background: var(--sheet-down); }
+.pu-controls { display: grid; gap: 16px; } .pu-control { display: grid; gap: 6px; min-width: 0; }
+.pu-ask { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 650 15px/1.25 var(--text); } .pu-ask b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pu-control .k-range { height: 40px; } .pu-control .k-seg { display: flex; } .pu-control .k-seg > button { flex: 1 1 0; min-height: 42px; text-align: center; padding: 0 6px; } .pu-control .k-seg > button:disabled { color: var(--ink-3); text-decoration: line-through; }
+.pu-tries { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .pu-tries .k-btn { min-height: 40px; }
+
+.pu-now { display: grid; gap: 14px 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pu-now dt { font: 600 13px/1.3 var(--text); color: var(--ink-2); } .pu-now dd { font: 700 17px/1 var(--text); } .pu-now dd b { font: 900 38px/1.05 var(--display); font-stretch: 78%; font-variant-numeric: tabular-nums; } .pu-now small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.pu-moment[data-idle="true"] dd, .pu-moment[data-idle="true"] small { color: var(--ink-3); }
+.pu-loads { grid-column: 1 / -1; } .pu-loads svg { width: 100%; max-width: 300px; display: block; }
+.pu-loads circle { fill: var(--s1); } .pu-loads .pu-body { fill: none; stroke: var(--rule-strong); stroke-width: 2; } .pu-loads text { font: 750 15px/1 var(--text); fill: var(--ink); font-variant-numeric: tabular-nums; } .pu-loads .pu-small { font: 600 13px/1 var(--text); fill: var(--ink-2); } .pu-loads .pu-on { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; }
+
+.pu-plots { display: grid; gap: 26px 30px; grid-template-columns: minmax(0, 1fr); }
+.pu-plot { cursor: ew-resize; touch-action: pan-y; } .pu-gap { fill: var(--s2); opacity: .28; }
+
+.pu-map { display: grid; gap: 2px; align-items: stretch; max-width: 620px; }
+.pu-map > span, .pu-kpa { font: 600 13px/1 var(--text); color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; place-items: center; }
+.pu-kpa, .pu-corner { justify-items: end; padding-right: 8px; } .pu-kpa[data-now] { color: var(--ink); font-weight: 850; }
+.pu-step { min-height: 22px; border-bottom: 2px solid var(--rule-strong); } .pu-way { min-height: 20px; }
+.pu-cell { --bg: transparent; } .pu-map .pu-cell { position: relative; min-height: 40px; display: grid; place-items: center; background: var(--bg); color: var(--fg); }
+.pu-cell.pass { --bg: var(--sheet-down); --fg: var(--pass-ink); } .pu-cell.fail { --bg: var(--fail-wash); --fg: var(--fail-ink); }
+.pu-map .pu-cell[data-no] { opacity: .5; }
+.pu-map .pu-cell[data-top]::before { content: ""; position: absolute; left: -2px; right: -2px; top: -3px; height: 4px; background: var(--ink); } .pu-map .pu-cell[data-right]::after { content: ""; position: absolute; top: -2px; bottom: -2px; right: -3px; width: 4px; background: var(--ink); }
+.pu-map .pu-cell[aria-pressed="true"] { background: var(--ink); color: var(--sheet); opacity: 1; }
+.pu-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; } .pu-key li { display: flex; align-items: center; gap: 7px; background: none; } .pu-key li > i { display: grid; place-items: center; width: 22px; height: 22px; background: var(--bg); color: var(--fg); }
+
+.pu-beware { padding: 14px 16px; background: var(--warn-wash); display: grid; gap: 6px; } .pu-beware h3 { display: flex; align-items: center; gap: 8px; } .pu-beware p { font-size: 16.5px; font-weight: 650; line-height: 1.4; text-wrap: pretty; max-width: 62ch; }
+
+/* narrow: the picture stays in sight while the controls are used, and with it what has to be read at the same time */
+@container view (max-width: 859px) {
+  .pu-left { display: contents; } .pu-scene { position: sticky; top: 0; z-index: 4; background: var(--sheet); } .pu-stage { height: 284px; } .pu-flag { display: none; }
+  .pu-say { padding: 5px 10px; font-size: 13.5px; } .pu-incline { right: auto; left: 10px; top: auto; bottom: 10px; }
+  .pu-strip { display: grid; gap: 5px; padding: 7px 0 8px; border-bottom: 2px solid var(--rule-strong); }
+  .pu-live { display: flex; justify-content: space-between; gap: 10px; font: 600 13px/1 var(--text); color: var(--ink-2); white-space: nowrap; } .pu-live i { font-style: normal; } .pu-live b { font: 900 21px/1 var(--display); font-stretch: 78%; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .pu-short { display: flex; align-items: flex-start; gap: 7px; min-height: 36px; font: 650 14px/18px var(--text); } .pu-short > span:last-child { min-width: 0; }
+}
+@container view (min-width: 560px) { .pu-now { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pu-stage { height: 460px; } }
+@container view (min-width: 860px) {
+  .pu-top { grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); } /* picture, buttons and scrubber fit into one screen and stay there while the controls are used */ .pu-left { position: sticky; top: 14px; } .pu-stage { height: clamp(392px, 100dvh - 508px, 600px); }
+  .pu-now { grid-template-columns: repeat(4, minmax(0, 1fr)) 260px; } .pu-loads { grid-column: auto; } .pu-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pu-map .pu-cell { min-height: 32px; }
+}

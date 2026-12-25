@@ -1,5 +1,6 @@
 /** What things are made of: printed plastic with its layer lines, steel, copper, magnets, circuit board. Plus the light they sit in. */
 import * as THREE from "three";
+import { KIND } from "../data/layers";
 import type { Part } from "../data/types";
 import type { InkLook } from "../skins/types";
 
@@ -19,6 +20,7 @@ export const LOOK: Record<Stuff, Look> = {
   other: { color: "#9aa094", rough: 0.6, metal: 0, hatch: [45, 2] },
 };
 export function stuffOf(p: Pick<Part, "id" | "kind" | "role" | "material">): Stuff {
+  const own = KIND.stuff?.find(([r]) => r.test(p.id)); if (own) return own[1];
   const s = `${p.id} ${p.material}`.toLowerCase();
   if (p.kind === "wire" || /copper|winding|wire:/.test(s)) return "copper";
   if (/magnet|neodym|ndfeb/.test(s)) return "magnet";

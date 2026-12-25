@@ -22,7 +22,7 @@ the page, nor the selection, nor a running simulation.
    A number past its own limit that the pipeline only warns about is named wherever the failures and unknowns are named: verdict, overview, slab, page head.
 4. **A limit has a direction.** "at most 9.6 MPa", never "limit 9.6". Where a column has no room the words move under the name; they are never dropped.
 5. **Real things keep their real names.** Shouts and stamps are decoration, hidden from screen readers. No jokes on gains, checks, units or steps.
-6. **English, plain and short.** Attitude is one shout per layer, in `words.layer`.
+6. **English, plain and short.** Attitude is one shout per layer, in `words.layer` for a joint and in `words.robot` for a robot.
 7. **The art is made from the model.** No drawings, no masks, no renders in the repository: the 3D joint goes through a photocopier in the shader, so
    a new design gets its hero, its page heads and its page changes for free.
 8. **Nothing has run on real hardware yet.** The bottom strip says so on every screen (`NOT_REAL_YET`),
@@ -43,7 +43,7 @@ no view and no component changes. This was tried with a fourth skin made of that
 | `plates` | the cut of each paper role: edges (`c` scissors, `t` torn, `k` knife; top, right, bottom, left), corner offsets, slant, shadow, tape or staple |
 | `rail` | the stack: knife angle, gap, tilt, torn or cut ends, spike, warp, caption, fill and ink per layer |
 | `lettering` | a face per layer, a poster face, the brand, and how the joint's own name is set (ransom letters are allowed there and nowhere else) |
-| `words` | a shout per layer, three stamps |
+| `words` | a shout per layer, for a joint (`layer`) and for a robot (`robot`), and three stamps |
 | `ink.light`, `ink.dark` | the photocopier: paper, toner, dot pitch and angle, contrast, grain, outline, paper margin, how roughly it was cut, shadow, second ink per material |
 | `hero` | how the joint lies on the overview: pulled apart or not, how crooked, whether a failure lights the layer or the part, stamp or strip |
 | `move` | the page change: kind, ms on the first and on later visits, angle |

@@ -48,6 +48,11 @@ const ROWS: ReqRow[] = [
 export interface Achieved { key: string; id: string; label: string; unit: string; sense: "max" | "min"; wanted: number; got: number | null; margin: number | null; status: Check["status"]; check?: Check }
 /** Requirement against result. The check that names the requirement wins; a bare metric is the fallback; otherwise it says it does not know. */
 export function achieved(m: Manifest): Achieved[] {
+  // a design that is not a joint names what was asked for, and which check answers it
+  if (m.asks?.length) return m.asks.map((a) => {
+    const c = m.checks.find((c) => c.id === a.check), got = c?.value ?? null;
+    return { key: a.key, id: `req:${a.key}`, label: a.label, unit: a.unit, sense: a.sense, wanted: a.wanted, got, check: c, margin: got == null || !a.wanted ? null : a.sense === "max" ? (a.wanted - got) / a.wanted : (got - a.wanted) / a.wanted, status: c?.status ?? "unknown" };
+  });
   return ROWS.map((r) => {
     const id = `req:${r.key}`, wanted = m.intent.requirements[r.key] as number;
     // stages add checks in build order, so the last match is the most refined answer

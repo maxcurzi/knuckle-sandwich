@@ -226,6 +226,16 @@ class StageRecord(M):
     error: str = ""
 
 
+class Ask(M):
+    """Something the person asked for, as a number, in designs that are not a joint: `Requirements` only knows joints."""
+    key: str                               # entity "req:<key>"
+    label: str
+    unit: str = ""
+    sense: Literal["max", "min"]
+    wanted: float
+    check: str = ""                        # id of the check that answers it
+
+
 class Manifest(M):
     """build/<design>/<variant>/manifest.json: everything the studio needs. Paths are relative to its folder."""
     design: str
@@ -239,3 +249,5 @@ class Manifest(M):
     entities: list[Entity] = []
     stages: list[StageRecord] = []
     files: dict[str, str] = {}             # logical name -> relative path
+    kind: Literal["joint", "robot"] = "joint"   # what the seven slabs of the studio stand for: studio/src/data/kinds/
+    asks: list[Ask] = []                   # replaces intent.requirements where the design is not a joint

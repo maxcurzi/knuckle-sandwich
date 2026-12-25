@@ -1,6 +1,6 @@
 /** What a skin is: data. Views and components never ask which skin is on; they use roles and tokens, and the engine reads this.
  *  A new skin is a new folder with a skin.ts that default-exports one of these (and, if it wants, a skin.css scoped to [data-skin="<id>"]). */
-import type { LayerId } from "../data/layers";
+import { KIND, type LayerId } from "../data/layers";
 import type { Stuff } from "../stage/materials";
 
 export type Vars = Record<`--${string}`, string>;
@@ -90,9 +90,11 @@ export interface Skin {
   plates: Record<PlateRole, Cut>;
   rail: RailLook;
   lettering: { /** the big word of each layer in the rail and at the top of its page */ layer: Record<LayerId, Face>; /** the same at full size, if it differs */ poster?: Partial<Record<LayerId, Face>>; brand: Face; name: NameLook };
-  words: { /** a shout per layer: attitude, never information */ layer: Record<LayerId, string>; stamp: Record<Tone, string>; home: string };
+  words: { /** a shout per layer: attitude, never information */ layer: Record<LayerId, string>; /** the same for a robot */ robot: Record<LayerId, string>; stamp: Record<Tone, string>; home: string };
   ink: { light: InkLook; dark: InkLook };
   hero: HeroLook;
   move: MoveLook;
 }
 export const defineSkin = (s: Skin) => s;
+/** The shouts for the kind of design on screen. */
+export const shout = (w: Skin["words"]) => w[KIND.shouts];

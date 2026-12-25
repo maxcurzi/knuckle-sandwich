@@ -878,6 +878,8 @@ class Store:
 
     # ---- index and mirrors (what the read-only studio sees)
     def refresh(self, design: str | None = None) -> None:
+        """Rewrite build/index.json. A design of another kind, such as a robot, has no design.toml: its own exporter wrote
+        its row, and the row stays as long as its folder is there."""
         names = self.designs()
         index = []
         for n in names:
@@ -893,8 +895,15 @@ class Store:
                                         "built": v.get("build", {}).get("state") == "done",
                                         "by": v.get("by", ""), "rationale": v.get("rationale", ""),
                                         "changes": v.get("changes", {})} for v in vs]})
+        path = self.build_dir / "index.json"
         with self._flock(self.build_dir / ".index.lock"):
-            write_json(self.build_dir / "index.json", index)
+            try:
+                old = read_json(path, []) or []
+            except ValueError:  # half written: everything but the other kinds can be worked out anew
+                old = []
+            index += [d for d in old if d.get("kind", "joint") != "joint" and d.get("design") and d["design"] not in names
+                      and (self.build_dir / d["design"]).is_dir()]
+            write_json(path, index)
         if design and (self.designs_dir / design).exists():
             d = self.designs_dir / design
             with self.lock(design):

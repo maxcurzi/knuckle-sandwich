@@ -6,10 +6,14 @@ export { go, routeHref, useRoute } from "./data/route";
 export { clock, delta, duration, hours, money, num, pct, plural, unitText, value, withUnit } from "./data/format";
 export { plainly } from "./data/tidy";
 export { achieved, counted, headline, metricInfo, metricValue, others, release } from "./data/metrics";
-export { bands, layerById, layerOf, layersNamed, layersOf, LAYERS, type Layer, type LayerId } from "./data/layers";
+export { bands, KIND, layerById, layerOf, layersNamed, layersOf, LAYERS, type Kind, type Layer, type LayerId } from "./data/layers";
 export { layerFacts, NOT_REAL_YET, type Fact } from "./data/facts";
 export type * from "./data/types";
 export { beyond, CONFIDENCE_LABEL, isOver, REQUIREMENT_KEYS_LIST, sortChecks, STATUS_LABEL, statusText } from "./data/consts";
+// robots: their own files, and the sums a slider may redo
+export { useRobot, type Lawn, type LineKey, type Outing, type Plates, type Pull, type Pulls, type Replay, type Shopping } from "./data/robot/files";
+export type { CrownRule, RobotData, RobotModel, Way } from "./data/robot/model";
+export { cycle, CYCLE_S, Motion, screwed, STEPS, type MotionFile, type StepId, type Values } from "./data/robot/motion";
 // pair engineering
 export { entityIndex, hoverEntity, kindOf, nameOf, select, useEntity, useHovered, useKnockOn, useSelected, walk, type UseEntity } from "./pair/entity";
 export { Commentable, TalkMark, useCommentable } from "./pair/Commentable";
@@ -38,6 +42,7 @@ export { Jump } from "./shell/Jump";
 // 3D
 export { JointStage, Slider, type ExtraModel, type JointStageProps, type StageControl } from "./stage/JointStage";
 export { JointScene, type PartNode, type Pick } from "./stage/JointScene";
+export { readGlb } from "./stage/glb";
 export { outputAngle, readKinematics } from "./stage/kinematics";
 // plugging in
 export { defineView, type ViewDef } from "./views/define";

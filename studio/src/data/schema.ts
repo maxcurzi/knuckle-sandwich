@@ -194,6 +194,15 @@ export interface StageRecord {
   error: string;
 }
 
+export interface Ask {
+  key: string;
+  label: string;
+  unit: string;
+  sense: "max" | "min";
+  wanted: number;
+  check: string;
+}
+
 export interface Manifest {
   design: string;
   variant: string;
@@ -206,6 +215,8 @@ export interface Manifest {
   entities: Entity[];
   stages: StageRecord[];
   files: Record<string, string>;
+  kind: "joint" | "robot";
+  asks: Ask[];
 }
 
 /** Every requirement field, in the order the schema lists them. */

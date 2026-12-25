@@ -40,6 +40,26 @@ See every piece live at `#/<design>/<variant>/kit`.
 | `bay` | Brain | Electronics bay | firmware, learning |
 | `cap` | Build | Rear cap | printing, parts list, assembly guide |
 
+The table is for a joint. A design can also be a **robot** (`"kind": "robot"` in its manifest and in `data/index.json`); then the same seven slabs carry other words:
+
+| `layer` | Slab | Part of the robot | Its view |
+|---|---|---|---|
+| `load` | Pull | Corkscrew and its motor | `pull` |
+| `output` | Strength | Lift tower and foot | `forces` |
+| `reducer` | Lawn | Weed bin and paddle | `lawn` |
+| `motor` | Balance | Chassis and wheels | `balance` |
+| `board` | Battery | Battery and its contacts | `battery` |
+| `bay` | Aim | Camera and boards | `aim` |
+| `cap` | Build | Shell and bumper | `plates` |
+
+A view says which kind it is for with `kind: "robot"` or `kind: "any"`; without it, it is for joints. Words, colours, id rules, the numbers on the slabs and what the bars
+at the edge say are in one file per kind in `src/data/kinds/`. The shell, the stage and the skins read them there (`KIND`) and do not ask which kind it is. Another kind of machine needs
+
+- its file in `src/data/kinds/`, and its name in `KindId` (`src/data/kinds/types.ts`) and in `KINDS` (`src/data/layers.ts`);
+- the same name in `kind` of the manifest (`knuckle/schema.py`, then `npm run types`);
+- its seven shouts in `words` (`src/skins/types.ts` and the `skin.ts` of every skin), which its file points at with `shouts`;
+- its views, each with its `kind`. `src/views/registry.ts` is the one place that compares kinds: a view of another kind is never listed, and an address that names one opens the same slab instead.
+
 Several views on one layer become tabs. The tab "All numbers" is always there and needs nothing from you: it lists every check, number,
 part and wire of the layer from the manifest.
 
@@ -193,6 +213,17 @@ Everything in the scene goes through the skin's photocopier (dots, toner, outlin
   them with a rainbow that contains red and green; `views/strength/heat.ts` turns it back into numbers and draws bands of one colour.
 - Colours for your own objects: `readToken("var(--s1)")`, in an effect that depends on `useLookKey()`.
 - Do not read or write `mesh.material.color`; use `setTint` or `tones`. There is no `setTheme()` any more: the stage follows skin, theme and Quiet.
+
+**Robots.** `useRobot()` gives `D` (`robot.json`) and `R`, the hand calculations that a slider may redo; `tests/test_dentist_studio.py` compares them with the Python originals.
+`new Motion(file)` with `motion.json` turns joint values into a movement for every part:
+
+```tsx
+M.set({ foot_lift: 0, lift: 60 }); s.setMotion(M.part);     // mm and degrees; geared and tied joints follow by themselves
+M.set({ foot_lift: 0, lift: 40 }); s.moved();               // after every change
+M.base = matrix;                                             // the whole robot, for instance onto a slope
+```
+
+`screwed(M, depth)` are the joint values with the corkscrew that deep in the turf, `cycle(M, t, depth)` a whole weed from standing over it to a packed bin.
 
 ## Look
 

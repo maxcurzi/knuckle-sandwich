@@ -190,10 +190,12 @@
   .side { position: fixed; z-index: 20; inset: auto 0 0 0; width: auto; height: min(72dvh, 660px); padding-bottom: env(safe-area-inset-bottom, 0px); animation: rise .18s ease-out; }
   @keyframes rise { from { transform: translateY(24px); } }
   .view-pad { padding: 10px 0 28px; } .view-sheet { padding: 14px 16px 26px; } .view-tabs { margin-left: 12px; } .view-tabs button { min-height: 44px; padding: 0 14px; }
-  .head { padding: 14px 16px 26px; margin: 0 0 14px; min-height: 0; grid-template: "word" 74px "say" auto / minmax(0, 1fr); gap: 10px; } .head-word { margin-right: 24px; } .head-art { width: 150px; right: -14px; top: 126px; } .head-say { padding-right: 116px; } .head .hand { display: none; } .head-facts { gap: 6px 22px; } .head-facts b { font-size: 21px; }
+  .head { padding: 14px 16px 26px; margin: 0 0 14px; min-height: 0; grid-template: "word" 74px "say" auto / minmax(0, 1fr); gap: 10px; } .head-word { margin-right: 24px; } .head-art { width: 150px; right: -14px; top: 126px; } .head-say { padding-right: 116px; } .head .hand { display: none; } .head-facts { gap: 6px 22px; } .head-facts b { font-size: 21px; } .head-facts[data-columns] { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px 14px; } .head-facts[data-columns] li { font-size: 13px; align-content: start; }
   .sheet-in { padding: 18px 16px 40px; } .cmp-name { font-size: 26px; } .cmp-head { position: relative; } .cmp-head > div:first-child { padding-right: 90px; } .cmp-close { position: absolute; right: 0; top: 0; }
   .map-head { padding: 16px; } .map-scroll { padding: 8px 16px 32px; }
   .strip-bar { padding: 0 16px; gap: 10px; height: 34px; } .strip-say, .strip-link { display: none; } .strip-real { flex: 1; white-space: normal; line-height: 1.15; }
+  /* nobody would answer: on a phone the room is worth more than the bar */
+  .prompt[data-shut] { display: none; }
   .prompt { min-height: 56px; } .prompt-mode { flex-direction: column; } .prompt-mode button { flex: 1; min-height: 28px; font-size: 13px; padding: 0 14px 0 12px; }
   .prompt textarea { font-size: 16px; min-width: 100px; } .prompt-box { padding: 6px 8px 6px 12px; } .prompt-go { padding: 0 16px 0 22px; font-size: 17px; }
   .notice { bottom: 130px; width: 92vw; }

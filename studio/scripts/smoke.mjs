@@ -43,6 +43,8 @@ const srv = createServer((q, r) => {
   }
   if (u === "data/knuckle-one/threads.json") return json(threads);
   if (u === "data/index.json") return json(index);
+  // the fixture holds only joints, so a robot is made of one of them: its numbers, without its files
+  if (u === "data/mower/v1/manifest.json") return json({ ...JSON.parse(readFileSync(join(DIST, "data/knuckle-one/v1/manifest.json"), "utf8")), design: "mower", kind: "robot", files: {} });
   const f = normalize(join(DIST, u || "index.html"));
   if (!f.startsWith(DIST) || !existsSync(f) || !statSync(f).isFile()) { r.statusCode = 404; return r.end(); }
   r.setHeader("content-type", MIME[extname(f)] ?? "application/octet-stream");
@@ -163,6 +165,19 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
   await step("the version menu gives the focus back", async () => {
     await p.goto(`${base}#/knuckle-one/v1/overview`); await p.focus(".vsw-now"); await p.keyboard.press("Enter"); await p.waitForSelector(".vsw-menu"); await p.keyboard.press("Escape");
     must(await p.evaluate(() => document.activeElement?.classList.contains("vsw-now")), "the focus is lost");
+  });
+  await step("from a joint to a robot in the version menu: a view that the robot does not have leads to its layer, or to the overview", async () => {
+    index.push({ design: "mower", title: "Mower", head: "v1", kind: "robot", variants: [{ id: "v1", title: "", parent: "", created: "", status: "accepted" }] });
+    for (const [from, to] of [["mechanics", "reducer"], ["broke/stuck", "overview"], ["cap", "cap"]]) {
+      await p.goto(`${base}#/knuckle-one/v1/${from}`); await p.reload(); await p.click(".vsw-now"); await p.click(".vsw-pick:has-text('Mower')");
+      await p.waitForURL(new RegExp(`#/mower/v1/${to}$`), { timeout: 5000 }).catch(() => must(false, `${from} ends at ${p.url()}`));
+      await p.waitForSelector(to === "overview" ? ".ov" : `.head[data-layer=${to}]`);
+      must(!(await p.locator("text=There is no view called").count()), `${from}: no such view`);
+    }
+    // the server knows nothing of robots: the page must not offer to talk to it, nor keep asking it
+    must(await p.locator(".prompt textarea").isDisabled(), "the bar takes text about a robot that nobody would answer");
+    must(!calls.some((c) => JSON.stringify(c).includes("mower")), "the page asks the server about the robot");
+    index.pop();
   });
   await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {
     await p.goto(`${base}#/knuckle-one/v1/overview`);

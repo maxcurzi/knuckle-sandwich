@@ -1,5 +1,6 @@
 /** Side by side: what a change buys and what it costs, over every headline number and every check. */
 import { value } from "../data/format";
+import { KIND } from "../data/layers";
 import { go } from "../data/route";
 import { useDesign, useManifest, useMode, useStore } from "../data/store";
 import type { Manifest } from "../data/types";
@@ -24,7 +25,7 @@ export function Compare({ vs }: { vs: string }) {
   if (!info || !variant) return null;
   const va = info.variants.find((v) => v.id === vs);
   const canDecide = variant.id !== head && !["accepted", "rejected", "previous", "building", "failed"].includes(variant.status);
-  if (!a || !b) return <section className="sheet"><button className="k-btn small" onClick={close}>Back to the joint</button><p>{err || "Loading both versions…"}</p></section>;
+  if (!a || !b) return <section className="sheet"><button className="k-btn small" onClick={close}>Back to the {KIND.noun}</button><p>{err || "Loading both versions…"}</p></section>;
   const cs = checkChanges(a, b), ms = metricChanges(a, b), inputs = changedInputs(a, b);
   const fixed = cs.filter((c) => c.a?.status === "fail" && c.b?.status !== "fail"), broke = cs.filter((c) => c.b?.status === "fail" && c.a?.status !== "fail");
   const good = ms.filter((m) => m.verdict === "good" && !m.key.startsWith("checks_")).length, bad = ms.filter((m) => m.verdict === "bad" && !m.key.startsWith("checks_")).length, other = ms.filter((m) => m.verdict === "").length;

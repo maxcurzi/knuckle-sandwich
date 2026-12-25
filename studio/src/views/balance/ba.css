@@ -1,0 +1,112 @@
+/* On a slope. Numbers and pictures stand level and still; only the robot tilts. */
+.ba-page .k-range { height: 44px; }
+.ba-stage, .ba-dial, .ba-polar svg, .ba-press, .ba-patches { user-select: none; -webkit-user-select: none; }
+/* the robot comes first: under the title and one line about what fails on a phone, beside them where there is room. The table of the checks is at the end */
+.ba-page > .jump + .k-section { border-top: 0; padding-top: 0; margin-top: -16px; }
+.ba-head { display: grid; gap: 10px; min-width: 0; }
+.ba-fails { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 3px 12px; align-items: center; min-height: 44px; padding: 8px 12px; text-align: left; background: var(--fail-wash); color: var(--ink); font-size: 13.5px; line-height: 1.3; }
+.ba-fails > span:last-of-type { grid-column: 1 / -1; grid-row: 2; } .ba-fails .k-stat { font-size: 14px; } .ba-fails u { font-weight: 750; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+@media (hover: hover) { .ba-fails:hover u { background: var(--ink); color: var(--sheet); } }
+.ba-top, .ba-light, .ba-lawn { display: grid; gap: 22px 28px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.ba-top > .ba-head { margin-bottom: -10px; }
+.ba-show, .ba-ctl, .ba-why, .ba-scene { display: grid; gap: 12px; align-content: start; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.ba-ctl { gap: 16px; } .ba-ctl > .k-btn { justify-self: start; }
+/* on a phone the robot stays in sight while the controls go by under it */
+.ba-stage { position: sticky; top: 58px; z-index: 4; height: 300px; background: var(--sheet-up); box-shadow: 0 3px 0 var(--sheet); }
+.ba-stage > .stage { height: 100%; }
+.ba-tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: 3px 6px; font: 650 12px/1.15 var(--text); background: var(--sheet-up); color: var(--ink); white-space: nowrap; }
+.ba-say { font-size: 17px; line-height: 1.4; text-wrap: pretty; max-width: 62ch; min-height: 4.2em; }
+.ba-why .ba-say, .ba-lawn .ba-say { min-height: 0; }
+.ba-say .k-stat { margin-right: 6px; vertical-align: 1px; font-size: 14px; }
+
+/* one slider */
+.ba-row { display: grid; min-width: 0; }
+.ba-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 650 14px/1.2 var(--text); }
+.ba-row-top output { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-marks { position: relative; height: 24px; margin-top: -8px; font: 500 12px/1 var(--text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ba-marks > span { position: absolute; top: 0; white-space: nowrap; padding: 10px 0 0 5px; border-left: 2px solid var(--rule-strong); }
+.ba-marks > .left { transform: translateX(-100%); padding: 10px 5px 0 0; border-left: 0; border-right: 2px solid var(--rule-strong); }
+.ba-marks > .strong { color: var(--ink); font-weight: 700; border-color: var(--ink); }
+.ba-name, .ba-pick > span { font: 650 14px/1.2 var(--text); }
+.ba-pick { display: grid; gap: 7px; }
+.ba-page .k-seg > button { min-height: 42px; }
+.ba-do { display: flex; flex-wrap: wrap; gap: 8px; }
+.ba-page .k-btn { min-height: 44px; }
+
+/* turning the robot */
+.ba-turn { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 10px 16px; align-items: center; }
+.ba-turn-side { display: grid; gap: 6px; } .ba-turn > .k-seg { grid-column: 1 / -1; }
+.ba-dial { width: 148px; height: 148px; display: block; touch-action: none; cursor: grab; }
+.ba-dial:active { cursor: grabbing; }
+.ba-dial-plate { fill: var(--sheet-down); stroke: var(--rule-strong); stroke-width: 3; }
+.ba-dial:focus-visible .ba-dial-plate { stroke: var(--ink); stroke-width: 7; }
+.ba-contour { stroke: var(--rule); stroke-width: 3; }
+.ba-body { fill: var(--sheet-up); stroke: var(--ink); stroke-width: 4; }
+.ba-tyre { fill: var(--ink); }
+.ba-eye { fill: var(--ink); }
+.ba-mast { fill: var(--sheet-up); stroke: var(--ink); stroke-width: 4; }
+.ba-robot.faint .ba-body { fill: var(--sheet-down); stroke: var(--rule-strong); }
+.ba-robot.faint .ba-tyre, .ba-robot.faint .ba-eye { fill: var(--rule-strong); }
+.ba-robot.faint .ba-mast { fill: none; stroke: var(--rule-strong); }
+.ba-foot { fill: none; stroke: var(--ink); stroke-width: 7; stroke-dasharray: 16 9; }
+.ba-nose { fill: var(--ink); }
+.ba-drop { stroke: var(--s1); stroke-width: 7; }
+.ba-spot { fill: var(--s1); stroke: var(--sheet-up); stroke-width: 5; }
+
+/* the map of directions */
+.ba-polar { cursor: crosshair; }
+.ba-ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.ba-need { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.ba-ray { stroke: var(--s1); stroke-width: 2; stroke-dasharray: 2 4; }
+.ba-paper { fill: var(--sheet-up); }
+.ba-grab { cursor: grab; touch-action: none; }
+.ba-dot { fill: var(--s1); stroke: var(--sheet-up); stroke-width: 3; }
+.ba-cross { stroke: var(--sheet-up); stroke-width: 2.500; fill: none; }
+
+/* what the wanted slope is made of: widths to scale where there is room */
+.ba-sum { display: grid; gap: 3px; }
+.ba-sum > button { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: baseline; gap: 10px; min-height: 44px; padding: 11px 12px; background: var(--sheet-down); color: var(--ink); }
+.ba-sum > button b { font: 800 17px/1 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-sum > button span { font-size: 13px; line-height: 1.25; }
+.ba-sum > button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+
+/* pushing the screw in */
+.ba-loud p { font: 900 26px/1.05 var(--display); font-style: var(--display-style); font-stretch: 80%; text-wrap: balance; max-width: 46ch; }
+.ba-press { width: 100%; max-height: 440px; background: var(--sheet-up); display: block; }
+.ba-soil { fill: var(--sheet-down); } .ba-turf { stroke: var(--ink); stroke-width: 4; fill: none; }
+.ba-coil path { fill: none; stroke: var(--ink); stroke-linejoin: round; stroke-linecap: round; }
+.ba-shellside { fill: var(--sheet-up); fill-opacity: .72; stroke: var(--ink); stroke-width: 3.500; }
+.ba-side .ba-tyre { fill: var(--sheet-down); stroke: var(--ink); stroke-width: 3.500; } .ba-hub { fill: var(--ink); }
+.ba-ringfoot { fill: var(--ink); }
+.ba-force { font: 750 16px/1 var(--text); fill: var(--ink); paint-order: stroke; stroke: var(--sheet-up); stroke-width: 5px; font-variant-numeric: tabular-nums; }
+.ba-force.low { stroke: var(--sheet-down); }
+.ba-soilname { font: 600 14px/1 var(--text); fill: var(--ink-2); }
+/* on a narrow sheet the legend names the curves; written on them there is no room */
+.ba-push { position: relative; } @container view (max-width: 619px) { .ba-push .lab { display: none; } }
+.ba-places { position: absolute; inset: 0; pointer-events: none; font: 600 12px/1.25 var(--text); color: var(--ink); }
+.ba-places > span { position: absolute; padding: 1px 0; margin-left: 6px; background: var(--sheet-up); white-space: nowrap; } .ba-places > [data-side="left"] { translate: -100% 0; margin-left: -6px; text-align: right; }
+.ba-places b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ba-pair { display: grid; gap: 14px; }
+.ba-meter { display: grid; gap: 5px; }
+.ba-meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 650 14px/1.2 var(--text); } .ba-meter-top b { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-track { position: relative; height: 12px; background: var(--sheet-down); margin: 3px 0; } .ba-track i { position: absolute; inset: 0 auto 0 0; background: var(--s1); } .ba-track u { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--ink); }
+.ba-meter-under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ba-band { display: grid; gap: 8px; margin-top: -4px; }
+.ba-band-bar { display: flex; height: 16px; margin: 0 14px 0 46px; }
+.ba-band-bar i { flex-basis: 0; min-width: 0; }
+.ba-band .in { background: var(--ink); } .ba-band .just { background: var(--rule-strong); } .ba-band .up { background: var(--sheet-down); box-shadow: inset 0 0 0 1.500px var(--ink); }
+.ba-band li b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* under the wheels */
+.ba-patches { width: 100%; max-height: 330px; background: var(--sheet-up); display: block; }
+.ba-patch { fill: var(--sheet-up); stroke: var(--ink); stroke-width: 2.500; } .ba-patch.on { fill: var(--s1); }
+.ba-patches text { font: 650 15px/1 var(--text); fill: var(--ink); font-variant-numeric: tabular-nums; } .ba-patches text.strong { font-weight: 850; font-size: 18px; } .ba-patches text.small { font-size: 15px; fill: var(--ink-2); }
+
+@container view (min-width: 860px) {
+  .ba-top { grid-template: "show head" auto "show why" 1fr / minmax(0, 7fr) minmax(0, 5fr); } .ba-show { grid-area: show; } .ba-head { grid-area: head; } .ba-why { grid-area: why; }
+  .ba-stage { position: relative; top: 0; z-index: 0; height: clamp(330px, 48vh, 470px); }
+  .ba-show > .ba-say { min-height: 2.9em; }
+  .ba-light, .ba-lawn { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .ba-loud p { font-size: 32px; }
+  .ba-turn { grid-template-columns: 176px minmax(0, 1fr); } .ba-dial { width: 176px; height: 176px; grid-row: 1 / 3; } .ba-turn > .k-seg { grid-column: 2; align-self: start; } .ba-turn-side { align-self: end; }
+}

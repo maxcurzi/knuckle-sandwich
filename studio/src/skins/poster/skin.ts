@@ -63,6 +63,7 @@ export default defineSkin({
   },
   words: {
     layer: { load: "Up and at 'em", output: "Hard head", reducer: "Clench your teeth", motor: "Steady hands", board: "Wires, not spaghetti", bay: "Thick skull, quick mind", cap: "Home made" },
+    robot: { load: "The big pull", output: "The weakest link", reducer: "Weed by weed", motor: "Both feet on the ground", board: "Full of beans", bay: "Look before you leap", cap: "Home made" },
     stamp: { fail: "Postponed", warn: "Almost", pass: "Show's on" }, home: "The whole bill",
   },
   ink: {

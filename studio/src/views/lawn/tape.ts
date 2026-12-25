@@ -40,7 +40,7 @@ export type Line = [say: string, why: string, acts: Act[]];
 type Part = "work" | "mat" | "wait" | "home" | "end";
 const PART: Record<string, Part> = { "back in": "mat", empty: "mat", "pull away": "mat", stopped: "wait", "wait fix": "wait", retrace: "wait", park: "home", charge: "end", done: "end" };
 const GIST: Record<Part, Line> = {
-  work: ["Looks, stops, pulls", "Strip after strip, weed after weed. At 10× or 30× you can read every step.", ["search", "weed"]],
+  work: ["Looks, stops, pulls", "It works through the lawn in strips. At 10× or 30× you can read every step.", ["search", "weed"]],
   mat: ["Empties its bin", "It takes its load to the mat at the edge of the lawn.", ["other"]],
   wait: [...SAY["wait fix"], ["other"]], home: ["Drives home", "The two hours are nearly over.", ["drive"]], end: [...SAY.charge, ["other"]],
 };

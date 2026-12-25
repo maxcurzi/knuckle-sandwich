@@ -450,7 +450,7 @@ def heat_path(g, m):
         contact_conductance_w_m2k=dict(metal_paste=8000, metal_dry=2500, plastic=700, note="Estimates for clamped faces. The motor sits on thermal paste, plastic on metal is dry."),
         vents=dict(side_slots=len(ang), slot_mm=[g["vent"], round(hi - lo, 2)], slot_z_mm=[round(lo, 2), round(hi, 2)], side_total_mm2=round(len(ang) * a), angles_deg=[round(x % 360, 1) for x in ang],
                    lower_mm2=round(len(dn) * a), upper_mm2=round(len(up) * a), rise_mm=round(ybar(up) - ybar(dn), 1), through_ring_mm2=m["through_mm2"], rear_grill_mm2=m["grill_mm2"],
-                   note="In the bench cradle the joint axis lies flat and -y is down: cool air enters the lower slots, passes both faces of the ring and leaves at the top. rise_mm is the mean height between them. The bell only stirs the air while it turns, so a joint that holds a load still must live on this draught."),
+                   note="In the bench cradle the joint axis lies flat and -y is down: cool air enters the lower slots, passes both faces of the ring and leaves at the top. rise_mm is the mean height between them. The bell only stirs the air while it turns, so a joint that holds a load without turning gets only this draught."),
         bell=dict(outer_area_mm2=m["bell_mm2"], gap_to_ring_mm=round(g["mech"]["body_h_mm"] - g["shape"]["bell_len"], 2), confidence="estimate"))
 
 

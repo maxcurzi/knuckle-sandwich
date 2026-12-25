@@ -1,6 +1,6 @@
 # Building a view for the studio
 
-A view is one folder. Drop it in and it is live: no list to edit, nothing else to touch.
+A view is one folder. Drop it in and the studio finds it; there is no list to edit.
 
 ```
 studio/src/views/<name>/index.tsx     default-exports defineView({...})
@@ -65,9 +65,9 @@ part and wire of the layer from the manifest.
 
 ## The page you are given
 
-A sheet of flat paper. Start with `<div className="page">`, which sets a 30 px rhythm; the sheet already has margins. The shell prints the layer's
-word, its part, three numbers and the tabs above you, so do not repeat them. All of it scrolls together; `position: sticky; top: 0` works.
-The sheet is a size container called `view`: respond to **its** width, not the window's, because the talk panel takes about 400 px when it opens.
+Your view sits on a sheet of flat paper that already has margins. Start with `<div className="page">`, which sets a 30 px rhythm. The shell prints the
+layer's word, its part, three numbers and the tabs above you, so do not repeat them. All of it scrolls together; `position: sticky; top: 0` works.
+The sheet is a size container called `view`. Set your breakpoints on its width; the window's width misleads, because the talk panel takes about 400 px when it opens.
 
 ```css
 @container view (min-width: 900px) { .el { grid-template-columns: 3fr 2fr; } }
@@ -93,14 +93,13 @@ File names resolve through `manifest.files`, so `"control.json"` and `"control/c
 `src/data/schema.ts`, which is generated from `knuckle/schema.py` (`npm run types`). Never copy a constant from the pipeline into a view.
 A number you compute yourself in the browser must be labelled as such on screen.
 
-Server actions go through `act(() => api.build(design, {...}), "Building the new version")`. It reports failures in words and refuses politely
-when there is no server. Comments use `useTalk()`: the server keeps them on every design, also on a robot, for which it can neither answer nor build. Disable any other control when `useMode() !== "live"` and give `READ_ONLY` as its `title`. The view must stay fully readable
+Server actions go through `act(() => api.build(design, {...}), "Building the new version")`. It reports failures in words, and says that this is a
+read-only copy when there is no server. Comments use `useTalk()`: the server keeps them on every design, also on a robot, for which it can neither answer nor build. Disable any other control when `useMode() !== "live"` and give `READ_ONLY` as its `title`. The view must stay fully readable
 without a server.
 
 ## Everything can be pointed at
 
-This is the heart of the studio: a person clicks a thing and talks about it. **Every number, part, wire, step and plot in your view
-carries an entity id.**
+People click a thing in the studio and talk about it. For that to work, every number, part, wire, step and plot in your view needs an entity id.
 
 ```tsx
 <Commentable entity="param:reducer.face_mm">…</Commentable>               // any block
@@ -115,7 +114,7 @@ const e = useEntity("part:sun");
 // e.select({ point: [x, y, z] })  e.hover(true)  e.dependsOn  e.usedBy
 ```
 
-- A row (`look="row"`) is hit from the left by a pink blade when somebody points at it. The numbers in it do not move: keep it that way.
+- A row (`look="row"`) is hit from the left by a pink blade when somebody points at it. The numbers in it must not move.
 - Selection lives in the address bar, hover in the store: both are shared by all views and by the 3D stage. `hoverEntity(id)` lights an
   element up everywhere. `useKnockOn()` gives the ids that move with the selection while the knock-on panel is open; `Commentable` marks
   them by itself, in your own SVG use `e.affected != null`.
@@ -141,9 +140,9 @@ All of them have hover, keyboard reading, a table twin and pinned comments. Give
 | `StudyPlot`, `StudyView` | a study file, chart chosen from its columns |
 | `Figure` | the frame, if you draw your own: title, legend, table twin |
 
-Rules that keep the charts honest and alike:
+Rules for every chart:
 - Colour names a series (`seriesColor(0..5)`, fixed order, `slot` when series can be switched off). At most three groups in a scatter.
-- Never two y axes. Two units, two plots.
+- Never two y axes. The second unit gets a plot of its own.
 - Pass/close/fail colours are for checks only, always with `StatusMark`; an unknown is amber. Pink is for talk and selection only.
 - A limit always says which side is safe: `limitText(check)` gives "at most 9.6 MPa". The word "limit" next to a bare number is a bug, also on a chart
   (`marks={[{ y: 80, label: "at most 80 °C" }]}`).
@@ -157,8 +156,8 @@ Rules that keep the charts honest and alike:
 | `<CheckMargins checks={…} />` | checks as people read them: asked for, got, room left. Failing first, then the tightest; the rest folds away (`first`). Yes-or-no checks become a short list, plain facts are left out, the methods are one press away. Use it instead of a table of your own |
 | `<LayerFails layer="board" />` | the first thing on a page: what fails on this layer or is past its own limit. Draws nothing when nothing does |
 | `<Jump items={[["el-nets", "Nets"], …]} />` | first child of a long `page`: a table of contents that stays in sight. The ids go on `<section className="k-section" id="el-nets">` |
-| `<Bench where title page done next onNext onBack onClose canBack>` | the whole screen for **one thing to do**, set as large as it fits, for a phone a metre away. The picture (a stage or a drawing that fills its box) is the child. It keeps the screen awake, takes swipes and arrow keys, reads aloud, and gives the focus back. A `BenchPage` is `{ key, say, text, figure?: { value, unit }, tone?: "warn" }` |
-| `thoughts(text)` | cuts an instruction into pages of one thought each, at sentence ends |
+| `<Bench where title page done next onNext onBack onClose canBack>` | the whole screen for one thing to do, set as large as it fits, for a phone a metre away. The picture (a stage or a drawing that fills its box) is the child. It keeps the screen awake, takes swipes and arrow keys, reads aloud, and gives the focus back. A `BenchPage` is `{ key, say, text, figure?: { value, unit }, tone?: "warn" }` |
+| `thoughts(text)` | cuts an instruction into pages at sentence ends; short sentences share a page |
 
 A line on the bench is one action or one number. Warnings are pages of their own and come before the step they are about. See `views/build/Guide.tsx` and
 `views/electronics/Fitting.tsx`.
@@ -185,9 +184,8 @@ rear face. Put it in a box with a height. One stage per screen: each one is a We
 | `load` | draws the arm and payload from the requirements |
 | `rig` | also shows the bench rig if the model has it |
 | `tones` | `(id) => "fail" \| "warn" \| "pass" \| "hover" \| "none"`: parts that have something to say. Default: parts of failing checks are red. Keep it in `useMemo` |
-| `cut` | lays the parts on scissor-cut paper with a hard shadow. For a stage on the ground, not on a sheet |
+| `cut` | lays the parts on scissor-cut paper with a hard shadow. Only for a stage on the ground, outside a sheet |
 | `variant`, `wheel`, `padding`, `children` | another version; wheel zooms; free space; overlay |
-
 | `onLoaded` | like `onReady`, but once the model is in the scene, and again after a change of version. For close-ups and for anything that measures parts. Keep it in `useCallback` |
 
 `onReady` runs before the model is there. You get the `JointScene`:
@@ -203,12 +201,12 @@ s.setTint(id => "none" | "hover" | "selected" | "affected" | "fail" | "warn" | "
 
 It draws only when something changes. Never push per-frame values through React state.
 
-- A selected part that cannot be seen from outside is pasted on top of the joint in its place, with the words "Sits inside, shown on top". You do nothing for it.
+- A selected part that cannot be seen from outside is pasted on top of the joint in its place, with the words "Sits inside, shown on top". The stage does this by itself.
 - What fails stays red, whatever points at it. The hover of a slab lights a layer on the overview only, never on the layer's own page.
 - A scene hands its canvas and its graphics context on to the next one, because making or dropping a context stops the page. Heavy work of your own (a big matrix,
-  a second renderer) waits for `whenStill()` from `skins/engine/stillness`, so it never lands in a page change.
+  a second renderer) waits for `whenStill()` from `skins/engine/stillness`, so it never runs during a page change.
 
-Everything in the scene goes through the skin's photocopier (dots, toner, outline). You do nothing for it:
+Everything in the scene goes through the skin's photocopier (dots, toner, outline) without any code from you:
 - `MeshStandardMaterial` objects you add to `s.extras` are inked by themselves; their colour only decides how dark they print. Set
   `material.userData.plain = true` for an object that must keep its colour.
 - GLB files other than the assembly and the wires keep their vertex colours untouched, because those are results (stress, heat). The stress stage paints
@@ -225,12 +223,12 @@ M.set({ foot_lift: 0, lift: 40 }); s.moved();               // after every chang
 M.base = matrix;                                             // the whole robot, for instance onto a slope
 ```
 
-`screwed(M, depth)` are the joint values with the corkscrew that deep in the turf, `cycle(M, t, depth)` a whole weed from standing over it to a packed bin.
+`screwed(M, depth)` gives the joint values with the corkscrew that deep in the turf. `cycle(M, t, depth)` gives the moment `t` of a whole weed, from standing over it to a packed bin.
 
 ## Look
 
-Read `docs/STYLE.md` once. In a view it comes down to: **use roles and tokens, never looks.** Do not ask which skin is on, do not write
-`[data-skin=…]`, a hex colour, a `clip-path`, a font family or a rotation. Plain CSS in your folder, class names with your own prefix (`el-…`).
+Read `docs/STYLE.md` once. In a view, use the roles and tokens below. Do not ask which skin is on, and do not write `[data-skin=…]`, a hex colour, a
+`clip-path`, a font family or a rotation. Write plain CSS in your folder, with your own prefix on the class names (`el-…`).
 
 **Pieces**
 
@@ -245,7 +243,7 @@ Read `docs/STYLE.md` once. In a view it comes down to: **use roles and tokens, n
 | `<LayerArt layer="motor" tone="fail" />` | the layer as a cut-out, printed from the model on screen. Decoration |
 | `<Word text face w h />`, `<JointName name />` | big lettering. The shell uses them; you hardly ever need to |
 | `k-h1 k-h2 k-h3 k-lead k-prose k-note k-id k-num` | type |
-| `k-section` with `<header><h2 className="k-h2">…</h2></header>` | a section. Prefer it to a plate: paper on paper on paper is noise |
+| `k-section` with `<header><h2 className="k-h2">…</h2></header>` | a section. Prefer it to a plate, because a page full of plates gets noisy |
 | `k-btn` (`solid`, `pink`, `small`), `k-link`, `k-seg`, `k-range` | controls. `pink` only for talking and deciding. `aria-pressed="true"` inks a button |
 | `k-table` (`.n` for numbers), `k-scroll`, `k-empty` | tables, wide things, nothing there yet |
 
@@ -280,7 +278,7 @@ Fonts: `--display` (with `font-style: var(--display-style)`), `--text`, `--mono`
 - How far a value is from its limit is `room(check)` or `roomText(check)`. Temperatures are told in degrees, never in per cent.
 - `<Plain c={check} />` is what a check asks of the reader, `<Explain c={check} />` adds the working, folded away. Sentences of a pipeline file you show
   yourself go through `plainly(text)` first: it turns file names into places on the page and writes the units.
-- Name what people recognise ("Winding temperature", not `tw_max_c`). Short, plain English sentences.
+- Use names people recognise: write "Winding temperature" for `tw_max_c`. Keep sentences short and in plain English.
 - Say in an empty state what is missing and which step makes it.
 - Check `calm()` before you animate anything for show; it is true for reduced motion and for Quiet.
 - Give buttons people use at the bench at least 40 px.

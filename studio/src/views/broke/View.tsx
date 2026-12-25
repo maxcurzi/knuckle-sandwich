@@ -54,7 +54,7 @@ function Symptoms({ r }: { r: Repair }) {
             <div><dt>Soldered</dt><dd>{r.totals.soldered.length ? <Listed of={r.totals.soldered.map((s) => <>{s.where}{s.swaps && <span className="br-with"> (swap it with the <Named id={s.swaps} r={r} />)</span>}</>)} /> : "nothing"}</dd></div>
           </dl></section>
       </div>
-      <p className="k-note">No joint has broken yet, because none has been built. Faults come from how the parts are loaded, times from the assembly order.</p>
+      <p className="k-note">No joint has been built yet, so none has broken. The faults are worked out from how the parts are loaded, and the times from the assembly order.</p>
     </div>
   );
 }

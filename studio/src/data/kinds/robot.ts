@@ -3,7 +3,7 @@ import { money, num, withUnit } from "../format";
 import type { Fact, Kind, Layer } from "./types";
 
 const layers: Layer[] = [
-  { id: "load", word: "Pull", thing: "Corkscrew and its motor", does: "Pick a soil and a slope, and watch who wins, the soil or the robot", bands: [], domains: ["model"], tone: "deep" },
+  { id: "load", word: "Pull", thing: "Corkscrew and its motor", does: "Pick a soil and a slope, and see whether the robot can pull there", bands: [], domains: ["model"], tone: "deep" },
   { id: "output", word: "Strength", thing: "Lift tower and foot", does: "What the printed parts carry, and which one gives first", bands: [], domains: ["mechanical-strength"], tone: "sheet" },
   { id: "reducer", word: "Lawn", thing: "Weed bin and paddle", does: "Two hours on the grass, one weed after the other", bands: [], domains: ["learning"], tone: "ink" },
   { id: "motor", word: "Balance", thing: "Chassis and wheels", does: "Weight against the screw's push, and when it tips", bands: [], domains: ["mechanical", "control"], tone: "sheet" },

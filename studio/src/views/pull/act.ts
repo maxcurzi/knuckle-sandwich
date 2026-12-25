@@ -176,7 +176,7 @@ export function story(k: Track, r: Rules): End & { what: string; then: string; j
       : `Foot and wheels hold ${h < 1.1 ? "hardly more than the soil twists with" : "more than the soil twists with, but not enough more"}. The robot creeps round, and ${mm(f)} deep it has turned by ${deg(turned)}.`,
     stalls: `${deep} the soil is too firm for the screw’s motor, and the screw stops turning.`,
   };
-  const head: Record<string, string> = steep ? { tips: "It would tip up", spins: "It would turn, not the screw", stalls: "The screw would get stuck" } : { tips: "It tips up", spins: "It turns instead of the screw", stalls: "The screw gets stuck" };
+  const head: Record<string, string> = steep ? { tips: "It would tip up", spins: "It would turn instead of the screw", stalls: "The screw would get stuck" } : { tips: "It tips up", spins: "It turns instead of the screw", stalls: "The screw gets stuck" };
   const short: Record<string, string> = { tips: "It tips up. The ground pushes back harder than its weight can hold.", spins: "The robot turns instead of the screw. Foot and wheels hold too little.", stalls: "The screw gets stuck. The soil is too firm for its motor." };
   return tell(head[run.outcome] ?? "It does not hold", short[run.outcome] ?? "It does not hold.", what[run.outcome] ?? `${deep} the simulated pull fails.`,
     !k.notice ? `It notices, ${leaves}.` : late(k) ? `The real program notices it when the robot has ${limit}, ${mm(at)} deep. Then it stops, ${leaves}.`
@@ -202,7 +202,7 @@ export function pullOf(k: Track): { before: number | null; most: number } {
  *  `weight`: of the robot in N; `pitch`: mm that the screw goes in with its first turn, in which only that weight holds the robot down. */
 export function pullSays(k: Track, weight: number, pitch: number): { say: string; n?: number } {
   const { before, most } = pullOf(k), at = k.notice ? read(k.line.depth, k.notice.at) : k.line.depth[k.deepest], ends = k.notice ? "the robot stops" : "it fails", on = k.notice && most > (before ?? 0) + 1 ? ` Without the stop the simulation reaches ${Math.round(most)}\u00a0N.` : "";
-  if (before == null) return most > weight ? { n: most, say: `The pull grows to {n}, ${Math.round((most / weight) * 10) / 10} times the robot’s own weight. It can do that because it stands on the same turf that it pulls from: what goes up through the screw comes down through the foot.` } : { n: most, say: "The pull stays below the robot’s own weight. It is {n} at most." };
+  if (before == null) return most > weight ? { n: most, say: `The pull grows to {n}, ${Math.round((most / weight) * 10) / 10} times the robot’s own weight. It can do that because it stands on the same turf that it pulls from, so the pull on the screw also presses the foot down.` } : { n: most, say: "The pull stays below the robot’s own weight. It is {n} at most." };
   if (before >= 1) return { n: before, say: `Until ${ends}, the screw pulls with at most {n}. The plug is never lifted.${on}` };
   if (k.line.depth[k.deepest] < 0) return { say: "The screw never touches the ground here, so it cannot pull." };
   if (on) return { say: `Until ${ends}, the screw does not pull yet.${on}` };

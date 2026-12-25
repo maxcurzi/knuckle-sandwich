@@ -11,10 +11,10 @@ export function Hands() {
   return (
     <section className="k-section" id="pl-hand">
       <header><h2 className="k-h2">Still done by hand</h2></header>
-      <p className="k-prose">Nothing is milled, turned or cut by laser. What has to be metal comes from a shop, and four jobs on it are left for simple tools.</p>
+      <p className="k-prose">No part needs a mill, a lathe or a laser cutter. The metal parts come from shops, and you do these four jobs on them with simple tools.</p>
       <ol className="pl-jobs">{JOBS.map((j, i) => (
         <Commentable as="li" key={i} entity={j.part}><Plate role="tag" as="span" seed={`job${i}`}>{j.tool}</Plate><h3 className="k-h3">{j.what}</h3><p>{j.how}</p></Commentable>))}</ol>
-      <p className="k-prose">Small jobs on the way: file shallow grooves into the <EntityLink id="part:sleeve">toothed sleeve</EntityLink> for the glue, cut a thread for two ball plungers, and saw the antenna's tube to length. Its dust itches, so wear gloves and a mask.</p>
+      <p className="k-prose">Small jobs on the way: file shallow grooves into the <EntityLink id="part:sleeve">toothed sleeve</EntityLink> for the glue, cut a thread in the chassis for two ball plungers, and saw the antenna's tube to length. Its dust itches, so wear gloves and a mask.</p>
       <p className="k-prose">Two more files lie next to the ten plates, both for PETG and not counted above: <b>print-drill-guide.3mf</b>, which you need before you drill, and <b>print-dock.3mf</b>, the charging stand. The guide follows the shank of <EntityLink id="part:coil">your corkscrew</EntityLink>, so measure that before you print it.</p>
     </section>
   );

@@ -14,7 +14,7 @@ function cloud(): ScatterPoint[] {
   });
 }
 
-const LINES: BenchPage[] = [{ key: "a", say: "Do 1 of 1", text: "One thought per page, as large as the screen allows." }, { key: "b", say: "Cut", figure: { value: "84.9", unit: "mm" }, text: "A number that matters gets the top of the page." }, { key: "c", say: "Careful", text: "A warning is a page of its own and comes first.", tone: "warn" }];
+const LINES: BenchPage[] = [{ key: "a", say: "Do 1 of 1", text: "One instruction at a time, as large as the screen allows." }, { key: "b", say: "Cut", figure: { value: "84.9", unit: "mm" }, text: "A measurement goes at the top of the page." }, { key: "c", say: "Careful", text: "A warning has its own page, before the steps.", tone: "warn" }];
 
 export default function Kit() {
   const { manifest: m } = useDesign();
@@ -34,7 +34,7 @@ export default function Kit() {
   const two = { display: "grid", gap: 32, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 420px), 1fr))" };
   return (
     <div className="page">
-      <header style={{ display: "grid", gap: 8 }}><h1 className="k-h1">The kit</h1><p className="k-prose">Every shared piece a view can use, live. Plots marked “made up” carry invented data; the others read the joint on screen.</p></header>
+      <header style={{ display: "grid", gap: 8 }}><h1 className="k-h1">The kit</h1><p className="k-prose">The shared pieces that a view can use, running live. Plots marked “made up” have invented data, and the others read the joint on screen.</p></header>
       <section className="k-section"><header><h2 className="k-h2">Checks, and bench mode</h2><button className="k-btn small" onClick={() => setBench(0)}>Try bench mode</button></header>
         <CheckMargins checks={m.checks.slice(0, 12)} first={4} />
         {bench >= 0 && <Bench where={`Page ${bench + 1} of ${LINES.length}`} title="An example, not a real step" page={LINES[bench]} done={bench / LINES.length} canBack={bench > 0} next={bench === LINES.length - 1 ? "Done" : "Next"} onBack={() => setBench((n) => Math.max(0, n - 1))} onNext={() => setBench((n) => (n < LINES.length - 1 ? n + 1 : -1))} onClose={() => setBench(-1)} />}
@@ -53,12 +53,12 @@ export default function Kit() {
       <Share label="Mass by kind" unit="g" parts={[{ name: "Printed", value: 212 }, { name: "Motor", value: 163 }, { name: "Bearings", value: 96 }, { name: "Everything else", value: 60 }]} />
       {typeof study === "object" && <div className="k-section" style={{ maxWidth: 560 }}><header><h2 className="k-h2">Study</h2></header><StudyView study={study} /></div>}
       <div className="k-section">
-        <header><h2 className="k-h2">Paper</h2><span className="k-note">Roles, not looks: every skin cuts and inks them in its own way</span></header>
+        <header><h2 className="k-h2">Paper</h2><span className="k-note">These are roles. Every skin cuts and inks them in its own way</span></header>
         <div style={{ display: "grid", gap: 26, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", padding: "12px 6px" }}>
           <Plate role="note" seed="n"><b>note</b><p>Words somebody wrote: a brief, an instruction to quote.</p></Plate>
           <Plate role="card" seed="c"><b>card</b><p>A boxed detail or a decision.</p></Plate>
-          <Plate role="dark" seed="d"><b>dark</b><p>The loud opposite of the page. One per screen.</p></Plate>
-          <Plate role="talk" seed="t"><b>talk</b><p>Conversation, and nothing else.</p></Plate>
+          <Plate role="dark" seed="d"><b>dark</b><p>Inverted colours. One per screen.</p></Plate>
+          <Plate role="talk" seed="t"><b>talk</b><p>For conversation only.</p></Plate>
           <Plate role="shout" tone="fail" seed="s" style={{ padding: "14px 20px 16px" }}><b>shout, fail</b><p>One result with its tone.</p></Plate>
           <Plate role="shout" tone="unknown" seed="u" style={{ padding: "14px 20px 16px" }}><b>shout, unknown</b><p>Amber: somebody has to find out.</p></Plate>
           <p><Plate as="span" role="tag" seed="g" style={{ display: "inline-block" }}>tag</Plate></p>

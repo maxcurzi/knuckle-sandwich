@@ -91,7 +91,7 @@ function InTheMaking() {
       <div className="working" role="status">{draft?.doing || (job?.state === "running" ? (job.stages.findLast((s) => s.state === "running") ? "The pipeline is running" : "Knuckle is working on it") : "Waiting for the first build")}</div>
       {draft?.text && <div className="k-prose"><RichText text={draft.text} /></div>}
       {job && job.lines.length > 0 && <div className="joblog k-scrollbar" role="log">{job.lines.slice(-12).map((l, i) => <p key={i}><b>{l.from === "knuckle" ? "Knuckle" : l.from}</b> {l.text}</p>)}</div>}
-      <p className="k-note">The layers fill up from the bottom strip as the steps finish. You can leave this page; the work goes on.</p>
+      <p className="k-note">Each layer fills in as its steps finish, and the strip at the bottom shows how far it is. You can leave this page and the work goes on.</p>
     </div></Lone>
   );
 }

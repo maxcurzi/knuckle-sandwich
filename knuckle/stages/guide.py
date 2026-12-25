@@ -203,7 +203,7 @@ def guide_stage(ctx):
         "Open print.json. Plate 00 is the fit-test coupon: a small plate with the wire channels, the pin and bearing holes, an insert hole and the gear pairs.",
         "Print plate 00 (plates/plate_00_coupon.gcode.3mf) on the textured PEI plate, exactly as it is: the settings are inside the file. Print nothing else yet.",
         "Do not re-slice or edit it: the checks in print.json were made on this exact file."], tools=["X1C printer", "PETG filament"], minutes=10,
-        check="The coupon is flat on the bed, the text is readable and the wire channels are open slots, not filled lines.",
+        check="The coupon is flat on the bed, the text is readable and no wire channel has filled in.",
         warnings=["Dry PETG prints cleaner; a stringy coupon gives wrong fit numbers.", NOTICE], camera=_cam([0, 0, 0], 200))
     add("prepare", "Read the coupon and print the other plates", [
         "Press real parts into the coupon: the 0.5 and 0.8 mm wire, a dowel, a bearing, a heat-set insert, then turn the gear pairs on their posts.",
@@ -266,7 +266,7 @@ def guide_stage(ctx):
                 lines.append("The three motor leads stay long for now: they are soldered to the carrier later, when the electronics go in.")
             if p.kind == "fastener" and "insert" in blob:
                 tools.append("soldering iron with insert tip")
-                warn.append("An insert pushed in crooked cannot be fixed: pull it out hot with the iron and redo it.")
+                warn.append("An insert that went in crooked cannot be put right as it is. Pull it out hot with the iron and do it again.")
                 chk.append("Every insert is flush with the surface and square, and an M3 screw turns in smoothly.")
                 if "insert" not in seen_tech:
                     seen_tech.add("insert")
@@ -571,7 +571,7 @@ def guide_stage(ctx):
                 warns += ["%s: %s" % (pm[pid].name, n) for n in notes]
                 meas += [n for n in notes if re.search(r"measure|unknown", n, re.I)]
                 if re.search("as5600|mt6701|encoder", (pm[pid].library_id or "") + pm[pid].name, re.I):
-                    lines.append("Mind the gap: when the carrier is on its posts, this board's face must be 1.0 mm from the magnet on the motor shaft. Check it then with a 1 mm drill shank.")
+                    lines.append("When the carrier is on its posts, this board's face must be 1.0 mm from the magnet on the motor shaft. Check it then with a 1 mm drill shank.")
                     warns.append("The diametric magnet must be glued with its pole line known. Hold a compass over it: the needle must turn once when you turn the motor shaft once.")
             add("electronics", "Fit the angle sensor board", ["Carrier front face up. Put the board in its pocket on the front face, pins down through its holes, on its standoff ledges:"] + lines +
                 ["Turn the carrier over so the rear face is up. Solder the pins on the rear (3 seconds a pin, wait 5 seconds between pins)."],
@@ -674,7 +674,7 @@ def guide_stage(ctx):
         [], installed + bench_installed, [], ["bench supply with current limit", "multimeter", "USB cable", "XT30 supply lead"], [], 15,
         "Idle current under 100 mA at %.0f V, 3.3 V and 5 V present, USB device found." % v0,
         ["Current-limited supply first. Never connect a battery or the %.0f V supply before this step passes." % bus_v, "If the current limit trips, switch off and go back to the continuity check: do not raise the limit.",
-         "Smoke, a hot smell or a hot board: switch off first, look second.", NOTICE],
+         "If you see smoke, smell something hot or find a hot board, switch off before you look for the cause.", NOTICE],
         needs=([motor_part.id] if motor_part else []) + ([carrier_id] if carrier_id else []), camera=_cam([0, 0, 48], 220))
     add("calibration", "Flash and calibrate", [
         "Flash the firmware from firmware.zip with PlatformIO (USB).",
@@ -724,7 +724,7 @@ def guide_stage(ctx):
         dict(id="test:can", title="CAN bus loopback", verifies=["req:can_bus"], tools=["second CAN node or USB-CAN adapter"], how=["Send a position command over CAN and read the state back."], expected="state frames at the configured rate", pass_if="no lost frames over 5 minutes", minutes=10),
     ]
     add("verify", "Bench tests that check the estimates", ["Run these bench tests one by one (the full text with the steps is in guide.json, bench_tests). Each says what it checks and when it passes.",
-                                                          "Write each measured value into the design and rebuild: the estimates become measurements."] +
+                                                          "Write each measured value into the design and rebuild, so that it replaces the estimate."] +
         ["%s: expect %s; passes if %s (%d min)." % (t["title"], t["expected"], t["pass_if"], t["minutes"]) for t in tests], [], installed, [], [], [], sum(t["minutes"] for t in tests),
         "Every test has a measured value written down.", [], measure=[t["title"] for t in tests])
 
@@ -788,7 +788,7 @@ def guide_stage(ctx):
         Check(id="check:guide.time", domain="mechanical", title="Hands-on assembly and test time", value=float(total_min), unit="min", sense="info", status="pass",
               method="Sum of per-step estimates (3 min per printed part, 2 min per wire line, tests as listed).", confidence="estimate", evidence="guide.json"),
         Check(id="check:guide.steps", domain="mechanical", title="Number of steps in the guide", value=float(len(steps)), unit="steps", sense="info", status="pass",
-              method="Boards and wires are grouped (one wire per line, a handful of lines per step) so the guide is not one step per wire.", confidence="calculated", evidence="guide.json"),
+              method="Boards and wires are grouped, with one wire per line and a handful of lines per step.", confidence="calculated", evidence="guide.json"),
         Check(id="check:guide.verification", domain="mechanical", title="Estimates that have a bench test", value=float(len(tests)), unit="tests", sense="info", status="pass",
               method="Each bench test names the entities whose estimate it replaces with a measurement.", confidence="calculated", evidence="guide.json"),
     ]

@@ -6,7 +6,7 @@ const any = (stretch: number | "fit", italic = false) => ({ family: "Anybody", w
 const layer = { load: { family: "Shrikhand" }, output: { family: "Ultra", track: -0.02 }, reducer: { family: "Grenze Gotisch", weight: 900 }, motor: any("fit"), board: { family: "Bungee Inline" }, bay: { family: "Matemasie", track: -0.02 }, cap: { family: "Saira Stencil One" } } as const;
 
 export default defineSkin({
-  id: "poster", name: "Poster", blurb: "Pasted up, ripped down", order: 2,
+  id: "poster", name: "Poster", blurb: "Torn paper posters", order: 2,
   color: {
     light: {
       "--ground": "#b7b3bd", "--ground-2": "#8f8a99", "--on-ground": "#14111c", "--on-ground-2": "#38333f",
@@ -62,8 +62,8 @@ export default defineSkin({
     name: { kind: "block", tilt: -3, ghost: "var(--key)", faces: [{ face: any(74), scale: 1 }], papers: [{ fill: "transparent", ink: "#ffffff" }] },
   },
   words: {
-    layer: { load: "Up and at 'em", output: "Hard head", reducer: "Clench your teeth", motor: "Steady hands", board: "Wires, not spaghetti", bay: "Thick skull, quick mind", cap: "Home made" },
-    robot: { load: "The big pull", output: "The weakest link", reducer: "Weed by weed", motor: "Both feet on the ground", board: "Full of beans", bay: "Look before you leap", cap: "Home made" },
+    layer: { load: "Up and at 'em", output: "Hard head", reducer: "Clench your teeth", motor: "Steady hands", board: "So many wires", bay: "The brainy bit", cap: "Home made" },
+    robot: { load: "The big pull", output: "The weakest link", reducer: "Weed by weed", motor: "All four wheels down", board: "Full of beans", bay: "Aim for the middle", cap: "Home made" },
     stamp: { fail: "Postponed", warn: "Almost", pass: "Show's on" }, home: "The whole bill",
   },
   ink: {

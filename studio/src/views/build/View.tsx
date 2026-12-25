@@ -7,7 +7,7 @@ import type { Bom, Guide as GuideDoc, PrintFile } from "./types";
 import "./bu.css";
 
 function Missing({ what, step, why }: { what: string; step: string; why: string }) {
-  return <div className="k-empty"><b>{what} is not built yet.</b><span className="k-note">The step “{step}” makes it: {why}</span></div>;
+  return <div className="k-empty"><b>{what} is not built yet.</b><span className="k-note">The step “{step}” makes it. {why}</span></div>;
 }
 
 export default function View() {
@@ -25,13 +25,13 @@ export default function View() {
       </Plate>}
 
       <section className="k-section" id="bu-buy"><header><h2 className="k-h2">Buy</h2></header>
-        {b ? <Shopping bom={b} /> : <Missing what="The shopping list" step="Parts list" why="it adds up every bought part, with prices, suppliers and stock warnings." />}</section>
+        {b ? <Shopping bom={b} /> : <Missing what="The shopping list" step="Parts list" why="It adds up every bought part, with prices, suppliers and stock warnings." />}</section>
       <section className="k-section" id="bu-print"><header><h2 className="k-h2">Print</h2></header>
-        {p ? <Plates print={p} /> : <Missing what="The print plan" step="Slicing" why="it lays the printed parts on plates and slices them." />}</section>
+        {p ? <Plates print={p} /> : <Missing what="The print plan" step="Slicing" why="It lays the printed parts on plates and slices them." />}</section>
       <section className="k-section" id="bu-assemble"><header><h2 className="k-h2">Assemble</h2></header>
-        {g ? <Guide guide={g} /> : <Missing what="The assembly guide" step="Guide" why="it puts every part and wire in order and drives the 3D model." />}</section>
+        {g ? <Guide guide={g} /> : <Missing what="The assembly guide" step="Guide" why="It puts every part and wire in order and drives the 3D model." />}</section>
       <section className="k-section" id="bu-test"><header><h2 className="k-h2">Test on the bench</h2></header>
-        {g && g.bench_tests.length > 0 ? <><p className="k-prose">Each test measures a number the design only guesses at. Write the result into the design and build it again: the guess becomes a measurement.</p><BenchTests guide={g} /></> : <Missing what="The list of bench tests" step="Guide" why="it names a test for every estimate the design leans on." />}</section>
+        {g && g.bench_tests.length > 0 ? <><p className="k-prose">Each test measures a number the design only guesses at. Write the result into the design and build it again.</p><BenchTests guide={g} /></> : <Missing what="The list of bench tests" step="Guide" why="It names a test for every estimate the design leans on." />}</section>
       <section className="k-section" id="bu-files"><header><h2 className="k-h2">Take the files</h2></header><Downloads print={p} /></section>
       <section className="k-section" id="bu-checks"><header><h2 className="k-h2">Checks on building and repairing</h2></header><CheckMargins checks={mine} empty="This version has no checks on parts, printing or assembly yet." /></section>
     </div>

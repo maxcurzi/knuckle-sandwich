@@ -112,7 +112,7 @@ export function Lawns({ lawn }: { lawn: Lawn }) {
         </ul>
       </Figure>
       <Rule most={base.holds_up_to_kpa} />
-      <p className="k-note">The middle of the {base.runs.length} outings as designed is <Commentable as="span" look="inline" entity={M.entity}>{withUnit(rows[0].mid, M.unit)}</Commentable>. Every outing has its own lawn, its own weeds and its own bad luck. kPa says how firm the soil is: the more, the firmer.</p>
+      <p className="k-note">The middle of the {base.runs.length} outings as designed is <Commentable as="span" look="inline" entity={M.entity}>{withUnit(rows[0].mid, M.unit)}</Commentable>. The lawn, the weeds and the luck are different in every outing. kPa says how firm the soil is: the more, the firmer.</p>
     </section>
   );
 }

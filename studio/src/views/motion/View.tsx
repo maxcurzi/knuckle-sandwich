@@ -132,7 +132,7 @@ function Room({ plant, fw, place }: { plant: PlantFile; fw: Firmware | null; pla
           <Knob entity="param:plant.backlash" name="Play in the gears" value={rig.play} min={0} max={6} step={0.05} mark={1} show={`${num((values.backlash * rig.play * 180) / Math.PI)}°`} note={range(rand.backlash, (values.backlash * 180) / Math.PI, "°")} onChange={(v) => setRig({ play: v })} />
           <Knob entity="param:plant.v_bus" name="Bus voltage" value={volts} min={3} max={Math.round(values.v_bus * 1.2)} step={0.5} mark={values.v_bus} show={`${num(volts)} V`} note="less voltage, less speed" onChange={(v) => setRig({ volts: v })} />
         </div>
-        <p className="k-note mo-honest">The physics is the compiled core the build itself uses, in its finest steps, and the controller is called once per millisecond. The cascade is the firmware's C code carried over line by line with the constants of <code>ctrl_gains.h</code>; it, the learned controller and your own law see encoder readings with their steps, delay and wobble, never the true state.</p>
+        <p className="k-note mo-honest">This runs the same compiled physics core as the build, in its finest steps, and calls the controller once per millisecond. The cascade is the firmware's C code carried over line by line, with the constants of <code>ctrl_gains.h</code>. The cascade, the learned controller and your own law get encoder readings with their steps, delay and wobble. They never see the true state.</p>
       </section>
 
       {place === "loops" ? <>
@@ -141,13 +141,13 @@ function Room({ plant, fw, place }: { plant: PlantFile; fw: Firmware | null; pla
         {twin && control && fw && <section className="k-section" id="mo-gains"><Head title="Turn the gains" live /><Tuning key={twin.id} control={control} fw={fw} twin={twin} values={values} rand={rand} /></section>}
         {twin && control && control.blocks.length > 0 && <section className="k-section"><Head title="How it is controlled" live note="Drawn from the build's design" /><Diagram data={control} twin={twin} /></section>}
         {twin && <section className="k-section"><Head title="Race your own law" live /><Race key={twin.id} twin={twin} fw={fw} values={values} rand={rand} riders={riders} swing={swing} /></section>}
-        {control && control.steps.length > 0 && <section className="k-section"><Head title="What the build proved" /><Recorded control={control} /></section>}
+        {control && control.steps.length > 0 && <section className="k-section"><Head title="Tests the build ran" /><Recorded control={control} /></section>}
         {!control && <p className="k-note">The control stage has not run for this version, so there are no loops to show.</p>}
       </> : <>
-        {twin && <section className="k-section"><Head title="Room to move" live /><SpeedMap twin={twin} values={values} /></section>}
-        <section className="k-section"><Head title="Can you trust this physics?" /><Referees /></section>
+        {twin && <section className="k-section"><Head title="Torque and speed" live /><SpeedMap twin={twin} values={values} /></section>}
+        <section className="k-section"><Head title="How the physics was checked" /><Referees /></section>
       </>}
-      <p className="k-note">{place === "loops" ? "How much torque is left at which speed, and three programs checking the physics: " : "The loops, their limits, the gains and the race for your own law: "}<button className="k-link" onClick={() => { go({ view: place === "loops" ? "swing" : "motion", at: undefined }); }}>{place === "loops" ? "go to Swing" : "go to Control"}</button>. The joint keeps its settings.</p>
+      <p className="k-note">{place === "loops" ? "The torque left at each speed and the cross-check of the physics are on " : "The loops, their limits, the gains and the race for your own law are on "}<button className="k-link" onClick={() => { go({ view: place === "loops" ? "swing" : "motion", at: undefined }); }}>{place === "loops" ? "Swing" : "Control"}</button>. The joint keeps its settings when you go there.</p>
     </div>
   );
 }
@@ -156,14 +156,14 @@ const range = (r: [number, number] | null | undefined, v: number, unit: string):
 function Desk({ riders, swing, setJob, trained, shoved }: { riders: Rider[]; swing: [number, number] | null; setJob: (j: Job) => void; trained: Fresh | null; shoved?: Shoved }) {
   const { who, job, fresh, gains } = useRig(), f = trained?.task === (job === "swing" ? "swingup" : "track") ? trained : null, lawError = useRig((s) => s.lawError);
   const says: Record<Who, string> = {
-    cascade: gains ? "The firmware's own loops with the gains you turned below." : job === "swing" ? "Not its job, but it has the peak current: it heaves the weight straight up. The other two make do with the continuous current." : "The firmware's own loops with the designed gains.",
-    learned: `${fresh && f ? `The policy you trained ${f.success >= 0.995 ? "" : `(${Math.round(f.success * 100)}% in its exam) `}a moment ago in the arena.` : "A small neural network from the build."}${job === "swing" ? " The weight is too heavy to lift with the continuous current, so it has to swing it up. Throw it off balance." : shoved && !f ? ` In its exam it kept ${shoved.policy_success >= 0.9995 ? "hold in every hard shove" : `hold in ${num(shoved.policy_success * 100)}% of hard shoves`} on a heavy arm, but was once ${mrad(shoved.policy_peak_worst)} off, the classic never more than ${mrad(shoved.classic_peak_worst)}.` : job === "go" ? " Push it hard with a heavy load and it can lose the target." : ""}`,
-    classic: job === "swing" ? "Energy pumping, then a caught pendulum. Tuned as hard as the network was trained." : "Computed torque with friction compensation, tuned as hard as the network was trained.",
+    cascade: gains ? "The firmware's own loops with the gains you turned below." : job === "swing" ? "This is not what the cascade is for, but it may use the peak current, so it heaves the weight straight up. The other two only get the continuous current." : "The firmware's own loops with the designed gains.",
+    learned: `${fresh && f ? `The policy you trained ${f.success >= 0.995 ? "" : `(${Math.round(f.success * 100)}% in its exam) `}a moment ago in the arena.` : "A small neural network from the build."}${job === "swing" ? " The weight is too heavy to lift with the continuous current, so it has to swing it up. Throw it off balance." : shoved && !f ? ` In its exam it kept ${shoved.policy_success >= 0.9995 ? "hold in every hard shove" : `hold in ${num(shoved.policy_success * 100)}% of hard shoves`} on a heavy arm, but was once ${mrad(shoved.policy_peak_worst)} off. The classic was never more than ${mrad(shoved.classic_peak_worst)} off.` : job === "go" ? " Push it hard with a heavy load and it can lose the target." : ""}`,
+    classic: job === "swing" ? "It pumps energy into the swing, then catches the arm at the top. Tuned as hard as the network was trained." : "Computed torque with friction compensation, tuned as hard as the network was trained.",
     code: "The JavaScript you wrote below.", off: "0 A. Only friction and gravity are left.",
   };
   return (
     <div className="mo-desk">
-      <div><span className="mo-lab">At the wheel</span><Seg<Who> label="Controller" value={who} onPick={(w) => { setRig(w === "code" ? { who: w, lawError: "", flying: useRig.getState().law } : { who: w, lawError: "" }); }} of={[...riders.map((r) => ({ id: r.id, name: r.name, off: r.driver ? undefined : r.why })), { id: "code", name: "Your law" }, { id: "off", name: "Off" }]} /></div>
+      <div><span className="mo-lab">Controller</span><Seg<Who> label="Controller" value={who} onPick={(w) => { setRig(w === "code" ? { who: w, lawError: "", flying: useRig.getState().law } : { who: w, lawError: "" }); }} of={[...riders.map((r) => ({ id: r.id, name: r.name, off: r.driver ? undefined : r.why })), { id: "code", name: "Your law" }, { id: "off", name: "Off" }]} /></div>
       <div><span className="mo-lab">Job</span><Seg<Job> label="Job" value={job} onPick={setJob} of={[{ id: "go", name: "Go to a target" }, { id: "follow", name: "Follow" }, { id: "swing", name: "Swing up", off: swing ? undefined : "Needs the learn stage: it chooses the payload" }]} /></div>
       {who === "learned" && f && <div><span className="mo-lab">Network</span><Seg label="Which network" value={fresh ? "yours" : "build"} onPick={(v) => setRig({ fresh: v === "yours" })} of={[{ id: "yours", name: "Trained by you" }, { id: "build", name: "From the build" }]} /></div>}
       <p className="k-note">{lawError && who === "off" ? <b className="mo-lawerr">{lawError}</b> : says[who]}</p>

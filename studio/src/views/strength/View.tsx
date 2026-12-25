@@ -38,7 +38,7 @@ export default function View() {
       <section className="k-section"><header><h2 className="k-h2">How much is left</h2>{need.length > 0 && <span className="k-note">Safety factors asked for: {need.map(([k, v]) => `${k.replace(/_/g, " ")} at least ${v}`).join(", ")}</span>}</header>
         <CheckMargins checks={strong} empty="The stress step has not judged any part yet." /></section>
 
-      {sure.length > 0 && <section className="k-section"><header><h2 className="k-h2">Can you trust the calculation?</h2></header>
+      {sure.length > 0 && <section className="k-section"><header><h2 className="k-h2">Checks on the calculation</h2></header>
         <p className="k-prose">A finite-element answer depends on how finely the part is cut up, and the forces on it have to cancel. Both are checked.</p><CheckMargins checks={sure} /></section>}
     </div>
   );

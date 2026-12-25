@@ -32,7 +32,7 @@ export default function View() {
     <div className="page hw">
       <Safety rig={rig} run={run} />
       {err && <Trouble say={err} />}
-      {virtual && <Plate role="dark" seed="virtual" aria="note" className="hw-virtual" hold={false}><b>Virtual joint</b><span>No hardware is connected. Everything here is a simulation in this tab: the physics of this design, and a simple controller written for this page, not your firmware.</span></Plate>}
+      {virtual && <Plate role="dark" seed="virtual" aria="note" className="hw-virtual" hold={false}><b>Virtual joint</b><span>No hardware is connected. Everything here is simulated in this tab, with the physics of this design and a simple controller written for this page. Your firmware is not running.</span></Plate>}
       <Status rig={rig} virtual={virtual} fwBuild={fw?.build_id} run={run} />
       <section className="k-section"><header><h2 className="k-h2">Move</h2><span className="k-note k-num">{live?.state === 2 ? `Now at ${num(live.q)} rad, going to ${num(live.th_ref)} rad` : live?.state === 4 ? "Busy identifying itself" : "Arm the joint first"}</span></header>
         <div className="hw-now"><Live3D rig={rig} /><Move rig={rig} run={run} /></div></section>
@@ -53,28 +53,28 @@ const Trouble = ({ say }: { say: string }) => <p className="hw-err" role="alert"
 const STEPS: [string, string][] = [
   ["Hello", "The page asks the joint who it is. It must speak protocol 1 and name its firmware build, which is compared with the build of this design."],
   ["Disarmed", "The joint starts with its motor limp and stays that way. It sends 250 values a second, and they draw live."],
-  ["Arm", "You tick that the arm is clear, then hold the arm button for a second. Arming means: hold the angle you are at. Nothing jumps."],
+  ["Arm", "You tick that the arm is clear, then hold the arm button for a second. Once armed, the joint holds the angle it is at and does not jump."],
   ["Move", "Pick an angle, a top speed and an acceleration. The joint makes its own way there, inside its own current and temperature limits."],
   ["Disarm", "The big button, the space bar and the escape key all cut the current at once. Leaving this page or pulling the cable disarms too."],
-  ["Identify", "The joint runs a routine of 45 seconds: ramps, speed steps, a gentle shake. The studio replays the measured current through the physics model and changes the friction until both agree. You watch the design's guess become a measurement."],
+  ["Identify", "The joint runs a routine of 45 seconds: ramps, speed steps, a gentle shake. The studio replays the measured current through the physics model and changes the friction until both agree."],
 ];
 function Connect({ plant, busy, err, onUsb, onVirtual }: { plant: PlantFile | null; busy: boolean; err: string; onUsb: () => void; onVirtual: () => void }) {
   const ok = serialSupported();
   return (
     <div className="page hw">
       <LayerFails layer="bay" />
-      <p className="k-lead">Plug the joint into this computer and talk to it: arm it, move it, record what it does, and let the studio work out its friction. Nothing moves until you say so.</p>
+      <p className="k-lead">Plug the joint into this computer to arm it, move it, record what it does and have the studio work out its friction. Nothing moves until you arm it and tell it to.</p>
       <div className="hw-choices">
         <Plate as="section" role="card" seed="real" className="hw-choice">
           <header><h2 className="k-h1">The real joint</h2><LayerArt layer="bay" className="hw-art" /></header>
           <p>Connect it over USB. The browser asks which device to use.</p>
           {ok ? <button className="k-btn solid" onClick={onUsb} disabled={busy}>Connect the joint</button>
             : <p className="hw-err"><StatusMark status="unknown" bare /><span>This browser cannot talk to USB devices. Use Chrome or Edge on a computer, on a secure address (https or localhost).</span></p>}
-          <p className="k-note">No joint has been built yet. The first one to press this button for real will be you.</p>
+          <p className="k-note">No joint has been built yet, so nobody has tried this button on a real one.</p>
         </Plate>
         <Plate as="section" role="card" seed="virtual joint" className="hw-choice">
           <header><h2 className="k-h1">The virtual joint</h2><LayerArt layer="load" className="hw-art" /></header>
-          <p>No hardware needed: the same screen and the same commands, with the physics model of this design in your browser. Its friction is a little different from the design's numbers on purpose, so there is something to find.</p>
+          <p>It needs no hardware. You get the same screen and the same commands, with the physics model of this design in your browser. Its friction is set a little off the design's numbers so that the identification has something to find.</p>
           <button className={`k-btn ${ok ? "" : "solid"}`} onClick={onVirtual} disabled={!plant || busy}>Use the virtual joint</button>
           {!plant && <p className="k-note">This version has no physics model yet (plant.json). The step “Plant” makes it.</p>}
         </Plate>

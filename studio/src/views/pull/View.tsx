@@ -59,7 +59,7 @@ function Page({ D, file }: { D: RobotData; file: MotionFile }) {
           <div className="pu-tale" aria-live="polite">
             {steep && <p className="pu-steep"><b>The robot does not try this.</b> It measures the slope, and on more than <Commentable as="span" look="inline" entity="param:pull.max_slope_deg">{withUnit(rules.slope, "deg")}</Commentable> it does not even lower its foot. The picture shows what the simulation says would happen if it did.</p>}
             {k && tale ? <End player={player}><StatusMark status={tone!} label={tale.head} /><p className="k-lead">{tale.what}</p>{tale.then && (!steep || k.slides) && <p>{tale.then}</p>}
-              {k.verdict === "out" && !steep && first != null && <p className="k-note">There is no weed in this simulation. Whether the root comes along too is a question of <a className="k-link" href={routeHref({ view: "aim", sel: undefined })}>aim</a> and of the root itself: in the simulated outings <Commentable as="span" look="inline" entity="param:mission.first_try">{Math.round(first)} of 100 weeds</Commentable> come out at the first try.</p>}</End>
+              {k.verdict === "out" && !steep && first != null && <p className="k-note">There is no weed in this simulation. Whether the root comes along too depends on <a className="k-link" href={routeHref({ view: "aim", sel: undefined })}>aim</a> and on the root itself. In the simulated outings <Commentable as="span" look="inline" entity="param:mission.first_try">{Math.round(first)} of 100 weeds</Commentable> come out at the first try.</p>}</End>
               : <p className="k-note">{!has(c.grass) ? `The pulls on ${c.grass} grass have not been simulated yet. The step that makes them is called pull_grid.` : loading ? "Loading the pulls…" : error || "This pull has not been simulated."}</p>}
           </div>
           <Controls D={D} P={P ?? null} c={c} design={design} rules={rules} set={set} has={has} />
@@ -68,8 +68,8 @@ function Page({ D, file }: { D: RobotData; file: MotionFile }) {
 
       {k && <Now player={player} k={k} to={rules.depth} />}
 
-      {k && <section className="k-section"><header><h2 className="k-h2">Who wins, the soil or the robot?</h2></header>
-        <p className="k-prose">The screw winds itself in like a corkscrew into a cork. The soil answers with a twist, and only the fins under the foot and the four wheels keep the robot from spinning round its own screw. {h != null && <>At the tightest moment of this pull they hold {num(h) === "1" ? <><b>about as much as</b> the soil</> : <><b>{num(h)} times</b> what the soil</>} twists with. {verdictOnTwist(k)}{check && typeof check.value === "number" && <> The table further down says <Commentable as="span" look="inline" entity="check:pull.hold">{num(check.value)} times</Commentable>, for moist soil and the worst direction on a slope of up to {withUnit(rules.slope, "deg")}.</>}</>}</p>
+      {k && <section className="k-section"><header><h2 className="k-h2">How hard the soil twists back</h2></header>
+        <p className="k-prose">The screw winds itself in like a corkscrew into a cork, and the soil twists back. Only the fins under the foot and the four wheels keep the robot from spinning round its own screw. {h != null && <>At the tightest moment of this pull they hold {num(h) === "1" ? <><b>about as much as</b> the soil</> : <><b>{num(h)} times</b> what the soil</>} twists with. {verdictOnTwist(k)}{check && typeof check.value === "number" && <> The design’s own check says <Commentable as="span" look="inline" entity="check:pull.hold">{num(check.value)} times</Commentable>, for moist soil and the worst direction on a slope of up to {withUnit(rules.slope, "deg")}.</>}</>}</p>
         <div className="pu-plots">
           <TimePlot entity="plot:pull.twist" title="The soil twists, foot and wheels hold" sub="Where the soil’s line comes above foot and wheels, the robot swings round. Already close to it, it creeps" k={k} rows={twist} unit="Nm" player={player} marks={marks} between={BETWEEN} />
           <TimePlot entity="plot:pull.force" title="What pulls on the screw" sub="Below zero the robot has to push" k={k} rows={pull} unit="N" player={player} marks={marks} level={weight} />
@@ -86,7 +86,7 @@ function Page({ D, file }: { D: RobotData; file: MotionFile }) {
         {/* a warning, not a failed check: the list below leaves it out, and an owner has to know it before the first pull */}
         {buried && <Commentable entity={buried.id} className="pu-beware"><h3 className="k-h3"><StatusMark status={buried.status} bare />{buried.title}</h3><p><Plain c={buried} /></p></Commentable>}
         <LayerFails layer="load" /></section>
-      <p className="k-note k-prose">Every square of the map is one simulated pull, from the first touch to the first 20 mm of lifting. The way up after that is drawn. There is no weed in these simulations, only soil. Nothing between the squares is guessed. {P && `The page keeps ${P.steps} moments of each pull and draws straight lines between them.`} The soil is described by one number, its strength, and that number is rough. Soil, grass, dandelion and the way into the bin are drawn. Nothing here has run on real hardware.</p>
+      <p className="k-note k-prose">Every square of the map is one simulated pull, from the first touch to the first 20 mm of lifting, and nothing between the squares is guessed. There is no weed in these simulations, only soil, which is described by one rough number, its strength. {P && `The page keeps ${P.steps} moments of each pull and draws straight lines between them.`} Soil, grass, dandelion and the rest of the way up into the bin are only drawn. Nothing here has run on real hardware.</p>
     </div>
   );
 }

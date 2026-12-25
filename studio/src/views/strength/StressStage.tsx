@@ -51,7 +51,7 @@ export function StressStage({ s, first }: { s: StressFile; first?: string }) {
           {L.allowable_xy != null && <div><dt>Plastic tears at about</dt><dd>{withUnit(L.allowable_xy, L.unit)}</dd></div>}
           {L.allowable_z != null && <div><dt>Between the printed layers</dt><dd>{withUnit(L.allowable_z, L.unit)}</dd></div>}
         </dl>
-        {over && <p className="k-prose">The highest spot is above what the plastic stands. It is one sharp corner, and plastic gives a little there before it cracks. What counts is the check below, which looks at the part as a whole.</p>}
+        {over && <p className="k-prose">The highest spot is above what the plastic can take. It is one sharp corner, and plastic gives a little there before it cracks. What counts is the check below, which looks at the part as a whole.</p>}
         {L.note && <p className="k-note">{L.note}</p>}
       </div>
     </div>

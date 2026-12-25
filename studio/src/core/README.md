@@ -1,7 +1,8 @@
 # The physics core in the browser
 
-`knuckle_core.wasm` (266 KB, about 87 KB compressed) is the Rust crate in `/core`, compiled for WebAssembly with SIMD. The same source is
-the native library the build uses and the FMU. No glue code, no dependencies: `index.ts` is the whole wrapper.
+`knuckle_core.wasm` (266 KB, about 87 KB compressed) is the Rust crate in `/core`, compiled for WebAssembly with SIMD. The same source also
+builds the native library that the pipeline uses, and the FMU. `index.ts` is the whole wrapper: there is no generated
+glue code, and there are no dependencies.
 
 | File | What it is |
 |---|---|

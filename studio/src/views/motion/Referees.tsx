@@ -22,7 +22,7 @@ export function Referees() {
   return (
     <div className="mo-ref">
       <div className="mo-ref-l">
-        <p className="k-prose">A simulation is only as good as what goes in.{checks.some((c) => c.status !== "pass") ? " First the numbers nobody has measured yet: the exams vary them, but nobody knows them." : ""}</p>
+        <p className="k-prose">The physics depends on the numbers that go in.{checks.some((c) => c.status !== "pass") ? " Those that nobody has measured yet come first. The exams vary them, because their real values are not known." : ""}</p>
         <div className="mo-checks">{checks.filter((c) => c.status !== "pass").map((c) => <CheckLine key={c.id} c={c} />)}{!checks.length && <p className="k-note">No check of this version speaks about the physics.</p>}</div>
         <table className="k-table"><thead><tr><th>What holds</th><th className="n">Found</th><th className="n">Allowed</th></tr></thead>
           <tbody>{checks.filter((c) => c.status === "pass" && /model\.|physics_gap/.test(c.id)).map((c) => <Row key={c.id} entity={c.id}><td className="mo-ok"><StatusMark status="pass" bare /><span>{c.title}</span></td><td className="n"><b>{withUnit(c.value, c.unit)}</b></td><td className="n">{limitText(c)}</td></Row>)}</tbody></table>
@@ -33,7 +33,7 @@ export function Referees() {
           <LinePlot entity="plot:crosscheck.run" title={s.title.split(":")[0]} sub={s.title.includes(":") ? s.title.slice(s.title.indexOf(":") + 2, undefined).replace(/^./, (c) => c.toUpperCase()) : undefined} height={190} x={s.series.t} xAxis={{ label: "Time", unit: "s" }} yAxis={{ label: WHAT[sig].name, unit: WHAT[sig].unit }} series={[{ name: "The studio's physics", y: d.base!, slot: 0 }]} />
           {(d.om || d.mj) && <LinePlot entity="check:model.openmodelica" title="How far the other two are from it" sub={sig === "q" && limit != null && s.judged !== false ? `The angle may differ by at most ${num(limit)} mrad, one step of the output encoder` : s.judged === false ? "Shown, not judged" : "Same inputs, same time"} height={190} x={s.series.t} xAxis={{ label: "Time", unit: "s" }} yAxis={{ label: "Difference", unit: sig === "q" ? "mrad" : WHAT[sig].unit }}
             series={[...(d.om ? [{ name: "OpenModelica", y: d.om, slot: 1 }] : []), ...(d.mj ? [{ name: "MuJoCo", y: d.mj, slot: 2 }] : [])]} marks={sig === "q" && limit != null && biggest > limit * 0.4 ? [{ y: limit, label: `at most ${num(limit)} mrad` }, { y: -limit }] : undefined} />}
-          <p className="k-note">{sig === "q" ? `Largest difference in this test: ${mrad(biggest / 1e3)}. ` : ""}Three programs that share no code solve the same equations with the same estimated parameters. If they agree, the maths is right. It does not say that the friction of your print is known.</p>
+          <p className="k-note">{sig === "q" ? `Largest difference in this test: ${mrad(biggest / 1e3)}. ` : ""}Three programs that share no code solve the same equations with the same estimated parameters. If they agree, the maths is right, but the friction of your print is still not known.</p>
           {!!data?.not_compared?.length && <details className="k-note mo-more"><summary>What is not compared</summary><ul>{data.not_compared.map((t) => <li key={t}>{t}</li>)}</ul></details>}</>}
       </div>
     </div>

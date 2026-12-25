@@ -19,7 +19,7 @@ export function Floor({ lawn }: { lawn: Lawn }) {
       <header><h2 className="k-h2">Does it leave weeds on the floor?</h2></header>
       <div className="lw-floor">
         {Number.isNaN(p) ? <p className="k-lead">Nobody counted it in these outings.</p> : <><Plate role="shout" tone={p > 0 ? "fail" : "pass"} seed="floor" className="lw-answer">
-          <Commentable entity="check:mission.dropped"><b>{p > 0 ? cap(often(pc)) : "No"}</b><span>{p > 0 ? `pulled weeds ${Math.round(pc) > 1 ? "stay" : "stays"} on the grass. The wish was none at all. ${then}` : `In the simulated outings no pulled weed stayed on the grass. ${then}`}</span></Commentable>
+          <Commentable entity="check:mission.dropped"><b>{p > 0 ? cap(often(pc)) : "No"}</b><span>{p > 0 ? `pulled weeds ${Math.round(pc) > 1 ? "stay" : "stays"} on the grass. The target was none at all. ${then}` : `In the simulated outings no pulled weed stayed on the grass. ${then}`}</span></Commentable>
         </Plate>
         <div className="lw-odds">
           <h3 className="k-h3">How many would lie on your lawn?</h3>
@@ -33,8 +33,8 @@ export function Floor({ lawn }: { lawn: Lawn }) {
       <Every lawn={lawn} />
       <Handover lawn={lawn} />
       <div className="lw-floor">{alone && <div className="lw-alone">
-        <h3 className="k-h3">And does it always come home?</h3>
-        <p className="lw-tale"><Commentable as="span" look="inline" entity="check:mission.alone"><b>{withUnit(alone.value, alone.unit)}</b></Commentable> of all simulated outings end on the dock without help. The wish was {withUnit(alone.limit, alone.unit)}. {astray.length > 0 && <>Among the outings above it needed help here: {astray.map((s) => `“${s.name}”, ${s.runs.filter((r) => !r.docked).length} of ${s.runs.length} outings`).join("; ")}.</>}</p>
+        <h3 className="k-h3">Does it always come home?</h3>
+        <p className="lw-tale"><Commentable as="span" look="inline" entity="check:mission.alone"><b>{withUnit(alone.value, alone.unit)}</b></Commentable> of all simulated outings end on the dock without help. The target was {withUnit(alone.limit, alone.unit)}. {astray.length > 0 && <>Among the outings above it needed help here: {astray.map((s) => `“${s.name}”, ${s.runs.filter((r) => !r.docked).length} of ${s.runs.length} outings`).join("; ")}.</>}</p>
         <p className="k-prose"><Explain c={alone} /></p>
       </div>}
       <Plate role="note" seed="rests" className="lw-rests"><h3 className="k-h3">What all of this rests on</h3><p>No robot has been built, and no weed has been pulled. The driving program ran on made-up lawns. The program that finds dandelions in a picture is not written yet: the outings assume that the screw lands close enough to the middle of the weed. See <EntityLink id="param:crown.error" /> and <EntityLink id="check:software.detector" />.</p></Plate></div>
@@ -63,7 +63,7 @@ function Handover({ lawn }: { lawn: Lawn }) {
     <Figure entity="plot:lawn.handover" title="From the screw into the bin, and out again" sub="A second, finer simulation: single weeds with bendy roots and leaves. One box is one load that was emptied out."
       table={() => ({ head: [{ label: "Weeds" }, { label: "Loads" }, { label: "Weeds" }, { label: "Lost" }, { label: "Emptied" }, { label: "Emptied with some left inside" }, { label: "Most left inside" }], rows: rows.map(([k, v]) => [cap(k), v.loads, v.weeds, v.lost, v.emptied, v.loads_with_one_left_inside, v.most_left_inside]) })}>
       <ul className="lw-hand">{rows.map(([k, v]) => <li key={k}><b>{cap(k.split(",")[0])}</b><span className="lw-loads" aria-hidden="true">{Array.from({ length: v.emptied }, (_, i) => <i key={i} data-left={i < v.loads_with_one_left_inside || undefined} />)}</span><span>{v.lost ? `${v.lost} of ${v.weeds} weeds missed the bin` : `None of ${v.weeds} weeds missed the bin`}, {v.loads_with_one_left_inside} of {v.emptied} times something stayed inside</span></li>)}</ul>
-      <p className="k-note">A filled box is a load that did not come out completely: up to {plural(Math.max(...rows.map(([, v]) => v.most_left_inside)), "weed")} stayed in the bin. That is untidy, but it is not on your lawn.</p>
+      <p className="k-note">A filled box is a load that did not come out completely: up to {plural(Math.max(...rows.map(([, v]) => v.most_left_inside)), "weed")} stayed in the bin. Those are still in the robot and not on the lawn.</p>
     </Figure>
   );
 }

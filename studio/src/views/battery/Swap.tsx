@@ -51,7 +51,7 @@ export const Swap = memo(function Swap() {
   }, [stage, step]);
   const { data: shop } = useArtifact<Shopping>(hasFile(manifest, "shopping.json") ? "shopping.json" : "robot.json"), unpriced = !!shop?.not_priced?.includes("charger");
   return (
-    <section className="k-section"><header><h2 className="k-h2">Empty? Swap it</h2><span className="k-note">Or let it charge on the dock by itself</span></header>
+    <section className="k-section"><header><h2 className="k-h2">Swapping the battery</h2><span className="k-note">Or let it charge on the dock by itself</span></header>
       <div className="bt-swap">
         <div className="bt-show">
           <div className="bt-stage"><JointStage controls={ZOOM} padding={[0.03, 0.13]} onReady={(s) => { setStage(s); return () => setStage(null); }} onLoaded={near} tones={tones} label="The robot with its battery drawer in the nose">
@@ -62,7 +62,7 @@ export const Swap = memo(function Swap() {
         <div className="bt-steps">
           <button className="k-btn solid" disabled={!stage || !M} onClick={() => { if (playing) { setPlaying(false); return; } setStep(-1); setPlaying(true); requestAnimationFrame(() => setStep(0)); }}>{playing ? "Stop" : "Swap the battery"}</button>
           <ol>{STEPS.map((q, i) => <li key={i}><button aria-pressed={step === i} onClick={() => { setPlaying(false); setStep(i); }}><b>{i + 1}</b><span>{q.say}</span></button></li>)}</ol>
-          <p className="k-note">Why at the dock: without power the robot forgets which way it faces, so it starts nowhere else.</p>
+          <p className="k-note">Do this at the dock. Without power the robot forgets which way it faces, and the dock is the only place it can start from.</p>
         </div>
       </div>
       <div className="bt-charge">

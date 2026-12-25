@@ -147,7 +147,8 @@ function putBench(b: GlBench) {
 const LAMP = new THREE.Vector3(-300, -210, 390).normalize();
 /** One piece of paper with parts on it. Coordinates are canvas pixels. */
 export interface Slip { key: string; layer: LayerId; nodes: PartNode[]; loose: THREE.Object3D[]; z: number; poly: [number, number][]; /** what the crooked slice does to the picture: a turn about (cx, cy) and a push */ turn: number; cx: number; cy: number; dx: number; dy: number }
-export interface Slices { crooked: number; gap: number }
+/** `from`: how far apart the model must be before the scissors go through it. Below that it is one piece on one sheet of paper */
+export interface Slices { crooked: number; gap: number; from?: number }
 export type View = "drawing" | "front" | "side" | "top";
 
 /** Scenes on screen. A canvas only has a picture in the moment it is drawn, so whoever wants to copy one asks first. */
@@ -370,6 +371,10 @@ export class JointScene {
   /** The arm may leave the picture: the camera looks at the joint alone. */
   cropArm(on: boolean) { this.crop = on; this.measure(); this.frame(); }
   private crop = false;
+  /** The slices, while they are in force: a model that has not come apart far enough yet is still in one piece. */
+  private get sliced(): Slices | null { return this.slices && this.amount >= (this.slices.from ?? 0) ? this.slices : null; }
+  /** 0 when the scissors have just gone through, 1 when the slices lie as crooked as they should. */
+  private get loose() { const f = this.slices?.from; return f ? Math.min(1, Math.max(0, (this.amount - f) / 0.12)) : 1; }
   /** Cut the joint into one crooked slice per layer. null puts it back together. */
   setSlices(s: Slices | null) { this.slices = s; if (s) this.paper = true; this.measure(); this.applyLook(); this.moved(); this.frame(); }
   /** X-ray: the printed housing goes to outlines so you can see inside. */
@@ -554,7 +559,7 @@ export class JointScene {
   /** What is under this pixel (canvas coordinates)? Ghosts and the cut-away half do not count. */
   pick(x: number, y: number): Pick | null {
     // on the sliced joint the nearest piece of paper is asked first, in its own crooked coordinates
-    if (this.slices) { for (const q of [...this.slips].reverse()) { const p = unturn(q, x, y), hit = this.cast(p[0], p[1], q.nodes); if (hit) return hit; } return null; }
+    if (this.sliced) { for (const q of [...this.slips].reverse()) { const p = unturn(q, x, y), hit = this.cast(p[0], p[1], q.nodes); if (hit) return hit; } return null; }
     return this.cast(x, y, [...this.nodes.values()]);
   }
   private cast(x: number, y: number, among: PartNode[]): Pick | null {
@@ -580,12 +585,12 @@ export class JointScene {
     const n = id ? this.nodes.get(id) : undefined;
     if (n) v.applyMatrix4(n.mesh.matrix);
     v.project(this.camera);
-    const x = ((v.x + 1) / 2) * this.w, y = ((1 - v.y) / 2) * this.h, q = this.slices && n ? this.slips.find((k) => k.nodes.includes(n)) : undefined, t = q ? turned(q, x, y) : [x, y];
+    const x = ((v.x + 1) / 2) * this.w, y = ((1 - v.y) / 2) * this.h, q = this.sliced && n ? this.slips.find((k) => k.nodes.includes(n)) : undefined, t = q ? turned(q, x, y) : [x, y];
     return { x: t[0], y: t[1], front: v.z < 1 };
   }
   /** Is a point on a part hidden behind something? */
   hidden(p: readonly [number, number, number], id: string): boolean {
-    const n = this.nodes.get(id); if (!n || this.slices) return false;
+    const n = this.nodes.get(id); if (!n || this.sliced) return false;
     const w = new THREE.Vector3(...p).applyMatrix4(n.mesh.matrix);
     if (this.cut != null && this.plane.distanceToPoint(w) < 0) return true;
     const d = this.camera.position.distanceTo(w);
@@ -658,11 +663,12 @@ export class JointScene {
     const r = this.renderer;
     this.adopt();
     this.scene.updateMatrixWorld();
+    this.drawGlow();
     if (!this.paper || !this.look) { this.slips = []; r.autoClear = true; r.render(this.scene, this.camera); }
     else {
       this.slips = this.cutPaper();
       r.autoClear = false; r.clear();
-      if (!this.slices) { this.lay(this.slips); r.clearDepth(); r.render(this.scene, this.camera); }
+      if (!this.sliced) { this.lay(this.slips); r.clearDepth(); r.render(this.scene, this.camera); }
       else {
         // one look at everything for the shadows, then slice by slice from the back
         if (r.shadowMap.needsUpdate) { r.setRenderTarget(this.speck); r.render(this.scene, this.camera); r.setRenderTarget(null); }
@@ -682,6 +688,40 @@ export class JointScene {
     }
     this.drawPeek();
     for (const f of this.onDraw) f();
+  }
+  // ---------------------------------------------------------------- parts with a problem shine through everything in front of them
+  private glow = new Map<string, number>(); private glowOn: HTMLCanvasElement[] = []; private glowScene = new THREE.Scene(); private glowInk = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
+  /** These parts glow through the assembled model, each with its strength from 0 to 1. The light is copied to `onto`, plain canvases above this one: softening it
+   *  and letting it breathe is left to the style sheet, so the model itself is not drawn again for it. It fades as the model comes apart. */
+  setGlow(parts: Map<string, number>, onto: HTMLCanvasElement[]) { this.glow = parts; this.glowOn = onto; this.invalidate(); }
+  /** Where a part lies on the canvas now, in pixels, whatever stands in front of it. */
+  partBox(id: string): { x0: number; y0: number; x1: number; y1: number } | null {
+    const n = this.nodes.get(id); if (!n) return null;
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (let i = 0; i < n.hull.length; i += 3) { const p = this.project([n.hull[i], n.hull[i + 1], n.hull[i + 2]], id); b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y0 = Math.min(b.y0, p.y); b.y1 = Math.max(b.y1, p.y); }
+    return b;
+  }
+  private drawGlow() {
+    if (!this.glowOn.length) return;
+    const fade = this.cut != null ? 0 : Math.max(0, 1 - this.amount / 0.22), k = this.look, r = this.renderer;
+    const w = Math.round(this.w / 2), h = Math.round(this.h / 2);
+    for (const c of this.glowOn) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else c.getContext("2d")!.clearRect(0, 0, w, h);
+    if (!fade || !k || !this.glow.size) return;
+    for (const m of this.glowInk.values()) m.visible = false;
+    for (const [id, strength] of this.glow) {
+      const n = this.nodes.get(id); if (!n) continue;
+      let m = this.glowInk.get(id);
+      if (!m || m.geometry !== n.mesh.geometry) {
+        if (m) this.glowScene.remove(m); else m = undefined;
+        m = new THREE.Mesh(n.mesh.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }));
+        m.matrixAutoUpdate = false; m.frustumCulled = false; this.glowInk.set(id, m); this.glowScene.add(m);
+      }
+      // stronger parts win where two lie over each other; the canvas wants its colour already multiplied by its cover
+      const a = strength * fade; m.visible = true; m.matrix.copy(n.mesh.matrix); m.matrixWorldNeedsUpdate = true;
+      m.material.color.setStyle(k.fail).multiplyScalar(a); m.material.opacity = a;
+    }
+    const auto = r.autoClear; r.autoClear = true; r.render(this.glowScene, this.camera); r.autoClear = auto;
+    for (const c of this.glowOn) c.getContext("2d")!.drawImage(this.canvas, 0, 0, w, h);
   }
   // ---------------------------------------------------------------- a part nobody can see from outside
   /** Somebody talks about this part. When it sits inside the joint it is pasted on top, cut out, in its place; `peeked` says where that is. */
@@ -708,15 +748,15 @@ export class JointScene {
     for (let i = 0; i < n.hull.length; i += 3) {
       const [px, py, pz] = [n.hull[i], n.hull[i + 1], n.hull[i + 2]], w = e[3] * px + e[7] * py + e[11] * pz + e[15], x = (((e[0] * px + e[4] * py + e[8] * pz + e[12]) / w + 1) / 2) * this.w, y = ((1 - (e[1] * px + e[5] * py + e[9] * pz + e[13]) / w) / 2) * this.h;
       for (const d of dir) d.s = Math.max(d.s, x * d.x + y * d.y);
-      const [tx, ty] = q && this.slices ? turned(q, x, y) : [x, y]; box.x0 = Math.min(box.x0, tx); box.x1 = Math.max(box.x1, tx); box.y0 = Math.min(box.y0, ty); box.y1 = Math.max(box.y1, ty);
+      const [tx, ty] = q && this.sliced ? turned(q, x, y) : [x, y]; box.x0 = Math.min(box.x0, tx); box.x1 = Math.max(box.x1, tx); box.y0 = Math.min(box.y0, ty); box.y1 = Math.max(box.y1, ty);
     }
     const poly = snip(dir.map((d) => ({ ...d, s: d.s + k.edge.pad * 0.9 })));
     r.autoClear = false;
-    if (this.paper) this.lay([{ key: "peek", layer: n.slice, nodes: [n], loose: [], z: 0, poly: q && this.slices ? poly.map(([x, y]) => turned(q, x, y)) : poly, turn: 0, cx: 0, cy: 0, dx: 0, dy: 0 }]);
+    if (this.paper) this.lay([{ key: "peek", layer: n.slice, nodes: [n], loose: [], z: 0, poly: q && this.sliced ? poly.map(([x, y]) => turned(q, x, y)) : poly, turn: 0, cx: 0, cy: 0, dx: 0, dy: 0 }]);
     r.clearDepth();
     this.axis.visible = this.extras.visible = false; if (this.load) this.load.visible = false;
     for (const m of all) show(m, m === n);
-    if (q && this.slices) this.camera.projectionMatrix.copy(P).premultiply(this.crook(q));
+    if (q && this.sliced) this.camera.projectionMatrix.copy(P).premultiply(this.crook(q));
     // its own light: under its housing it would lie in the dark
     r.shadowMap.needsUpdate = true; r.render(this.scene, this.camera); r.shadowMap.needsUpdate = true;
     this.camera.projectionMatrix.copy(P);
@@ -742,7 +782,7 @@ export class JointScene {
   private cutPaper(): Slip[] {
     const k = this.look!, by = new Map<LayerId, PartNode[]>(), a = this.amount;
     // a long screw belongs to several slices at once: on the sliced joint it would stick out of all of them
-    const through = (n: PartNode) => this.slices != null && a < 0.2 && n.part.kind === "fastener" && n.box.max.z - n.box.min.z > 11;
+    const cut = this.sliced, loose = this.loose, through = (n: PartNode) => cut != null && a < 0.2 && n.part.kind === "fastener" && n.box.max.z - n.box.min.z > 11;
     for (const n of this.nodes.values()) if (n.shown && !n.ghost && n.part.kind !== "wire" && !through(n)) by.set(n.slice, [...(by.get(n.slice) ?? []), n]);
     const wires = [...this.nodes.values()].filter((n) => n.shown && n.part.kind === "wire");
     const out: Slip[] = [];
@@ -774,15 +814,15 @@ export class JointScene {
       };
       for (const n of q.nodes) if (n.part.kind !== "wire" && (n.part.kind !== "fastener" || q.nodes.length === 1)) feel(n.hull, n.mesh.matrixWorld);
       for (const o of q.loose) o.children.forEach((c) => { const g = (c as THREE.Mesh).geometry; if ((c as THREE.Mesh).isMesh && g) feel(hullOf(g), c.matrixWorld); });
-      if (this.slices && q.layer !== "load") {
+      if (cut && (cut.from || q.layer !== "load")) {
         // assembled: open a little air between the layers. Pulled apart there is plenty.
-        const i = order.indexOf(q.layer), mid = 3.5, g = this.slices.gap * Math.max(0, 1 - a * 2.5);
-        q.turn = ((r() * 0.7 + 0.3) * (i % 2 ? -1 : 1) * this.slices.crooked * Math.PI) / 180; q.dx = (i % 2 ? 1 : -1) * (0.4 + r() * 0.6) * this.slices.crooked * 4; q.dy = (i - mid) * g;
+        const i = order.indexOf(q.layer), mid = 3.5, g = cut.gap * loose * Math.max(0, 1 - a * 2.5), crooked = cut.crooked * loose;
+        q.turn = ((r() * 0.7 + 0.3) * (i % 2 ? -1 : 1) * crooked * Math.PI) / 180; q.dx = (i % 2 ? 1 : -1) * (0.4 + r() * 0.6) * crooked * 4; q.dy = (i - mid) * g;
       }
-      if (this.slices) { const [x, y, t] = this.slide(q); q.dx += x; q.dy += y; q.turn += t; }
+      if (cut) { const [x, y, t] = this.slide(q); q.dx += x; q.dy += y; q.turn += t; }
       q.cx = (x0 + x1) / 2; q.cy = (y0 + y1) / 2;
       q.poly = snip(dir.filter((d) => Number.isFinite(d.s)).map((d) => ({ x: d.x, y: d.y, s: d.s + d.pad })));
-      if (this.slices) q.poly = q.poly.map(([x, y]) => turned(q, x, y));
+      if (cut) q.poly = q.poly.map(([x, y]) => turned(q, x, y));
     }
     return out;
   }
@@ -825,6 +865,7 @@ export class JointScene {
     this.extras.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); for (const x of m.material ? [m.material].flat() : []) x.dispose(); });
     this.bench.stale.push(this.outlineMat, ...Object.values(this.lineMat)); this.speck.dispose(); this.axis.geometry.dispose(); this.axis.material.dispose(); this.key.dispose();
     this.load?.traverse((o) => { (o as THREE.Mesh).geometry?.dispose(); });
+    for (const m of this.glowInk.values()) this.bench.stale.push(m.material);
     for (const m of this.sheets) { m.geometry.dispose(); this.bench.stale.push(m.material as THREE.Material); }
     this.scene.environment = null; this.canvas.remove(); this.canvas.style.cssText = "";
     putBench(this.bench);

@@ -177,6 +177,8 @@ rear face. Put it in a box with a height. One stage per screen: each one is a We
 | Prop | |
 |---|---|
 | `explode` 0..1 or "auto", `section` mm or null, `xray`, `spinning` | starting values; the controls take over |
+| `whole` | in one piece until somebody taps it, then as far apart as `explode` says; a button does the same both ways. The overview uses it for kinds with `stage.whole`, such as robots |
+| `glow` | parts that glow through the model while it is in one piece, with their strength from 0 to 1. `troubled(manifest)` gives the failing checks by part |
 | `controls` | any of `explode section xray spin zoom`; `[]` for none |
 | `focus` | only these ids stay solid, the rest turns to outlines |
 | `extra` | more GLB files, `[{ file: "stress_carrier.glb", follow: "part:planet_carrier" }]`; vertex colours are used as they are |

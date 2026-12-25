@@ -5,7 +5,7 @@ export { api, ApiError } from "./data/api";
 export { go, routeHref, useRoute } from "./data/route";
 export { clock, delta, duration, hours, money, num, pct, plural, unitText, value, withUnit } from "./data/format";
 export { plainly } from "./data/tidy";
-export { achieved, counted, headline, metricInfo, metricValue, others, release } from "./data/metrics";
+export { achieved, counted, headline, metricInfo, metricValue, others, release, troubled } from "./data/metrics";
 export { bands, KIND, layerById, layerOf, layersNamed, layersOf, LAYERS, type Kind, type Layer, type LayerId } from "./data/layers";
 export { layerFacts, NOT_REAL_YET, type Fact } from "./data/facts";
 export type * from "./data/types";

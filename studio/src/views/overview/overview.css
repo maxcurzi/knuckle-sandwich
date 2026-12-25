@@ -17,6 +17,16 @@
 [data-quiet] :is(.ov-stamp, .ov-strip) { display: none; } [data-quiet] .ov-hero.hero-strip .ov-shout { bottom: 86px; } [data-quiet] .ov-shout b { font-size: 40px; }
 [data-quiet] .ov-ring path { stroke-width: 3; }
 
+/* the places that glow: a dot to touch, larger than it looks */
+.ov-spot { position: absolute; left: 0; top: 0; z-index: 3; width: 46px; height: 46px; display: grid; place-items: center; transform: translate(-999px, -999px); }
+.ov-spot > span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--fail); color: #fff; border: 2.5px solid #fff; font: 800 14px/1 var(--text); font-variant-numeric: tabular-nums; transition: scale .14s var(--snap); }
+.ov-spot:hover > span, .ov-spot[aria-pressed="true"] > span { scale: 1.25; } .ov-spot[aria-pressed="true"] > span { outline: 3px solid var(--ink); }
+.ov-trouble { position: absolute !important; left: 18px; bottom: 92px; z-index: 6; width: min(250px, calc(100% - 36px)); max-height: 46%; overflow: auto; padding: 14px 18px 12px 20px; }
+.ov-trouble h2 { font-size: 17px; padding-right: 40px; } .ov-trouble div + div { margin-top: 10px; }
+.ov-trouble li > button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; width: 100%; padding: 8px 0; min-height: 44px; text-align: left; font-size: 14.5px; line-height: 1.32; border-top: 1px solid var(--rule); }
+.ov-trouble li b, .ov-trouble li b + span { display: block; } .ov-trouble li b + span { font-variant-numeric: tabular-nums; color: var(--ink-2); } .ov-trouble li > button:hover b { text-decoration: underline; }
+.ov-trouble-x { position: absolute; z-index: 2; right: 6px; top: 4px; width: 44px; height: 44px; font: 700 22px/1 var(--text); }
+
 .ov-text { min-width: 0; padding: 20px 26px 44px 8px; display: grid; gap: 24px; align-content: start; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; }
 .ov-brief { font-size: 16px; line-height: 1.42; } .ov-brief p { text-wrap: pretty; } .ov-brief .c9:hover { background: none; }
 .ov-sheet { padding: 14px 18px 12px 22px; }
@@ -52,3 +62,4 @@
 }
 @media (max-width: 860px) { .ov-stage .stage-ctl { display: none; } }
 @media (max-height: 800px) and (min-width: 861px) { .ov-strip { display: none; } .ov-hero.hero-strip .ov-shout { bottom: 86px; } .ov-name { top: 34px; width: min(62%, 420px) !important; } .ov-shout b { font-size: 48px; } }
+@media (max-width: 860px) { .ov-stage .stage-apart { display: block; right: 12px; bottom: -112px; } .ov-trouble { left: 10px; right: 10px; bottom: 14px; width: auto; max-height: 52%; } }

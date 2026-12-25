@@ -1,7 +1,7 @@
 /** The whole joint, cut into its layers and lying on the page: what was asked for, what came out, and what stands between it and the bench. */
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
-  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, KIND, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, useArtifact, useDesign, useEntity,
+  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, KIND, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, troubled, useArtifact, useDesign, useEntity,
   useManifest, useStore, useThreads, weakest, withUnit, type Check, type DesignPoint, type JointScene, type LayerId, type Manifest, type MarginRow,
 } from "../../kit";
 import { scribble } from "../../skins/engine/paper";
@@ -14,6 +14,10 @@ export function Overview() {
   const { manifest: m, info, variant } = useDesign();
   const [stage, setStage] = useState<JointScene | null>(null), hero = useLook((s) => s.skin.hero);
   const ready = useCallback((s: JointScene) => { setStage(s); return () => setStage(null); }, []);
+  // a design that opens in one piece: its problems shine through it, each at the part it is about, and a tap takes it apart
+  const small = useSmall(), whole = !!KIND.stage.whole, [apart, setApart] = useState(false), [spot, setSpot] = useState<string[] | null>(null);
+  const trouble = useMemo(() => (whole && m ? troubled(m) : null), [whole, m]), glow = useMemo(() => trouble && new Map([...trouble].flatMap(([id, cs]) => alike(id, m!).map((x): [string, number] => [x, Math.max(...cs.map(heat))]))), [trouble]);
+  const onApart = useCallback((a: boolean) => { setApart(a); setSpot(null); }, []);
   const before = useManifest(variant?.parent && variant.id === info?.head ? variant.parent : undefined);
   if (!m || !info) return null;
   const rel = release(m), v = verdict(rel) as Omit<ReturnType<typeof verdict>, "tone"> & { tone: "fail" | "warn" | "pass" | "idle" }, waiting = info.variants.filter((x) => x.id !== info.head && x.status === "proposed"), worst = rel.fails[0], ask = rel.over[0] ?? rel.unknowns[0];
@@ -23,13 +27,14 @@ export function Overview() {
       <section className={`ov-hero hero-${hero.stamp}`} aria-label={info.title}>
         <h1 className="sr-only">{info.title}</h1>
         <div className="ov-stage" style={{ ["--hero-turn" as string]: `${hero.turn}deg` } as CSSProperties}>
-          <JointStage hero rig explode={KIND.stage.hero ?? hero.explode} intro onReady={ready} padding={[hero.pad[0], hero.pad[1], hero.shift]} controls={["explode", "section", "xray", "spin"]} label={`${info.title}, cut into its layers`}>
-            {stage && <Marks stage={stage} fail={worst} />}
+          <JointStage hero rig whole={whole} glow={glow ?? undefined} onApart={onApart} explode={KIND.stage.hero ?? hero.explode} intro onReady={ready} padding={whole && !apart && !small ? [hero.pad[0] - 0.05, 0.19, hero.shift + 0.1] : [hero.pad[0], hero.pad[1], hero.shift]} controls={["explode", "section", "xray", "spin"]} label={whole ? info.title : `${info.title}, cut into its layers`}>
+            {stage && (!whole || apart) && <Marks stage={stage} fail={whole ? undefined : worst} />}
+            {stage && trouble && !apart && <Spots stage={stage} trouble={trouble} on={spot} onPick={setSpot} />}
           </JointStage>
         </div>
         <JointName name={info.title} className="ov-name" />
         {v.tone !== "idle" && (hero.stamp !== "pass" || v.tone === "pass") && <Stamp tone={v.tone} say={v.word} strip={hero.stamp === "strip"} />}
-        {worst ? <Shout c={worst} more={rel.fails.length - 1} /> : v.tone === "warn" && ask && <Shout c={ask} more={rel.over.length + rel.unknowns.length - 1} />}
+        {spot && trouble ? <Trouble ids={spot} trouble={trouble} onClose={() => setSpot(null)} /> : worst ? <Shout c={worst} more={rel.fails.length - 1} /> : v.tone === "warn" && ask && <Shout c={ask} more={rel.over.length + rel.unknowns.length - 1} />}
         {proposal && <button className="ov-wait" onClick={look}><Plate as="span" role="talk" seed="wait" hold={false}>{proposal}</Plate></button>}
       </section>
       <div className="ov-text">
@@ -45,6 +50,61 @@ export function Overview() {
         <Facts m={m} created={variant?.created || m.created} />
       </div>
     </div>
+  );
+}
+
+function useSmall() {
+  const [small, set] = useState(() => matchMedia("(max-width: 860px)").matches);
+  useEffect(() => { const q = matchMedia("(max-width: 860px)"), f = () => set(q.matches); q.addEventListener("change", f); return () => q.removeEventListener("change", f); }, []);
+  return small;
+}
+
+/** How brightly a failing check glows: a near miss faintly, one that is off by half its limit or more in full. */
+const heat = (c: Check) => 0.5 + 0.5 * Math.min(1, Math.abs(c.margin ?? 1) / 0.5);
+/** One of several alike, such as the first of four fins, stands for all of them. */
+const alike = (id: string, m: Manifest) => { const stem = id.match(/^(.*_)\d+$/)?.[1]; return stem ? m.entities.map((e) => e.id).filter((x) => x.startsWith(stem) && /^\d+$/.test(x.slice(stem.length))) : [id]; };
+/** The first of four fins speaks for "Steel fins". */
+function useNames() {
+  const m = useDesign().manifest!, title = new Map(m.entities.map((e) => [e.id, e.title]));
+  return (id: string) => { const t = title.get(id) ?? id.slice(id.indexOf(":") + 1); return alike(id, m).length > 1 ? t.replace(/ \d+$/, "s") : t; };
+}
+/** The places that glow, as buttons that ride on the model. Places closer together than a fingertip share one. */
+function Spots({ stage, trouble, on, onPick }: { stage: JointScene; trouble: Map<string, Check[]>; on: string[] | null; onPick: (ids: string[] | null) => void }) {
+  const [groups, setGroups] = useState<string[][]>([]), els = useRef(new Map<string, HTMLButtonElement>()), names = useNames();
+  useEffect(() => {
+    let last = "";
+    const place = () => {
+      const at: { ids: string[]; x: number; y: number }[] = [];
+      for (const id of trouble.keys()) {
+        const b = stage.partBox(id); if (!b) continue;
+        const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, near = at.find((g) => Math.hypot(g.x - x, g.y - y) < 46);
+        if (near) { near.x = (near.x * near.ids.length + x) / (near.ids.length + 1); near.y = (near.y * near.ids.length + y) / (near.ids.length + 1); near.ids.push(id); } else at.push({ ids: [id], x, y });
+      }
+      const key = at.map((g) => g.ids.join()).join(";");
+      if (key !== last) { last = key; setGroups(at.map((g) => g.ids)); }
+      for (const g of at) { const el = els.current.get(g.ids.join()); if (el) el.style.transform = `translate(${Math.round(g.x)}px, ${Math.round(g.y)}px) translate(-50%, -50%)`; }
+    };
+    stage.onDraw.add(place); place(); stage.invalidate();
+    return () => { stage.onDraw.delete(place); };
+  }, [stage, trouble, groups]);
+  return <>{groups.map((ids) => {
+    const n = ids.reduce((a, id) => a + trouble.get(id)!.length, 0), k = ids.join(), open = on?.join() === k;
+    return <button key={k} ref={(el) => { if (el) els.current.set(k, el); else els.current.delete(k); }} className="ov-spot" aria-pressed={open} onClick={() => onPick(open ? null : ids)} aria-label={`${plural(n, "problem")} at ${ids.map(names).join(", ")}`}><span>{n}</span></button>;
+  })}</>;
+}
+/** What is wrong at one of the glowing places. Each line opens the check it is about. */
+function Trouble({ ids, trouble, onClose }: { ids: string[]; trouble: Map<string, Check[]>; onClose: () => void }) {
+  const names = useNames();
+  return (
+    <Plate as="section" className="ov-trouble" seed="trouble" hold={false} aria-live="polite">
+      <button className="ov-trouble-x" onClick={onClose} aria-label="Close">×</button>
+      {ids.map((id) => (
+        <div key={id}>
+          <h2 className="k-h2">{names(id)}</h2>
+          <ul>{trouble.get(id)!.map((c) => <li key={c.id}><button onClick={() => select(c.id)}><StatusMark status={c.status} bare /><span><b>{c.title}</b>{c.value != null && c.limit != null && <span>{withUnit(c.value, c.unit)}, {limitText(c)}</span>}</span></button></li>)}</ul>
+        </div>
+      ))}
+    </Plate>
   );
 }
 
@@ -128,8 +188,7 @@ function Weak({ m }: { m: Manifest }) {
 
 /** Drawn over the live joint after every frame: the marker ring around what fails, and on a small screen a tag on every slice. */
 function Marks({ stage, fail }: { stage: JointScene; fail?: Check }) {
-  const ring = useRef<SVGPathElement>(null), tags = useRef(new Map<LayerId, HTMLAnchorElement>()), st = useLayerStatus(), lit = useLook((s) => s.skin.hero.lit), [small, setSmall] = useState(() => matchMedia("(max-width: 860px)").matches);
-  useEffect(() => { const q = matchMedia("(max-width: 860px)"), f = () => setSmall(q.matches); q.addEventListener("change", f); return () => q.removeEventListener("change", f); }, []);
+  const ring = useRef<SVGPathElement>(null), tags = useRef(new Map<LayerId, HTMLAnchorElement>()), st = useLayerStatus(), lit = useLook((s) => s.skin.hero.lit), small = useSmall();
   const part = fail?.entities.find((e) => e.startsWith("part:") || e.startsWith("module:")), on = fail ? layersNamed(fail)[0] ?? null : null;
   useEffect(() => {
     let last = "";

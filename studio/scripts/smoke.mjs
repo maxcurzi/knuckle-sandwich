@@ -47,7 +47,10 @@ const srv = createServer((q, r) => {
   if (u === "data/index.json") return json(index);
   // the fixture holds only joints, so a robot is made of one of them: its numbers, without its files
   if (u === "data/mower/v1/manifest.json") return json({ ...JSON.parse(readFileSync(join(DIST, "data/knuckle-one/v1/manifest.json"), "utf8")), design: "mower", kind: "robot", files: {} });
-  const f = normalize(join(DIST, u || "index.html"));
+  // and one with its files: the same joint, called a robot, so that there is something to look at
+  if (u === "data/mole/v1/manifest.json") return json({ ...JSON.parse(readFileSync(join(DIST, "data/knuckle-one/v1/manifest.json"), "utf8")), design: "mole", kind: "robot" });
+  if (u === "data/mole/threads.json") return json([]);
+  const f = normalize(join(DIST, u.replace(/^data\/mole\//, "data/knuckle-one/") || "index.html"));
   if (!f.startsWith(DIST) || !existsSync(f) || !statSync(f).isFile()) { r.statusCode = 404; return r.end(); }
   r.setHeader("content-type", MIME[extname(f)] ?? "application/octet-stream");
   createReadStream(f).pipe(r);
@@ -193,6 +196,28 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
     must(about.length === 2 && about.every((c) => c.path === "api/designs/mower/threads" && c.body.variant === "v1") && about[0].body.entity === "design:mower", JSON.stringify(about));
     must(await p.locator(".lockline button, .panel button:has-text('Lock this value')").evaluateAll((b) => b.every((x) => x.disabled)), "it offers to lock a value of the robot");
     index.pop();
+  });
+  await step("a robot opens in one piece with its problems glowing: a dot says what is wrong, a tap takes it apart, then a tap on a part selects it", async () => {
+    index.push({ design: "mole", title: "Mole", head: "v1", kind: "robot", variants: [{ id: "v1", title: "", parent: "", created: "", status: "accepted" }] });
+    const p = await open("#/mole/v1/overview");
+    await p.waitForSelector(".ov-spot"); await p.waitForTimeout(800);
+    const button = p.locator(".ctl-split"), slider = p.locator(".ctl-pull input"), says = () => button.textContent(), light = () => p.evaluate(() => { const c = document.querySelector(".stage-glow canvas"); return c.getContext("2d").getImageData(0, 0, c.width, c.height).data.reduce((n, v, i) => n + (i % 4 === 3 && v > 20 ? 1 : 0), 0); });
+    must((await says()) === "Take it apart" && (await slider.inputValue()) === "0", "it does not open in one piece");
+    must((await light()) > 100, "nothing glows");
+    await p.locator(".ov-spot").first().click(); await p.locator(".ov-trouble li button").first().waitFor();
+    must(!/sel=/.test(p.url()) && (await says()) === "Take it apart", "a dot does more than say what is wrong");
+    await p.locator(".ov-trouble li button").first().click(); await p.waitForURL(/sel=check/); await p.keyboard.press("Escape"); await p.click(".ov-trouble-x");
+    // somewhere on the model where no dot is
+    const free = () => p.evaluate(() => { const c = document.querySelector(".stage-cv canvas").getBoundingClientRect(); const out = []; for (let y = 0.2; y < 0.8; y += 0.05) for (let x = 0.3; x < 0.8; x += 0.05) { const X = c.left + x * c.width, Y = c.top + y * c.height; if (document.elementFromPoint(X, Y)?.closest(".stage-cv")) out.push([X, Y]); } return out; });
+    for (const [x, y] of await free()) { await p.mouse.click(x, y); await p.waitForTimeout(60); if ((await says()) !== "Take it apart") break; }
+    must((await says()) === "Put it together" && Number(await slider.inputValue()) > 0.2, "a tap does not take it apart");
+    must(!/sel=/.test(p.url()), "the tap that takes it apart also selects a part");
+    await p.waitForTimeout(1800); must(!(await p.locator(".ov-spot").count()) && !(await light()), "the glow stays when it is apart");
+    for (const [x, y] of await free()) { await p.mouse.click(x, y); await p.waitForTimeout(60); if (/sel=/.test(p.url())) break; }
+    must(/sel=(part|module)/.test(p.url()) && (await says()) === "Put it together", "apart, a tap on a part does not select it");
+    await p.keyboard.press("Escape"); await button.click(); await p.waitForSelector(".ov-spot");
+    must((await says()) === "Take it apart", "it does not go together again");
+    await p.context().close(); index.pop();
   });
   await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {
     await p.goto(`${base}#/knuckle-one/v1/overview`);

@@ -58,7 +58,7 @@ export const robot: Kind = {
     if (M.bom_gbp) out.push(["Parts to buy", money(M.bom_gbp), "param:cost.parts"]);
     return out;
   },
-  stage: { cut: 118, hero: "auto", arm: false },
+  stage: { cut: 118, hero: "auto", arm: false, whole: true },
   readOnly: { say: "Read-only copy. Ask Claude to change the robot's numbers.", phone: false, always: "Claude reads your comments before the next change." },
   noSteps: "From models and simulations",
   shouts: "robot",

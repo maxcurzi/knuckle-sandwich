@@ -50,6 +50,12 @@ export interface JointStageProps {
   cut?: boolean;
   /** the way the overview shows it: one crooked slice per layer, the failing layer lit */
   hero?: boolean;
+  /** in one piece until somebody taps it, then as far apart as `explode` says; a button does the same both ways */
+  whole?: boolean;
+  /** parts that glow through the model while it is in one piece, with their strength from 0 to 1 */
+  glow?: Map<string, number>;
+  /** tells the page whether the model is in one piece or apart */
+  onApart?: (apart: boolean) => void;
   /** parts that have something to say, on top of selection and hover. Default: parts of failing checks */
   tones?: (id: string) => Tint;
   /** drawn over the canvas */
@@ -58,11 +64,13 @@ export interface JointStageProps {
 const WIRES: ExtraModel[] = [{ file: "wires.glb", follow: "part:carrier" }];
 const ALL: StageControl[] = ["explode", "section", "xray", "spin", "zoom"];
 const NOTHING: Part[] = [];
+/** a whole model stays on one sheet of paper until its parts have come this far apart; before that, slices would cover each other wrongly */
+const CUT_FROM = 0.3;
 const dropped = new WeakSet<JointScene>(), turned = new WeakSet<JointScene>();
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function JointStage(p: JointStageProps) {
-  const { variant, extra = WIRES, controls = ALL, focus = null, load, rig, wheel, padding, onReady, onPick, className = "", style, label = `The ${KIND.noun} in 3D`, children, cut, hero, tones } = p;
+  const { variant, extra = WIRES, controls = ALL, focus = null, load, rig, wheel, padding, onReady, onPick, className = "", style, label = `The ${KIND.noun} in 3D`, children, cut, hero, tones, whole, glow, onApart } = p;
   const here = useDesign();
   const v = variant ?? here.variantId;
   const manifest = useStore((s) => s.manifests[`${here.design}/${v}`]);
@@ -72,10 +80,10 @@ export function JointStage(p: JointStageProps) {
   const box = useRef<HTMLDivElement>(null), holder = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<JointScene | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "none" | string>("loading");
-  const [explode, setExplode] = useState(typeof p.explode === "number" ? p.explode : 0), [section, setSection] = useState<number | null>(p.section ?? null), [xray, setXray] = useState(!!p.xray), [spin, setSpin] = useState(!!p.spinning);
+  const [explode, setExplode] = useState(typeof p.explode === "number" && !whole ? p.explode : 0), [section, setSection] = useState<number | null>(p.section ?? null), [xray, setXray] = useState(!!p.xray), [spin, setSpin] = useState(!!p.spinning);
   const wish = useRef(explode), opened = useRef(false), [loads, setLoads] = useState(0);
   wish.current = explode;
-  useEffect(() => { if (typeof p.explode === "number") setExplode(p.explode); }, [p.explode]);
+  useEffect(() => { if (typeof p.explode === "number" && !whole) setExplode(p.explode); }, [p.explode]);
   useEffect(() => { if (p.section !== undefined) setSection(p.section); }, [p.section]);
   useEffect(() => { if (p.xray != null) setXray(p.xray); }, [p.xray]);
   useEffect(() => { if (p.spinning != null) setSpin(p.spinning); }, [p.spinning]);
@@ -103,7 +111,7 @@ export function JointStage(p: JointStageProps) {
   // cutting it open or looking through needs the joint in one piece
   const sliced = !!hero && section == null && !xray;
   useEffect(() => { if (hero) stage?.cropArm(true); }, [stage, hero]);
-  useEffect(() => { stage?.setSlices(sliced ? { crooked: look.quiet ? 0 : lie.crooked, gap: lie.gap } : null); stage?.setCut(!!cut || !!hero); }, [stage, sliced, hero, cut, lie, look.quiet]);
+  useEffect(() => { stage?.setSlices(sliced ? { crooked: look.quiet ? 0 : lie.crooked, gap: lie.gap, from: whole ? CUT_FROM : 0 } : null); stage?.setCut(!!cut || !!hero); }, [stage, sliced, hero, cut, lie, look.quiet, whole]);
   useEffect(() => { if (!stage || !onReady) return; const off = onReady(stage); return typeof off === "function" ? off : undefined; }, [stage]);
 
   const parts = asm.data?.parts ?? NOTHING;
@@ -119,13 +127,13 @@ export function JointStage(p: JointStageProps) {
       for (const x of extra) if (!gone && hasFile(manifest, x.file)) await stage.setModel(fileUrl(manifest, x.file), parts, layout.data, { follow: x.follow, name: x.file }).catch(() => {});
       if (gone) return;
       // the person may have moved the slider while the model was loading: read it now, not when the load began
-      const want = p.explode === "auto" && !opened.current ? stage.autoExplode() : wish.current;
+      const want = p.explode === "auto" && !whole && !opened.current ? stage.autoExplode() : wish.current;
       opened.current = true;
       setExplode(want); setState("ready"); setLoads((n) => n + 1); stage.setExplode(want, calm());
       // the arm points away from the reader, up behind the joint
       if (hero && !turned.has(stage)) { turned.add(stage); const k = readKinematics(mech.data, size.data, layout.data); stage.setAngles((k?.ratio ?? 1) * 3.42 * (k?.direction ?? 1), 3.42); }
 
-      if (hero && p.intro && !lookCalm() && !dropped.has(stage)) { dropped.add(stage); stage.land(["cap", "bay", "board", "motor", "reducer", "output", "load"]); }
+      if (hero && p.intro && !whole && !lookCalm() && !dropped.has(stage)) { dropped.add(stage); stage.land(["cap", "bay", "board", "motor", "reducer", "output", "load"]); }
     }).catch((e) => { if (!gone) setState(`The 3D model could not be read: ${e instanceof Error ? e.message : e}`); });
     return () => { gone = true; };
   }, [stage, manifest, settled, has, rig]);
@@ -149,6 +157,13 @@ export function JointStage(p: JointStageProps) {
     return () => { stage.onTick.delete(f); };
   }, [stage, spin, kin]);
 
+  // ---- in one piece or apart
+  const inOne = !!whole && explode < 0.02, shine = useRef<HTMLDivElement>(null);
+  const apart = () => stage && setExplode(typeof p.explode === "number" && p.explode > 0 ? p.explode : stage.autoExplode() || 1);
+  const split = whole && stage && state === "ready" ? { say: inOne ? "Take it apart" : "Put it together", go: () => { if (inOne) apart(); else setExplode(0); } } : null;
+  useEffect(() => { if (whole && state === "ready") onApart?.(!inOne); }, [whole, inOne, state, onApart]);
+  useEffect(() => { if (stage && glow && shine.current) stage.setGlow(glow, [...shine.current.querySelectorAll("canvas")]); }, [stage, glow, state]);
+
   // ---- selection, hover, knock-on
   const sel = useSelected(), hover = useHovered(), knock = useKnockOn();
   useEffect(() => { if (hero && state === "ready") stage?.setVisible((id) => (sliced ? !/bench_stand|screws_stand/.test(id) : !isRig(id))); }, [stage, hero, sliced, state]);
@@ -157,7 +172,8 @@ export function JointStage(p: JointStageProps) {
     for (const c of manifest?.checks ?? []) if (c.status === "fail") { for (const e of c.entities) if (/^(part|module|wire):/.test(e)) ids.add(e); for (const l of layersNamed(c)) layers.add(l); }
     return { ids, layers };
   }, [manifest]);
-  const wholeLayer = !!hero && lie.lit === "layer";
+  // a robot has something failing in nearly every layer: whole layers in red would say nothing
+  const wholeLayer = !!hero && !whole && lie.lit === "layer";
   useEffect(() => {
     if (!stage) return;
     // pointing at a slab lights its slice, pointing at a part lights the part
@@ -167,13 +183,13 @@ export function JointStage(p: JointStageProps) {
     stage.setTint((id) => {
       if (id === sel) return "selected";
       // what fails stays red whatever points at it: the pointer already has its own sign, the drawer that slides out and the name beside the hand
-      const t = tones?.(id) ?? (failing.ids.has(id) || (wholeLayer && failing.layers.has(stage.nodes.get(id)?.slice ?? "")) ? "fail" : null);
+      const t = tones?.(id) ?? (glow ? (!inOne && glow.has(id) ? "fail" : null) : failing.ids.has(id) || (wholeLayer && failing.layers.has(stage.nodes.get(id)?.slice ?? "")) ? "fail" : null);
       if (t === "fail") return t;
       if (id === hover || over?.has(id)) return "hover";
       if (knock.has(id)) return "affected";
       return t || "none";
     });
-  }, [stage, sel, hover, knock, state, failing, wholeLayer, tones]);
+  }, [stage, sel, hover, knock, state, failing, wholeLayer, tones, glow, inOne]);
   // somebody talks about a part that sits inside: show it, and say that it is inside
   const inside = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -189,13 +205,13 @@ export function JointStage(p: JointStageProps) {
 
   return (
     <div className={`stage ${className}`} style={style} ref={box} role="group" aria-label={label}>
-      <div className="stage-cv" ref={holder} role="img" aria-label={`${label}. Drag to turn it, click a part to talk about it.`}
+      <div className="stage-cv" ref={holder} role="img" aria-label={`${label}. Drag to turn it, click ${inOne ? "it to take it apart" : "a part to talk about it"}.`}
         onPointerDown={(e) => { down.current = [e.clientX, e.clientY]; }}
         onPointerMove={(e) => {
           if (e.pointerType === "touch" || e.buttons || !stage) { setTip(null); return; }
           const now = performance.now(); if (now - wait.current < 40) return; wait.current = now;
           const [x, y] = at(e), h = stage.pick(x, y);
-          setTip(h ? { id: h.id, x, y } : null); hoverEntity(h?.id ?? null);
+          setTip(h && !inOne ? { id: h.id, x, y } : null); hoverEntity(inOne ? null : h?.id ?? null);
         }}
         onPointerLeave={() => { setTip(null); hoverEntity(null); }}
         onPointerUp={(e) => {
@@ -203,17 +219,20 @@ export function JointStage(p: JointStageProps) {
           if (!d || !stage || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
           const h = stage.pick(...at(e));
           onPick?.(h);
-          if (h) select(h.id, { point: h.point });
+          if (h && inOne) apart(); else if (h) select(h.id, { point: h.point });
         }} />
+      {glow && <div className="stage-glow" ref={shine} aria-hidden="true"><canvas /><canvas /></div>}
       {stage && state === "ready" && <StagePins stage={stage} />}
       <span className="stage-inside" ref={inside} hidden>Sits inside, shown on top</span>
       {tip && !down.current && <PartTip {...tip} />}
       {children}
+      {split && <button className="stage-apart" onClick={split.go}>{split.say}</button>}
       {state !== "ready" && <div className="stage-say" role="status">{state === "loading" ? `Loading the ${KIND.noun}…` : state === "none" ? "The 3D model has not been built for this variant yet." : state}</div>}
       {controls.length > 0 && stage && state === "ready" && (
         <div className="stage-ctl">
           {controls.includes("explode") && <label className="ctl-wide ctl-pull"><span>Pull apart</span><Slider value={explode} min={0} max={1} step={0.01} onChange={setExplode} label="Pull apart" /></label>}
           <div className="ctl-row">
+            {split && <button className="ctl-split" onClick={split.go}>{split.say}</button>}
             {controls.includes("section") && <button aria-pressed={section != null} onClick={() => setSection(section == null ? 0 : null)}>Cut open</button>}
             {controls.includes("xray") && <button aria-pressed={xray} onClick={() => setXray(!xray)}>See through</button>}
             {controls.includes("spin") && kin && <button aria-pressed={spin} onClick={() => setSpin(!spin)}>{spin ? "Stop gears" : "Turn gears"}</button>}

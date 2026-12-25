@@ -89,3 +89,9 @@ export function release(m: Manifest): Release {
   // never greener than the pipeline: release_ok must be 1 AND nothing may be failing here
   return { ok: m.metrics.release_ok === 1 && !fails.length && !broken.length, fails, unknowns, over: warns.filter(isOver), warns: warns.filter((c) => !isOver(c)), broken, passed: by("pass").length, total: all.length };
 }
+/** Failing checks by the part each one is about: the first part it names. Checks that name no part are left out. */
+export function troubled(m: Manifest): Map<string, Check[]> {
+  const out = new Map<string, Check[]>();
+  for (const c of release(m).fails) { const part = c.entities.find((e) => /^(part|module):/.test(e)); if (part) out.set(part, [...(out.get(part) ?? []), c]); }
+  return out;
+}

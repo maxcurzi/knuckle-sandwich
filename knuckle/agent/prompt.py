@@ -84,7 +84,7 @@ HOW TO WORK
 - Tools take JSON. Write files whole the first time, then edit. Each write runs the quick part, so read the answer before the next step.
 - Small programs beat big ones: split a design over 500 lines into modules.
 - When something does not add up, test it in try_code instead of thinking about it for long.
-- If the web is on: search for parts, prices, datasheets, published measurements to check your model against. Never put the engineer's name or anything personal from the brief into a search.
+- If the web is on: search for parts, prices, datasheets, published measurements to check your model against. A dozen searches is plenty for most designs. If a page does not open, use what the search result says and go on. Never put the engineer's name or anything personal from the brief into a search.
 - When build_design has no failing check, read the warnings, look once more, and end your turn with two sentences on what you would attack in this design if you were the reviewer.
 - If physics really forbids what is asked, claim_impossible with numbers. A reviewer tries to refute it. Use it after three builds and a search.
 

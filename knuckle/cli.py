@@ -686,8 +686,15 @@ def cmd_doctor(a):
             ok = v is not None and not str(v).startswith("error")
             note = f"  {dim(required[k])}" if k in required and not ok else ""
             say(f"  {green('✓') if ok else (yellow('–') if k not in required else red('✗'))} {k:<24}{v if ok else dim(v or 'not found')}{note}")
+    from . import sandbox
+    from . import tools as T
+    box = sandbox.status()
+    say("\n" + bold("sandbox") + "  " + (green(box["note"]) if box["shut_in"] else (yellow if box["ok"] else red)(box["note"])))
+    have = T.builtin()
+    out = [t.id for t in have.values() if not t.installed()]
+    say(bold("toolbox") + f"  {len(have) - len(out)} of {len(have)} tools ready" + (f", without {', '.join(out)}" if out else "") + dim("  (knuckle tools)"))
     ag = agent_run.status()
-    say("\n" + bold("agent") + f"  {'ready, model ' + ag['model'] if ag['available'] else red('not available: ' + ag['why_not'])}")
+    say(bold("agent") + f"  {'ready, model ' + ag['model'] if ag['available'] else red('not available: ' + ag['why_not'])}")
     for n in recipes.names():
         r = recipes.get(n)
         errs = r.load()

@@ -1,4 +1,5 @@
 /** Plain names, units and "which way is better" for the headline numbers. Unknown keys still show, just without a judgement. */
+import { KIND } from "./layers";
 import { isOver, type Check, type Manifest, type Requirements } from "./types";
 
 export interface MetricInfo { label: string; unit: string; better?: "more" | "less" }
@@ -24,9 +25,13 @@ export const METRICS: Record<string, MetricInfo> = {
   checks_failed: { label: "Failing checks", unit: "", better: "less" },
   checks_fail: { label: "Failing checks", unit: "", better: "less" },
   checks_unknown: { label: "Checks without an answer", unit: "", better: "less" },
+  parts: { label: "Parts in all", unit: "" },
 };
 const SUFFIX: [RegExp, string][] = [[/_nm$/, "Nm"], [/_mm$/, "mm"], [/_deg$/, "deg"], [/_gbp$/, "GBP"], [/_g$/, "g"], [/_c$/, "C"], [/_h$/, "h"], [/_rad_s$/, "rad/s"], [/_mpa$/, "MPa"], [/_s$/, "s"], [/_hz$/, "Hz"], [/_a$/, "A"], [/_w$/, "W"], [/_kb$/, "kB"], [/_pct$/, "%"]];
-export function metricInfo(key: string): MetricInfo {
+/** An open design brings the title and the unit of its numbers with it; which way is better is told by the check on it, if there is one. */
+export function metricInfo(key: string, m: Manifest | undefined = KIND.design): MetricInfo {
+  const c = m?.checks.find((x) => x.id === key), e = m?.entities.find((x) => x.id === `num:${key}`);
+  if (c || e) return { label: c?.title ?? e!.title, unit: c?.unit ?? e!.unit, better: METRICS[key]?.better ?? (c && c.sense !== "info" ? (c.sense === "min" ? "more" : "less") : undefined) };
   const known = METRICS[key];
   if (known) return known;
   const hit = SUFFIX.find(([r]) => r.test(key));
@@ -34,6 +39,7 @@ export function metricInfo(key: string): MetricInfo {
   return { label: base.charAt(0).toUpperCase() + base.slice(1), unit: hit?.[1] ?? "" };
 }
 
+const nice = (k: string) => { const s = k.replace(/[._]/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 interface ReqRow { key: keyof Requirements; label: string; unit: string; sense: "max" | "min"; metric: string[] }
 const ROWS: ReqRow[] = [
   { key: "torque_peak_nm", label: "Peak torque", unit: "Nm", sense: "min", metric: ["torque_peak_nm"] },
@@ -45,13 +51,21 @@ const ROWS: ReqRow[] = [
   { key: "mass_max_g", label: "Mass", unit: "g", sense: "max", metric: ["mass_g"] },
   { key: "bom_max_gbp", label: "Parts cost", unit: "GBP", sense: "max", metric: ["bom_gbp"] },
 ];
-export interface Achieved { key: string; id: string; label: string; unit: string; sense: "max" | "min"; wanted: number; got: number | null; margin: number | null; status: Check["status"]; check?: Check }
+export interface Achieved { key: string; id: string; label: string; unit: string; sense: "max" | "min"; wanted: number; got: number | null; margin: number | null; status: Check["status"]; check?: Check; /** the agent filled this in, the brief did not say it */ assumed?: boolean; note?: string }
+type Asked = Manifest["asks"][number];
+/** The check that answers an ask. The program names it with `answers`; the manifest shows it by a metric of the check's name, the ask's limit and its sense. */
+function answerTo(m: Manifest, a: Asked): Check | undefined {
+  const about = m.checks.filter((c) => c.id === a.check || c.entities.includes(`req:${a.key}`)), same = (c: Check) => c.limit === a.wanted && c.sense === a.sense;
+  return about.find((c) => c.id === a.check) ?? about.find((c) => same(c) && c.id in m.metrics) ?? about.find((c) => same(c) && c.unit === a.unit) ?? about.find((c) => c.id === `check:asked.${a.key}`);
+}
+/** What the brief states as a fact: the design has to live with it, so there is nothing to compare. */
+export const given = (m: Manifest): Asked[] => m.asks.filter((a) => a.sense === "is");
 /** Requirement against result. The check that names the requirement wins; a bare metric is the fallback; otherwise it says it does not know. */
 export function achieved(m: Manifest): Achieved[] {
-  // a design that is not a joint names what was asked for, and which check answers it
-  if (m.asks?.length) return m.asks.map((a) => {
-    const c = m.checks.find((c) => c.id === a.check), got = c?.value ?? null;
-    return { key: a.key, id: `req:${a.key}`, label: a.label, unit: a.unit, sense: a.sense, wanted: a.wanted, got, check: c, margin: got == null || !a.wanted ? null : a.sense === "max" ? (a.wanted - got) / a.wanted : (got - a.wanted) / a.wanted, status: c?.status ?? "unknown" };
+  // a design that is not a joint names what was asked for, and its checks say which of it they answer
+  if (m.asks.length || m.kind === "open") return m.asks.filter((a) => a.sense !== "is").map((a) => {
+    const c = answerTo(m, a), got = c?.value ?? null, sense = a.sense as "max" | "min";
+    return { key: a.key, id: `req:${a.key}`, label: a.label || nice(a.key), unit: a.unit, sense, wanted: a.wanted, got, check: c, margin: got == null || !a.wanted ? null : (sense === "max" ? a.wanted - got : got - a.wanted) / Math.abs(a.wanted), status: c?.status ?? "unknown", assumed: a.assumed, note: a.note };
   });
   return ROWS.map((r) => {
     const id = `req:${r.key}`, wanted = m.intent.requirements[r.key] as number;
@@ -73,7 +87,7 @@ export function others(m: Manifest, c: Check): Check[] {
 }
 /** Metric names whose number is the answer to a requirement: they are read through `headline`, so no two pages can disagree. */
 const SAME: Partial<Record<string, keyof Requirements>> = Object.fromEntries(ROWS.flatMap((r) => r.metric.map((k) => [k, r.key])));
-export const metricValue = (m: Manifest, key: string): number | null => (SAME[key] ? headline(m, SAME[key]!) : null) ?? m.metrics[key] ?? null;
+export const metricValue = (m: Manifest, key: string): number | null => (SAME[key] && m.kind !== "open" ? headline(m, SAME[key]!) : null) ?? m.metrics[key] ?? null;
 
 /** The pipeline's own summary of the release: true, but it repeats what the other checks say. So it is never counted. */
 const GATE = "check:pack.release";
@@ -89,9 +103,22 @@ export function release(m: Manifest): Release {
   // never greener than the pipeline: release_ok must be 1 AND nothing may be failing here
   return { ok: m.metrics.release_ok === 1 && !fails.length && !broken.length, fails, unknowns, over: warns.filter(isOver), warns: warns.filter((c) => !isOver(c)), broken, passed: by("pass").length, total: all.length };
 }
-/** Failing checks by the part each one is about: the first part it names. Checks that name no part are left out. */
+/** The words a name is known by: "Sag of the guide rods" and "Guide rod, 8 mm" share "guide" and "rod". */
+const words = (s: string) => new Set(s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !SMALL.has(w)).map((w) => w.replace(/s$/, "")));
+const SMALL = new Set(["the", "and", "for", "with", "from", "part", "check", "under", "over"]);
+/** The part a check is about when it names none: the one of its group whose name says the same, otherwise the heaviest one that is drawn. */
+function about(m: Manifest, c: Check): string | undefined {
+  if (!c.group) return undefined;
+  const say = words(`${c.title} ${c.id.slice(6)}`), like = (p: Manifest["parts"][number]) => [...words(`${p.name} ${p.id.slice(5)}`)].filter((w) => say.has(w)).length;
+  return m.parts.filter((p) => p.group === c.group).sort((a, b) => like(b) - like(a) || Number(!!b.files.glb) - Number(!!a.files.glb) || b.mass_g * b.qty - a.mass_g * a.qty)[0]?.id;
+}
+/** Failing checks by the part each one is about: the first part it names. A check of an open design that names none stands at the part of its group it speaks of.
+ *  Checks that are about no part at all are left out. */
 export function troubled(m: Manifest): Map<string, Check[]> {
   const out = new Map<string, Check[]>();
-  for (const c of release(m).fails) { const part = c.entities.find((e) => /^(part|module):/.test(e)); if (part) out.set(part, [...(out.get(part) ?? []), c]); }
+  for (const c of release(m).fails) {
+    const part = c.entities.find((e) => /^(part|module):/.test(e)) ?? about(m, c);
+    if (part) out.set(part, [...(out.get(part) ?? []), c]);
+  }
   return out;
 }

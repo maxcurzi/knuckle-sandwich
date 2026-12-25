@@ -1,0 +1,178 @@
+* Generic models for the circuit tool. Written for KnuckleSandwich: every parameter set was worked out here from the numbers named in its "from" line, none was copied from a maker's model file.
+* They describe a typical part at 25 C. A real part of the same number may differ by the spread its datasheet allows.
+*
+* Lines that start with *@ are read by the tool:
+*   *@ <name> | <what it is> | <pins in order> | <ratings, used for warnings> | <where the numbers come from>
+* Ratings: v = peak voltage across (reverse for a diode, drain-source, collector-emitter), a = peak current, a_avg = average current, w = average power, vgs = peak gate voltage.
+
+* ---------------------------------------------------------------- diodes
+*@ 1N4148 | small signal diode | anode cathode | v=75 a=0.5 a_avg=0.15 w=0.44 | Vishay 81857: 100 V breakdown, at most 4 pF, 4 ns recovery, at most 1.0 V at 10 mA. The model gives 0.73 V at 10 mA
+.model 1N4148 D(IS=2.6n N=1.83 RS=0.6 CJO=4p VJ=0.6 M=0.33 TT=6n BV=100 IBV=100u)
+*@ 1N4007 | mains rectifier, 1 A 1000 V | anode cathode | v=1000 a_avg=1 | Vishay 88503: at most 1.1 V at 1 A, 15 pF at 4 V, 5 uA leakage. The model gives 0.93 V at 1 A; slow recovery of about 2 us
+.model 1N4007 D(IS=2.5n N=1.75 RS=0.03 CJO=32p VJ=0.7 M=0.4 TT=3u BV=1000 IBV=5u)
+*@ 1N5819 | Schottky, 1 A 40 V | anode cathode | v=40 a_avg=1 | Vishay 88525: at most 0.60 V at 1 A and 0.90 V at 3.1 A, 110 pF at 4 V. The model gives 0.48 V at 1 A; it leaks about 1 uA, a real one 10 uA to 1 mA, more when hot
+.model 1N5819 D(IS=1.5u N=1.05 RS=0.115 CJO=290p VJ=0.4 M=0.42 TT=0 EG=0.69 XTI=2 BV=40 IBV=1m)
+*@ SS34 | Schottky, 3 A 40 V, surface mount | anode cathode | v=40 a_avg=3 | SS34 datasheets: at most 0.55 V at 3 A, 450 pF at 4 V, at most 0.5 mA leakage. The model gives 0.49 V at 3 A; it leaks about 7 uA
+.model SS34 D(IS=8u N=1.05 RS=0.045 CJO=1.2n VJ=0.4 M=0.42 TT=0 EG=0.69 XTI=2 BV=40 IBV=0.5m)
+*@ 1N4733A | zener 5.1 V, 1 W | anode cathode | a=0.178 w=1 | Fairchild 1N4728A-1N4758A: 5.1 V at 49 mA, 7 ohm at 49 mA
+.model 1N4733A D(IS=1n N=1.8 RS=5.5 CJO=300p TT=50n BV=4.53 IBV=1m NBV=3.0)
+*@ 1N4742A | zener 12 V, 1 W | anode cathode | a=0.076 w=1 | Fairchild 1N4728A-1N4758A: 12 V at 21 mA, 9 ohm at 21 mA
+.model 1N4742A D(IS=1n N=1.8 RS=6 CJO=120p TT=50n BV=11.74 IBV=1m NBV=2.0)
+
+* ---------------------------------------------------------------- LEDs: ordinary 5 mm and power types, no maker
+*@ LED_RED | red indicator LED | anode cathode | v=5 a=0.1 a_avg=0.03 | generic: 2.0 V at 20 mA, 1.8 V at 2 mA
+.model LED_RED D(IS=1.2e-18 N=2.0 RS=2.5 CJO=40p EG=1.9 BV=5 IBV=10u)
+*@ LED_GREEN | green indicator LED (InGaN) | anode cathode | v=5 a=0.1 a_avg=0.03 | generic: 3.0 V at 20 mA, 2.6 V at 2 mA
+.model LED_GREEN D(IS=5e-20 N=2.7 RS=9 CJO=50p EG=2.4 BV=5 IBV=10u)
+*@ LED_BLUE | blue indicator LED | anode cathode | v=5 a=0.1 a_avg=0.03 | generic: 3.2 V at 20 mA, 2.8 V at 2 mA
+.model LED_BLUE D(IS=4e-21 N=2.7 RS=10 CJO=50p EG=2.6 BV=5 IBV=10u)
+*@ LED_WHITE | white indicator LED | anode cathode | v=5 a=0.1 a_avg=0.03 | generic: 3.2 V at 20 mA, 2.8 V at 2 mA
+.model LED_WHITE D(IS=4e-21 N=2.7 RS=10 CJO=50p EG=2.6 BV=5 IBV=10u)
+*@ LED_WHITE_1W | white power LED | anode cathode | v=5 a=0.7 a_avg=0.35 | generic 1 W type: 3.1 V at 350 mA
+.model LED_WHITE_1W D(IS=4e-20 N=2.6 RS=0.45 CJO=400p EG=2.6 BV=5 IBV=10u)
+*@ LED_IR | infrared LED, 940 nm | anode cathode | v=5 a=1 a_avg=0.1 | generic: 1.35 V at 100 mA, 1.2 V at 20 mA
+.model LED_IR D(IS=2e-14 N=1.65 RS=1.0 CJO=30p EG=1.3 BV=5 IBV=10u)
+
+* ---------------------------------------------------------------- MOSFETs. Channel and series resistance fitted to the on-resistances, capacitances to Ciss, Coss, Crss
+*@ 2N7002 | small n-channel MOSFET, 60 V | drain gate source | v=60 a=0.3 w=0.83 vgs=30 | Nexperia 2N7002: threshold 2 V, 2.8 ohm at 10 V, 3.8 ohm at 4.5 V, Ciss 31 pF, Coss 6.8 pF, Crss 3.5 pF
+.model 2N7002 VDMOS(VTO=2.0 KP=0.275 RD=2.2 RS=0.15 RG=30 LAMBDA=0.01 CGS=27.5p CGDMAX=21p CGDMIN=2.5p A=0.7 CJO=11p VJ=0.7 M=0.5 IS=1e-12 N=1.2 RB=0.3 TT=20n BV=60 IBV=250u)
+*@ AO3400A | logic-level n-channel MOSFET, 30 V 5.7 A, SOT-23 | drain gate source | v=30 a=30 w=1.4 vgs=12 | Alpha & Omega AO3400A: threshold 1.05 V, 18 / 19 / 24 mohm at 10 / 4.5 / 2.5 V, gfs 33 S, Ciss 630 pF, Coss 75 pF, Crss 50 pF, Rg 3 ohm, gate charge 6 nC at 4.5 V
+.model AO3400A VDMOS(VTO=1.05 KP=95 RD=15.8m RS=1m RG=3 LAMBDA=0.02 CGS=580p CGDMAX=505p CGDMIN=35p A=0.8 CJO=118p VJ=0.7 M=0.5 IS=1.2e-12 N=1.0 RB=8m TT=8n BV=30 IBV=250u)
+*@ AO3401A | logic-level p-channel MOSFET, 30 V 4 A, SOT-23 | drain gate source | v=30 a=27 w=1.4 vgs=12 | Alpha & Omega AO3401A: threshold -0.9 V, 41 / 47 / 60 mohm at 10 / 4.5 / 2.5 V, gfs 17 S, Ciss 645 pF, Coss 80 pF, Crss 55 pF, Rg 7.8 ohm, gate charge 14 nC at 10 V
+.model AO3401A VDMOS(PCHAN VTO=-0.9 KP=30 RD=35.8m RS=1.5m RG=7.8 LAMBDA=0.02 CGS=590p CGDMAX=680p CGDMIN=34p A=0.8 CJO=118p VJ=0.7 M=0.5 IS=1.2e-12 N=1.0 RB=15m TT=12n BV=30 IBV=250u)
+*@ IRLZ44N | logic-level n-channel MOSFET, 55 V 47 A, TO-220 | drain gate source | v=55 a=160 w=110 vgs=16 | International Rectifier PD-9.1346: on-resistance at the datasheet's maximum, 22 / 25 mohm at 10 / 5 V, Ciss 1700 pF, Coss 400 pF, Crss 150 pF, gate charge 40 nC at 5 V (at most 48). 110 W only on a cold heatsink
+.model IRLZ44N VDMOS(VTO=1.7 KP=50 RD=17.5m RS=2m RG=2 LAMBDA=0.01 CGS=1.55n CGDMAX=4.5n CGDMIN=64p A=0.8 CJO=1.5n VJ=0.7 M=0.5 IS=5e-12 N=1.05 RB=5m TT=60n BV=55 IBV=250u)
+*@ IRF540N | n-channel MOSFET, 100 V 33 A, TO-220, wants 10 V at the gate | drain gate source | v=100 a=110 w=130 vgs=20 | Infineon IRF540N: on-resistance at the datasheet's maximum, 44 mohm at 10 V, threshold 2 to 4 V, Ciss 1960 pF, Coss 250 pF, Crss 40 pF, gate charge about 50 nC at 10 V (at most 71). 130 W only on a cold heatsink
+.model IRF540N VDMOS(VTO=3.3 KP=30 RD=37m RS=2m RG=2 LAMBDA=0.01 CGS=1.95n CGDMAX=2.7n CGDMIN=12p A=1.0 CJO=1.25n VJ=0.7 M=0.5 IS=5e-12 N=1.05 RB=8m TT=120n BV=100 IBV=250u)
+
+* ---------------------------------------------------------------- bipolar transistors
+*@ 2N3904 | small npn transistor | collector base emitter | v=40 a=0.2 w=0.625 | onsemi 2N3903/D: gain at least 100 at 10 mA, VCE(sat) at most 0.2 V at 10 mA, fT at least 300 MHz, Cob 4 pF, Cib 8 pF. The model has a gain of about 170 at 10 mA
+.model 2N3904 NPN(IS=1.2e-14 BF=190 NF=1 VAF=90 IKF=0.12 ISE=1.5e-14 NE=1.5 BR=4 VAR=20 RB=15 RC=1.5 RE=0.2 CJE=8p VJE=0.75 MJE=0.33 CJC=5.5p VJC=0.6 MJC=0.33 TF=380p TR=230n)
+*@ 2N3906 | small pnp transistor | collector base emitter | v=40 a=0.2 w=0.625 | the pnp partner of the 2N3904: gain at least 100 at 10 mA, VCE(sat) at most 0.25 V at 10 mA, fT at least 250 MHz, Cob 4.5 pF
+.model 2N3906 PNP(IS=1.2e-14 BF=190 NF=1 VAF=60 IKF=0.10 ISE=1.5e-14 NE=1.5 BR=4 VAR=20 RB=15 RC=2 RE=0.2 CJE=10p VJE=0.75 MJE=0.33 CJC=7p VJC=0.6 MJC=0.33 TF=450p TR=200n)
+*@ BC547B | small npn transistor | collector base emitter | v=45 a=0.1 w=0.625 | onsemi BC546/D: gain 200 to 450 at 2 mA, VBE 0.55 to 0.70 V at 2 mA, VCE(sat) 0.09 V typical at 10 mA, fT 300 MHz, Cob 1.7 pF, Cib 10 pF. The model has a gain of about 290 at 2 mA
+.model BC547B NPN(IS=3e-14 BF=292 NF=1 VAF=70 IKF=0.1 ISE=6e-15 NE=1.5 BR=5 VAR=20 RB=20 RC=1.5 RE=0.3 CJE=13p VJE=0.7 MJE=0.33 CJC=4p VJC=0.6 MJC=0.33 TF=480p TR=50n)
+*@ BC557B | small pnp transistor | collector base emitter | v=45 a=0.1 w=0.625 | the pnp partner of the BC547B: gain 200 to 450 at 2 mA
+.model BC557B PNP(IS=3e-14 BF=292 NF=1 VAF=50 IKF=0.08 ISE=6e-15 NE=1.5 BR=5 VAR=20 RB=20 RC=1.5 RE=0.3 CJE=15p VJE=0.7 MJE=0.33 CJC=7p VJC=0.6 MJC=0.33 TF=550p TR=60n)
+*@ 2N2222A | npn switching transistor, 600 mA | collector base emitter | v=40 a=0.6 w=0.5 | common datasheet values: gain 100 to 300 at 150 mA, VCE(sat) at most 0.3 V at 150 mA, fT 300 MHz, Cob 8 pF, Cib 25 pF
+.model 2N2222A NPN(IS=3e-14 BF=230 NF=1 VAF=90 IKF=0.5 ISE=2e-14 NE=1.5 BR=5 VAR=20 RB=8 RC=0.4 RE=0.05 CJE=25p VJE=0.75 MJE=0.33 CJC=14p VJC=0.6 MJC=0.33 TF=400p TR=180n)
+*@ 2N2907A | pnp switching transistor, 600 mA | collector base emitter | v=60 a=0.6 w=0.4 | common datasheet values: gain 100 to 300 at 150 mA, VCE(sat) at most 0.4 V at 150 mA, fT 200 MHz, Cob 8 pF, Cib 30 pF
+.model 2N2907A PNP(IS=3e-14 BF=230 NF=1 VAF=70 IKF=0.5 ISE=2e-14 NE=1.5 BR=5 VAR=20 RB=8 RC=0.5 RE=0.05 CJE=30p VJE=0.75 MJE=0.33 CJC=15p VJC=0.6 MJC=0.33 TF=600p TR=120n)
+
+* ---------------------------------------------------------------- op-amps: one block with open-loop gain, two poles, slew rate, output limits, current limit and supply current
+*@ OPAMP | op-amp, set by its numbers: GBW (Hz) SR (V/s) AOL VOS IB ROUT ILIM (A) VHI and VLO (V lost at each rail) IQ (A) | in+ in- supply+ supply- out | | a generic macromodel; defaults are a 1 MHz rail-to-rail part
+.subckt OPAMP inp inn vp vn out PARAMS: GBW=1e6 SR=1e6 AOL=1e5 VOS=0 IB=1p ROUT=50 ILIM=25m VHI=0.03 VLO=0.03 IQ=0.5m
+Rin inp inn 1e12
+Ibp inp vn {IB}
+Ibn inn vn {IB}
+* gain stage: a current into 1 nF, limited to the slew rate, held inside the rails
+Bgm 0 g I = ({SR*1n}) * tanh( ({6.283185307*GBW*1n}) * (V(inp,inn) + ({VOS})) / ({SR*1n}) )
+Rg g 0 {AOL/(6.283185307*GBW*1n)}
+Cg g 0 1n
+Bhi g 0 I = 0.05 * ( V(g) - V(vp) + ({VHI}) + sqrt( (V(g) - V(vp) + ({VHI}))^2 + 1e-6 ) )
+Blo 0 g I = 0.05 * ( V(vn) + ({VLO}) - V(g) + sqrt( (V(vn) + ({VLO}) - V(g))^2 + 1e-6 ) )
+* second pole at four times the bandwidth
+Eb g1 0 g 0 1
+Rb g1 g2 1k
+Cb g2 0 {1/(6.283185307*4*GBW*1k)}
+* output: ROUT with a current limit; what flows out comes from supply+, what flows in goes to supply-
+Rc c 0 1
+Bc 0 c I = ({ILIM}) * tanh( (V(g2) - V(out)) / ({ROUT*ILIM}) )
+Bup vp out I = 0.5 * ( V(c) + sqrt( V(c)^2 + 1e-14 ) )
+Bdn out vn I = 0.5 * ( -V(c) + sqrt( V(c)^2 + 1e-14 ) )
+Bq vp vn I = ({IQ}) * tanh( V(vp,vn) )
+.ends
+*@ LM358 | cheap single-supply op-amp (one half) | in+ in- supply+ supply- out | v=32 | TI LM358: 0.7 MHz, 0.3 V/us, gain 100 000, offset 3 mV, bias 20 nA, output up to 1.5 V below the supply, 40 mA, 0.35 mA. Its crossover distortion is left out
+.subckt LM358 inp inn vp vn out
+X1 inp inn vp vn out OPAMP GBW=0.7e6 SR=0.3e6 AOL=1e5 VOS=3m IB=-20n ROUT=100 ILIM=40m VHI=1.5 VLO=5m IQ=0.35m
+.ends
+*@ TL072 | low-noise audio op-amp (one half) | in+ in- supply+ supply- out | v=36 | TI TL072: 3 MHz, 13 V/us, 1.4 mA, bias 65 pA; output about 1.5 V short of each rail and 10 mA guaranteed. Current limit of 25 mA is an estimate
+.subckt TL072 inp inn vp vn out
+X1 inp inn vp vn out OPAMP GBW=3e6 SR=13e6 AOL=2e5 VOS=3m IB=65p ROUT=125 ILIM=25m VHI=1.5 VLO=1.5 IQ=1.4m
+.ends
+*@ MCP6002 | rail-to-rail op-amp for 1.8 to 6 V (one half) | in+ in- supply+ supply- out | v=7 | Microchip DS20001733: 1 MHz, 0.6 V/us, 0.1 mA, output within 25 mV of the rails, 23 mA short circuit at 5.5 V
+.subckt MCP6002 inp inn vp vn out
+X1 inp inn vp vn out OPAMP GBW=1e6 SR=0.6e6 AOL=4e5 VOS=2m IB=1p ROUT=150 ILIM=23m VHI=25m VLO=25m IQ=0.1m
+.ends
+*@ LM393 | comparator with an open-collector output (one half); it only pulls down, so it needs a pull-up resistor | in+ in- supply+ supply- out | v=36 | common datasheet values: 1.3 us, pulls down with about 40 ohm up to 16 mA, 0.4 mA, offset 2 mV
+.subckt LM393 inp inn vp vn out
+Rin inp inn 1e9
+Ibp inp vn -25n
+Ibn inn vn -25n
+Bc 0 c I = 1m * tanh( ( V(inn,inp) - 2m ) / 3m )
+Rc c 0 1k
+Cc c 0 10p
+Ed e 0 c 0 1
+Rd e d 1k
+Cd d 0 1.9n
+Bo out vn I = 16m * tanh( V(out,vn) / (16m*40) ) * 0.5 * ( 1 + tanh( V(d) / 0.1 ) )
+Co out vn 10p
+Bq vp vn I = 0.4m * tanh( V(vp,vn) )
+.ends
+
+* ---------------------------------------------------------------- drivers and power blocks, set by their numbers
+*@ GATE_DRIVER | low-side MOSFET gate driver: VT threshold (V), RUP and RDN output resistance (ohm), TD delay (s), IQ | in out supply gnd | | a generic block; 5 ohm each way is a 2 A driver at 10 V
+.subckt GATE_DRIVER in out vdd gnd PARAMS: VT=1.5 RUP=5 RDN=5 TD=30n IQ=0.5m
+Rin in gnd 100k
+Bc c 0 V = 0.5 * ( 1 + tanh( ( V(in,gnd) - ({VT}) ) / 0.05 ) )
+Rd c d 1k
+Cd d 0 {TD/693}
+Bup vdd out I = V(vdd,out) / ({RUP}) * 0.5 * ( 1 + tanh( (V(d) - 0.55) / 0.02 ) )
+Bdn out gnd I = V(out,gnd) / ({RDN}) * 0.5 * ( 1 - tanh( (V(d) - 0.45) / 0.02 ) )
+Bq vdd gnd I = ({IQ}) * tanh( V(vdd,gnd) )
+.ends
+*@ HALF_BRIDGE_DRIVER | gate driver for two n-channel MOSFETs, one above the other, with dead time DT (s), RUP, RDN, VT. Add the bootstrap diode and capacitor between boot and switch yourself | in boot high-gate switch supply low-gate gnd | | a generic block
+.subckt HALF_BRIDGE_DRIVER in vb ho vs vcc lo gnd PARAMS: VT=1.5 RUP=5 RDN=5 DT=100n IQ=0.5m
+Rin in gnd 100k
+Bc c 0 V = 0.5 * ( 1 + tanh( ( V(in,gnd) - ({VT}) ) / 0.05 ) )
+* a slow ramp of the input: the high side acts above 0.8, the low side below 0.2, and the time between is the dead time
+Rd c d 1k
+Cd d 0 {DT/1386}
+Bhu vb ho I = V(vb,ho) / ({RUP}) * 0.5 * ( 1 + tanh( (V(d) - 0.8) / 0.02 ) )
+Bhd ho vs I = V(ho,vs) / ({RDN}) * 0.5 * ( 1 - tanh( (V(d) - 0.76) / 0.02 ) )
+Blu vcc lo I = V(vcc,lo) / ({RUP}) * 0.5 * ( 1 - tanh( (V(d) - 0.2) / 0.02 ) )
+Bld lo gnd I = V(lo,gnd) / ({RDN}) * 0.5 * ( 1 + tanh( (V(d) - 0.24) / 0.02 ) )
+Bq vcc gnd I = ({IQ}) * tanh( V(vcc,gnd) )
+.ends
+*@ BUCK | step-down converter as an averaged block: VSET (V), EFF (0 to 1), ILIM (A), ROUT, IQ (A). Takes the input current that the output power and the efficiency ask for. No switching ripple | in out gnd | | energy balance: V_in I_in = V_out I_out / EFF
+.subckt BUCK in out gnd PARAMS: VSET=5 EFF=0.9 ILIM=3 ROUT=10m IQ=2m
+Bt t 0 V = 0.5 * ( ({VSET}) + 0.95*V(in,gnd) - sqrt( (({VSET}) - 0.95*V(in,gnd))^2 + 1e-6 ) )
+Rc c 0 1
+Bc 0 c I = ({ILIM}) * 0.5 * ( 1 + tanh( 2 * ( V(t) - V(out,gnd) ) / ({ROUT*ILIM}) - 1 ) )
+Bo gnd out I = V(c)
+Bi in gnd I = ({IQ}) * tanh( V(in,gnd) ) + abs( V(out,gnd) ) * V(c) / ({EFF}) / max( V(in,gnd), 0.5 )
+.ends
+*@ BOOST | step-up converter as an averaged block, same numbers as BUCK | in out gnd | | energy balance, output stays off while the input is under VMIN
+.subckt BOOST in out gnd PARAMS: VSET=12 EFF=0.88 ILIM=1 ROUT=20m IQ=2m VMIN=2.5
+Bt t 0 V = ({VSET}) * 0.5 * ( 1 + tanh( ( V(in,gnd) - ({VMIN}) ) / 0.05 ) )
+Rc c 0 1
+Bc 0 c I = ({ILIM}) * 0.5 * ( 1 + tanh( 2 * ( V(t) - V(out,gnd) ) / ({ROUT*ILIM}) - 1 ) )
+Bo gnd out I = V(c)
+Bi in gnd I = ({IQ}) * tanh( V(in,gnd) ) + abs( V(out,gnd) ) * V(c) / ({EFF}) / max( V(in,gnd), 0.5 )
+.ends
+*@ BUCK_STAGE | half bridge of a step-down converter, averaged over a switching period, for the control loop: put the inductor and capacitor after it. RON (ohm) | in switch gnd duty(0 to 1 V) | | state-space averaging, continuous current (Erickson, Fundamentals of Power Electronics, chapter 7)
+.subckt BUCK_STAGE in sw gnd d PARAMS: RON=50m
+Vs sw s 0
+Bs s gnd V = V(d,gnd) * V(in,gnd) - ({RON}) * I(Vs) * -1
+Bi in gnd I = -I(Vs) * V(d,gnd)
+Rd d gnd 1e9
+.ends
+*@ LDO | linear regulator: VSET (V), DROP (V), ILIM (A), IQ (A), ROUT. AMS1117-3.3 is about VSET=3.3 DROP=1.1 ILIM=1 IQ=5m | in out gnd | | a generic block: what flows out flows in, plus IQ
+.subckt LDO in out gnd PARAMS: VSET=3.3 DROP=0.3 ILIM=0.5 IQ=1m ROUT=20m
+Bt t 0 V = 0.5 * ( ({VSET}) + V(in,gnd) - ({DROP}) - sqrt( (({VSET}) - V(in,gnd) + ({DROP}))^2 + 1e-6 ) )
+Rc c 0 1
+Bc 0 c I = ({ILIM}) * 0.5 * ( 1 + tanh( 2 * ( V(t) - V(out,gnd) ) / ({ROUT*ILIM}) - 1 ) )
+Bo in out I = V(c)
+Bq in gnd I = ({IQ}) * tanh( V(in,gnd) )
+.ends
+*@ DC_MOTOR | brushed motor: R (ohm), L (H), KT (Nm/A, the same as V s/rad), J (kg m2), B (Nm s), TLOAD (Nm, against the motion), KQ (Nm s2, a fan or a pump: torque = KQ speed^2). The voltage of the speed pin is the speed in rad/s | plus minus speed | | the usual two equations of a motor
+.subckt DC_MOTOR a b w PARAMS: R=1 L=0.5m KT=10m J=1e-6 B=0 TLOAD=0 KQ=0
+Ra a a1 {R}
+La a1 a2 {L}
+Vi a2 a3 0
+Be a3 b V = ({KT}) * V(w)
+* torque as current into an inertia as capacitance
+Bt 0 w I = ({KT}) * I(Vi) - ({TLOAD}) * tanh( V(w) / 0.1 ) - ({KQ}) * V(w) * abs( V(w) )
+Cj w 0 {J}
+Rb w 0 {1/(B + 1e-12)}
+.ends

@@ -10,7 +10,7 @@ import { Post, setRig, useRig, type Demo, type Twin } from "./twin";
 
 /** One entry of control.json#limits. Angles in rad. */
 export interface Limit { id: string; title: string; value: number; limit: number; unit: string; cause: string; done: string; nominal?: number; heavy?: number; p95?: number; worst_random?: number; corners?: Record<string, number> }
-/** the payload factor of the heavy case: knuckle/ctrl/runs.py says it in the check, plant.json says the same as the top of the payload range */
+/** the payload factor of the heavy case: knuckle/recipes/joint/ctrl/runs.py says it in the check, plant.json says the same as the top of the payload range */
 const heavyOf = (v: Values, r: Ranges) => v.payload_m * (r.payload_m?.[1] ?? 1.7);
 
 interface Scene {

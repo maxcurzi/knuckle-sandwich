@@ -163,5 +163,5 @@
    24.0
   ]
  },
- "note": "stored by `python -m knuckle.elec.template install`; a warm start for the placement and the router's answer for exactly this board"
+ "note": "stored by `python -m knuckle.recipes.joint.elec.template install`; a warm start for the placement and the router's answer for exactly this board"
 }

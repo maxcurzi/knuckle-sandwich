@@ -27,8 +27,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, engine
+from . import __version__, engine, recipes
 from .agent import run as agent_run
+from .schema import REQUIREMENTS
 from .store import NAME_RE, Cancelled, Store, StoreError, now
 
 MAX_BODY = 64 * 1024
@@ -50,6 +51,7 @@ class Scalar:
 class NewDesign(BaseModel):
     brief: str = Field(min_length=3, max_length=4000)
     name: str | None = Field(default=None, pattern=NAME_RE.pattern)
+    recipe: str = Field(default="open", pattern=r"^[a-z]{2,20}$")
 
 
 class Ask(BaseModel):
@@ -62,6 +64,10 @@ class Ask(BaseModel):
 class Anchor(BaseModel):
     point: tuple[float, float, float] | None = None
     plot: tuple[float, float] | None = None
+
+
+class Push(BaseModel):
+    text: str = Field(default="", max_length=4000)
 
 
 class NewThread(BaseModel):
@@ -224,8 +230,25 @@ class Jobs:
         self.agents.submit(work)
         return j
 
+    def submit_push(self, design: str, text: str) -> Job:
+        """Back to work on an open design, until it holds or the time is up."""
+        if any(o.design == design and o.kind == "new" and o.state in ("queued", "running") for o in self.jobs.values()):
+            raise StoreError("the agent is still working on this design", 409)
+        j = self._new(kind="new", design=design)
+        self._set(j, "queued")
+
+        def work():
+            self._set(j, "running")
+            try:
+                j.thread, res = agent_run.push(self.store, design, text, job=j.id, cancel=j.cancel)
+                self._set(j, "done" if res.ok else "failed", error=res.error, result={"seconds": res.seconds, "tools": res.tools[-200:]})
+            except Exception as e:
+                self._set(j, "failed", error=f"{type(e).__name__}: {e}"[:500])
+        self.agents.submit(work)
+        return j
+
     def submit_new(self, design: str) -> Job:
-        """New design: the agent extracts requirements and builds; without the agent the defaults are built and the thread says so."""
+        """New design: the agent works from the brief until it holds. Without the agent a recipe is built with its defaults, and the thread says so."""
         j = self._new(kind="new", design=design)
         self._set(j, "queued")
 
@@ -235,11 +258,13 @@ class Jobs:
                 if agent_run.status()["available"]:
                     thread, res = agent_run.new_design(self.store, design, job=j.id, cancel=j.cancel)
                     j.thread = thread
-                    if res.ok and self.store.is_draft(design):
+                    if res.ok and self.store.is_draft(design) and self.store.load_intent(design).recipe in REQUIREMENTS:
                         self.store.add_message(design, thread, "The design was not built yet when I finished. Ask me to build it, or use the build button.", "knuckle", "flag", "", "open")
                     self._set(j, "done" if res.ok else "failed", error=res.error, result={"seconds": res.seconds, "tools": res.tools})
                     return
                 j.thread = agent_run.note_no_agent(self.store, design)
+                if self.store.load_intent(design).recipe not in REQUIREMENTS:
+                    return self._set(j, "failed", error=f"the design agent is not available: {agent_run.status()['why_not']}")
                 rec = self.store.build(design, "head", job=j.id)
                 ok = bool(rec["build"].get("ok"))
                 if ok:
@@ -350,7 +375,9 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/designs")
     def new_design(body: NewDesign):
-        name = store.create_design(body.brief, body.name)
+        if body.recipe not in recipes.names():
+            raise StoreError(f"no recipe called '{body.recipe}'; there is {', '.join(recipes.names())}")
+        name = store.create_design(body.brief, body.name, recipe=body.recipe)
         job = jobs.submit_new(name)
         return {"design": name, "job": job.id}
 
@@ -358,9 +385,22 @@ def create_app(store: Store | None = None) -> FastAPI:
     def get_design(design: str):
         d = D(design)
         i = store.load_intent(d)
-        return {"design": d, "title": i.title, "brief": i.brief, "draft": store.is_draft(d), "head": store.head_id(d),
+        return {"design": d, "title": i.title, "brief": i.brief, "recipe": i.recipe, "draft": store.is_draft(d), "head": store.head_id(d), "asks": [a.model_dump() for a in i.asks],
                 "requirements": i.requirements.model_dump(), "params": i.params, "locks": [l.model_dump() for l in i.locks],
                 "variants": store.variants(d), "decisions": store.decisions(d)[-30:]}
+
+    @app.post("/api/designs/{design}/push")
+    def push(design: str, body: Push):
+        """Send an open design back to work: the agent goes on until every check passes or its time is up."""
+        d = D(design)
+        if store.load_intent(d).recipe in REQUIREMENTS:
+            raise StoreError("a design of this recipe is changed by proposing a variant")
+        return {"design": d, "job": jobs.submit_push(d, body.text).id}
+
+    @app.get("/api/tools")
+    def toolbox():
+        from .tools import broken, builtin
+        return {"tools": [{"id": t.id, "title": t.title, "field": t.field, "engine": t.engine, "url": t.url, "installed": t.installed() or "", "install": t.install} for t in builtin().values()], "broken": broken()}
 
     @app.post("/api/designs/{design}/ask")
     def ask(design: str, body: Ask):

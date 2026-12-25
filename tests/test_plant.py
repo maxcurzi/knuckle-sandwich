@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from knuckle.engine import Ctx, ROOT
 from knuckle.schema import PLANT_KEYS, DesignIntent, Plant
-from knuckle import sim as core
-from knuckle.stages import plant as pl
+from knuckle.recipes.joint import sim as core
+from knuckle.recipes.joint.stages import plant as pl
 
 FIX = core.load_plant(ROOT / "fixtures/plant.json") | core.EXTRA
 

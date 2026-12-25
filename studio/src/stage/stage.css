@@ -17,6 +17,15 @@
 .ctl-row button:hover { background: var(--rule); } .ctl-row button:focus-visible { clip-path: none; }
 .ctl-row button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
 .ctl-zoom { display: inline-flex; gap: 3px; margin-left: 6px; }
+/* the drivers of an open design: which one, then play, a slider, how far */
+.ctl-levers { flex: 1 1 100%; display: grid; gap: 5px; } .ctl-levers > .ctl-row { justify-content: start; } .ctl-levers .ctl-row button { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* it runs on although another one is on the slider */
+.ctl-levers .ctl-row button[data-on]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; background: currentColor; border-radius: 50%; }
+.ctl-lever { grid-template-columns: minmax(0, max-content) minmax(90px, 1fr) max-content; } .ctl-lever > output { min-width: 62px; }
+.ctl-lever > button { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; padding: 0 11px 0 9px; font: 700 13px/1 var(--text); background: var(--sheet-down); color: var(--ink); clip-path: var(--chip); }
+.ctl-lever > button > svg { flex: none; } .ctl-lever > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; line-height: 1.3; }
+.ctl-lever > button:hover { background: var(--rule); } .ctl-lever > button:focus-visible { clip-path: none; } .ctl-lever > button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+@media (hover: none) { .ctl-lever > button { min-height: 40px; } }
 
 .pin3 { left: 0; top: 0; transform: translate(-999px, -999px); will-change: transform; }
 .pin3[data-hidden="true"] { opacity: .45; }
@@ -34,3 +43,6 @@
 .ctl-row .ctl-split, .ctl-row .ctl-split:hover { background: var(--ink); color: var(--sheet); }
 .stage-apart { display: none; position: absolute; right: 14px; bottom: 14px; z-index: 5; min-height: 44px; padding: 0 18px; font: 800 15px/1 var(--text); background: var(--ink); color: var(--sheet); clip-path: var(--btn); }
 .stage-apart:focus-visible { clip-path: none; }
+.stage-moves { display: none; position: absolute; right: 14px; bottom: 66px; z-index: 5; flex-direction: column; align-items: end; gap: 6px; }
+.stage-moves button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 170px; padding: 0 15px 0 13px; font: 750 14px/1.2 var(--text); background: var(--sheet); color: var(--ink); clip-path: var(--btn); } .stage-moves svg { flex: none; } .stage-moves span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-moves button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); } .stage-moves button:focus-visible { clip-path: none; }

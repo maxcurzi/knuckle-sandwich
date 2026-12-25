@@ -11,11 +11,11 @@ import pytest
 from shapely import affinity
 from shapely.geometry import Polygon, box
 
-from knuckle.mech import assembly as A, hardware as H, profiles as P, spec, verify as V
-from knuckle.schema import Layout, Requirements
+from knuckle.recipes.joint.mech import assembly as A, hardware as H, profiles as P, spec, verify as V
+from knuckle.schema import Layout, JointRequirements
 
 ROOT = H.ROOT
-REQ = Requirements().model_dump()
+REQ = JointRequirements().model_dump()
 DP = json.loads((ROOT / "fixtures" / "sizing.json").read_text())
 CYC = dict(DP, reducer_type="cycloidal", ratio=11, bearings={"output": "61808-2RS", "eccentric": "6802-2RS", "roller": "MR84ZZ"},
            reducer=dict(R_mm=33, N=12, Rr_mm=3.5, E_mm=1.6, disc_mm=7, n_discs=2, n_pins=6, pin_d_mm=4, pin_R_mm=20, clearance_mm=0.05))
@@ -142,7 +142,8 @@ def test_heat_ring_files_match_the_solid(tmp_path):
     """DXF, drawing and solid must be the same shape: compare areas, and look for holes that touch each other or the edge."""
     import ezdxf
     from shapely.geometry import Point
-    from knuckle.mech import build as B, drawing, meshes as M, shapes
+    from knuckle.recipes.joint.mech import build as B, drawing, shapes
+    from knuckle.kit import mesh as M
     g = solve(); p = shapes.heat_ring_plan(g); drawing.heat_ring_files(g, tmp_path)
     cut = [Point(x, y).buffer(r, 64) for x, y, r, _ in p["holes"]] + [Polygon(drawing.slot_outline(a, b, w, 64)) for a, b, w, _ in p["slots"]]
     for i, a in enumerate(cut):
@@ -160,7 +161,7 @@ def test_heat_ring_files_match_the_solid(tmp_path):
 
 # ------------------------------------------------------------------ rotation signs
 def test_exported_rotation_signs():
-    from knuckle.stages.mechanics import kinematics
+    from knuckle.recipes.joint.stages.mechanics import kinematics
     for dp, s in ((DP, 1), (CYC, -1)):
         g = solve(dp); r = kinematics(g)["rotation"]; lay = spec.layout_dict(g)["output_encoder"]; k = V.kin(g)
         ang = lambda role: math.atan2(*(V.motion(k, role, 0, 0.1)[[1, 0], 0]))
@@ -215,7 +216,7 @@ def test_every_part_is_assembled_once_and_exists():
 def test_check_lists_name_real_parts():
     """Insertion and key-access lists skip parts a reducer does not have, so a typing mistake would quietly weaken them."""
     import inspect, re
-    from knuckle.stages import mechanics as X
+    from knuckle.recipes.joint.stages import mechanics as X
     known = {r["id"][5:] for dp in (DP, CYC) for r in A.rows(solve(dp), dp)} | {"carrier"}
     for fn in (X.insertions, X.accesses):
         src = inspect.getsource(fn); used = set()
@@ -231,7 +232,7 @@ def test_check_lists_name_real_parts():
 @pytest.fixture(scope="module")
 def train(tmp_path_factory):
     """Sun, one planet, rear ring half and rear plate, built for real."""
-    from knuckle.mech import build as B
+    from knuckle.recipes.joint.mech import build as B
     g = solve(); rows = {r["id"]: r for r in A.rows(g, DP)}; items = []
     for pid in ("part:sun", "part:planet_1", "part:ring_rear", "part:planet_carrier_rear"):
         r = rows[pid]; folder, meta, _ = B.build_part(r["builder"], dict(g)); assert meta["valid"] and meta["solids"] == 1
@@ -249,7 +250,7 @@ def test_interference_is_found_when_a_part_is_moved(train):
 
 def test_a_wrong_sign_makes_teeth_collide(train):
     """The exported signs are proved by the shapes: turn one part the wrong way and the teeth overlap."""
-    from knuckle.mech import build as B
+    from knuckle.recipes.joint.mech import build as B
     g, items = train; k = V.kin(g); rows = {r["id"]: r for r in A.rows(g, DP)}; two = []
     for pid in ("part:sensor_gear", "part:pinion"):
         r = rows[pid]; folder, meta, _ = B.build_part(r["builder"], dict(g)); assert meta["valid"]
@@ -282,7 +283,7 @@ def test_workers_never_run_the_callers_script(tmp_path):
     """A script without a __main__ guard must not start itself again in every worker."""
     import subprocess, sys
     f = tmp_path / "unguarded.py"
-    f.write_text("import os\nprint('RUN', flush=True)\nfrom knuckle.mech import build as B\nex = B.pool(3)\nf = [ex.submit(B._ready, 0.4) for _ in range(9)]\nprint(len({x.result() for x in f}) == 3, __file__.endswith('unguarded.py'))\nex.shutdown()\n")
+    f.write_text("import os\nprint('RUN', flush=True)\nfrom knuckle.recipes.joint.mech import build as B\nex = B.pool(3)\nf = [ex.submit(B._ready, 0.4) for _ in range(9)]\nprint(len({x.result() for x in f}) == 3, __file__.endswith('unguarded.py'))\nex.shutdown()\n")
     out = subprocess.run([sys.executable, str(f)], capture_output=True, text=True, cwd=ROOT, timeout=120)
     assert out.stdout.count("RUN") == 1 and "True True" in out.stdout, out.stdout + out.stderr
 
@@ -300,13 +301,14 @@ def test_whole_stage(dp, tmp_path):
     """The real stage with a placed board and a plain disc for the circuit carrier: every mechanics check passes except what the stand-ins cannot know."""
     import struct
     import manifold3d as m3
-    from knuckle.engine import Ctx, graph
+    from knuckle.engine import Ctx
+    from knuckle.recipes.joint import graph
     from knuckle.schema import Check, DesignIntent, Entity, Part
-    from knuckle.mech import meshes as M
-    import knuckle.stages.layout, knuckle.stages.mechanics  # noqa: F401
+    from knuckle.kit import mesh as M
+    import knuckle.recipes.joint.stages.layout, knuckle.recipes.joint.stages.mechanics  # noqa: F401
     d = {n: tmp_path / n for n in ("size", "layout", "electronics", "carrier", "mechanics")}
     for p in d.values(): p.mkdir()
-    (d["size"] / "sizing.json").write_text(json.dumps(dp)); intent = DesignIntent(name="t")
+    (d["size"] / "sizing.json").write_text(json.dumps(dp)); intent = DesignIntent(name="t", recipe="joint")
     graph.stages["layout"].fn(Ctx(intent, d["layout"], {"size": d["size"]}, print)); g = json.loads((d["layout"] / "stack.json").read_text())
     place = [("mcu", "xiao-esp32s3", "rear", -17.0, -12.5, 270), ("driver", "simplefoc-mini-v23", "rear", 18.0, 9.7, 0), ("enc", "mt6701-yyc", "front", 0, 0, 0), ("xt30", "xt30-m", "rear", -4.0, 32.0, 0), ("can", "can-pal", "rear", -20.0, 15.6, 90)]
     (d["electronics"] / "electronics.json").write_text(json.dumps(dict(modules=[dict(id=f"module:{k}", library_id=l, side=s, x=x, y=y, rot_deg=a, pins={}) for k, l, s, x, y, a in place], nets=[])))

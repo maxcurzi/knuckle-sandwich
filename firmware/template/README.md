@@ -27,7 +27,7 @@ current sensing do not compile on arduino-esp32 4.x (missing SOC_MCPWM_* macros)
    zero and the sensor direction.
 3. Let the arm hang down at rest and send ZERO, then SAVE. This defines angle 0.
 4. Send ARM: the joint holds where it is. MOVE to a small angle first.
-5. Run IDENT once (needs about 1.2 rad of free swing) and keep the telemetry log: `knuckle/ctrl/identify.py` turns it into
+5. Run IDENT once (needs about 1.2 rad of free swing) and keep the telemetry log: `knuckle/recipes/joint/ctrl/identify.py` turns it into
    measured friction, backlash and inertia.
 
 The bus voltage cannot be measured on this board (no ADC pin is left on the XIAO). Either send the supply voltage with HEARTBEAT, or rely

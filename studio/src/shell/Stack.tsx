@@ -3,7 +3,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { useSize } from "../charts/core";
 import { num } from "../data/format";
-import { bands, KIND, LAYERS, layersNamed, layersOf, type Band, type Layer, type LayerId } from "../data/layers";
+import { bands, KIND, LAYERS, layersNamed, layersOf, PLACES, type Band, type Layer, type LayerId } from "../data/layers";
 import { routeHref } from "../data/route";
 import { useArtifact, useDesign, useStore } from "../data/store";
 import { isOver, type Layout, type Status } from "../data/types";
@@ -15,7 +15,6 @@ import { useLook } from "../skins/look";
 import { Word } from "../skins/Word";
 import { useArt, type Art } from "../stage/press";
 
-const ALL = LAYERS.map((l) => l.id);
 export interface LayerStatus { fail: number; warn: number; unknown: number; /** how many of the warnings are past their own limit */ over: number; moves: number }
 /** How big a layer is, in millimetres or whatever its kind of design counts in. */
 const sizeOf = (b: Band) => b.size ?? b.mm ?? 0;
@@ -85,21 +84,27 @@ function Slab({ layer, i, y, h, w, all, mm, on, compact, full, st, art, onPick }
   );
 }
 
+/** Where every slab lies. Each gets `min`, and what is left goes by size: all of it for a joint, whose slabs show real thicknesses (`by` 1), a part of it for a
+ *  design with a few groups, where one heavy group would press the others flat. A slab without a size gets an average share. */
+function heights(B: Band[], h: number, gap: number, min: number, by: number): { y: number; h: number }[] {
+  const n = B.length, least = Math.min(min, (h - gap * (n - 1)) / n), free = Math.max(0, h - gap * (n - 1) - least * n), known = B.filter((b) => sizeOf(b) > 0), mean = known.length && by < 1 ? known.reduce((a, b) => a + sizeOf(b), 0) / known.length : 0;
+  const share = B.map((b) => sizeOf(b) || mean), sum = share.reduce((a, b) => a + b, 0);
+  let y = 0;
+  return share.map((x) => { const height = least + free * (sum ? by * (x / sum) + (1 - by) / n : 1 / n), r = { y, h: height }; y += height + gap; return r; });
+}
+
 /** `active` is the layer on screen, or null on the overview. `full` is the whole-screen version on a phone. */
 export function Stack({ active, onPick, full = false }: { active: LayerId | null; onPick?: () => void; full?: boolean }) {
   const layout = useArtifact<Layout>("layout.json"), [ref, w, h] = useSize<HTMLDivElement>(), R = useLook((s) => s.skin.rail), status = useLayerStatus();
-  const B = useMemo(() => bands(layout.data), [layout.data]), compact = w > 0 && w < 150;
-  const lit = useLitLayers(), arts = useArt(ALL, lit);
-  const at = useMemo(() => {
-    const gap = compact ? Math.min(3, R.gap) : R.gap, min = compact ? 40 : Math.min(46, (h - gap * 6) / 7), free = Math.max(0, h - gap * (LAYERS.length - 1) - min * LAYERS.length), sum = B.reduce((a, b) => a + sizeOf(b), 0);
-    let y = 0;
-    return B.map((b) => { const height = min + (sum ? (sizeOf(b) / sum) * free : free / B.length), r = { y, h: height }; y += height + gap; return r; });
-  }, [B, h, compact, R.gap]);
+  // the kind is one object for each open design, so the slabs are cut again when another design comes on screen
+  const kind = KIND, B = useMemo(() => bands(layout.data), [layout.data, kind]), compact = w > 0 && w < 150;
+  const lit = useLitLayers(), arts = useArt(PLACES, lit);
+  const at = useMemo(() => heights(B, h, compact ? Math.min(3, R.gap) : R.gap, compact ? 40 : 46, kind.even ?? 1), [B, h, compact, R.gap, kind]);
   return (
     <nav className={`stack ${compact ? "compact" : ""} ${full ? "full" : ""}`} ref={ref} aria-label={`Layers of the ${KIND.noun}, from the top down`}
       onKeyDown={(e) => { if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return; const all = [...e.currentTarget.querySelectorAll<HTMLElement>(".slab")], i = all.indexOf(document.activeElement as HTMLElement); if (i < 0) return; e.preventDefault(); all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus(); }}>
       <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}><defs><pattern id="ks-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 0V8" stroke="#10120e" strokeOpacity=".2" strokeWidth="3" /></pattern></defs></svg>
-      {w > 0 && h > 200 && LAYERS.map((l, i) => <Slab key={l.id} layer={l} i={i} y={at[i].y} h={at[i].h} w={w} all={h} mm={sayBand(B[i])} on={active === l.id} compact={compact} full={full} st={status[l.id]} art={arts[l.id]} onPick={onPick} />)}
+      {w > 0 && h > 200 && LAYERS.map((l, i) => at[i] && <Slab key={l.id} layer={l} i={i} y={at[i].y} h={at[i].h} w={w} all={h} mm={sayBand(B[i])} on={active === l.id} compact={compact} full={full} st={status[l.id]} art={arts[l.id]} onPick={onPick} />)}
     </nav>
   );
 }

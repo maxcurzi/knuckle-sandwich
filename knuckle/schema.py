@@ -7,10 +7,12 @@ Every element a human can point at has a stable entity id "<kind>:<name>", see `
 """
 from __future__ import annotations
 from typing import Any, Literal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, SerializeAsAny, model_validator
 
 Confidence = Literal["datasheet", "measured", "vendor", "calculated", "estimate", "unknown"]
 Status = Literal["pass", "warn", "fail", "unknown"]
+Domain = Literal["mechanical", "electrical", "thermal", "fluid", "electromagnetic", "optical", "acoustic", "chemical", "control", "learning",
+                 "software", "safety", "print", "making", "cost", "model"]
 
 
 class M(BaseModel):
@@ -18,7 +20,26 @@ class M(BaseModel):
 
 
 # ---------------------------------------------------------------- intent: designs/<name>/design.toml
-class Requirements(M):
+class Ask(M):
+    """One thing the person asked for, as a number. Entity "req:<key>"."""
+    key: str
+    label: str = ""                        # "Load it carries", without the number
+    unit: str = ""
+    sense: Literal["max", "min", "is"]     # at most, at least, or a given condition such as "12 V supply"
+    wanted: float
+    check: str = ""                        # id of the check that answers it
+    note: str = ""                         # where it comes from: the words of the brief, or "assumed because ..."
+    assumed: bool = False                  # the brief did not say it; the agent filled it in
+
+
+class Requirements(BaseModel):
+    """What was asked for, by key. Open on purpose: an open design brings its own keys (from its asks), a recipe may fix them with a subclass."""
+    model_config = ConfigDict(extra="allow", validate_assignment=True)
+
+
+class JointRequirements(Requirements):
+    """The 15 fixed requirements of the recipe `joint`."""
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
     torque_peak_nm: float = 3.0
     torque_peak_s: float = 2.0
     torque_cont_nm: float = 1.2
@@ -44,13 +65,32 @@ class Lock(M):
     by: str = "engineer"
 
 
+REQUIREMENTS: dict[str, type[Requirements]] = {"joint": JointRequirements}   # recipes whose requirements are fixed
+
+
 class DesignIntent(M):
     name: str
     title: str = ""
     brief: str = ""                        # the prompt, verbatim
-    requirements: Requirements = Requirements()
+    recipe: str = "open"                   # how it is built: a folder in knuckle/recipes
+    asks: list[Ask] = []                   # recipe `open`: the requirements, each with its unit and direction
+    requirements: SerializeAsAny[Requirements] = Field(default_factory=Requirements)   # key -> wanted value; worked out from `asks` where there are any
     params: dict[str, Any] = {}            # overrides: "param:reducer.type" -> "planetary"
     locks: list[Lock] = []
+    program: dict[str, str] = {}           # recipe `open`: the files of the design program, path -> text; designs/<name>/program/
+
+    @model_validator(mode="before")
+    @classmethod
+    def _requirements(cls, d):
+        if isinstance(d, dict):
+            d = dict(d)
+            model, req = REQUIREMENTS.get(d.get("recipe") or "open"), d.get("requirements")
+            if model:
+                req = req.model_dump() if isinstance(req, BaseModel) else req
+                d["requirements"] = model(**(req or {}))
+            elif d.get("asks"):
+                d["requirements"] = Requirements(**{(a if isinstance(a, dict) else a.model_dump())["key"]: (a if isinstance(a, dict) else a.model_dump())["wanted"] for a in d["asks"]})
+        return d
 
 
 # ---------------------------------------------------------------- stage outputs
@@ -88,23 +128,38 @@ class Layout(M):
     output_encoder: dict[str, float] = {}  # x, y, z, gear teeth, ratio to output
 
 
-Role = Literal["fixed", "motor", "planet", "disc", "output", "encoder_gear"]
+Role = Literal["fixed", "motor", "planet", "disc", "output", "encoder_gear"]   # recipe `joint` only; other designs use `Motion`
+
+
+class Motion(M):
+    """How a part moves with one driver, such as a crank or a motor. Position = offset + ratio * driver."""
+    driver: str                            # "crank": one slider per driver in the studio
+    kind: Literal["turn", "slide"]
+    axis: tuple[float, float, float]       # direction in assembly coordinates
+    origin: tuple[float, float, float] = (0, 0, 0)   # a point on the axis, mm (turn only)
+    ratio: float = 1.0                     # turn: revolutions per revolution of the driver; slide: mm per revolution
+    curve: list[tuple[float, float]] = []  # instead of ratio: (driver revolutions, revolutions or mm), read between the points
+    carried_by: str = ""                   # "part:arm": moves along with that part first
 
 
 class Part(M):
     id: str                                # "part:sun"
     name: str
-    kind: Literal["printed", "bought", "module", "wire", "fastener"]
+    kind: Literal["printed", "cut", "made", "bought", "module", "wire", "fastener"]   # cut: from sheet or bar; made: by hand or another process
     role: Role = "fixed"                   # how it moves; the viewer animates from this
     index: int = 0                         # planet or disc number
     qty: int = 1
     material: str = ""
     mass_g: float = 0.0
     files: dict[str, str] = {}             # step, stl, glb node name
+    places: list[list[float]] = []         # every copy, where there are several: 4x4 each, the first one is `transform`
     transform: list[float] = Field(default_factory=lambda: [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])  # row-major 4x4, mm
     explode: tuple[float, float, float] = (0, 0, 0)   # unit direction * mm at full explode
     print: dict[str, Any] = {}             # orientation, supports, walls, infill
     library_id: str = ""
+    group: str = ""                        # key of the subsystem it belongs to: Manifest.groups
+    colour: str = ""                       # "#rrggbb", only where the colour says something
+    motion: Motion | None = None
 
 
 class Sourced(M):
@@ -168,7 +223,7 @@ class Electronics(M):
 
 class Check(M):
     id: str                                # "check:thermal.winding"
-    domain: Literal["mechanical", "electrical", "thermal", "control", "learning", "print", "cost", "model"]
+    domain: Domain
     title: str
     value: float | None = None
     limit: float | None = None
@@ -179,11 +234,12 @@ class Check(M):
     method: str = ""                       # one plain sentence: how it was worked out
     confidence: Confidence = "calculated"
     entities: list[str] = []
-    evidence: str = ""                     # artefact path
+    evidence: str = ""                     # artefact path, or "run:<n>"
+    group: str = ""                        # recipe `open`: key of its subsystem
 
 
 class Entity(M):
-    id: str                                # kind:name; kinds: req param part module net wire pin block signal plot check step file
+    id: str                                # kind:name; kinds: req param num part module net wire pin block group link signal plot check step file hazard assume run
     title: str
     domain: str
     value: Any = None
@@ -192,6 +248,7 @@ class Entity(M):
     confidence: Confidence | None = None
     source: str = ""
     depends_on: list[str] = []             # upstream entity ids; the UI walks these to show the knock-on effects
+    group: str = ""                        # recipe `open`: key of its subsystem
 
 
 class Anchor(M):
@@ -226,14 +283,104 @@ class StageRecord(M):
     error: str = ""
 
 
-class Ask(M):
-    """Something the person asked for, as a number, in designs that are not a joint: `Requirements` only knows joints."""
-    key: str                               # entity "req:<key>"
-    label: str
-    unit: str = ""
-    sense: Literal["max", "min"]
-    wanted: float
-    check: str = ""                        # id of the check that answers it
+class GroupFact(M):
+    """One of the up to three numbers on a slab."""
+    entity: str                            # "check:...", "param:..." or "num:..."
+    label: str                             # read after the number: "in the bracket's corner"
+
+
+class Group(M):
+    """A subsystem of an open design: a slab in the studio, a box in its block diagram. Entity "group:<key>"."""
+    key: str
+    title: str                             # "Fan and duct"
+    word: str = ""                         # one short word for the slab: "Air"
+    does: str = ""                         # one sentence
+    facts: list[GroupFact] = []
+
+
+class Link(M):
+    """An arrow in the block diagram: what one subsystem or block gives another. Entity "link:<a>-<b>"."""
+    id: str
+    a: str                                 # "group:fan" or "block:pwm"
+    b: str
+    carries: Literal["force", "motion", "power", "signal", "heat", "fluid", "air", "light", "sound", "radio", "material", "data"]
+    label: str = ""                        # "12 V, 0.4 A"
+    entity: str = ""                       # the number behind the label
+
+
+class Block(M):
+    """A box inside a subsystem. Entity "block:<key>"."""
+    id: str
+    title: str
+    group: str
+    does: str = ""
+    entities: list[str] = []
+
+
+class Driver(M):
+    """Something that turns and takes parts with it, see `Motion`."""
+    key: str
+    title: str
+    turns: float = 1.0                     # of its slider, from 0
+    rpm: float = 10.0                      # when it runs by itself
+
+
+class Series(M):
+    name: str
+    y: list[float | None]
+    quiet: bool = False                    # a reference, drawn thin
+
+
+class Chart(M):
+    """A chart the design program made. Entity "plot:<key>"."""
+    id: str
+    title: str
+    kind: Literal["line", "scatter", "bars"] = "line"
+    x_label: str = ""
+    x_unit: str = ""
+    x: list[float | str] = []
+    x_log: bool = False
+    y_label: str = ""
+    y_unit: str = ""
+    y_log: bool = False
+    series: list[Series] = []
+    marks: list[dict[str, Any]] = []       # {"y": 80, "label": "at most 80 °C"} or {"x": ...}
+    group: str = ""
+    how: str = ""                          # one sentence: where the numbers come from
+    entities: list[str] = []
+
+
+class ToolRun(M):
+    """Evidence: one run of an engineering tool. Entity "run:<n>"."""
+    id: str
+    tool: str                              # id in knuckle/tools
+    engine: str = ""                       # the program behind it, with its version: "CalculiX 2.22"
+    title: str = ""
+    seconds: float = 0.0
+    cached: bool = False
+    inputs: dict[str, Any] = {}            # what it was given, in short
+    outputs: dict[str, Any] = {}           # the main numbers it gave back
+    warnings: list[str] = []
+    files: dict[str, str] = {}
+    entities: list[str] = []
+
+
+class Attempt(M):
+    """One round of the design loop: what was tried, what failed, how close it got."""
+    n: int
+    ts: str = ""
+    what: str = ""                         # what the agent changed, in its words
+    program: str = ""                      # id of the program, see designs/<name>/programs/
+    params: dict[str, Any] = {}            # overrides it was built with
+    fails: list[str] = []                  # failing checks, worst first
+    limits: dict[str, float] = {}          # what every check was held against, so that a limit that moves shows
+    at_least: list[str] = []               # which of those limits are lower limits
+    asks: dict[str, float] = {}            # the asks as they stood
+    by: Literal["agent", "search", "engineer"] = "agent"
+    score: float | None = None             # sum of what is missing over all failing checks, as a fraction of their limits
+    variants_tried: int = 0                # by the search, in this round
+    seconds: float = 0.0
+    kept: bool = False
 
 
 class Manifest(M):
@@ -249,5 +396,11 @@ class Manifest(M):
     entities: list[Entity] = []
     stages: list[StageRecord] = []
     files: dict[str, str] = {}             # logical name -> relative path
-    kind: Literal["joint", "robot"] = "joint"   # what the seven slabs of the studio stand for: studio/src/data/kinds/
-    asks: list[Ask] = []                   # replaces intent.requirements where the design is not a joint
+    kind: Literal["open", "joint", "robot"] = "joint"   # what the slabs of the studio stand for: studio/src/data/kinds/
+    asks: list[Ask] = []                   # what was asked for, where the requirements are not the joint's
+    groups: list[Group] = []               # kind `open`: the subsystems, at most six; the studio makes one slab of each, and one called Build
+    blocks: list[Block] = []
+    links: list[Link] = []                 # the block diagram
+    drivers: list[Driver] = []             # what can be turned in the 3D view
+    parts: list[Part] = []                 # kind `open`: what is in assembly.glb, and what is only bought
+    box_mm: list[list[float]] = []         # [min, max] corner of the whole thing

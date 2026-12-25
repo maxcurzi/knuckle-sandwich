@@ -2,10 +2,11 @@ import { create } from "zustand";
 import { useEffect } from "react";
 import { api, ApiError, dataUrl, files, type Health } from "./api";
 import { getRoute, go, subscribeRoute, useRoute } from "./route";
-import { KIND, setKind } from "./layers";
+import { KIND, mend, setKind } from "./layers";
 import type { Anchor, Lock } from "./schema";
+import { plural } from "./format";
 import { tidy } from "./tidy";
-import type { DesignInfo, KnEvent, Manifest, Study, Thread } from "./types";
+import type { Attempt, DesignInfo, Effort, KnEvent, Manifest, Study, Thread } from "./types";
 
 export type Mode = "checking" | "live" | "read-only";
 export interface StageRun { stage: string; state: "running" | "done" | "cached" | "failed" | "skipped"; seconds?: number; startedAt?: number; error?: string }
@@ -22,6 +23,8 @@ interface State {
   /** locks as the server has them now; undefined without a server */
   locks: Record<string, Lock[] | undefined>;
   artifacts: Record<string, unknown>;
+  /** open designs: every round of the agent's work so far, and how that work stands */
+  attempts: Record<string, Attempt[] | undefined>; efforts: Record<string, Effort | undefined>;
   jobs: Record<string, Job>; lastJob: string | null;
   /** answers being written right now, by thread id */
   drafts: Record<string, { text: string; doing: string } | undefined>;
@@ -29,11 +32,13 @@ interface State {
   anchor: Anchor;
   hover: string | null;
   panel: "talk" | "knock" | "checks" | null;
+  /** what the bar at the bottom is for right now: talking about this design, or ordering a new one */
+  prompt: "talk" | "new";
   notice: { text: string; bad: boolean } | null;
 }
 export const useStore = create<State>(() => ({
-  mode: "checking", health: null, linkUp: false, index: null, indexError: "", manifests: {}, manifestError: {}, threads: {}, studies: {}, locks: {}, artifacts: {},
-  jobs: {}, lastJob: null, drafts: {}, anchor: NO_ANCHOR, hover: null, panel: null, notice: null,
+  mode: "checking", health: null, linkUp: false, index: null, indexError: "", manifests: {}, manifestError: {}, threads: {}, studies: {}, locks: {}, artifacts: {}, attempts: {}, efforts: {},
+  jobs: {}, lastJob: null, drafts: {}, anchor: NO_ANCHOR, hover: null, panel: null, prompt: "talk", notice: null,
 }));
 const set = useStore.setState, get = useStore.getState;
 const key = (d: string, v: string) => `${d}/${v}`;
@@ -73,7 +78,10 @@ export function loadManifest(d: string, v: string, fresh = false) {
   if (!fresh && get().manifests[k]) return Promise.resolve();
   return once(`m:${k}`, async () => {
     try {
-      const m = tidy(await files.manifest(d, v));
+      const m = tidy(await files.manifest(d, v)), r = getRoute();
+      // the slabs of an open design come out of its manifest: they have to be there before anything is drawn from it
+      const here = r.design === d && r.variant === v;
+      if (here) { setKind(kindHere(d) ?? m.kind, m); const view = mend(r.view); if (view !== r.view) go({ view, at: undefined }, true); }
       set((s) => ({ manifests: { ...s.manifests, [k]: m }, manifestError: { ...s.manifestError, [k]: "" } }));
     } catch (e) { set((s) => ({ manifestError: { ...s.manifestError, [k]: why(e) } })); }
   }, fresh);
@@ -96,18 +104,27 @@ export function loadStudy(d: string, id: string, fresh = false) {
   }, fresh);
 }
 
+/** The rounds of an open design. They lie next to its versions, and neither file is there before the first round. */
+export function loadRounds(d: string) {
+  return once(`r:${d}`, async () => {
+    const [a, e] = await Promise.all([files.attempts(d).catch(() => undefined), files.effort(d).catch(() => undefined)]);
+    set((s) => ({ attempts: { ...s.attempts, [d]: Array.isArray(a) ? a : s.attempts[d] ?? [] }, efforts: { ...s.efforts, [d]: e ?? s.efforts[d] } }));
+  });
+}
+
+const kindHere = (design: string) => get().index?.find((x) => x.design === design)?.kind;
 /** Fill in the missing parts of the address: first design, its head variant. */
 function settleRoute() {
   const { index } = get(), r = getRoute();
   if (!index?.length) return;
   const d = index.find((x) => x.design === r.design) ?? index[0];
-  setKind(d.kind);
   const v = d.variants.find((x) => x.id === r.variant)?.id ?? d.head;
+  setKind(d.kind, get().manifests[key(d.design, v)]);
   if (d.design !== r.design || v !== r.variant) go({ design: d.design, variant: v, sel: d.design === r.design ? r.sel : undefined }, true);
 }
 
 // ------------------------------------------------------------------ live events
-const WHAT: Record<string, string> = { build: "Building", new: "Designing a new joint", agent: "Knuckle is thinking" };
+const WHAT: Record<string, string> = { build: "Building", new: "Designing it", agent: "Knuckle is thinking" };
 export function takeEvent(e: KnEvent) {
   const s = get();
   if (e.type === "thread") {
@@ -124,6 +141,16 @@ export function takeEvent(e: KnEvent) {
   if (e.type === "variant") {
     void loadIndex();
     if (e.design && e.variant && e.status !== "building") void loadManifest(e.design, e.variant, true);
+    return;
+  }
+  if (e.type === "effort") { if (e.design) set({ efforts: { ...s.efforts, [e.design]: { state: e.state as Effort["state"], started: e.started as string | undefined, rounds: e.rounds as number | undefined, seconds: e.seconds, why: e.why as string | undefined } } }); return; }
+  if (e.type === "attempt") {
+    const a = e.attempt as Attempt | undefined, d = e.design;
+    if (!d || !a) return;
+    set({ attempts: { ...s.attempts, [d]: [...(s.attempts[d] ?? []).filter((x) => x.n !== a.n), a].sort((x, y) => x.n - y.n) } });
+    // it belongs to the work that is under way on this design, whoever started it
+    const j = Object.values(s.jobs).findLast((x) => x.design === d && x.state === "running");
+    if (j) set({ jobs: { ...s.jobs, [j.id]: { ...j, lines: [...j.lines.slice(-199), { from: `Round ${a.n}`, text: sayRound(a) }] } } });
     return;
   }
   // stage, log, agent and job events all belong to one job; a build started from the command line has no id
@@ -161,7 +188,14 @@ export function takeEvent(e: KnEvent) {
   set({ jobs: { ...s.jobs, [id]: job }, lastJob: id });
 }
 /** Tool names of the agent, in words. Unknown ones are shown as they are. */
-const doing = (tool = "") => { const w = tool.replace(/_/g, " "); return w ? `Using “${w}”` : ""; };
+const DOING: Record<string, string> = {
+  set_asks: "Writing down what was asked for", use_recipe: "Choosing how to go about it", read_program: "Reading the design's program", write_program: "Writing the design's program", edit_program: "Changing the design's program", delete_program_file: "Clearing up the design's program",
+  set_params: "Turning the numbers", run_quick: "Working out the numbers", try_code: "Trying something out", search: "Trying many versions", build_draft: "Building it and running every check", look: "Looking at the pictures", list_tools: "Looking for the right tool", tool_help: "Reading how a tool works",
+  claim_impossible: "Arguing that this cannot be done", report_findings: "Writing down what it found",
+};
+const doing = (tool = "") => { const w = tool.replace(/_/g, " "); return DOING[tool] ?? (w ? `Using “${w}”` : ""); };
+/** One round in a line: what was tried, and what came of it. */
+const sayRound = (a: Attempt) => [a.what.trim().replace(/[.;,]*$/, "."), a.fails[0] === "build" || a.score == null ? "It did not build." : !a.fails.length ? "Everything passes." : `${plural(a.fails.length, "check")} still ${a.fails.length === 1 ? "fails" : "fail"}.`].filter((x) => x && x !== ".").join(" ");
 function note(e: KnEvent, text: string) {
   const s = get();
   for (const [t, d] of Object.entries(s.drafts)) if (d && s.threads[e.design ?? ""]?.some((x) => x.id === t && x.status === "working")) set({ drafts: { ...get().drafts, [t]: { ...d, doing: text } } });
@@ -180,6 +214,11 @@ export async function boot() {
   const health = await api.health();
   set({ health, mode: health ? "live" : "read-only" });
   if (health) {
+    // work that began before this page was opened, or on another device
+    void api.jobs().then((l) => set((s) => {
+      const going = (Array.isArray(l) ? l : []).filter((j) => j.state === "running" && !s.jobs[j.id]).map((j): Job => ({ id: j.id, design: j.design, variant: j.variant || undefined, what: WHAT[j.kind] ?? "Working", state: "running", startedAt: Date.parse(j.started) || Date.now(), stages: [], lines: [] }));
+      return going.length ? { jobs: { ...Object.fromEntries(going.map((j) => [j.id, j])), ...s.jobs }, lastJob: s.lastJob ?? going[going.length - 1].id } : {};
+    })).catch(() => { /* the next event tells */ });
     let wasDown = false;
     api.events(takeEvent, (up) => {
       set({ linkUp: up });
@@ -201,10 +240,18 @@ export function useDesign() {
   const error = useStore((s) => s.manifestError[k]);
   useEffect(() => { if (info && variant) void loadManifest(info.design, variant.id); }, [info?.design, variant?.id]);
   useEffect(() => { if (info && !get().threads[info.design]) void loadThreads(info.design, false); }, [info?.design]);
-  const live = useMode() === "live";
+  const live = useMode() === "live", rounds = info?.kind === "open" && (live || !!info.draft);
+  useEffect(() => { if (info && rounds && !get().attempts[info.design]) void loadRounds(info.design); }, [info?.design, rounds]);
   useEffect(() => { if (info && live && !get().locks[info.design]) void loadLocks(info.design); }, [info?.design, live]);
   return { info, variant, manifest, error, design: r.design ?? "", variantId: r.variant ?? "", head: info?.head ?? "" };
 }
+/** Is somebody at work on this design right now? The rounds so far, how the work stands, and the job if this page has heard of it. */
+export function useRounds() {
+  const r = useRoute(), d = r.design ?? "", list = useStore((s) => s.attempts[d]) ?? NO_ROUNDS, effort = useStore((s) => s.efforts[d]);
+  const job = useStore((s) => Object.values(s.jobs).findLast((j) => j.design === d && j.state === "running"));
+  return { list, effort, job, busy: !!job };
+}
+const NO_ROUNDS: Attempt[] = [];
 export function useManifest(variantId: string | undefined) {
   const { design } = useDesign();
   const k = design && variantId ? key(design, variantId) : "";
@@ -236,7 +283,8 @@ export function useArtifact<T>(name: string, variantId?: string): Artifact<T> {
   const here = useDesign();
   const other = useManifest(variantId);
   const m = variantId ? other : here.manifest;
-  const url = m ? fileUrl(m, name) : "";
+  // an open design lists every file it has, so nothing is asked for that cannot be there (a stage asks for the layout of a joint, a page for its charts)
+  const none = !!m && m.kind === "open" && !hasFile(m, name), url = m && !none ? fileUrl(m, name) : "";
   const got = useStore((s) => (url ? s.artifacts[url] : undefined));
   useEffect(() => {
     if (!url || get().artifacts[url]) return;
@@ -248,7 +296,7 @@ export function useArtifact<T>(name: string, variantId?: string): Artifact<T> {
     }).catch((e) => set((s) => ({ artifacts: { ...s.artifacts, [url]: { error: why(e) } } })));
   }, [url]);
   const a = got as { data?: T; error?: string; pending?: boolean } | undefined;
-  return { data: a?.data, error: a?.error ?? "", loading: !a || !!a.pending };
+  return { data: a?.data, error: a?.error ?? (none ? `${name} has not been built for this version.` : ""), loading: !none && (!a || !!a.pending) };
 }
 export const useThreads = (): Thread[] => {
   const { design } = useDesign();

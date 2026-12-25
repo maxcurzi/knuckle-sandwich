@@ -1,4 +1,4 @@
-/** learn.json, as far as this view reads it. Written by knuckle/stages/learn.py. */
+/** learn.json, as far as this view reads it. Written by knuckle/recipes/joint/stages/learn.py. */
 export interface Marks { success: number; failures: number; rms_median: number; rms_p95: number; rms_worst: number; peak_worst: number; settle_median_s: number | null; settle_worst_s: number | null; rms_iq: number; max_iq: number; current_jerk: number; hottest_winding_c: number }
 export interface Hard { success: boolean; rms_err: number; gravity_nm: number; friction_nm: number; play_deg: number; load_loss: number }
 /** the tracking exam split by what the episode asked for */

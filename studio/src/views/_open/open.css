@@ -1,0 +1,4 @@
+.op-files { display: grid; } .op-files li { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; min-height: 40px; font-size: 14.5px; border-bottom: 1px solid var(--rule); } .op-files a { overflow-wrap: anywhere; padding: 6px 0; }
+/* what is folded away at the end of a page */
+.op-rest { border-top: 3px solid var(--ink); } .op-rest > summary { cursor: pointer; font-weight: 750; font-size: 16px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; } .op-rest > summary::-webkit-details-marker { display: none; } .op-rest > summary::before { content: ""; border: 6px solid transparent; border-left: 9px solid var(--ink); border-right: 0; } .op-rest[open] > summary::before { rotate: 90deg; }
+.op-mind { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 11px; align-items: start; padding: 11px 14px; background: var(--warn-wash); font-size: 15px; line-height: 1.4; }

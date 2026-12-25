@@ -1,5 +1,14 @@
+import type * as S from "./schema";
 import type { Check, Confidence, Layout as JointLayout, Status } from "./schema";
 export type * from "./schema";
+
+/** What was asked for, as the pages of a joint read it. A design of another kind lists it in Manifest.asks. */
+export type Requirements = S.JointRequirements;
+/** The studio makes up a few entities of its own (a check the pipeline did not describe), and those belong to no group. */
+export type Entity = Omit<S.Entity, "group"> & { group?: string };
+export type DesignIntent = Omit<S.DesignIntent, "requirements"> & { requirements: Requirements };
+/** Manifests written before open designs lack the lists; tidy() puts empty ones there, so a page may read them without asking. */
+export type Manifest = Omit<S.Manifest, "intent" | "entities"> & { intent: DesignIntent; entities: Entity[] };
 
 /** layout.json. A robot has no axis to stack things on; it says what every layer weighs instead. */
 export interface Layout extends JointLayout { mass_g?: Partial<Record<string, number>> }
@@ -64,9 +73,12 @@ export interface Kinematics {
   encoder_ratio?: number;
 }
 
+/** effort.json: how the agent's work on an open design stands. "holds": every check passes. "stopped": it ran out of time or could not go on, `why` says so. */
+export interface Effort { state: "designing" | "reviewing" | "recipe" | "declined" | "stopped" | "holds" | "impossible"; started?: string; rounds?: number; seconds?: number; why?: string }
+
 /** Server-sent events from api/events */
 export interface KnEvent {
-  type: "stage" | "log" | "agent" | "thread" | "variant" | "study" | "job";
+  type: "stage" | "log" | "agent" | "thread" | "variant" | "study" | "job" | "attempt" | "effort";
   design?: string; variant?: string; job?: string;
   stage?: string; state?: string; seconds?: number; text?: string; error?: string;
   /** thread id; agent events name the thread they answer */

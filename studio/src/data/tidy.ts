@@ -21,7 +21,10 @@ const run = (s: string, by: [RegExp, string][]) => by.reduce((a, [r, to]) => a.r
 
 /** A sentence somebody reads. */
 export const plainly = (s: string) => run(run(s, PLACES), UNITS).replace(NAMES, (w) => w.replace(/_/g, " "));
+const LISTS = ["asks", "groups", "blocks", "links", "drivers", "parts", "box_mm"] as const;
 export function tidy(m: Manifest): Manifest {
+  // files written before open designs do not have the lists
+  for (const k of LISTS) m[k] ??= [] as never;
   const HOW = "How it was worked out:";
   for (const c of m.checks) { c.title = plainly(c.title); const at = c.method.indexOf(HOW); if (at > 0) c.method = plainly(c.method.slice(0, at)) + c.method.slice(at); }
   for (const e of m.entities) { e.title = e.title && plainly(e.title); if (e.note && /^(part|module|wire|step|req|param|check):/.test(e.id)) { const at = e.note.indexOf(HOW); e.note = run(run(at > 0 ? e.note.slice(0, at) : e.note, PLACES), UNITS) + (at > 0 ? e.note.slice(at) : ""); } }

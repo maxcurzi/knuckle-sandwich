@@ -1,11 +1,12 @@
-/** The whole joint, cut into its layers and lying on the page: what was asked for, what came out, and what stands between it and the bench. */
+/** The whole thing, lying on the page: a joint cut into its layers, anything else in one piece until somebody takes it apart. Around it: what was asked for, what came out, and what stands between it and the bench. */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
-  achieved, clock, Commentable, ConfidenceMark, go, JointName, JointStage, KIND, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, troubled, useArtifact, useDesign, useEntity,
+  achieved, clock, given, routeHref, viewAt, Commentable, ConfidenceMark, go, JointName, JointStage, KIND, LAYERS, layersNamed, limitText, MarginBars, num, Plain, Plate, plural, release, room, roomText, select, StatusMark, troubled, useArtifact, useDesign, useEntity,
   useManifest, useStore, useThreads, weakest, withUnit, type Check, type DesignPoint, type JointScene, type LayerId, type Manifest, type MarginRow,
 } from "../../kit";
 import { scribble } from "../../skins/engine/paper";
 import { useLook } from "../../skins/look";
+import { RoundsNow } from "../../shell/Rounds";
 import { useLayerStatus, worstOf } from "../../shell/Stack";
 import { verdict } from "../../shell/Band";
 import "./overview.css";
@@ -38,12 +39,14 @@ export function Overview() {
         {proposal && <button className="ov-wait" onClick={look}><Plate as="span" role="talk" seed="wait" hold={false}>{proposal}</Plate></button>}
       </section>
       <div className="ov-text">
-        <Plate role="note" as="article" className="ov-brief" seed="brief"><Commentable entity="req:brief" as="p">{m.intent.brief}</Commentable></Plate>
+        <RoundsNow />
+        <Plate role="note" as="article" className="ov-brief" seed="brief"><Commentable entity="req:brief" as="p">{m.intent.brief}</Commentable><Given m={m} /></Plate>
         {/* where the joint is small, nothing may lie on it: the proposal waits here instead */}
         {proposal && <button className="ov-wait-row" onClick={look}><Plate as="span" role="talk" seed="wait2" hold={false}>{proposal}</Plate></button>}
         <Plate as="section" seed="asked" className="ov-sheet ov-asked" hold={false}>
           <header className="ov-h"><h2 className="k-h2">Asked for, and got</h2><p className="k-note">{variant?.title && variant.title !== info.title ? `${variant.title}. ` : ""}Calculated, nothing measured yet</p></header>
           <MarginBars rows={rows(m, before)} />
+          <Assumed m={m} />
         </Plate>
         <Before m={m} />
         <Weak m={m} />
@@ -114,8 +117,24 @@ function rows(m: Manifest, before?: Manifest): MarginRow[] {
   const fails: MarginRow[] = release(m).fails.filter((c) => !named.has(c.id)).slice(0, 4).map((c) => ({ id: c.id, label: c.title, wanted: limitText(c), got: withUnit(c.value, c.unit), margin: c.margin, room: room(c)?.text, status: c.status }));
   return [...fails, ...asked.map((r): MarginRow => {
     const o = old?.get(r.key), was = o?.got != null && r.got != null && num(o.got) !== num(r.got) ? withUnit(o.got, r.unit) : undefined;
-    return { id: r.check?.id ?? r.id, label: r.label, wanted: `${r.sense === "max" ? "at most" : "at least"} ${withUnit(r.wanted, r.unit)}`, got: r.got == null ? "not known" : withUnit(r.got, r.unit), margin: r.margin, room: room({ value: r.got, limit: r.wanted, sense: r.sense, unit: r.unit, margin: r.margin })?.text, status: r.status, was, note: r.check?.confidence === "estimate" ? <ConfidenceMark confidence="estimate" /> : undefined };
+    return { id: r.check?.id ?? r.id, label: r.label, wanted: `${r.sense === "max" ? "at most" : "at least"} ${withUnit(r.wanted, r.unit)}`, got: r.got == null ? "not known" : withUnit(r.got, r.unit), margin: r.margin, room: room({ value: r.got, limit: r.wanted, sense: r.sense, unit: r.unit, margin: r.margin })?.text, status: r.status, was, note: r.check?.confidence === "estimate" || r.assumed ? <span className="ov-row-note">{r.assumed && <em>Not in the brief</em>}{r.check?.confidence === "estimate" && <ConfidenceMark confidence="estimate" />}</span> : undefined };
   })];
+}
+
+/** What the brief states as a fact, so that there is nothing to compare: four jars, a 12 V supply. */
+function Given({ m }: { m: Manifest }) {
+  const g = given(m);
+  return !g.length ? null : <ul className="ov-given" aria-label="Given">{g.map((a) => <Commentable as="li" look="inline" key={a.key} entity={`req:${a.key}`}>{a.label || a.key} <b>{withUnit(a.wanted, a.unit)}</b></Commentable>)}</ul>;
+}
+/** The brief never says everything. What Knuckle filled in for itself has to be seen, because the engineer may want something else. */
+function Assumed({ m }: { m: Manifest }) {
+  const a = m.asks.filter((x) => x.assumed);
+  if (!a.length) return null;
+  return (
+    <details className="todo-more ov-assumed"><summary>{a.length === 1 ? "One of these is not in the brief" : `${plural(a.length, "of these", "of these")} are not in the brief`}. Knuckle assumed {a.length === 1 ? "it" : "them"}</summary>
+      <ul className="todo">{a.map((x) => <Commentable as="li" look="row" key={x.key} entity={`req:${x.key}`}><i /><div><b>{x.label || x.key}, {x.sense === "max" ? "at most " : x.sense === "min" ? "at least " : ""}{withUnit(x.wanted, x.unit)}</b>{x.note && <p>{x.note}</p>}</div></Commentable>)}</ul>
+    </details>
+  );
 }
 
 /** The one result that decides, as loud as it gets. */
@@ -140,7 +159,7 @@ function Stamp({ tone, say, strip }: { tone: "pass" | "warn" | "fail"; say: stri
   return strip ? <Plate role="shout" tone={tone} className="ov-strip" seed="strip" hold={false} aria-hidden="true" cut={{ edges: "ctct", lean: [0, 0, 0, 0, 0, 0, 0, 0] }}><b>{w}</b><span>{say}</span></Plate> : <span className={`ov-stamp tone-${tone}`} aria-hidden="true">{w}</span>;
 }
 
-/** What stands between this version and a joint on the bench. */
+/** What stands between this version and a thing on the bench. */
 function Before({ m }: { m: Manifest }) {
   const r = release(m), flags = useThreads().filter((t) => t.status !== "resolved" && t.messages.at(-1)?.kind === "flag"), todo = [...r.fails, ...r.over, ...r.unknowns];
   if (!todo.length && !r.broken.length && !flags.length && !r.warns.length) return null;
@@ -164,7 +183,16 @@ function FlagText({ entity, text }: { entity: string; text: string }) { const e 
 function Facts({ m, created }: { m: Manifest; created: string }) {
   const size = useArtifact<DesignPoint>("sizing.json").data;
   const f: [string, string, string][] = [...KIND.short(m, size), ["Version", m.variant, `design:${m.design}`]];
-  return <Plate as="section" role="card" seed="facts" className="ov-facts" hold={false}><h2 className="sr-only">In short</h2><dl>{f.map(([k, v, id]) => <Commentable key={k} entity={id} look="row" className="ov-fact"><dt>{k}</dt><dd>{v}</dd></Commentable>)}</dl>{created && <p className="k-note">Built {clock(created)}</p>}</Plate>;
+  return <Plate as="section" role="card" seed="facts" className="ov-facts" hold={false}><h2 className="sr-only">In short</h2><dl>{f.map(([k, v, id]) => <Commentable key={k} entity={id} look="row" className="ov-fact"><dt>{k}</dt><dd>{v}</dd></Commentable>)}</dl>{created && <p className="k-note">Built {clock(created)}</p>}<Behind m={m} /></Plate>;
+}
+/** How much of it rests on engineering tools, and how much on the formulas in the design itself. */
+function Behind({ m }: { m: Manifest }) {
+  const runs = m.entities.filter((e) => e.id.startsWith("run:"));
+  if (m.kind !== "open" || !m.checks.length) return null;
+  const by = new Set(runs.map((e) => e.note.split(",")[0].trim()).filter(Boolean)), on = m.checks.filter((c) => c.evidence.startsWith("run:")).length;
+  return (
+    <p className="ov-behind">{!runs.length ? "No engineering tool was used. Every number comes from the formulas in the design itself." : <><b>{plural(runs.length, "run")} of engineering tools</b> stand{runs.length === 1 ? "s" : ""} behind it: {[...by].join(", ")}. {on ? `${plural(on, "check")} ${on === 1 ? "rests" : "rest"} on ${runs.length === 1 ? "it" : "them"}, the others on formulas in the design` : "No check names one of them as its evidence"}. <a className="k-link" href={routeHref({ view: viewAt("evidence"), vs: undefined })}>What the tools said</a></>}</p>
+  );
 }
 
 /** Estimates ranked by how much of the design leans on them: measure these first. */
@@ -186,7 +214,7 @@ function Weak({ m }: { m: Manifest }) {
   );
 }
 
-/** Drawn over the live joint after every frame: the marker ring around what fails, and on a small screen a tag on every slice. */
+/** Drawn over the live model after every frame: the marker ring around what fails, and on a small screen a tag on every slice. */
 function Marks({ stage, fail }: { stage: JointScene; fail?: Check }) {
   const ring = useRef<SVGPathElement>(null), tags = useRef(new Map<LayerId, HTMLAnchorElement>()), st = useLayerStatus(), lit = useLook((s) => s.skin.hero.lit), small = useSmall();
   const part = fail?.entities.find((e) => e.startsWith("part:") || e.startsWith("module:")), on = fail ? layersNamed(fail)[0] ?? null : null;
@@ -204,7 +232,7 @@ function Marks({ stage, fail }: { stage: JointScene; fail?: Check }) {
       if (tags.current.size) {
         const { clientWidth: w, clientHeight: h } = stage.canvas, at = LAYERS.flatMap((l) => {
           const el = tags.current.get(l.id), b = stage.layerBox(l.id); if (el) el.style.visibility = b ? "" : "hidden";
-          return el && b ? [{ el, b, y: Math.min(h - 54, l.id === "load" ? b.y1 - 46 : (b.y0 + b.y1) / 2 - 20) }] : [];
+          return el && b ? [{ el, b, y: Math.min(h - 54, l.id === "load" && KIND.id !== "open" ? b.y1 - 46 : (b.y0 + b.y1) / 2 - 20) }] : [];
         });
         // from the top down as they lie on the screen, each at its slice or right below the tag before; what lies to the left has its tag on the left, where it covers nothing
         const x0 = Math.min(...at.map((t) => t.b.x0)), x1 = Math.max(...at.map((t) => t.b.x1)), free = { left: 112, right: 112 };

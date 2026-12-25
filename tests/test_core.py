@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 from knuckle.engine import ROOT
-from knuckle.sim import Sim, load_plant
+from knuckle.recipes.joint.sim import Sim, load_plant
 
 P = load_plant(ROOT / "fixtures/plant.json")
 FREE = dict(tc_out=0, ts_out=0, b_out=0, tc_rotor=0, b_rotor=0, eta=1.0)       # no losses in the gears
@@ -136,13 +136,13 @@ def test_rejects_nonsense():
 
 # ---------------------------------------------------------------------------------------------- learning
 def _problem(task):
-    from knuckle.sim import Problem
+    from knuckle.recipes.joint.sim import Problem
     return Problem(ROOT / "fixtures/plant.json", task)
 
 
 def test_swingup_cannot_be_lifted():
     """The task is what it says: at the continuous current the ideal motor torque is below gravity on every randomised joint."""
-    from knuckle.sim import Problem
+    from knuckle.recipes.joint.sim import Problem
     P0 = _problem("swingup")
     e = P0.exam(np.zeros(1377, np.float32), 1024, seed=3)
     assert (e["kt"] * P0.i_lim * P["ratio"] < e["grav_nm"]).all()
@@ -150,7 +150,7 @@ def test_swingup_cannot_be_lifted():
 
 
 def test_training_is_reproducible_for_any_thread_count():
-    from knuckle.sim import Trainer
+    from knuckle.recipes.joint.sim import Trainer
     w = []
     for threads in (1, 5):
         tr = Trainer(_problem("track"), envs=256, seed=9, threads=threads)
@@ -161,7 +161,7 @@ def test_training_is_reproducible_for_any_thread_count():
 
 def test_training_learns_quickly():
     """A small run on few threads: swing-up goes from nothing to mostly solved."""
-    from knuckle.sim import Trainer
+    from knuckle.recipes.joint.sim import Trainer
     tr = Trainer(_problem("swingup"), envs=2048, seed=0, threads=4)
     while tr.stats()["samples"] < 6e6: tr.iterate()
     ok = _problem("swingup").exam(tr.policy(), 512, seed=11)["success"].mean()
@@ -179,7 +179,7 @@ def test_fast_and_reference_physics_agree():
 
 def test_live_pilot_is_the_same_controller():
     """The single-joint controller (firmware reference, live view) holds a target like the batched one does."""
-    from knuckle.sim import Pilot
+    from knuckle.recipes.joint.sim import Pilot
     s = Sim(P); s.reset(0.8)
     n = 3000
     r = Pilot(P, "track", [45, 1.0, 120, 1.0, 0.08, 0.9, 0.9, 1.0]).run(s, np.stack([np.full(n, 0.8), np.zeros(n), np.zeros(n)]))
@@ -187,7 +187,7 @@ def test_live_pilot_is_the_same_controller():
 
 
 def test_policy_file_roundtrip():
-    from knuckle.sim import flat, layers
+    from knuckle.recipes.joint.sim import flat, layers
     P0 = _problem("swingup")
     w = np.random.default_rng(0).normal(size=1377).astype(np.float32)
     f = dict(obs=[dict(name=n, scale=s) for n, s in zip("cos_q sin_q w q_err w_ref iq_prev tw_norm qm_lag".split(), P0.scale) if s], layers=layers(w, P0.scale))
@@ -200,7 +200,7 @@ def test_policy_file_roundtrip():
 def test_webassembly_computes_the_same_bits():
     """The browser trains exactly the policy the native library trains."""
     import hashlib, json, shutil, subprocess
-    from knuckle.sim import Trainer
+    from knuckle.recipes.joint.sim import Trainer
     if not shutil.which("node"): pytest.skip("no node")
     out = subprocess.run(["node", "--no-warnings", str(ROOT / "core/bench-wasm.mjs"), "--seconds", "0", "--parity", "2"], capture_output=True, text=True, timeout=120)
     assert out.returncode == 0, out.stderr[-500:]

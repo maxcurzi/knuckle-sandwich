@@ -161,6 +161,3 @@ class Graph:
                     if folder: folders[n], digests[n] = folder, dig
                     else: failed.add(n)
         return folders, records
-
-
-graph = Graph()

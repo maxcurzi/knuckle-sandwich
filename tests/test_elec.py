@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from knuckle.elec import netlist, parts, electrical as EL, wires as W, sheet, checks as CK
-from knuckle.elec.parts import part, to_board, to_board_3d, to_module, library, ROOT
+from knuckle.recipes.joint.elec import netlist, parts, electrical as EL, wires as W, sheet, checks as CK
+from knuckle.recipes.joint.elec.parts import part, to_board, to_board_3d, to_module, library, ROOT
 
 SIZING = json.loads((ROOT / "fixtures" / "sizing.json").read_text())
 LAYOUT = json.loads((ROOT / "fixtures" / "layout.json").read_text())
@@ -63,7 +63,7 @@ def test_pcbnew_flip_agrees():
                 cases.append({"x": 12.0, "y": -7.5, "theta": th, "side": side, "pins": {k: list(v) for k, v in p.pins.items()}, "key": key})
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "in.json").write_text(json.dumps(cases))
-        r = subprocess.run([py, str(ROOT / "knuckle/elec/kicad_worker.py"), "flip", f"{d}/in.json", f"{d}/out.json"], capture_output=True, text=True)
+        r = subprocess.run([py, str(ROOT / "knuckle/recipes/joint/elec/kicad_worker.py"), "flip", f"{d}/in.json", f"{d}/out.json"], capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         out = json.loads((Path(d) / "out.json").read_text())
     for cs, res in zip(cases, out):
@@ -232,7 +232,7 @@ HEADS = [{"x": 15.0, "y": 0.0, "r": 3.0}, {"x": 0.0, "y": 15.0, "r": 3.0}, {"x":
 
 
 def placer(seed=7):
-    from knuckle.elec import place
+    from knuckle.recipes.joint.elec import place
     mods, nets, pm, op = build()
     return place.Placer(mods, nets, LAYOUT, heads=HEADS, seed=seed)
 
@@ -240,7 +240,7 @@ def placer(seed=7):
 def test_fast_cost_agrees_with_the_reference_on_random_poses():
     """the array cost and the shapely cost must agree on which hard rules are broken and on the total (the rim and overlap areas are estimates)"""
     import random
-    from knuckle.elec import place
+    from knuckle.recipes.joint.elec import place
     pl = placer()
     rng = random.Random(5)
     for t in range(25):
@@ -256,7 +256,7 @@ def test_fast_cost_agrees_with_the_reference_on_random_poses():
 
 
 def test_search_finds_a_placement_that_keeps_every_hard_rule_and_is_repeatable():
-    from knuckle.elec import place
+    from knuckle.recipes.joint.elec import place
     pl = placer()
     p1, (c1, d1) = pl.run(iters=2500, restarts=1, repair=1000)
     hard = {k: v for k, v in d1["pen"].items() if k not in place.HARD_SOFT}
@@ -266,7 +266,7 @@ def test_search_finds_a_placement_that_keeps_every_hard_rule_and_is_repeatable()
 
 
 def test_stored_good_placement_still_satisfies_every_hard_rule():
-    from knuckle.elec import place
+    from knuckle.recipes.joint.elec import place
     f = ROOT / "tests" / "data" / "elec_poses_knuckle_one.json"
     if not f.exists():
         pytest.skip("no stored placement")
@@ -277,7 +277,7 @@ def test_stored_good_placement_still_satisfies_every_hard_rule():
 
 
 def test_usb_corridor_rule_catches_a_blocker_and_a_socket_that_points_down():
-    from knuckle.elec import place
+    from knuckle.recipes.joint.elec import place
     pl = placer()
     poses = {k: place.Pose(*v) for k, v in json.loads((ROOT / "tests" / "data" / "elec_poses_knuckle_one.json").read_text()).items()}
     base = pl.cost(poses, detail=True)[1]["pen"]
@@ -301,8 +301,8 @@ def test_usb_corridor_rule_catches_a_blocker_and_a_socket_that_points_down():
 
 
 def test_plug_corridor_has_the_mechanics_dimensions():
-    """11 mm grip and 6.5 mm height: the same numbers as the mechanics' plug (knuckle/mech/verify.py task_plug)"""
-    from knuckle.elec import place
+    """11 mm grip and 6.5 mm height: the same numbers as the mechanics' plug (knuckle/recipes/joint/mech/verify.py task_plug)"""
+    from knuckle.recipes.joint.elec import place
     src = (ROOT / "knuckle" / "mech" / "verify.py").read_text()
     assert "box(0.05, 6.7, 8.3, 2.5) + box(6.65, 45, 11.0, 6.5)" in src
     assert place.PLUG_METAL == (0.05, 6.70, 8.3) and place.PLUG_GRIP == (6.65, 45.0, 11.0)
@@ -311,7 +311,7 @@ def test_plug_corridor_has_the_mechanics_dimensions():
 
 
 def test_template_id_and_board_hash_are_stable_and_sensitive():
-    from knuckle.elec import template
+    from knuckle.recipes.joint.elec import template
     mods, nets, pm, op = build()
     assert template.module_set_id(mods) == template.module_set_id(list(reversed(mods)))
     assert template.module_set_id(mods) != template.module_set_id(mods[:-1])
@@ -323,7 +323,7 @@ def test_template_id_and_board_hash_are_stable_and_sensitive():
 
 
 def test_screw_heads_are_the_ring_that_clears_the_sensor():
-    from knuckle.elec import stage_impl
+    from knuckle.recipes.joint.elec import stage_impl
     hw = json.loads((ROOT / "library" / "hardware.json").read_text())
     heads, free = stage_impl.screw_heads(MOTOR, hw, dict(LAYOUT, board_front_height_mm=5.0), (22.0, 22.0, 3.0))
     assert len(heads) == 4 and all(abs(math.hypot(h["x"], h["y"]) - 15.0) < 1e-6 for h in heads)
@@ -332,7 +332,7 @@ def test_screw_heads_are_the_ring_that_clears_the_sensor():
 
 # ------------------------------------------------------------------------------------------------ surge
 def test_surge_the_chosen_clamp_keeps_the_driver_under_its_target_and_the_first_draft_does_not():
-    from knuckle.elec import surge
+    from knuckle.recipes.joint.elec import surge
     sg = surge.analyse(SIZING, REQ, MOTOR)
     ws = sg["worst_stop"]
     assert ws["v_driver_peak_v"] <= sg["limits"]["target_v"] < sg["limits"]["driver_abs_max_v"] == 40.0
@@ -348,7 +348,7 @@ def test_surge_the_chosen_clamp_keeps_the_driver_under_its_target_and_the_first_
 
 def test_surge_inertia_follows_the_plant_numbers():
     """the plant.json fixture and the module's own estimate give the same reflected inertia to within its 25 % margin"""
-    from knuckle.elec import surge
+    from knuckle.recipes.joint.elec import surge
     plant = json.loads((ROOT / "fixtures" / "plant.json").read_text())
     a = surge.plant_numbers(dict(SIZING, ratio=7.0), REQ, MOTOR, plant)
     b = surge.plant_numbers(dict(SIZING, ratio=7.0), REQ, MOTOR)
@@ -357,14 +357,14 @@ def test_surge_inertia_follows_the_plant_numbers():
 
 
 def test_surge_more_inertia_or_speed_means_more_voltage():
-    from knuckle.elec import surge
+    from knuckle.recipes.joint.elec import surge
     lo = surge.analyse(SIZING, dict(REQ, speed_min_rad_s=6.0), MOTOR)["worst_stop"]["e_clamp_j"]
     hi = surge.analyse(SIZING, dict(REQ, speed_min_rad_s=20.0), MOTOR)["worst_stop"]["e_clamp_j"]
     assert hi > 4 * lo
 
 
 def test_surge_ngspice_agrees_with_the_integration(tmp_path):
-    from knuckle.elec import surge
+    from knuckle.recipes.joint.elec import surge
     if not shutil.which("ngspice"):
         pytest.skip("no ngspice")
     paths = {"positive": {k: {"r_mohm": 3.0, "l_nh": 20.0} for k in ("xt30", "cap", "tvs", "buck")}, "negative": {k: {"r_mohm": 3.0, "l_nh": 20.0} for k in ("xt30", "cap", "tvs")}}
@@ -388,7 +388,7 @@ def _tiny_placement():
 
 
 def test_layers_union_is_one_watertight_solid_with_the_right_volume():
-    from knuckle.elec import carrier_geom as CG
+    from knuckle.recipes.joint.elec import carrier_geom as CG
     pl = _tiny_placement()
     plan = CG.plan(pl)
     lay = CG.layers(pl, plan, 3.0)
@@ -402,7 +402,7 @@ def test_layers_union_is_one_watertight_solid_with_the_right_volume():
 
 
 def test_ledges_and_posts_stay_out_of_other_modules_and_the_usb_plug():
-    from knuckle.elec import carrier_geom as CG
+    from knuckle.recipes.joint.elec import carrier_geom as CG
     from shapely.geometry import Polygon
     pl = _tiny_placement()
     pl["modules"][0]["usb"] = {"tip": [-16.0, 0.0], "centre": [-14.0, 0.0], "opening_mm": [11, 8]}      # the plug would point at -x
@@ -420,7 +420,7 @@ def test_ledges_and_posts_stay_out_of_other_modules_and_the_usb_plug():
 
 
 def test_nothing_tall_stands_over_a_screw_head():
-    from knuckle.elec import carrier_geom as CG
+    from knuckle.recipes.joint.elec import carrier_geom as CG
     from shapely.geometry import Point
     pl = _tiny_placement()
     for r in pl["modules"]:
@@ -434,7 +434,7 @@ def test_nothing_tall_stands_over_a_screw_head():
 
 
 def test_text_polygons_have_real_size_and_mirror():
-    from knuckle.elec import carrier_geom as CG
+    from knuckle.recipes.joint.elec import carrier_geom as CG
     g = CG.text_poly("VM", 1.6)
     w = g.bounds[2] - g.bounds[0]
     assert 1.2 < w < 3.5 and abs(g.centroid.x) < 0.5
@@ -444,7 +444,7 @@ def test_text_polygons_have_real_size_and_mirror():
 
 
 def test_pin_captions_show_silkscreen_name_and_function():
-    from knuckle.elec import carrier_geom as CG
+    from knuckle.recipes.joint.elec import carrier_geom as CG
     assert CG.pin_caption({}, {"pin": "Z", "label": "CSN"}) == "Z (CSN)"
     assert CG.pin_caption({}, {"pin": "VM", "label": "VM"}) == "VM"
 
@@ -452,9 +452,9 @@ def test_pin_captions_show_silkscreen_name_and_function():
 # ------------------------------------------------------------------------------------------------ the whole thing
 @pytest.mark.slow
 def test_stage_end_to_end(tmp_path):
-    from knuckle.elec.stage_impl import build_electronics
-    from knuckle.elec.carrier_impl import build_carrier
-    from knuckle.elec.carrier_checks import carrier_checks_and_entities
+    from knuckle.recipes.joint.elec.stage_impl import build_electronics
+    from knuckle.recipes.joint.elec.carrier_impl import build_carrier
+    from knuckle.recipes.joint.elec.carrier_checks import carrier_checks_and_entities
     req = dict(REQ, _title="Test joint")
     out = tmp_path / "e"
     r = build_electronics(SIZING, LAYOUT, req, {}, out, place_iters=2500, place_restarts=1, use_templates=False)

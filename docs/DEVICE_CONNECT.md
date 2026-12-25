@@ -1,12 +1,12 @@
 # Letting an AI agent find and move the joint (Device Connect, part of the Model Hardware Standard)
 
 The Model Hardware Standard (Anthropic, Arm, HHMI Janelia) is in research preview: you have to apply for access, and an open-source release is planned but has no date. Arm's
-contribution, Device Connect, is open source (Apache 2.0) and is what `knuckle/bridge.py` uses. When the full standard opens, only this adapter should
+contribution, Device Connect, is open source (Apache 2.0) and is what `knuckle/recipes/joint/bridge.py` uses. When the full standard opens, only this adapter should
 have to change.
 
 ```
-uv run python -m knuckle.ctrl.virtual_joint --plant fixtures/plant.json --tcp 7700   # simulated joint
-uv run python -m knuckle.bridge --joint 127.0.0.1:7700                               # or --joint /dev/ttyACM0
+uv run python -m knuckle.recipes.joint.ctrl.virtual_joint --plant fixtures/plant.json --tcp 7700   # simulated joint
+uv run python -m knuckle.recipes.joint.bridge --joint 127.0.0.1:7700                               # or --joint /dev/ttyACM0
 ```
 
 Agent side: Arm's MCP server in its own environment, with `fastmcp` below 4 (version 0.2.5 crashes with fastmcp 4):

@@ -1,6 +1,6 @@
 """Stand-in geometry for the studio fixture: looks like the joint in ARCHITECTURE.md, but it is NOT the design.
 
-The real parts come from knuckle/stages/mechanics.py. This file only exists so the studio can be built and tested without the pipeline.
+The real parts come from knuckle/recipes/joint/stages/mechanics.py. This file only exists so the studio can be built and tested without the pipeline.
 """
 from __future__ import annotations
 import math

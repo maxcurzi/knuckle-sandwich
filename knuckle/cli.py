@@ -1,6 +1,9 @@
 """`knuckle`: the command line. Compact output, live stage progress, works with or without the agent and the server.
 
-  knuckle new "<brief>"            one prompt in: requirements, assumptions, build
+  knuckle new "<brief>"            one prompt in: the agent designs, builds, fails and tries again until every check passes
+  knuckle push [design] ["..."]    send a design back to work, with or without a word from you
+  knuckle search [design]          brute force: thousands of versions of the quick part of a design
+  knuckle tools [check|help]       the engineering tools, their textbook checks, and how to call them
   knuckle build [design] [--set key=value ...]   build the accepted design, or a variant with changes
   knuckle ask "<question>"         talk to the agent about the design (explain, study or proposal)
   knuckle status [design]          designs, variants, checks, open threads
@@ -24,9 +27,10 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import __version__, engine
+from . import __version__, engine, recipes
 from .agent import run as agent_run
-from .store import EntityGraph, Store, StoreError, intent_id, normalise_key
+from .schema import REQUIREMENTS
+from .store import EntityGraph, Store, StoreError, intent_id
 
 DEFAULT_PORT = 8803
 
@@ -198,10 +202,7 @@ def parse_sets(items: list[str]) -> dict:
             val = json.loads(v)
         except ValueError:
             val = v
-        try:
-            out[normalise_key(k.strip())] = val
-        except StoreError as e:
-            die(str(e))
+        out[k.strip()] = val
     return out
 
 
@@ -253,28 +254,29 @@ def print_compare(cmp: dict):
         say("  " + green("now passing: ") + ", ".join(cmp["newly_passing"]))
 
 
-def stage_order(names) -> list[str]:
+def stage_order(graph, names) -> list[str]:
     done, out = set(), []
     names = set(names)
     while names - done:
         for n in sorted(names - done):
-            if all(d in done or d not in names for d in engine.graph.stages[n].deps):
+            if all(d in done or d not in names for d in graph.stages[n].deps):
                 out.append(n)
                 done.add(n)
     return out
 
 
 def do_build(st: Store, d: str, vid: str, targets=None, workers=4) -> dict:
-    errs = st.load_stages()
-    for e in errs:
+    recipe = st.recipe(d)
+    graph = recipe.graph
+    for e in recipe.errors:
         say(yellow("stage not loaded: ") + e)
-    if not engine.graph.stages:
+    if not graph.stages:
         die("no stages are registered yet, so there is nothing to build")
-    tg = targets or (["pack"] if "pack" in engine.graph.stages else list(engine.graph.stages))
-    bad = [t for t in tg if t not in engine.graph.stages]
+    tg = targets or (["pack"] if "pack" in graph.stages else list(graph.stages))
+    bad = [t for t in tg if t not in graph.stages]
     if bad:
-        die(f"unknown stage {', '.join(bad)}; registered: {', '.join(engine.graph.stages)}")
-    p = Progress(stage_order(engine.graph.closure(tg)))
+        die(f"unknown stage {', '.join(bad)}; registered: {', '.join(graph.stages)}")
+    p = Progress(stage_order(graph, graph.closure(tg)))
     p._draw()
     try:
         return st.build(d, vid, on_event=p.event, targets=targets, workers=workers)
@@ -326,30 +328,123 @@ def show_thread_answer(st: Store, d: str, tid: str, streamed: str):
 
 
 # ------------------------------------------------------------------ commands
+def _limits(a):
+    from .agent.loop import Limits
+    l = Limits.from_env()
+    l.minutes, l.usd, l.rounds = a.minutes or l.minutes, a.usd or l.usd, a.rounds or l.rounds
+    for k, v in (("MINUTES", l.minutes), ("USD", l.usd), ("ROUNDS", l.rounds)):
+        os.environ[f"KNUCKLE_DESIGN_{k}"] = str(v)
+    return l
+
+
+def _after_work(st: Store, name: str, thread: str, res, streamed: str):
+    show_thread_answer(st, name, thread, streamed)
+    tried = st.attempts(name)
+    if tried:
+        say(dim(f"\n  {len(tried)} attempts, {sum(a['variants_tried'] for a in tried):,} versions tried in searches, {res.seconds / 60:.0f} min" + (f", ${res.cost_usd:.2f}" if res.cost_usd else "")))
+    if not res.ok:
+        say(yellow(f"  not there yet. Go on with:  knuckle push {name}"))
+
+
 def cmd_new(a):
     st = store_()
-    name = st.create_design(a.brief, a.name)
-    say(f"{bold('new design')} {cyan(name)}  {dim('designs/' + name + '/design.toml')}")
-    ag = agent_run.status()
+    name = st.create_design(a.brief, a.name, recipe=a.recipe)
+    say(f"{bold('new design')} {cyan(name)}  {dim('designs/' + name + '/')}")
+    ag, fixed = agent_run.status(), a.recipe in REQUIREMENTS
+    lim = _limits(a)
     if ag["available"]:
-        say(dim(f"  agent: {ag['model']} reads the brief, sets requirements, states assumptions, builds"))
+        say(dim(f"  agent: {ag['model']}. " + ("It reads the brief, sets requirements, states assumptions, builds." if fixed else f"It designs until every check passes, for at most {lim.minutes:g} minutes.")))
         (thread, res), streamed = run_agent_cli(st, name, agent_run.new_design)
+        _after_work(st, name, thread, res, streamed)
         if not res.ok:
-            print(red("  agent: ") + res.error)
-            if st.is_draft(name):
+            if st.is_draft(name) and fixed:
                 say(yellow("  The design exists with default requirements. Edit designs/%s/design.toml and run: knuckle build %s" % (name, name)))
             sys.exit(2)
-        show_thread_answer(st, name, thread, streamed)
     else:
         say(yellow(f"  agent not available ({ag['why_not']})."))
-        say(yellow("  Building the DEFAULT requirements (the brief was not read). Edit designs/%s/design.toml and rebuild." % name))
         agent_run.note_no_agent(st, name)
+        if not fixed:
+            say(yellow(f"  Nothing is designed yet. Write designs/{name}/program/design.py (docs/DESIGNS.md), then: knuckle build {name}"))
+            sys.exit(2)
+        say(yellow("  Building the DEFAULT requirements (the brief was not read). Edit designs/%s/design.toml and rebuild." % name))
         rec = do_build(st, name, "head")
         if rec["build"].get("ok"):
             st.finish_draft(name)
     if not st.is_draft(name):
         print_summary(st, name, st.head_id(name))
     say(dim(f"\n  next:  knuckle why <entity>   knuckle ask \"...\"   knuckle open {name}"))
+
+
+def cmd_push(a):
+    st = store_()
+    d, text = a.design, a.text
+    if d and d not in st.designs() and not text:                      # knuckle push "make it lighter"
+        d, text = None, d
+    d = pick_design(st, d)
+    if st.load_intent(d).recipe in REQUIREMENTS:
+        die("a design of this recipe is changed with  knuckle ask  or  knuckle build --set")
+    ag = agent_run.status()
+    if not ag["available"]:
+        die(f"the design agent is not available: {ag['why_not']}")
+    (thread, res), streamed = run_agent_cli(st, d, agent_run.push, text or "", limits=_limits(a))
+    _after_work(st, d, thread, res, streamed)
+    if not res.ok:
+        sys.exit(2)
+
+
+def cmd_search(a):
+    """The search the agent uses, by hand. Changes nothing unless --apply, which proposes the best version as a variant."""
+    from .recipes.open import program
+    st = store_()
+    d = pick_design(st, a.design)
+    i = st.load_intent(d)
+    if i.recipe in REQUIREMENTS:
+        die("only an open design, written as a program, can be searched this way")
+    goal = [dict(key=a.minimise or a.maximise, sense="min" if a.minimise else "max", weight=1.0)] if a.minimise or a.maximise else []
+    try:
+        doc, _ = program.run(i, "search", seconds=a.seconds, goal=goal, fixed=[l.target for l in i.locks] + [f"param:{k.removeprefix('param:')}" for k in a.keep], timeout=a.seconds * 2 + 60, log=lambda s: say(dim("  " + s)))
+    except program.ProgramError as e:
+        die(str(e))
+    say(f"{bold(format(doc['tried'], ','))} versions in {doc.get('seconds', 0):.0f} s, {doc['passed']:,} pass every check" + (f"  {dim(doc['note'])}" if doc.get("note") else ""))
+    for b in doc["best"][:5]:
+        say(f"  {green('passes') if b['missing'] == 0 else red('misses')}  goal {num(b['goal'])}  {', '.join(f'{k}={num(v)}' for k, v in b['set'].items())}" + (f"  {red(', '.join(b['fails'][:4]))}" if b["fails"] else ""))
+    for x in (doc.get("stopped_by") or [])[:6]:
+        say(dim(f"  {x['check']} stops {x['share']:.0%} of them"))
+    if doc.get("at_the_end_of_its_range"):
+        say(yellow(f"  at the end of their range: {', '.join(doc['at_the_end_of_its_range'])}"))
+    if a.apply and doc["best"] and doc["best"][0]["set"]:
+        rec = st.propose(d, {f"param:{k}": v for k, v in doc["best"][0]["set"].items()}, "Best of a search", f"best of {doc['tried']} versions", "engineer")
+        say(f"\n{bold('variant')} {cyan(rec['id'])}")
+        print_summary(st, d, rec["id"], do_build(st, d, rec["id"]))
+
+
+def cmd_tools(a):
+    from . import tools as T
+    all_ = T.builtin()
+    for k, v in T.broken().items():
+        say(red(f"✗ {k}") + f"  {v}")
+    pick = [all_[i] if i in all_ else die(f"there is no tool '{i}'. There is {', '.join(all_)}") for i in a.id] or list(all_.values())
+    if a.what == "help":
+        for t in pick:
+            say(bold(t.title) + dim(f"  {t.engine} {t.installed() or 'not installed'}, {t.licence}, {t.url}") + "\n" + t.manual() + "\n")
+        return
+    if a.what == "list":
+        for t in sorted(pick, key=lambda t: (t.field, t.id)):
+            v = t.installed()
+            say(f"  {green('✓') if v else yellow('–')} {t.id:<11}{t.title:<58}{dim(t.engine + (' ' + v if v else '. ' + t.install))}")
+        return
+    bad = 0
+    for t in pick:
+        r = T.check(t)
+        good = sum(c["ok"] for c in r["cases"])
+        state = green("✓") if r["ok"] else yellow("–") if not r["version"] else red("✗")
+        bad += bool(r["version"]) and not r["ok"]
+        say(f"  {state} {t.id:<11}{good}/{len(r['cases'])} cases right  {dim(str(r['seconds']) + ' s  ' + (r['error'] or t.engine + ' ' + r['version']))}")
+        for c in r["cases"]:
+            if not c["ok"] or a.verbose:
+                say(f"      {'  ' if c['ok'] else red('✗ ')}{c['what']}: {num(c['got'])} {c['unit']}, should be {num(c['want'])} within {c['tol']:.1%}  {dim(c['source'])}")
+    if bad:
+        sys.exit(1)
 
 
 def cmd_build(a):
@@ -387,6 +482,12 @@ def cmd_build(a):
 def cmd_accept(a, reject=False):
     st = store_()
     d = pick_design(st, a.design, quiet=True)
+    if not reject and a.variant in ("head", st.head_id(d)) and st.is_draft(d):
+        if not st.variant(d, "head")["build"].get("ok"):
+            die("this draft has no build that worked yet")
+        st.finish_draft(d)
+        say(green("accepted ") + cyan(st.head_id(d)))
+        return
     try:
         rec = st.reject(d, a.variant) if reject else st.accept(d, a.variant)
     except StoreError as e:
@@ -585,13 +686,21 @@ def cmd_doctor(a):
             ok = v is not None and not str(v).startswith("error")
             note = f"  {dim(required[k])}" if k in required and not ok else ""
             say(f"  {green('✓') if ok else (yellow('–') if k not in required else red('✗'))} {k:<24}{v if ok else dim(v or 'not found')}{note}")
+    from . import sandbox
+    from . import tools as T
+    box = sandbox.status()
+    say("\n" + bold("sandbox") + "  " + (green(box["note"]) if box["shut_in"] else (yellow if box["ok"] else red)(box["note"])))
+    have = T.builtin()
+    out = [t.id for t in have.values() if not t.installed()]
+    say(bold("toolbox") + f"  {len(have) - len(out)} of {len(have)} tools ready" + (f", without {', '.join(out)}" if out else "") + dim("  (knuckle tools)"))
     ag = agent_run.status()
-    say("\n" + bold("agent") + f"  {'ready, model ' + ag['model'] if ag['available'] else red('not available: ' + ag['why_not'])}")
-    st = store_()
-    errs = st.load_stages()
-    say(bold("stages") + f"  {len(engine.graph.stages)} registered: {', '.join(engine.graph.stages) or 'none'}")
-    for e in errs:
-        say(f"  {yellow('!')} {clip(e, width() - 6)}")
+    say(bold("agent") + f"  {'ready, model ' + ag['model'] if ag['available'] else red('not available: ' + ag['why_not'])}")
+    for n in recipes.names():
+        r = recipes.get(n)
+        errs = r.load()
+        say(bold(f"recipe {n}") + f"  {len(r.graph.stages)} steps: {', '.join(r.graph.stages) or 'none'}")
+        for e in errs:
+            say(f"  {yellow('!')} {clip(e, width() - 6)}")
     say(bold("server") + f"  {'running on port ' + str(port()) if server_up(port()) else 'not running'}")
     if missing_py:
         sys.exit(1)
@@ -599,13 +708,35 @@ def cmd_doctor(a):
 
 # ------------------------------------------------------------------ entry
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="knuckle", description="Engineering design from a brief. The automatic route designs motorised joints so far.")
+    ap = argparse.ArgumentParser(prog="knuckle", description="Engineering design from a brief, in any field, on open source tools.")
     ap.add_argument("--version", action="version", version=f"knuckle {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("new", help="start a design from a brief")
     p.add_argument("brief")
     p.add_argument("--name", help="design folder name (default: from the brief)")
+    p.add_argument("--recipe", default="open", choices=recipes.names(), help="open: anything, written as a program (default). joint: the fixed chain for motorised joints")
     p.set_defaults(fn=cmd_new)
+    q = sub.add_parser("push", help="send a design back to work until every check passes")
+    q.add_argument("design", nargs="?")
+    q.add_argument("text", nargs="?", help="what you want changed; without it the agent goes on with what fails")
+    q.set_defaults(fn=cmd_push)
+    for x in (p, q):
+        x.add_argument("--minutes", type=float, help="how long it may work (default 90)")
+        x.add_argument("--usd", type=float, help="how much the agent may cost (default 25)")
+        x.add_argument("--rounds", type=int, help="how many rounds (default 16)")
+    p = sub.add_parser("search", help="try thousands of versions of an open design")
+    p.add_argument("design", nargs="?")
+    p.add_argument("--seconds", type=float, default=30)
+    p.add_argument("--minimise", default="", metavar="KEY")
+    p.add_argument("--maximise", default="", metavar="KEY")
+    p.add_argument("--keep", action="append", default=[], metavar="PARAM", help="leave this param alone")
+    p.add_argument("--apply", action="store_true", help="build the best one as a variant")
+    p.set_defaults(fn=cmd_search)
+    p = sub.add_parser("tools", help="the engineering tools: list, check, help")
+    p.add_argument("what", nargs="?", default="list", choices=["list", "check", "help"])
+    p.add_argument("id", nargs="*")
+    p.add_argument("--verbose", "-v", action="store_true", help="show every case")
+    p.set_defaults(fn=cmd_tools)
     p = sub.add_parser("build", help="build the accepted design, or a variant with --set")
     p.add_argument("design", nargs="?")
     p.add_argument("--set", "-s", action="append", default=[], metavar="KEY=VALUE", help="req or param change, e.g. torque_peak_nm=4 or reducer.type=cycloidal")

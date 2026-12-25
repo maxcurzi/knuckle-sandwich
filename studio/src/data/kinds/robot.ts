@@ -60,6 +60,7 @@ export const robot: Kind = {
   },
   stage: { cut: 118, hero: "auto", arm: false, whole: true },
   readOnly: { say: "Read-only copy. Ask Claude to change the robot's numbers.", phone: false, always: "Claude reads your comments before the next change." },
+  called: "Robot",
   noSteps: "From models and simulations",
   shouts: "robot",
 };

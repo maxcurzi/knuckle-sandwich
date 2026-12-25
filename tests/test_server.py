@@ -12,14 +12,13 @@ from fastapi.testclient import TestClient
 
 from knuckle import engine, server
 from knuckle.store import Store
-from test_agent import stub_graph
+from test_agent import stub_graph, use_stub
 
 
 @pytest.fixture
 def api(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(engine, "graph", stub_graph(sleep=0.0))
-    monkeypatch.setattr(Store, "load_stages", lambda self: [])
+    use_stub(monkeypatch, stub_graph(sleep=0.0))
     monkeypatch.setenv("KNUCKLE_CLAUDE", "/nonexistent/claude")
     st = Store(tmp_path / "home")
     app = server.create_app(st)
@@ -39,7 +38,7 @@ def wait_job(c, jid, states=("done", "failed", "superseded", "cancelled"), timeo
 
 
 def new_design(c, brief="A 3 Nm joint for a bench-top leg"):
-    r = c.post("/api/designs", json={"brief": brief, "name": "demo"})
+    r = c.post("/api/designs", json={"brief": brief, "name": "demo", "recipe": "joint"})
     assert r.status_code == 200, r.text
     j = wait_job(c, r.json()["job"])
     assert j["state"] == "done", j
@@ -181,7 +180,7 @@ def test_guards(api):
 
 
 def test_newer_build_supersedes_older(api, monkeypatch):
-    monkeypatch.setattr(engine, "graph", stub_graph(sleep=0.7))
+    use_stub(monkeypatch, stub_graph(sleep=0.7))
     d = new_design(api)
     a = api.post(f"/api/designs/{d}/build", json={"changes": {"param:reducer.ratio": 5}}).json()
     for _ in range(100):
@@ -208,8 +207,7 @@ def free_port():
 def test_sse_stream_over_real_socket(tmp_path, monkeypatch):
     import uvicorn
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(engine, "graph", stub_graph())
-    monkeypatch.setattr(Store, "load_stages", lambda self: [])
+    use_stub(monkeypatch, stub_graph())
     monkeypatch.setenv("KNUCKLE_CLAUDE", "/nonexistent/claude")
     st = Store(tmp_path / "home")
     app = server.create_app(st)
@@ -223,7 +221,7 @@ def test_sse_stream_over_real_socket(tmp_path, monkeypatch):
         time.sleep(0.05)
     try:
         base = f"http://127.0.0.1:{port}"
-        req = urllib.request.Request(f"{base}/api/designs", data=json.dumps({"brief": "A joint", "name": "demo"}).encode(), headers={"content-type": "application/json"})
+        req = urllib.request.Request(f"{base}/api/designs", data=json.dumps({"brief": "A joint", "name": "demo", "recipe": "joint"}).encode(), headers={"content-type": "application/json"})
         job = json.loads(urllib.request.urlopen(req).read())["job"]
         got, ids = [], []
         with urllib.request.urlopen(f"{base}/api/events?since=0", timeout=15) as r:

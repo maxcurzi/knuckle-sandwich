@@ -3,7 +3,7 @@ import sys, os, time, json, pathlib, ctypes as C
 # KNUCKLE_CORE must point at a core built with ffi_env.rs added to core/src and `pub mod ffi_env;` in lib.rs (ffi_learn::spec made public)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 import numpy as np
-import knuckle.sim as K
+import knuckle.recipes.joint.sim as K
 who, task, seed, cap = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4])
 P = os.environ["PLANT"]  # a plant.json of the finished joint
 pr = K.Problem(P, task)

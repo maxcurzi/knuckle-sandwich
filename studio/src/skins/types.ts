@@ -24,7 +24,7 @@ export interface Cut {
 }
 export type PlateRole = "sheet" | "note" | "shout" | "talk" | "card" | "dark" | "tag" | "side" | "head" | "blade";
 
-/** The sandwich as navigation: one recipe for all seven slabs. */
+/** The sandwich as navigation: one recipe for all slabs, two to seven of them. */
 export interface RailLook {
   /** the right-hand ends follow one straight cut: px lost per px of height */
   knife: number;
@@ -66,6 +66,8 @@ export interface InkLook {
   /** the cut-out: margin of paper around the part, how roughly it was cut, hard shadow */
   edge: { pad: number; sides: number; rough: number; torn?: boolean; shadow: readonly [number, number]; shade: string; rim?: string };
   parts?: Partial<Record<Stuff, PartInk>>;
+  /** an open design brings the colour of every part itself: how much of it is printed */
+  paint?: { light: number; shade: number };
   /** tones of parts that say something */
   hot: string; fail: string; warn: string; pass: string;
 }
@@ -90,7 +92,7 @@ export interface Skin {
   plates: Record<PlateRole, Cut>;
   rail: RailLook;
   lettering: { /** the big word of each layer in the rail and at the top of its page */ layer: Record<LayerId, Face>; /** the same at full size, if it differs */ poster?: Partial<Record<LayerId, Face>>; brand: Face; name: NameLook };
-  words: { /** a shout per layer: attitude, never information */ layer: Record<LayerId, string>; /** the same for a robot */ robot: Record<LayerId, string>; stamp: Record<Tone, string>; home: string };
+  words: { /** a shout per layer: attitude, never information */ layer: Record<LayerId, string>; /** the same for a robot */ robot: Record<LayerId, string>; /** and for a design whose slabs can be anything */ open: Record<LayerId, string>; stamp: Record<Tone, string>; home: string };
   ink: { light: InkLook; dark: InkLook };
   hero: HeroLook;
   move: MoveLook;

@@ -1,0 +1,8 @@
+{
+ "_convention": "What can be made at home, for every design. Change it to what you have: the agent designs for it, and checks that do not fit it fail. Millimetres.",
+ "printer": {"name": "Bambu Lab X1C", "bed_mm": [256, 256, 256], "nozzle_mm": 0.4, "layer_mm": 0.2, "colours_at_once": 4, "filaments": ["PLA", "PETG", "ASA", "PC", "PAHT-CF", "PA6/66"],
+  "note": "Enclosed. PETG for most things; PAHT-CF where it is warm or loaded. Keep a corner of 18 x 28 mm at the front left free: the nozzle is cleaned there."},
+ "tools": ["hand drill", "hex keys", "screwdrivers", "soldering iron", "multimeter", "files", "hacksaw", "calipers"],
+ "not_here": ["CNC mill", "lathe", "welder", "laser cutter"],
+ "money": "GBP"
+}

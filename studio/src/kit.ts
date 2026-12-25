@@ -5,9 +5,10 @@ export { api, ApiError } from "./data/api";
 export { go, routeHref, useRoute } from "./data/route";
 export { clock, delta, duration, hours, money, num, pct, plural, unitText, value, withUnit } from "./data/format";
 export { plainly } from "./data/tidy";
-export { achieved, counted, headline, metricInfo, metricValue, others, release, troubled } from "./data/metrics";
+export { achieved, counted, given, headline, metricInfo, metricValue, others, release, troubled } from "./data/metrics";
 export { bands, KIND, layerById, layerOf, layersNamed, layersOf, LAYERS, type Kind, type Layer, type LayerId } from "./data/layers";
 export { layerFacts, NOT_REAL_YET, type Fact } from "./data/facts";
+export { useGroup, viewAt, type GroupHere } from "./data/group";
 export type * from "./data/types";
 export { beyond, CONFIDENCE_LABEL, isOver, REQUIREMENT_KEYS_LIST, sortChecks, STATUS_LABEL, statusText } from "./data/consts";
 // robots: their own files, and the sums a slider may redo

@@ -16,8 +16,9 @@ import pytest
 from knuckle import engine
 from knuckle.agent import run as agent_run
 from knuckle.agent.mcp_server import build_server
-from knuckle.agent.tools import TOOL_NAMES, Scope, Toolbox, ToolError
+from knuckle.agent.tools import ROLES, TOOL_NAMES, Scope, Toolbox, ToolError
 from knuckle.engine import Graph
+from knuckle.recipes import joint
 from knuckle.schema import Manifest
 from knuckle.store import Store, StoreError, intent_id, lock_violations, toml_dumps
 
@@ -74,14 +75,20 @@ def stub_graph(with_pack=True, sleep=0.0, fail_plant=False) -> Graph:
     return g
 
 
+def use_stub(monkeypatch, graph: Graph) -> None:
+    """The recipe `joint` with these stages in place of its own."""
+    monkeypatch.setattr(joint.RECIPE, "graph", graph)
+    monkeypatch.setattr(joint.RECIPE, "_loaded", True)
+    monkeypatch.setattr(joint.RECIPE, "errors", [])
+
+
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(engine, "graph", stub_graph())
-    monkeypatch.setattr(Store, "load_stages", lambda self: [])
+    use_stub(monkeypatch, stub_graph())
     st = Store(tmp_path / "home")
     (tmp_path / "home" / "library").mkdir(parents=True)
-    d = st.create_design("A 3 Nm joint for a bench-top leg, 24 V, CAN bus", name="demo")
+    d = st.create_design("A 3 Nm joint for a bench-top leg, 24 V, CAN bus", name="demo", recipe="joint")
     return st, d, tmp_path
 
 
@@ -138,7 +145,7 @@ def test_refresh_keeps_designs_of_another_kind(env):
     st.refresh()
     st.refresh(d)
     joint, kept = json.loads(path.read_text())
-    assert joint["design"] == d and "kind" not in joint and kept == robot
+    assert joint["design"] == d and joint["kind"] == "joint" and kept == robot
     (st.build_dir / "the-dentist").rmdir()
     st.refresh()
     assert [x["design"] for x in json.loads(path.read_text())] == [d]
@@ -146,7 +153,7 @@ def test_refresh_keeps_designs_of_another_kind(env):
 
 def test_build_without_pack_is_honest(env, monkeypatch):
     st, d, _ = env
-    monkeypatch.setattr(engine, "graph", stub_graph(with_pack=False))
+    use_stub(monkeypatch, stub_graph(with_pack=False))
     rec = st.build(d, "head", targets=["size", "plant"])
     m = st.manifest(d)
     assert m["metrics"]["release_ok"] == 0.0 and {c["id"] for c in m["checks"]} >= {"check:build.complete", "check:torque.peak"}
@@ -155,7 +162,7 @@ def test_build_without_pack_is_honest(env, monkeypatch):
 
 def test_failed_stage_is_reported(env, monkeypatch):
     st, d, _ = env
-    monkeypatch.setattr(engine, "graph", stub_graph(fail_plant=True))
+    use_stub(monkeypatch, stub_graph(fail_plant=True))
     rec = st.build(d, "head")
     assert rec["status"] == "accepted" and not rec["build"]["ok"] and "plant exploded" in rec["build"]["error"]
     m = st.manifest(d)
@@ -352,7 +359,7 @@ def test_mcp_tools_match_and_errors_surface(env):
     async def go():
         async with Client(build_server(box(env))) as c:
             names = [t.name for t in (await c.list_tools()).tools]
-            assert names == list(TOOL_NAMES)
+            assert set(names) == set(TOOL_NAMES) and len(names) == len(TOOL_NAMES)
             ok = await c.call_tool("get_entity", {"id": "param:reducer.ratio"})
             assert not ok.is_error and "downstream" in ok.content[0].text
             bad = await c.call_tool("propose_variant", {"changes": {"param:nope.x": 1}, "rationale": "r"})
@@ -414,8 +421,8 @@ def test_run_isolation_flags_resume_and_fallback_post(env, fake):
     assert evil not in a and evil in c["prompt"]                       # the comment travels on stdin only
     assert a[a.index("--tools") + 1] == "" and "--strict-mcp-config" in a and a[a.index("--setting-sources") + 1] == "" and "--disable-slash-commands" in a
     allowed = a[a.index("--allowedTools") + 1].split(",")
-    assert allowed == [f"mcp__knuckle__{n}" for n in TOOL_NAMES]
-    assert "--resume" not in a and a[a.index("--model") + 1] == "claude-sonnet-5-5"
+    assert allowed == [f"mcp__knuckle__{n}" for n in ROLES["recipe"]]
+    assert "--resume" not in a and a[a.index("--model") + 1] == agent_run.DEFAULT_MODEL
     cfg = json.loads(Path(a[a.index("--mcp-config") + 1]).read_text()) if Path(a[a.index("--mcp-config") + 1]).exists() else None
     assert cfg is None                                                  # config file is removed after the run
     th = st.thread(d, tid)

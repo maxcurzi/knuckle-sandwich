@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from knuckle.ctrl import fwgen, fwtests, headers, model, policy as P, proto, simlib, sil, virtual_joint
+from knuckle.recipes.joint.ctrl import fwgen, fwtests, headers, model, policy as P, proto, simlib, sil, virtual_joint
 from knuckle.schema import Check, Entity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -279,8 +279,9 @@ def test_firmware_stage_compiles_for_the_board(tmp_path):
     """The real thing: the stage, including `pio run` and the native unit tests. Needs PlatformIO and, the first time, the network."""
     if shutil.which("pio") is None:
         pytest.skip("PlatformIO is not installed")
-    from knuckle.engine import Ctx, graph
-    import knuckle.stages.control, knuckle.stages.firmware  # noqa: F401
+    from knuckle.engine import Ctx
+    from knuckle.recipes.joint import graph
+    import knuckle.recipes.joint.stages.control, knuckle.recipes.joint.stages.firmware  # noqa: F401
     from knuckle.schema import DesignIntent
     ins = {}
     for name, files in (("plant", {"plant.json": PLANT}), ("layout", {"layout.json": ROOT / "fixtures" / "layout.json"})):
@@ -294,7 +295,7 @@ def test_firmware_stage_compiles_for_the_board(tmp_path):
                                                                                             "SCL": "GPIO6", "CAN_TX": "GPIO40", "CAN_RX": "GPIO41"}}))
     ins["electronics"] = e
     cout = tmp_path / "control"; cout.mkdir()
-    intent = DesignIntent(name="t")
+    intent = DesignIntent(name="t", recipe="joint")
     graph.stages["control"].fn(Ctx(intent, cout, {"plant": ins["plant"]}, lambda m: None))
     ins["control"] = cout
     out = tmp_path / "fw"; out.mkdir()

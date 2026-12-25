@@ -32,6 +32,10 @@
 
 .ov-text { min-width: 0; padding: 20px 26px 44px 8px; display: grid; gap: 24px; align-content: start; grid-template-columns: minmax(0, 1fr); position: relative; z-index: 2; }
 .ov-brief { font-size: 16px; line-height: 1.42; } .ov-brief p { text-wrap: pretty; } .ov-brief .c9:hover { background: none; }
+.ov-given { display: flex; flex-wrap: wrap; gap: 3px 18px; margin-top: 9px; font-size: 14px; } .ov-given b { font-weight: 750; }
+.ov-row-note { display: flex; flex-wrap: wrap; gap: 0 10px; } .ov-row-note em { font-style: normal; font-weight: 650; } .ov-asked .mb-r > .k-note { grid-column: 1 / -1; white-space: nowrap; }
+.ov-assumed li { padding-block: 8px; } .ov-assumed li > i { width: 9px; height: 9px; margin: 7px 0 0 6px; background: var(--ink-3); }
+.ov-behind { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.42; max-width: 62ch; }
 .ov-sheet { padding: 14px 18px 12px 22px; }
 .ov-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
 .ov-facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px 18px; } .ov-fact { padding: 4px 6px 4px 0; } .ov-fact dt { font-size: 12.5px; color: var(--ink-2); } .ov-fact dd { font-weight: 750; font-size: 16px; } .ov-facts .k-note { margin-top: 6px; }

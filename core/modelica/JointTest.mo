@@ -1,5 +1,5 @@
 within;
-model JointTest "Cross-check inputs, held for one control period like the firmware does. Same formulas in knuckle/stages/plant.py"
+model JointTest "Cross-check inputs, held for one control period like the firmware does. Same formulas in knuckle/recipes/joint/stages/plant.py"
   parameter Real amp1 = 0, f1 = 1, amp2 = 0, f2 = 7, bias = 0;
   parameter Real step_t = 1e9, step_tau = 0 "external torque from step_t on (N.m)";
   parameter Real dt = 0.001 "control period (s)";

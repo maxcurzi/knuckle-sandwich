@@ -140,7 +140,7 @@ With the server running:
 GET  api/health                                  {agent: bool, version}
 POST api/designs                {brief}          -> {design, job}     a new joint from one prompt
 POST api/designs/{d}/ask        {text, thread?, entity?, variant?} -> {job}   talk to the agent
-POST api/designs/{d}/threads    {entity, anchor, variant, text}    -> Thread (the agent answers it)
+POST api/designs/{d}/threads    {entity, anchor, variant, text}    -> Thread (the agent answers it; on a robot it is only kept)
 POST api/designs/{d}/threads/{id}/messages {text}; PATCH api/designs/{d}/threads/{id} {status}
 POST api/designs/{d}/variants/{v}/accept | /reject
 POST api/designs/{d}/build      {changes: {"param:..": value, "req:..": value}} -> {job, variant}
@@ -157,6 +157,8 @@ Anything that writes a valid `manifest.json` can be shown and discussed in the s
 A robot brings its own requirements as `asks` (label, unit, what was wanted, which check answers it), because the joint's `Requirements` do not fit it, and `layout.json` may
 hold `mass_g` per layer, which sets the height of the slabs. `robots/dentist/studio.py` is the example: it puts names, meanings and dependencies to the numbers of
 `params.toml` and of the robot's own simulations, and adds the design next to the joints in `build/`.
+Such a design can be commented on, but the agent does not answer for it and nothing is built or locked: a comment is kept in `designs/<name>/threads.json` and stays
+`open` until somebody works through it. Set `KNUCKLE_HOME` to a folder of its own to keep comments and builds out of the checkout.
 
 ## Easy to assemble, easy to repair (owner's requirement, 2026-12-23: "it's gonna break, a lot")
 A design is not finished until its repair is designed. Applies to this joint and to every robot built from it.

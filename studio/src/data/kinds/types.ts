@@ -47,9 +47,10 @@ export interface Kind {
   short(m: Manifest, size: DesignPoint | undefined): [string, string, string][];
   /** 3D: how far a cut may move from the axis (mm), how far apart the overview pulls the model, whether it carries an arm */
   stage: { cut: number; hero?: number | "auto"; arm: boolean };
-  /** said in the prompt bar when nobody can answer, and whether a phone keeps the bar just to say it. `always`: the server knows nothing of this kind,
-   *  so its designs are read-only even while it runs */
-  readOnly: { say: string; phone: boolean; always?: true };
+  /** said in the prompt bar when nobody can answer, and whether a phone keeps the bar just to say it. `always`: the server can neither
+   *  answer for this kind nor build it, so its designs are read-only even while it runs. It does keep the comments on them, and `always` is what the
+   *  comment box says about that */
+  readOnly: { say: string; phone: boolean; always?: string };
   /** the hint in the prompt bar for ordering a new one; without it the bar has no button for that */
   order?: string;
   /** said in the bottom strip when the manifest lists no steps of a pipeline */

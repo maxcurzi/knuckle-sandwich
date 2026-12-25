@@ -5,7 +5,7 @@ import { sortChecks, statusText, type Check } from "../data/types";
 import { counted, gateOf, others, release } from "../data/metrics";
 import { layerById } from "../data/layers";
 import { plural, value, withUnit } from "../data/format";
-import { act, loadLocks, useDesign, useMode, useStore, useThreads } from "../data/store";
+import { act, loadLocks, useDesign, useMode, useStore, useTalk, useThreads } from "../data/store";
 import { go } from "../data/route";
 import { byOthers, ConfidenceMark, EntityLink, Explain, limitText, Plain, roomText, StatusMark } from "./bits";
 import { select, useEntity, useSelected } from "./entity";
@@ -74,7 +74,7 @@ export const Inspector = ({ id }: { id: string }) => <><Who id={id} /><Facts id=
 function TalkTab() {
   const sel = useSelected();
   const anchor = useStore((s) => s.anchor);
-  const all = useThreads(), live = useMode() === "live";
+  const all = useThreads(), live = useTalk() === "live";
   const mine = sel ? all.filter((t) => t.entity === sel).sort((a, b) => Number(a.status === "resolved") - Number(b.status === "resolved")) : [];
   // what was just said comes into sight, so the answer is seen when it starts
   const last = useRef<HTMLDivElement>(null), said = mine.reduce((n, t) => n + t.messages.length, 0), was = useRef({ sel, said });

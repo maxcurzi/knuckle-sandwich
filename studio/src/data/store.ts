@@ -263,6 +263,8 @@ export function useStudy(id: string) {
 }
 /** Can somebody answer, lock or build here? Not about a design whose kind the server does not know. */
 export const useMode = () => useStore((s) => (s.mode === "live" && KIND.readOnly.always ? "read-only" : s.mode));
+/** Can a comment be left here? The server keeps comments on every design, also on one that it cannot answer for. */
+export const useTalk = () => useStore((s) => s.mode);
 
 // ------------------------------------------------------------------ actions
 /** Run a server action and report a failure in words. Returns undefined when it did not work. */

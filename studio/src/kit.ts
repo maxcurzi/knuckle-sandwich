@@ -1,6 +1,6 @@
 /** Everything a view may use, from one place: import { Commentable, LinePlot, useArtifact } from "../../kit". See studio/VIEWS.md. */
 // data
-export { act, fileUrl, hasFile, notify, useArtifact, useDesign, useManifest, useMode, useStore, useStudy, useThreads, startJob, READ_ONLY } from "./data/store";
+export { act, fileUrl, hasFile, notify, useArtifact, useDesign, useManifest, useMode, useStore, useStudy, useTalk, useThreads, startJob, READ_ONLY } from "./data/store";
 export { api, ApiError } from "./data/api";
 export { go, routeHref, useRoute } from "./data/route";
 export { clock, delta, duration, hours, money, num, pct, plural, unitText, value, withUnit } from "./data/format";

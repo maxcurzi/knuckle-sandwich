@@ -329,6 +329,24 @@ class Store:
             raise StoreError(f"no design called '{design}'", 404)
         return p
 
+    def answers(self, design: str) -> bool:
+        """Is this one of our own designs, which the agent can answer for and the pipeline can build?"""
+        return (self.dpath(design) / "design.toml").exists()
+
+    def talk(self, design: str) -> Path:
+        """The folder that keeps the comments on a design. A design of another kind, such as a robot, has no design.toml: its
+        row in the index and its build folder say that it exists, and it gets a folder here with the first comment."""
+        p = self.dpath(design)
+        if self.answers(design):
+            return p
+        try:
+            rows = read_json(self.build_dir / "index.json", []) or []
+        except ValueError:  # half written: whoever writes it is about to finish
+            raise StoreError("the list of designs is being written, try again", 503) from None
+        if any(r.get("design") == design and r.get("kind", "joint") != "joint" for r in rows) and (self.build_dir / design).is_dir():
+            return p
+        raise StoreError(f"no design called '{design}'", 404)
+
     def designs(self) -> list[str]:
         if not self.designs_dir.exists():
             return []
@@ -916,7 +934,7 @@ class Store:
 
     # ---- threads
     def threads(self, design: str) -> list[dict]:
-        return read_json(self.need(design) / "threads.json", []) or []
+        return read_json(self.talk(design) / "threads.json", []) or []
 
     def thread(self, design: str, tid: str) -> dict:
         if not TID_RE.match(tid or ""):
@@ -927,7 +945,7 @@ class Store:
         raise StoreError(f"no thread '{tid}'", 404)
 
     def _mutate_threads(self, design: str, fn: Callable[[list[dict]], Any]) -> Any:
-        p = self.need(design) / "threads.json"
+        p = self.talk(design) / "threads.json"
         with self.lock(design):
             ts = read_json(p, []) or []
             out = fn(ts)

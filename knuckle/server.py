@@ -67,7 +67,7 @@ class Anchor(BaseModel):
 class NewThread(BaseModel):
     entity: str = Field(pattern=r"^[a-z]{2,12}:[A-Za-z0-9_.\-/]{1,100}$")
     anchor: Anchor = Anchor()
-    variant: str = Field(default="head", pattern=r"^(head|[a-z0-9]{4,16})$")
+    variant: str = Field(default="head", pattern=r"^[a-z0-9]{1,16}$")   # a robot names its own, such as v1
     text: str = Field(min_length=1, max_length=8000)
 
 
@@ -271,6 +271,10 @@ class Guard:
         if scope["type"] not in ("http", "websocket"):
             return await self.app(scope, receive, send)
         path = scope["path"]
+        if path == PROXY_PREFIX and scope["type"] == "http" and scope["method"] in ("GET", "HEAD"):
+            # without the slash at the end every relative address of the page would miss the prefix
+            await send({"type": "http.response.start", "status": 307, "headers": [(b"location", PROXY_PREFIX[1:].encode() + b"/"), (b"content-length", b"0")]})
+            return await send({"type": "http.response.body", "body": b""})
         if path == PROXY_PREFIX or path.startswith(PROXY_PREFIX + "/"):
             scope = dict(scope, path=path[len(PROXY_PREFIX):] or "/", raw_path=(scope.get("raw_path") or b"")[len(PROXY_PREFIX):] or b"/")
         if scope["type"] == "http" and scope["method"] not in ("GET", "HEAD", "OPTIONS"):
@@ -320,6 +324,10 @@ def create_app(store: Store | None = None) -> FastAPI:
     store.build_dir.mkdir(parents=True, exist_ok=True)
     store.trim_events()
     store.refresh()
+    for p in store.designs_dir.glob("*/threads.json"):  # build/ can be thrown away and made again, comments cannot
+        with contextlib.suppress(StoreError):
+            store.talk(p.parent.name)
+            store.refresh(p.parent.name)
     jobs = Jobs(store)
     app = FastAPI(title="KnuckleSandwich", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.jobs = store, jobs
@@ -375,22 +383,27 @@ def create_app(store: Store | None = None) -> FastAPI:
         job = jobs.submit_agent(d, thread, body.text, body.entity, body.variant, None)
         return {"job": job.id, "thread": thread}
 
-    # ---- threads
+    # ---- threads. The agent answers for our own designs. A comment on any other kind, such as a robot, is kept and stays open.
     @app.get("/api/designs/{design}/threads")
     def get_threads(design: str):
-        return store.threads(D(design))
+        return store.threads(design)
 
     @app.post("/api/designs/{design}/threads")
     def new_thread(design: str, body: NewThread):
-        d = D(design)
-        t = store.add_thread(d, body.entity, body.text, body.anchor.model_dump(), body.variant, "engineer", "comment", "working")
-        jobs.submit_agent(d, t["id"], body.text, body.entity, body.variant, body.anchor.model_dump())
+        d, answers = design, store.answers(design)
+        if answers:
+            store.resolve(d, body.variant)
+        t = store.add_thread(d, body.entity, body.text, body.anchor.model_dump(), body.variant, "engineer", "comment", "working" if answers else "open")
+        if answers:
+            jobs.submit_agent(d, t["id"], body.text, body.entity, body.variant, body.anchor.model_dump())
         return store.thread(d, t["id"])
 
     @app.post("/api/designs/{design}/threads/{tid}/messages")
     def add_message(design: str, tid: str, body: NewMessage):
-        d = D(design)
+        d = design
         t = store.thread(d, tid)
+        if not store.answers(d):
+            return store.add_message(d, tid, body.text, "engineer", "comment", "", "open")
         if jobs.agent_busy(d, tid):
             raise StoreError("the agent is still answering this thread", 409)
         store.add_message(d, tid, body.text, "engineer", "comment", "", "working")
@@ -399,7 +412,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.patch("/api/designs/{design}/threads/{tid}")
     def patch_thread(design: str, tid: str, body: ThreadPatch):
-        return store.set_thread_status(D(design), tid, body.status)
+        return store.set_thread_status(design, tid, body.status)
 
     # ---- variants
     @app.get("/api/designs/{design}/compare")
@@ -509,4 +522,5 @@ def serve(port: int = 8803, store: Store | None = None) -> None:
     """Run the server. Loopback only: there is deliberately no host option."""
     import uvicorn
     app = create_app(store)
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", access_log=False,
+                timeout_graceful_shutdown=5)   # an open /api/events stream never ends by itself

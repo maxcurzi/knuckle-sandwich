@@ -15,7 +15,7 @@ if (OUT) mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
 
 // ------------------------------------------------------------------ stand-in server
-const threads = JSON.parse(readFileSync(join(DIST, "data/knuckle-one/threads.json"), "utf8"));
+const threads = JSON.parse(readFileSync(join(DIST, "data/knuckle-one/threads.json"), "utf8")), aboutRobot = [];
 const index = JSON.parse(readFileSync(join(DIST, "data/index.json"), "utf8"));
 const calls = [], streams = new Set();
 const send = (e) => { for (const r of streams) r.write(`data: ${JSON.stringify({ design: "knuckle-one", ...e })}\n\n`); };
@@ -32,6 +32,7 @@ const srv = createServer((q, r) => {
       const b = body ? JSON.parse(body) : null;
       calls.push({ method: q.method, path: u, body: b });
       const now = () => new Date().toISOString();
+      if (q.method === "POST" && u === "api/designs/mower/threads") { const t = { id: `t${100 + calls.length}`, entity: b.entity, anchor: { point: null, plot: null, ...b.anchor }, variant: b.variant, status: "open", messages: [{ author: "engineer", ts: now(), text: b.text, kind: "comment", ref: "" }] }; aboutRobot.push(t); return json(t); }
       if (q.method === "POST" && u.endsWith("/threads")) { const t = { id: `t${100 + calls.length}`, entity: b.entity, anchor: { point: null, plot: null, ...b.anchor }, variant: b.variant, status: "working", messages: [{ author: "engineer", ts: now(), text: b.text, kind: "comment", ref: "" }] }; threads.push(t); return json(t); }
       if (u.endsWith("/ask")) { const t = { id: "t999", entity: b.entity || "design:knuckle-one", anchor: { point: null, plot: null }, variant: b.variant, status: "working", messages: [{ author: "engineer", ts: now(), text: b.text, kind: "comment", ref: "" }] }; threads.push(t); return json({ job: "j1", thread: "t999" }); }
       if (u === "api/designs") { index.push({ design: "elbow", title: "elbow", head: "head0001", brief: b.brief, draft: true, variants: [{ id: "head0001", title: "", parent: "", created: "", status: "accepted", built: false }] }); return json({ design: "elbow", job: "j3" }); }
@@ -42,6 +43,7 @@ const srv = createServer((q, r) => {
     return;
   }
   if (u === "data/knuckle-one/threads.json") return json(threads);
+  if (u === "data/mower/threads.json") return json(aboutRobot);
   if (u === "data/index.json") return json(index);
   // the fixture holds only joints, so a robot is made of one of them: its numbers, without its files
   if (u === "data/mower/v1/manifest.json") return json({ ...JSON.parse(readFileSync(join(DIST, "data/knuckle-one/v1/manifest.json"), "utf8")), design: "mower", kind: "robot", files: {} });
@@ -174,9 +176,22 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
       await p.waitForSelector(to === "overview" ? ".ov" : `.head[data-layer=${to}]`);
       must(!(await p.locator("text=There is no view called").count()), `${from}: no such view`);
     }
-    // the server knows nothing of robots: the page must not offer to talk to it, nor keep asking it
-    must(await p.locator(".prompt textarea").isDisabled(), "the bar takes text about a robot that nobody would answer");
+    // the server cannot answer for a robot: the page must not keep asking it
     must(!calls.some((c) => JSON.stringify(c).includes("mower")), "the page asks the server about the robot");
+  });
+  await step("a comment on a robot is kept, from the bar and from the panel, it is there after a reload, and nobody is asked to answer", async () => {
+    await p.goto(`${base}#/mower/v1/overview`); await p.waitForSelector(".ov");
+    await p.fill(".prompt textarea", "Can it be smaller?"); await p.click(".prompt-go");
+    await p.waitForSelector(".thread .msg.engineer:has-text('smaller')");
+    await p.goto(`${base}#/mower/v1/overview?sel=part:sun`); await p.waitForSelector(".panel .composer textarea");
+    must(/Claude reads your comments/.test(await p.textContent(".panel .composer")), "it does not say what happens to a comment");
+    await p.fill(".panel .composer textarea", "Too thin?"); await p.click(".panel .composer button.solid");
+    await p.waitForSelector(".thread .msg.engineer:has-text('thin')");
+    must(!(await p.locator(".working").count()), "it pretends that somebody is working on an answer");
+    await p.reload(); await p.waitForSelector(".thread .msg.engineer:has-text('thin')");
+    const about = calls.filter((c) => c.path.includes("mower"));
+    must(about.length === 2 && about.every((c) => c.path === "api/designs/mower/threads" && c.body.variant === "v1") && about[0].body.entity === "design:mower", JSON.stringify(about));
+    must(await p.locator(".lockline button, .panel button:has-text('Lock this value')").evaluateAll((b) => b.every((x) => x.disabled)), "it offers to lock a value of the robot");
     index.pop();
   });
   await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {

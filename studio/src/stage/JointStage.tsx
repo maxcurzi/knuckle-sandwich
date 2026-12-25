@@ -1,9 +1,9 @@
-/** The joint as a React component. Loads the variant's model, wires it to selection and comments, and draws the usual controls.
+/** The model as a React component. Loads the variant's model, wires it to selection and comments, and draws the usual controls.
  *  For anything it does not cover, take the JointScene from `onReady` and drive it directly. */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DesignPoint, Kinematics, Layout, Part, Thread } from "../data/types";
 import { fileUrl, hasFile, useArtifact, useDesign, useStore, useThreads } from "../data/store";
-import { withUnit } from "../data/format";
+import { num, withUnit } from "../data/format";
 import { hoverEntity, select, useEntity, useHovered, useKnockOn, useSelected } from "../pair/entity";
 import { whenStill } from "../skins/engine/stillness";
 import { calm as lookCalm, inkOf, useLook } from "../skins/look";
@@ -11,6 +11,7 @@ import { isRig, KIND, layersNamed } from "../data/layers";
 import { JointScene, type Pick } from "./JointScene";
 import type { Tint } from "./materials";
 import { readKinematics } from "./kinematics";
+import { Drive } from "./drive";
 import "./stage.css";
 
 export interface ExtraModel {
@@ -29,7 +30,7 @@ export interface JointStageProps {
   explode?: number | "auto"; section?: number | null; xray?: boolean; spinning?: boolean;
   /** start assembled and come apart once, when the model has loaded */
   intro?: boolean;
-  /** controls to show; [] hides the strip */
+  /** controls to show; [] hides the strip. "spin" turns the gears of a joint, and gives every driver of an open design its slider */
   controls?: StageControl[];
   /** only these ids stay solid, the rest becomes an outline */
   focus?: string[] | null;
@@ -109,12 +110,13 @@ export function JointStage(p: JointStageProps) {
   const look = useLook(), lie = look.skin.hero;
   useEffect(() => { stage?.setLook(inkOf(look), look.theme, look.quiet); }, [stage, look.skin, look.theme, look.quiet]);
   // cutting it open or looking through needs the joint in one piece
-  const sliced = !!hero && section == null && !xray;
+  // the parts of an open design leave in any direction, so there are no slices to cut: each heap of parts lies on paper of its own
+  const sliced = !!hero && section == null && !xray && KIND.id !== "open";
   useEffect(() => { if (hero) stage?.cropArm(true); }, [stage, hero]);
   useEffect(() => { stage?.setSlices(sliced ? { crooked: look.quiet ? 0 : lie.crooked, gap: lie.gap, from: whole ? CUT_FROM : 0 } : null); stage?.setCut(!!cut || !!hero); }, [stage, sliced, hero, cut, lie, look.quiet, whole]);
   useEffect(() => { if (!stage || !onReady) return; const off = onReady(stage); return typeof off === "function" ? off : undefined; }, [stage]);
 
-  const parts = asm.data?.parts ?? NOTHING;
+  const free = manifest?.kind === "open", parts = free ? manifest.parts : asm.data?.parts ?? NOTHING;
   const settled = !asm.loading && !layout.loading;
   useEffect(() => {
     if (!stage || !manifest || !settled) return;
@@ -123,7 +125,7 @@ export function JointStage(p: JointStageProps) {
     setState((s) => (s === "ready" ? s : "loading"));
     const url = fileUrl(manifest, "assembly.glb");
     stage.setExplode(p.intro && !calm() ? 0 : explode, true);
-    stage.setModel(url, parts, layout.data, { name: "assembly", rig }).then(async () => {
+    stage.setModel(url, parts, layout.data, { name: "assembly", rig, free }).then(async () => {
       for (const x of extra) if (!gone && hasFile(manifest, x.file)) await stage.setModel(fileUrl(manifest, x.file), parts, layout.data, { follow: x.follow, name: x.file }).catch(() => {});
       if (gone) return;
       // the person may have moved the slider while the model was loading: read it now, not when the load began
@@ -137,6 +139,15 @@ export function JointStage(p: JointStageProps) {
     }).catch((e) => { if (!gone) setState(`The 3D model could not be read: ${e instanceof Error ? e.message : e}`); });
     return () => { gone = true; };
   }, [stage, manifest, settled, has, rig]);
+  // what a design can move: a crank, a motor. The sliders and the clock write into it, React only hears about it now and then
+  const drive = useMemo(() => (free && manifest.drivers.length ? new Drive(parts, manifest.drivers) : null), [free, manifest, parts]);
+  useEffect(() => {
+    if (!stage || !free) return;
+    stage.setMotion(drive?.part ?? null);
+    // where the moving parts get to, sampled once, so that nothing swings out of the picture
+    stage.setSweep(drive ? drive.levers.flatMap((l) => Array.from({ length: 8 }, (_, i) => { const d = new Drive(parts, manifest!.drivers); d.set(l.key, (l.turns * (i + 1)) / 8); return d.part; })) : null);
+    return () => { stage.setSweep(null); stage.setMotion(null); };
+  }, [stage, drive, free]);
   const kin = useMemo(() => readKinematics(mech.data, size.data, layout.data), [mech.data, size.data, layout.data]);
   useEffect(() => { stage?.setKinematics(kin); }, [stage, kin]);
   useEffect(() => { if (state === "ready") stage?.setExplode(explode, calm()); }, [stage, explode]);
@@ -157,6 +168,7 @@ export function JointStage(p: JointStageProps) {
     return () => { stage.onTick.delete(f); };
   }, [stage, spin, kin]);
 
+  const running = useRunning(drive, stage, !!p.spinning), moves = !!drive?.levers.length && controls.includes("spin"), cutTo = free && stage ? stage.reach : KIND.stage.cut;
   // ---- in one piece or apart
   const inOne = !!whole && explode < 0.02, shine = useRef<HTMLDivElement>(null);
   const apart = () => stage && setExplode(typeof p.explode === "number" && p.explode > 0 ? p.explode : stage.autoExplode() || 1);
@@ -177,7 +189,7 @@ export function JointStage(p: JointStageProps) {
   useEffect(() => {
     if (!stage) return;
     // pointing at a slab lights its slice, pointing at a part lights the part
-    if (hero) stage.pull(hover?.startsWith("layer:") ? (hover.slice(6) as never) : null);
+    if (hero && !free) stage.pull(hover?.startsWith("layer:") ? (hover.slice(6) as never) : null);
     // on a layer's own page the slab that opened it is still under the pointer: there it lights nothing
     const over = hero && hover?.startsWith("layer:") ? new Set(stage.partsIn(hover.slice(6) as never)) : null;
     stage.setTint((id) => {
@@ -226,19 +238,21 @@ export function JointStage(p: JointStageProps) {
       <span className="stage-inside" ref={inside} hidden>Sits inside, shown on top</span>
       {tip && !down.current && <PartTip {...tip} />}
       {children}
+      {moves && state === "ready" && <PlayRow drive={drive!} {...running} />}
       {split && <button className="stage-apart" onClick={split.go}>{split.say}</button>}
       {state !== "ready" && <div className="stage-say" role="status">{state === "loading" ? `Loading the ${KIND.noun}…` : state === "none" ? "The 3D model has not been built for this variant yet." : state}</div>}
       {controls.length > 0 && stage && state === "ready" && (
-        <div className="stage-ctl">
+        <div className="stage-ctl" data-moves={moves || undefined}>
           {controls.includes("explode") && <label className="ctl-wide ctl-pull"><span>Pull apart</span><Slider value={explode} min={0} max={1} step={0.01} onChange={setExplode} label="Pull apart" /></label>}
           <div className="ctl-row">
             {split && <button className="ctl-split" onClick={split.go}>{split.say}</button>}
             {controls.includes("section") && <button aria-pressed={section != null} onClick={() => setSection(section == null ? 0 : null)}>Cut open</button>}
-            {controls.includes("xray") && <button aria-pressed={xray} onClick={() => setXray(!xray)}>See through</button>}
+            {controls.includes("xray") && (!free || stage.shells.size > 0) && <button aria-pressed={xray} onClick={() => setXray(!xray)}>See through</button>}
             {controls.includes("spin") && kin && <button aria-pressed={spin} onClick={() => setSpin(!spin)}>{spin ? "Stop gears" : "Turn gears"}</button>}
             {controls.includes("zoom") && <span className="ctl-zoom"><button aria-label="Closer" onClick={() => stage.zoomBy(1.25)}>+</button><button aria-label="Further away" onClick={() => stage.zoomBy(0.8)}>−</button><button onClick={() => stage.resetView()}>Reset</button></span>}
           </div>
-          {section != null && <label className="ctl-wide"><span>Cut at</span><Slider value={section} min={-KIND.stage.cut} max={KIND.stage.cut} step={0.5} onChange={setSection} label="Where to cut, mm from the axis" /><output>{section > 0 ? "+" : section < 0 ? "−" : ""}{Math.abs(section)} mm</output></label>}
+          {section != null && <label className="ctl-wide"><span>Cut at</span><Slider value={section} min={-cutTo} max={cutTo} step={free ? cutTo / 50 : 0.5} onChange={setSection} label={`Where to cut, mm from the ${free ? "middle" : "axis"}`} /><output>{section > 0 ? "+" : section < 0 ? "−" : ""}{free ? num(Math.abs(section)) : Math.abs(section)} mm</output></label>}
+          {moves && <Levers drive={drive!} stage={stage} {...running} />}
         </div>
       )}
     </div>
@@ -246,6 +260,57 @@ export function JointStage(p: JointStageProps) {
 }
 export function Slider({ value, min, max, step, onChange, label }: { value: number; min: number; max: number; step: number; onChange: (v: number) => void; label: string }) {
   return <input className="k-range" type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ ["--v" as string]: `${((value - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(Number(e.target.value))} />;
+}
+
+/** Which drivers run, and the clock behind them. It lives in the stage, so that the strip, and the buttons a small screen has instead of it, show the same. */
+interface Running { on: string[]; run: (key: string, yes: boolean) => void }
+function useRunning(drive: Drive | null, stage: JointScene | null, auto: boolean): Running {
+  const [on, setOn] = useState<string[]>([]);
+  useEffect(() => { setOn(auto && drive?.levers.length ? [drive.levers[0].key] : []); }, [drive, auto]);
+  useEffect(() => {
+    if (!on.length || !drive || !stage) return;
+    const way: Record<string, number> = {};
+    const f = (dt: number) => {
+      for (const l of drive.levers) if (on.includes(l.key)) {
+        way[l.key] ??= 1;
+        let at = drive.at[l.key] + (way[l.key] * dt * l.shown) / 60;
+        // a movement that does not come back by itself goes there and back
+        if (!l.round) { if (at >= l.turns) { at = l.turns; way[l.key] = -1; } else if (at <= 0) { at = 0; way[l.key] = 1; } }
+        drive.set(l.key, at);
+      }
+      stage.moved();
+    };
+    stage.onTick.add(f); stage.run(0);
+    return () => { stage.onTick.delete(f); };
+  }, [on, drive, stage]);
+  return { on, run: (k, yes) => setOn((x) => (yes ? [...new Set([...x, k])] : x.filter((y) => y !== k))) };
+}
+const PlayIcon = ({ on }: { on: boolean }) => <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor">{on ? <path d="M1 1h4v10H1zM7 1h4v10H7z" /> : <path d="M2 0 12 6 2 12z" />}</svg>;
+/** A play button for each thing that moves, for a screen that has no room for the strip of controls. */
+const PlayRow = ({ drive, on, run }: { drive: Drive } & Running) => <div className="stage-moves" role="group" aria-label="What to move">{drive.levers.slice(0, 4).map((l) => <button key={l.key} aria-pressed={on.includes(l.key)} aria-label={`${on.includes(l.key) ? "Stop" : "Run"}: ${l.title}`} onClick={() => run(l.key, !on.includes(l.key))}><PlayIcon on={on.includes(l.key)} /><span>{l.title}</span></button>)}</div>;
+/** What a design can move. One driver has its name on the play button; of several, one is on the slider and the others wait as chips, still running if they were started. */
+function Levers({ drive, stage, on, run }: { drive: Drive; stage: JointScene } & Running) {
+  const L = drive.levers, [at, setAt] = useState(L[0].key), l = L.find((x) => x.key === at) ?? L[0], going = on.includes(l.key), slider = useRef<HTMLInputElement>(null), out = useRef<HTMLOutputElement>(null);
+  // the clock runs in the scene; the slider is moved by hand, not by React
+  useEffect(() => {
+    const show = () => {
+      const x = drive.at[l.key], v = l.round ? ((x % l.turns) + l.turns) % l.turns : x;
+      if (slider.current) { slider.current.value = String(v); slider.current.style.setProperty("--v", `${(v / l.turns) * 100}%`); }
+      if (out.current) out.current.textContent = l.turns <= 1 ? `${Math.round(v * 360)}°` : `${v.toFixed(v < 10 ? 1 : 0)} turns`;
+    };
+    drive.heard.add(show); show();
+    return () => { drive.heard.delete(show); };
+  }, [l, drive]);
+  return (
+    <div className="ctl-levers">
+      {L.length > 1 && <div className="ctl-row" role="group" aria-label="What to move">{L.map((x) => <button key={x.key} aria-pressed={x === l} data-on={on.includes(x.key) || undefined} onClick={() => setAt(x.key)}>{x.title}</button>)}</div>}
+      <div className="ctl-wide ctl-lever" title={l.slowed ? `Shown at ${num(l.shown)} turns a minute so that you can see it. It really makes ${num(Math.abs(l.rpm))}.` : undefined}>
+        <button aria-pressed={going} onClick={() => run(l.key, !going)} aria-label={`${going ? "Stop" : "Run"}: ${l.title}`}><PlayIcon on={going} /><span>{L.length === 1 ? l.title : going ? "Stop" : "Run"}</span></button>
+        <input ref={slider} className="k-range" type="range" aria-label={l.title} min={0} max={l.turns} step={l.turns / 360} defaultValue={0} onChange={(e) => { run(l.key, false); drive.set(l.key, Number(e.target.value)); stage.moved(); }} />
+        <output ref={out} />
+      </div>
+    </div>
+  );
 }
 
 function PartTip({ id, x, y }: { id: string; x: number; y: number }) {

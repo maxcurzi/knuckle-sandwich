@@ -42,7 +42,7 @@ export function MarginBars({ rows, span = 0.6 }: { rows: MarginRow[]; span?: num
     <div className="mb-box"><div className="mb" role="table" aria-label="Asked for against achieved">
       <div className="mb-head" role="row"><span role="columnheader" className="sr-only">Result</span><i /><span role="columnheader">Check</span><span role="columnheader" className="mb-w">Asked for</span><span role="columnheader" className="n">Got</span><span role="columnheader" className="mb-r">Room left</span></div>
       {sorted.map((r) => {
-        const m = r.margin == null ? null : Math.max(-0.12, Math.min(span, r.margin)), zero = 0.12 / (0.12 + span), pc = r.margin == null ? "" : r.margin > 9.995 ? ">10×" : r.room ?? `${Math.abs(Math.round(r.margin * 100))}%`;
+        const m = r.margin == null ? null : Math.max(-0.12, Math.min(span, r.margin)), zero = 0.12 / (0.12 + span), pc = r.margin == null ? "" : Math.abs(r.margin) > 9.995 ? ">10×" : r.room ?? `${Math.abs(Math.round(r.margin * 100))}%`;
         return (
           <Commentable key={r.id} entity={r.id} look="row" className={`mb-row ${r.status}`}>
             <StatusMark status={r.status} bare />

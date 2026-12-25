@@ -3,8 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clock, plural, withUnit } from "../data/format";
 import { release } from "../data/metrics";
 import { go } from "../data/route";
-import { useDesign, useStore } from "../data/store";
-import type { VariantInfo } from "../data/types";
+import { calledOf } from "../data/layers";
+import { useDesign, useStore, useTalk } from "../data/store";
+import type { DesignInfo, VariantInfo } from "../data/types";
 import { limitText, StatusIcon } from "../pair/bits";
 import { calm } from "../skins/look";
 import { usePaper } from "../skins/Plate";
@@ -66,8 +67,26 @@ export function StatusBlock() {
 const ST: Record<string, string> = { head: "current", proposed: "waiting for you", accepted: "accepted", previous: "replaced", rejected: "rejected", building: "being built", failed: "did not build" };
 export const variantState = (v: VariantInfo, head: string) => (v.id === head ? "current" : ST[v.status] ?? v.status);
 
+const last = (d: DesignInfo) => d.variants.reduce((a, v) => (v.created > a ? v.created : a), "");
+/** The other designs, whatever they are: what each one is, whether it is still being made, and what it was asked to be. The newest first, and a filter once the list is long. */
+function Others({ here, all, mixed, onPick }: { here: string; all: DesignInfo[]; mixed: boolean; onPick: (d: DesignInfo) => void }) {
+  const [find, setFind] = useState(""), busy = useStore((s) => Object.values(s.jobs).filter((j) => j.state === "running").map((j) => j.design).join());
+  const list = all.filter((d) => d.design !== here), words = find.toLowerCase().split(/\s+/).filter(Boolean), shown = list.filter((d) => words.every((w) => `${d.title} ${d.brief ?? ""} ${calledOf(d.kind)}`.toLowerCase().includes(w))).sort((a, b) => last(b).localeCompare(last(a)));
+  return (
+    <>
+      <p className="k-note">Other designs</p>
+      {list.length > 7 && <input className="vsw-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={`Find one of ${list.length}`} aria-label="Find a design" />}
+      <ul>{shown.map((d) => {
+        const making = busy.split(",").includes(d.design) ? "In the making" : d.draft ? "Not finished" : "", brief = d.brief && d.brief !== d.title ? d.brief : "";
+        return <li key={d.design}><button className="vsw-pick" onClick={() => onPick(d)}><b>{d.title}</b>{(mixed || making || brief) && <span className="k-note vsw-what">{making && <em>{making}</em>}{mixed && <em>{calledOf(d.kind)}</em>}{brief}</span>}</button></li>;
+      })}</ul>
+      {!shown.length && <p className="k-note">Nothing here is called that.</p>}
+    </>
+  );
+}
+
 export function VariantSwitch() {
-  const { info, variant, head } = useDesign();
+  const { info, variant, head } = useDesign(), mode = useTalk();
   const index = useStore((s) => s.index);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -101,7 +120,8 @@ export function VariantSwitch() {
               {v.id !== variant.id && <button className="k-btn small" onClick={() => { go(v.id === head ? { vs: head } : { variant: v.id, vs: variant.id }); setOpen(false); }}>Compare</button>}
             </li>
           ))}</ul>
-          {index && index.length > 1 && <><p className="k-note">Other designs</p><ul>{index.filter((d) => d.design !== info.design).map((d) => <li key={d.design}><button className="vsw-pick" onClick={() => { go({ design: d.design, variant: d.head, vs: undefined, sel: undefined }); setOpen(false); }}><b>{d.title}</b></button></li>)}</ul></>}
+          {index && index.length > 1 && <Others here={info.design} all={index} mixed={new Set(index.map((d) => d.kind ?? "joint")).size > 1} onPick={(d) => { go({ design: d.design, variant: d.head, vs: undefined, sel: undefined }); setOpen(false); }} />}
+          {mode !== "read-only" && <button className="vsw-pick vsw-new" onClick={() => { setOpen(false); useStore.setState({ prompt: "new" }); }}><b>Start a new design</b><span className="k-note">Describe it in the bar at the bottom</span></button>}
         </div>
       )}
     </div>

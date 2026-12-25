@@ -44,8 +44,10 @@ export function setInk(u: InkUniforms, k: InkLook, quiet: boolean) {
   u.uPaper.value.copy(raw(k.paper)); u.uToner.value.copy(raw(k.toner));
 }
 export type Tint = "none" | "hover" | "selected" | "affected" | "fail" | "warn" | "pass";
+/** The colour a design gave a part. It is printed as the skin's second ink, so the part still looks as if it came out of the same copier. */
+export interface Paint { color: string; metal: boolean }
 interface PartInkUniforms { uSpot: { value: THREE.Color }; uCover: { value: THREE.Vector2 }; uState: { value: THREE.Color }; uSay: { value: number } }
-export interface PartMaterial extends THREE.MeshStandardMaterial { userData: { base: THREE.Color; stuff: Stuff; ink: PartInkUniforms; tint: Tint; measured?: boolean } }
+export interface PartMaterial extends THREE.MeshStandardMaterial { userData: { base: THREE.Color; stuff: Stuff; ink: PartInkUniforms; tint: Tint; measured?: boolean; paint?: Paint } }
 
 const VERT_HEAD = "#include <common>\nvarying float vLayer; varying float vWall;", VERT_BODY = "#include <begin_vertex>\nvLayer = position.z; vWall = 1.0 - abs(normal.z);";
 const FRAG_HEAD = `#include <common>
@@ -82,15 +84,17 @@ export function ink(m: THREE.MeshStandardMaterial, shared: InkUniforms, plastic 
   return own;
 }
 /** `measured`: the vertex colours are a result (stress, heat). They are shown as they are, never through the screen. */
-export function makeMaterial(stuff: Stuff, vertexColors: boolean, shared: InkUniforms, measured = false): PartMaterial {
-  const k = LOOK[stuff], base = new THREE.Color(vertexColors ? "#ffffff" : k.color);
+export function makeMaterial(stuff: Stuff, vertexColors: boolean, shared: InkUniforms, measured = false, paint?: Paint): PartMaterial {
+  const k = paint ? { ...LOOK.other, rough: paint.metal ? 0.34 : 0.6, metal: paint.metal ? 1 : 0, plastic: !paint.metal } : LOOK[stuff], base = new THREE.Color(vertexColors ? "#ffffff" : paint ? shadeOf(paint) : k.color);
   const m = new THREE.MeshStandardMaterial({ color: base, roughness: vertexColors ? 0.75 : k.rough, metalness: vertexColors ? 0 : k.metal, vertexColors, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, envMapIntensity: k.metal ? 1.15 : 0.9 }) as unknown as PartMaterial;
-  m.userData = { base, stuff, tint: "none", ink: measured ? { uSpot: { value: new THREE.Color() }, uCover: { value: new THREE.Vector2() }, uState: { value: new THREE.Color() }, uSay: { value: 0 } } : ink(m, shared, !!k.plastic && !vertexColors), measured };
+  m.userData = { base, stuff, tint: "none", ink: measured ? { uSpot: { value: new THREE.Color() }, uCover: { value: new THREE.Vector2() }, uState: { value: new THREE.Color() }, uSay: { value: 0 } } : ink(m, shared, !!k.plastic && !vertexColors), measured, paint };
   return m;
 }
+/** How dark a painted part prints: its own lightness, but never so dark that light and shade are lost, nor so light that only the outline is left. */
+function shadeOf(p: Paint): THREE.Color { const c = raw(p.color), l = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, g = 0.42 + 0.42 * l; return new THREE.Color().setRGB(g, g, g, THREE.SRGBColorSpace); }
 /** What the skin prints on this part, and what the part has to say. */
 export function tint(m: PartMaterial, t: Tint, k: InkLook) {
-  const u = m.userData.ink, p = k.parts?.[m.userData.stuff];
+  const u = m.userData.ink, own = m.userData.paint, p = own ? { ink: own.color, ...(k.paint ?? { light: 0.55, shade: 1 }) } : k.parts?.[m.userData.stuff];
   m.userData.tint = t;
   u.uSpot.value.copy(raw(p?.ink ?? k.paper)); u.uCover.value.set(p?.light ?? 0, p?.shade ?? 0);
   const say = t === "none" ? null : t === "fail" ? k.fail : t === "warn" ? k.warn : t === "pass" ? k.pass : k.hot;
@@ -124,10 +128,10 @@ export const makeSheet = () => new THREE.ShaderMaterial({ uniforms: { uColor: { 
 export { raw as inkColor };
 
 /** The cut face, drawn the way a draughtsman would: the part's colour with ink hatching at the angle its material gets. */
-export function makeCap(stuff: Stuff, plane: THREE.Plane, flip: boolean, order: number): THREE.ShaderMaterial {
+export function makeCap(stuff: Stuff, plane: THREE.Plane, flip: boolean, order: number, size = 1): THREE.ShaderMaterial {
   const k = LOOK[stuff], a = ((flip ? -k.hatch[0] : k.hatch[0]) * Math.PI) / 180;
   return new THREE.ShaderMaterial({
-    uniforms: { uBase: { value: new THREE.Color("#fff") }, uInk: { value: new THREE.Color("#000") }, uDir: { value: new THREE.Vector2(Math.cos(a), Math.sin(a)) }, uStep: { value: k.hatch[1] }, uState: { value: new THREE.Color() }, uSay: { value: 0 } },
+    uniforms: { uBase: { value: new THREE.Color("#fff") }, uInk: { value: new THREE.Color("#000") }, uDir: { value: new THREE.Vector2(Math.cos(a), Math.sin(a)) }, uStep: { value: k.hatch[1] * size }, uState: { value: new THREE.Color() }, uSay: { value: 0 } },
     vertexShader: "varying vec2 vP; void main() { vP = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: `uniform vec3 uBase, uInk, uState; uniform vec2 uDir; uniform float uStep, uSay; varying vec2 vP;
       void main() {

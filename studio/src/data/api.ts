@@ -1,5 +1,5 @@
 /** Static files and the optional server. The base path is wherever index.html lives, so it works at /, at /knuckle/ and from any static host. */
-import type { DesignInfo, KnEvent, Manifest, Study, Thread } from "./types";
+import type { Attempt, DesignInfo, Effort, KnEvent, Manifest, Study, Thread } from "./types";
 import type { Anchor, Lock } from "./schema";
 
 const BASE = new URL(".", document.baseURI).href;
@@ -41,6 +41,9 @@ export const files = {
   manifest: (d: string, v: string) => getJson<Manifest>(`${q(d)}/${q(v)}/manifest.json`),
   threads: (d: string) => getJson<Thread[]>(`${q(d)}/threads.json`),
   study: (d: string, id: string) => getJson<Study>(`${q(d)}/studies/${q(id)}.json`),
+  /** the rounds of the agent's work on an open design, and how far that work is; neither is there before the first round */
+  attempts: (d: string) => getJson<Attempt[]>(`${q(d)}/attempts.json`),
+  effort: (d: string) => getJson<Effort>(`${q(d)}/effort.json`),
 };
 export const api = {
   async health(): Promise<Health | null> {
@@ -53,7 +56,10 @@ export const api = {
   },
   /** current locks; a manifest only knows the locks of its own build */
   locks: async (d: string) => (await call<{ locks?: Lock[] }>("GET", `designs/${q(d)}`)).locks,
-  newDesign: (brief: string) => call<{ design: string; job: string }>("POST", "designs", { brief }),
+  /** anything at all, unless a recipe is named: "joint" goes the fixed way of a robot joint */
+  newDesign: (brief: string, recipe?: string) => call<{ design: string; job: string }>("POST", "designs", recipe ? { brief, recipe } : { brief }),
+  /** back to work: the agent goes on until every check passes or its time is up */
+  push: (d: string, text: string) => call<{ design: string; job: string }>("POST", `designs/${q(d)}/push`, { text }),
   ask: (d: string, body: { text: string; thread?: string; entity?: string; variant?: string }) => call<{ job: string; thread?: string }>("POST", `designs/${q(d)}/ask`, body),
   addThread: (d: string, body: { entity: string; anchor: Anchor; variant: string; text: string }) => call<Thread>("POST", `designs/${q(d)}/threads`, body),
   reply: (d: string, id: string, text: string) => call<Thread | null>("POST", `designs/${q(d)}/threads/${q(id)}/messages`, { text }),
@@ -63,6 +69,7 @@ export const api = {
   build: (d: string, changes: Record<string, unknown>) => call<{ job: string; variant: string }>("POST", `designs/${q(d)}/build`, { changes }),
   lock: (d: string, target: string, value: unknown, reason: string) => call<unknown>("POST", `designs/${q(d)}/locks`, { target, value, reason }),
   unlock: (d: string, target: string) => call<unknown>("DELETE", `designs/${q(d)}/locks/${q(target)}`),
+  jobs: () => call<{ id: string; kind: string; design: string; variant: string; state: string; started: string }[]>("GET", "jobs"),
   events(on: (e: KnEvent) => void, onState: (up: boolean) => void): () => void {
     const es = new EventSource(apiUrl("events"));
     es.onopen = () => onState(true);
@@ -75,7 +82,7 @@ export const api = {
       } catch { /* keep-alive or malformed line */ }
     };
     es.onmessage = take;
-    for (const t of ["stage", "log", "agent", "thread", "variant", "study", "job"]) es.addEventListener(t, take);
+    for (const t of ["stage", "log", "agent", "thread", "variant", "study", "job", "attempt", "effort"]) es.addEventListener(t, take);
     return () => es.close();
   },
 };

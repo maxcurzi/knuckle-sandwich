@@ -1,0 +1,5 @@
+.ch-grid { display: grid; gap: 38px 36px; grid-template-columns: minmax(0, 1fr); } .ch-one { display: grid; gap: 10px; align-content: start; min-width: 0; }
+@container view (min-width: 860px) { .ch-grid:not([data-n="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch-grid[data-n="3"] > :first-child { grid-column: 1 / -1; } }
+.ch-about { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; } .ch-about li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.ch-unit { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 6px; } .ch-lim { display: inline-flex; gap: 7px; align-items: center; color: var(--ink); font-weight: 650; } .ch-lim i { width: 2px; height: 16px; background: var(--ink); }
+.ch-bars { display: grid; gap: 20px; } .ch-bars > div { display: grid; gap: 4px; } .ch-zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }

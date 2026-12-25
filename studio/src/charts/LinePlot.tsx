@@ -105,7 +105,7 @@ export function LineBody({ entity, x, xAxis = {}, yAxis = {}, series, marks = []
         {area && series.length === 1 && g.paths[0] && <path d={`${g.paths[0]}L${g.sx(x[x.length - 1])} ${H - B}L${g.sx(x[0])} ${H - B}Z`} fill={colorOf(series[0], 0)} opacity=".1" />}
         {series.map((s, i) => <path key={s.name} d={g.paths[i]} fill="none" stroke={colorOf(s, i)} strokeWidth={s.quiet ? 1.75 : 2} strokeLinejoin="round" strokeLinecap="round" />)}
         </g>
-        {dots && series.map((s, i) => Array.from(x, (v, k) => <circle key={`${i}-${k}`} className="ring" cx={g.sx(v)} cy={g.sy(s.y[k])} r="4.500" fill={colorOf(s, i)} />))}
+        {dots && series.map((s, i) => Array.from(x, (v, k) => Number.isFinite(s.y[k]) && Number.isFinite(v) && <circle key={`${i}-${k}`} className="ring" cx={g.sx(v)} cy={g.sy(s.y[k])} r="4.500" fill={colorOf(s, i)} />))}
         {roomy && ends.map((e) => <text key={e.i} className="lab halo" x={w - R - 2} y={e.y - 7} textAnchor="end">{e.s.name}</text>)}
         {at != null && at < x.length && <g><line className="cross" x1={g.sx(x[at])} x2={g.sx(x[at])} y1={T} y2={H - B} />{series.map((s, i) => Number.isFinite(s.y[at]) && s.y[at] >= g.sy.domain[0] && s.y[at] <= g.sy.domain[1] && <circle key={i} className="ring" cx={g.sx(x[at])} cy={g.sy(s.y[at])} r="5" fill={colorOf(s, i)} />)}</g>}
       </svg>}

@@ -57,8 +57,61 @@ at the edge say are in one file per kind in `src/data/kinds/`. The shell, the st
 
 - its file in `src/data/kinds/`, and its name in `KindId` (`src/data/kinds/types.ts`) and in `KINDS` (`src/data/layers.ts`);
 - the same name in `kind` of the manifest (`knuckle/schema.py`, then `npm run types`);
-- its seven shouts in `words` (`src/skins/types.ts` and the `skin.ts` of every skin), which its file points at with `shouts`;
+- its shouts, one per slab, in `words` (`src/skins/types.ts` and the `skin.ts` of every skin), which its file points at with `shouts`;
 - its views, each with its `kind`. `src/views/registry.ts` is the one place that compares kinds: a view of another kind is never listed, and an address that names one opens the same slab instead.
+
+## Open designs
+
+A design of kind `"open"` can be anything: a pump, a lamp, a desk machine. Its slabs are not in the code. The program that is the design names one to six groups
+(`d.group("drive", "Belt drive", word="Drive")`), each group is a slab, and **Build** is always the last one. So there are two to seven slabs, and their words, facts
+and heights come from the manifest. A program that names no group gets one slab, "Design", for everything.
+
+A view for open designs is registered in one of two ways:
+
+```tsx
+// stands on the slab of EVERY group, as a tab
+export default defineView({ id: "charts", kind: "open", layer: "groups", title: "Charts", order: 2, needs: ["charts.json"],
+  when: (m, group) => m.entities.some((e) => e.id.startsWith("plot:") && e.group === group?.key),      // no tab where there is nothing to show
+  component: lazy(() => import("./View")) });
+
+// stands once, on Build
+export default defineView({ id: "making", kind: "open", layer: "cap", title: "Put it together", order: 1, needs: ["guide.json"], component: lazy(() => import("./View")) });
+```
+
+| | |
+|---|---|
+| `layer: "groups"` | one tab on every group's slab. The view is mounted once for each slab, with its own address `#/<design>/<variant>/<slab>.<id>`, for instance `output.charts` |
+| `layer: "cap"` | one tab on Build |
+| `when(manifest, group)` | optional: `false` takes the tab away. `group` is `null` on Build |
+| `order` | the lowest number is the tab that a click on the slab opens. Without any view the slab opens "All numbers" |
+| `kind: "any"` | also for joints and robots; such a view is filed by a fixed slab, and an open design that does not have the slab does not list it |
+
+Inside the view, `useGroup()` says which group is on screen. It is `null` on Build, on the overview, and for a joint or a robot:
+
+```tsx
+const group = useGroup();                       // GroupHere | null
+group.key, group.title, group.word, group.does  // as the program wrote them
+group.layer                                     // the slab: group.layer.id is the first half of the address
+group.checks                                    // filed under the group or naming one of its parts; what fails comes first
+group.parts, group.blocks, group.numbers        // numbers: its num:, param: and assume: entities
+group.links                                     // links with at least one end in the group
+group.has(x)                                    // "part:frame", or a check, a part, an entity, a chart: is it about this group?
+
+const charts = data.filter((c) => !group || c.group === group.key);      // one component for a slab and for Build
+```
+
+- Another group's page: `go({ view: viewAt("charts", "drive") })`. Without a group, `viewAt("charts")` opens the first slab that has the view, and a plain
+  address `#/…/charts` does the same. An address that does not exist in this design leads to its slab, or to the overview.
+- What lies where: a thing lies on the slab of its `group` (`Entity.group`, `Check.group`, `Part.group`, `Chart.group`). Everything about money, printing and steps lies
+  on Build whatever its group says (domain `cost`, `print`, `making`; ids `req:`, `step:`, `file:`), and so does everything without a group.
+- `KIND.noun` is "design". Never write "joint" in a view for open designs.
+- The slab ids (`load` … `cap`) are only places in the stack here, and which place a group gets depends on how many groups there are. Never write one down; use `group.layer.id`.
+- `manifest.parts` has every part with its `group`, `kind`, `material`, `mass_g` (for one), `qty`, `places`, `colour` and `motion`. There is no `assembly.json`, `layout.json`
+  or `sizing.json`.
+- `given(manifest)` are the conditions the brief states (`sense: "is"`), `achieved(manifest)` what it asked for with the check that answers it. `metricInfo(key)` knows the
+  title and the unit the program gave a number.
+
+To look at one: `studio/fixture/open/` is a sample design that uses everything a program can write; its README says how to build it.
 
 Several views on one layer become tabs. The tab "All numbers" is always there and needs nothing from you: it lists every check, number,
 part and wire of the layer from the manifest.

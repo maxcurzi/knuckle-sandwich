@@ -421,19 +421,22 @@ def estimate(layers: dict, s: Settings, density: float, support_cm3: float = 0.0
     mm3 = float((walls + solid + fill).sum() * step)
     sup = support_cm3 * SUPPORT_FILL if s.supports else 0.0
     brim = edge[0] * s.brim_mm * lay if s.brim_mm else 0.0
-    flow = lambda v, w: np.minimum(v * w * lay, q["flow"])                                    # mm3/s
+    speed = lambda v, w: min(v, q["flow"] / w / lay)                                          # mm/s, as fast as the plastic melts
+    first = np.arange(len(area)) < max(1, round(lay / step))
+    vo, vi, vs, vf = speed(200, 0.42), speed(300, 0.45), speed(250, 0.42), speed(270, 0.45)
     outer = np.minimum(edge * line, area)
     long = np.maximum(np.sqrt(core), 2.0)                                                     # mm: how far a line of infill runs before it turns round
-    lines = (solid / flow(250, 0.42) + fill / flow(270, 0.45)) * (1 + TURN_MM / long)
-    per_layer = ((outer / flow(200, 0.42) + (walls - outer) / flow(300, 0.45)) * WALL_LOSS + lines) * lay + LAYER_S + OUTLINE_S * np.array(layers["outlines"])
+    rim = (outer / vo * (1 + CORNER * vo / 200) + (walls - outer) / vi * (1 + CORNER * vi / 200)) / line
+    lines = (solid / vs * (1 + TURN_MM * (vs / 250) ** 2 / long) + fill / vf * (1 + TURN_MM * (vf / 250) ** 2 / long)) / line
+    per_layer = np.where(first, (walls + solid + fill) / line / 90, rim + lines) + LAYER_S + OUTLINE_S * np.array(layers["outlines"])
     if sup:
-        per_layer = per_layer + sup * 1000 / flow(150, 0.42) * SUPPORT_LOSS / max(len(area) * step / lay, 1)
+        per_layer = per_layer + sup * 1000 / (speed(150, 0.42) * 0.42 * lay) * SUPPORT_LOSS / max(len(area) * step / lay, 1)
     path = (walls + solid + fill) / line + sup * 1000 / max(len(area) * step, 1) / line       # mm of plastic line in a layer
     return dict(grams=(mm3 + brim) * density / 1000, support_g=sup * density, z=(np.arange(len(area)) + 0.5) * step, seconds_per_mm=per_layer / lay, path=path)
 
 
-# How far from full speed a print really is. Fitted to PrusaSlicer 2.7.2 at the X1C's speeds: tests/test_plates.py compares the two on other parts
-WALL_LOSS, TURN_MM, LAYER_S, OUTLINE_S, SUPPORT_LOSS = 1.5, 6.0, 1.0, 0.35, 1.4
+# How far from full speed a print really is. Fitted to PrusaSlicer 2.7.2 at the X1C's speeds, 13 parts in 4 settings each: time 0.74 to 1.41 of the slicer's (spread 16 %), weight 0.76 to 1.12 (spread 6 %)
+CORNER, TURN_MM, LAYER_S, OUTLINE_S, SUPPORT_LOSS = 0.38, 15.4, 0.72, 1.50, 3.23
 
 
 def plate_seconds(parts: list[dict], layer_mm: float, material: str) -> float:
@@ -705,8 +708,9 @@ def _prusa(s, project, material, printer, work, density, layer_mm, timeout) -> d
     q = filament(material)
     w, d, h = printer["bed_mm"]
     fast = bool(re.search(r"Bambu|X1|P1|A1|K1|Voron|CORE One", printer.get("name", ""), re.I))
-    v = dict(external_perimeter_speed=200, perimeter_speed=300, infill_speed=270, solid_infill_speed=250, top_solid_infill_speed=200, gap_fill_speed=250, travel_speed=500, first_layer_speed=50,
-             support_material_speed=150, support_material_interface_speed=80, bridge_speed=50, default_acceleration=10000, external_perimeter_acceleration=5000, perimeter_acceleration=10000,
+    v = dict(external_perimeter_speed=200, perimeter_speed=300, infill_speed=270, solid_infill_speed=250, top_solid_infill_speed=200, gap_fill_speed=250, travel_speed=500, first_layer_speed=90,
+             support_material_speed=150, support_material_interface_speed=80, bridge_speed=50, small_perimeter_speed=200, enable_dynamic_overhang_speeds=1, overhang_speed_0=10, overhang_speed_1=30,
+             overhang_speed_2=50, overhang_speed_3=200, default_acceleration=10000, external_perimeter_acceleration=5000, perimeter_acceleration=10000,
              infill_acceleration=10000, solid_infill_acceleration=10000, top_solid_infill_acceleration=2000, first_layer_acceleration=500, travel_acceleration=9000, machine_max_acceleration_extruding=20000,
              machine_max_acceleration_x=20000, machine_max_acceleration_y=20000, machine_max_acceleration_travel=9000, machine_max_feedrate_x=500, machine_max_feedrate_y=500, machine_max_jerk_x=9, machine_max_jerk_y=9) if fast else \
         dict(external_perimeter_speed=50, perimeter_speed=80, infill_speed=100, solid_infill_speed=90, top_solid_infill_speed=50, gap_fill_speed=50, travel_speed=180, first_layer_speed=20, support_material_speed=60,

@@ -68,6 +68,7 @@ export default defineSkin({
   words: {
     layer: { load: "Take a swing.", output: "Built to be hit.", reducer: "Bite down.", motor: "Easy, tiger.", board: "Mind the wires.", bay: "Think fast.", cap: "Get building." },
     robot: { load: "Twist and shout.", output: "Something's got to give.", reducer: "One weed at a time.", motor: "Try not to tip.", board: "Count every watt.", bay: "Eyes on the crown.", cap: "Measure twice." },
+    open: { load: "Lean on it.", output: "Hold the line.", reducer: "Bite down.", motor: "Make it move.", board: "Mind the gap.", bay: "Hit it again.", cap: "Get building." },
     stamp: { fail: "Not yet", warn: "Measure!", pass: "Go!" }, home: "The whole thing.",
   },
   ink: {

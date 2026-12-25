@@ -1,4 +1,4 @@
-/** The 3D joint. Plain three.js in millimetres, z up, drawn only when something changed. React never touches a frame; see JointStage.tsx.
+/** The 3D model: a joint, a robot, or anything from 10 mm to 3 m. Plain three.js in millimetres, z up, drawn only when something changed. React never touches a frame; see JointStage.tsx.
  *  Everything goes through the skin's photocopier (materials.ts): dots, two inks, a drawn outline. On top of that the joint can lie on cut paper
  *  (`setCut`) and, on the overview, come apart into crooked slices, one per layer (`setSlices`). All of it is worked out from the model, so any joint gets it. */
 import * as THREE from "three";
@@ -7,14 +7,15 @@ import { acceleratedRaycast, MeshBVH } from "three-mesh-bvh";
 import { readGlb } from "./glb";
 import type { Kinematics, Layout, Part } from "../data/types";
 import { bands, isRig, LAYERS, layerOfPart, type LayerId } from "../data/layers";
+import { spread } from "./spread";
 import type { InkLook } from "../skins/types";
 import { hash, rng } from "../skins/engine/seed";
 import { whenStill } from "../skins/engine/stillness";
 import type { PrepOut } from "./geom.worker";
 import { outputAngle, pose } from "./kinematics";
-import { ink, inkColor, makeCap, makeInk, makeLine, makeMaterial, makeOutline, makeSheet, makeStencil, setInk, studioLight, stuffOf, tint, type PartMaterial, type Stuff, type Tint } from "./materials";
+import { ink, inkColor, makeCap, makeInk, makeLine, makeMaterial, makeOutline, makeSheet, makeStencil, setInk, studioLight, stuffOf, tint, type Paint, type PartMaterial, type Stuff, type Tint } from "./materials";
 
-export interface Prepared { id: string; geometry: THREE.BufferGeometry; edges: THREE.BufferGeometry; coloured: boolean; box: THREE.Box3 }
+export interface Prepared { id: string; geometry: THREE.BufferGeometry; edges: THREE.BufferGeometry; coloured: boolean; box: THREE.Box3; /** what the design painted it with */ paint: Paint }
 export interface PartNode {
   id: string; part: Part; stuff: Stuff; layer: LayerId | null;
   mesh: THREE.Mesh<THREE.BufferGeometry, PartMaterial>; lines: THREE.LineSegments;
@@ -58,6 +59,8 @@ export function loadGlb(url: string): Promise<Prepared[]> {
       if (!(o as THREE.Mesh).isMesh) return;
       // the loader strips ":" from names; the original survives in userData
       let id = "", n: THREE.Object3D | null = o;
+      // copies of one part (part:foot, part:foot.2) are one thing to talk about: they say so themselves
+      for (let q: THREE.Object3D | null = o; q && !id; q = q.parent) if (typeof q.userData.part === "string") id = q.userData.part;
       while (n && !id) { const raw = String(n.userData.name ?? n.name ?? ""); if (raw.includes(":")) id = raw; n = n.parent; }
       id ||= String(o.userData.name ?? o.name ?? "part:unnamed");
       groups.set(id, [...(groups.get(id) ?? []), o as THREE.Mesh]);
@@ -65,9 +68,10 @@ export function loadGlb(url: string): Promise<Prepared[]> {
     const all = new THREE.Box3().setFromObject(gltf.scene), size = all.getSize(new THREE.Vector3());
     // GLB says metres and y up; most of our tools write millimetres and z up. Read what is there instead of guessing from the extension.
     const fix = new THREE.Matrix4();
-    const scale = Math.max(size.x, size.y, size.z) < 2 ? 1000 : 1;
+    const told = gltf.scene.userData as { units?: string; up?: string };
+    const scale = told.units === "mm" ? 1 : told.units === "m" || Math.max(size.x, size.y, size.z) < 2 ? 1000 : 1;
     const centred = (lo: number, hi: number) => Math.abs(lo + hi) / Math.max(1e-9, hi - lo);
-    const yUp = centred(all.min.y, all.max.y) > centred(all.min.z, all.max.z) * 1.5 && centred(all.min.z, all.max.z) < 0.25 && all.min.y > -0.1 * size.y;
+    const yUp = told.up ? told.up === "y" : centred(all.min.y, all.max.y) > centred(all.min.z, all.max.z) * 1.5 && centred(all.min.z, all.max.z) < 0.25 && all.min.y > -0.1 * size.y;
     if (yUp) fix.makeRotationX(Math.PI / 2);
     fix.premultiply(new THREE.Matrix4().makeScale(scale, scale, scale));
     return Promise.all([...groups].map(async ([id, meshes]) => {
@@ -98,7 +102,8 @@ export function loadGlb(url: string): Promise<Prepared[]> {
       geometry.computeBoundingBox(); geometry.computeBoundingSphere();
       const edges = new THREE.BufferGeometry();
       edges.setAttribute("position", new THREE.BufferAttribute(r.edges, 3));
-      return { id, geometry, edges, coloured: coloured || mixed, box: geometry.boundingBox!.clone() };
+      const first = (Array.isArray(meshes[0].material) ? meshes[0].material[0] : meshes[0].material) as THREE.MeshStandardMaterial;
+      return { id, geometry, edges, coloured: coloured || mixed, box: geometry.boundingBox!.clone(), paint: { color: `#${own[0].getHexString()}`, metal: (first.metalness ?? 0) > 0.5 } };
     }));
   })();
   cache.set(url, job);
@@ -230,10 +235,11 @@ export class JointScene {
 
   // ---------------------------------------------------------------- content
   /** Replace the parts that came from one model file. */
-  async setModel(url: string, parts: Part[], layout: Layout | undefined, opts: { follow?: string; name?: string; rig?: boolean } = {}) {
+  async setModel(url: string, parts: Part[], layout: Layout | undefined, opts: { follow?: string; name?: string; rig?: boolean; /** an open design */ free?: boolean } = {}) {
     const prepared = await loadGlb(url);
     if (this.dead) return;
     const name = opts.name ?? url;
+    if (!opts.follow) this.free = !!opts.free;
     for (const [id, n] of this.nodes) if (n.model === name) this.drop(id);
     const byId = new Map(parts.map((p) => [p.files.glb || p.id, p]));
     const L = bands(layout);
@@ -244,10 +250,10 @@ export class JointScene {
       const results = g.coloured && !paint;
       if (!opts.rig && isRig(g.id)) continue;
       const known = byId.get(g.id) ?? parts.find((p) => p.id === g.id);
-      const part: Part = known ?? { id: g.id, name: g.id.slice(g.id.indexOf(":") + 1), kind: g.id.startsWith("wire:") ? "wire" : g.id.startsWith("module:") ? "module" : "printed", role: "fixed", index: 0, qty: 1, material: "", mass_g: 0, files: {}, transform: [], explode: lead?.explode ?? [0, 0, 0], print: {}, library_id: "" };
+      const part: Part = known ?? { id: g.id, name: g.id.slice(g.id.indexOf(":") + 1), kind: g.id.startsWith("wire:") ? "wire" : g.id.startsWith("module:") ? "module" : "printed", role: "fixed", index: 0, qty: 1, material: "", mass_g: 0, files: {}, transform: [], explode: lead?.explode ?? [0, 0, 0], print: {}, library_id: "", places: [], group: "", colour: "", motion: null };
       if (this.nodes.has(part.id)) this.drop(part.id);
       const stuff = stuffOf(part), mid = (g.box.min.z + g.box.max.z) / 2;
-      const mesh = new THREE.Mesh(g.geometry, makeMaterial(stuff, g.coloured, this.ink, results));
+      const mesh = new THREE.Mesh(g.geometry, makeMaterial(stuff, g.coloured, this.ink, results, this.free && !g.coloured ? g.paint : undefined));
       mesh.raycast = acceleratedRaycast; mesh.matrixAutoUpdate = false; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
       // a wire is thinner than its own outline: copper alone reads better
       const lines = new THREE.LineSegments(part.kind === "wire" ? new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3)) : g.edges, results ? this.lineMat.pen : this.lineMat.solid);
@@ -255,15 +261,18 @@ export class JointScene {
       const outline = part.kind === "fastener" || results ? null : new THREE.Mesh(g.geometry, this.outlineMat);
       if (outline) { outline.matrixAutoUpdate = false; outline.frustumCulled = false; outline.raycast = () => {}; }
       this.joint.add(mesh, lines, ...(outline ? [outline] : []));
-      const layer = part.kind === "fastener" ? null : layerOfPart(part.id) ?? L.find((b) => b.mm != null && mid >= b.z0 - 1e-3 && mid < b.z1)?.layer ?? null;
+      const layer = this.free ? layerOfPart(part.id) : part.kind === "fastener" ? null : layerOfPart(part.id) ?? L.find((b) => b.mm != null && mid >= b.z0 - 1e-3 && mid < b.z1)?.layer ?? null;
       const near = L.filter((b) => b.mm != null).sort((a, b) => Math.abs((a.z0 + a.z1) / 2 - mid) - Math.abs((b.z0 + b.z1) / 2 - mid))[0]?.layer ?? "motor";
       this.nodes.set(part.id, { id: part.id, part, stuff, layer, mesh, lines, outline, slice: isRig(part.id) ? "load" : layer ?? near, shown: true, hull: hullOf(g.geometry), box: g.box, explode: new THREE.Vector3(...part.explode), pose: new THREE.Matrix4(), ghost: false, model: name });
     }
     // no explode vectors from the pipeline: spread the layers evenly along the axis
     const mine = [...this.nodes.values()].filter((n) => n.model === name);
     if (!opts.follow && mine.length > 1 && mine.every((n) => n.explode.lengthSq() === 0)) {
-      const mids = mine.map((n) => (n.box.min.z + n.box.max.z) / 2), lo = Math.min(...mids), hi = Math.max(...mids), c = (lo + hi) / 2;
-      mine.forEach((n, k) => n.explode.set(0, 0, (mids[k] - c) * 2.2));
+      if (this.free) { const way = spread(mine.map((n) => ({ id: n.id, box: n.box, group: n.part.group || n.slice }))); for (const n of mine) n.explode.copy(way.get(n.id) ?? n.explode); }
+      else {
+        const mids = mine.map((n) => (n.box.min.z + n.box.max.z) / 2), lo = Math.min(...mids), hi = Math.max(...mids), c = (lo + hi) / 2;
+        mine.forEach((n, k) => n.explode.set(0, 0, (mids[k] - c) * 2.2));
+      }
     }
     this.measure();
     if (this.cut != null) this.setSection(this.cut);
@@ -303,6 +312,7 @@ export class JointScene {
   get explode() { return this.amount; }
   /** How far to pull apart so the drawing stands about four diameters tall, whatever the parts ask for. */
   autoExplode() {
+    if (this.free) return this.box1.equals(this.box0) ? 0 : 1;
     const h0 = this.box0.max.z - this.box0.min.z, h1 = this.box1.max.z - this.box1.min.z, d = Math.min(this.box0.max.x - this.box0.min.x, this.box0.max.y - this.box0.min.y);
     return h1 - h0 < 1 ? 0 : Math.round(Math.max(0.25, Math.min(1, (3.9 * d - h0) / (h1 - h0))) * 100) / 100;
   }
@@ -327,7 +337,15 @@ export class JointScene {
   private drawAxis() {
     this.axisAt = this.amount;
     const b = this.bounds(), p: number[] = [], top = b.max.z + 16;
-    for (let z = b.min.z - 16; z < top; z += 15.2) { p.push(0, 0, z, 0, 0, Math.min(top, z + 9)); if (z + 12.7 < top) p.push(0, 0, z + 11.5, 0, 0, z + 12.7); }
+    if (this.free) {
+      // no common axis here: every part that has left has a line of its own back to its place
+      const from = new THREE.Vector3(), way = new THREE.Vector3(), dash = 9 * this.u, gap = 6 * this.u, far = 26 * this.u;
+      for (const n of this.nodes.values()) {
+        way.copy(n.explode).multiplyScalar(this.amount); const l = way.length(); if (l < far || !n.shown) continue;
+        n.box.getCenter(from); way.divideScalar(l);
+        for (let t = 0; t < l; t += dash + gap) { const e = Math.min(l, t + dash); p.push(from.x + way.x * t, from.y + way.y * t, from.z + way.z * t, from.x + way.x * e, from.y + way.y * e, from.z + way.z * e); }
+      }
+    } else for (let z = b.min.z - 16; z < top; z += 15.2) { p.push(0, 0, z, 0, 0, Math.min(top, z + 9)); if (z + 12.7 < top) p.push(0, 0, z + 11.5, 0, 0, z + 12.7); }
     this.axis.geometry.dispose();
     this.axis.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
     this.axis.visible = this.amount > 0.03;
@@ -371,6 +389,13 @@ export class JointScene {
   /** The arm may leave the picture: the camera looks at the joint alone. */
   cropArm(on: boolean) { this.crop = on; this.measure(); this.frame(); }
   private crop = false;
+  /** An open design: any size, any shape, its own colours, parts that leave in any direction. `u` is how big it is against the joint this stage was drawn for. */
+  private free = false; private u = 1; private middle = new THREE.Vector3();
+  /** half the width of the model across the cut, in mm: how far the cutting plane can travel */
+  get reach() { const s = this.box0.getSize(new THREE.Vector3()); return Math.max(1e-3, (Math.abs(Math.cos(this.cutDir)) * s.x + Math.abs(Math.sin(this.cutDir)) * s.y) / 2); }
+  /** Where moving parts get to, so that none leaves the picture: a movement for every part at a handful of positions. */
+  setSweep(poses: ((id: string) => THREE.Matrix4 | null)[] | null) { this.sweep = poses ?? []; this.measure(); this.frame(); }
+  private sweep: ((id: string) => THREE.Matrix4 | null)[] = [];
   /** The slices, while they are in force: a model that has not come apart far enough yet is still in one piece. */
   private get sliced(): Slices | null { return this.slices && this.amount >= (this.slices.from ?? 0) ? this.slices : null; }
   /** 0 when the scissors have just gone through, 1 when the slices lie as crooked as they should. */
@@ -403,7 +428,7 @@ export class JointScene {
   setVisible(f: (id: string) => boolean) { this.wanted = f; for (const n of this.nodes.values()) { n.shown = f(n.id); show(n, n.shown); } this.renderer.shadowMap.needsUpdate = true; this.invalidate(); }
   private applyGhosts() {
     for (const n of this.nodes.values()) {
-      const g = (this.ghosts && n.part.kind === "printed" && n.part.role === "fixed" && n.stuff !== "carrier") || (this.focus != null && !this.focus.has(n.id));
+      const g = (this.ghosts && (this.free ? this.shells.has(n.id) : n.part.kind === "printed" && n.part.role === "fixed" && n.stuff !== "carrier")) || (this.focus != null && !this.focus.has(n.id));
       n.ghost = g;
       const m = n.mesh.material;
       if (m.transparent !== g) { m.transparent = g; m.needsUpdate = true; }
@@ -422,7 +447,9 @@ export class JointScene {
   setSection(mm: number | null, direction = this.cutDir) {
     this.cut = mm; this.cutDir = direction;
     const on = mm != null, n = new THREE.Vector3(Math.cos(direction), Math.sin(direction), 0);
-    this.plane.set(n.clone().negate(), mm ?? 0);
+    // the joint is cut beside its axis, anything else beside its middle
+    const mx = this.free ? this.middle.x : 0, my = this.free ? this.middle.y : 0, mz = this.free ? this.middle.z : 50, S = 400 * this.u, away = (mm ?? 0) + n.x * mx + n.y * my;
+    this.plane.set(n.clone().negate(), away);
     const planes = on ? [this.plane] : [];
     this.lineMat.solid.clippingPlanes = this.lineMat.pen.clippingPlanes = this.lineMat.ghost.clippingPlanes = this.lineMat.faint.clippingPlanes = planes;
     let i = 0;
@@ -440,7 +467,7 @@ export class JointScene {
         });
         const g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(8), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
-        p.cap = new THREE.Mesh(g, makeCap(p.stuff, this.plane, p.part.index % 2 === 1, i));
+        p.cap = new THREE.Mesh(g, makeCap(p.stuff, this.plane, this.free ? i % 2 === 1 : p.part.index % 2 === 1, i, this.u));
         if (this.look) { p.cap.material.uniforms.uBase.value.copy(inkColor(this.look.paper)); p.cap.material.uniforms.uInk.value.copy(inkColor(this.look.toner)); p.cap.material.uniforms.uState.value.copy(p.mesh.material.userData.ink.uState.value); p.cap.material.uniforms.uSay.value = p.mesh.material.userData.ink.uSay.value; }
         p.cap.renderOrder = order + 0.5; p.cap.frustumCulled = false; p.cap.raycast = () => {};
         this.scene.add(p.cap);
@@ -448,8 +475,8 @@ export class JointScene {
       i++;
       if (p.cap && on) {
         // a quad in the cutting plane, wide enough for anything
-        const u = [-Math.sin(direction), Math.cos(direction)], S = 400, pos = p.cap.geometry.getAttribute("position") as THREE.BufferAttribute, uv = p.cap.geometry.getAttribute("uv") as THREE.BufferAttribute;
-        [[-S, -S], [S, -S], [S, S], [-S, S]].forEach(([a, z], k) => { pos.setXYZ(k, n.x * mm + u[0] * a, n.y * mm + u[1] * a, z + 50); uv.setXY(k, a, z); });
+        const u = [-Math.sin(direction), Math.cos(direction)], pos = p.cap.geometry.getAttribute("position") as THREE.BufferAttribute, uv = p.cap.geometry.getAttribute("uv") as THREE.BufferAttribute;
+        [[-S, -S], [S, -S], [S, S], [-S, S]].forEach(([a, z], k) => { pos.setXYZ(k, mx + n.x * mm + u[0] * a, my + n.y * mm + u[1] * a, z + mz); uv.setXY(k, a, z); });
         pos.needsUpdate = uv.needsUpdate = true;
       }
     }
@@ -479,6 +506,8 @@ export class JointScene {
   /** Leave free space at the edges, as a share of the height (a caption, a control strip). */
   setPadding(top: number, bottom: number, right = 0) { this.fitPad = { top, bottom }; this.aside = right; this.frame(); }
   private aside = 0;
+  /** from the middle of the box to the middle of the outline as it is seen now (free models) */
+  private lean = new THREE.Vector3();
   zoomBy(f: number) { this.zoom = Math.max(0.12, Math.min(3, this.zoom / f)); this.frame(); }
   /** Go close: a ball of this radius (mm) around a point fills the free space, seen from a direction (default: where the camera is now). Dragging, zooming and resizing go on from there. null: the whole joint again. */
   closeUp(at: readonly [number, number, number] | null, radius = 0, from?: readonly [number, number, number]) {
@@ -487,7 +516,7 @@ export class JointScene {
     if (from) { this.camera.position.copy(this.controls.target).add(new THREE.Vector3(...from).normalize().multiplyScalar(600)); this.frame(); }
     const t = Math.tan((this.camera.fov * Math.PI) / 360), free = 1 - this.fitPad.top - this.fitPad.bottom;
     this.zoom = radius / (t * Math.min(free, this.w / this.h)) / this.need;
-    this.pan.set(...at).sub(this.bounds().getCenter(new THREE.Vector3()));
+    this.pan.set(...at).sub(this.bounds().getCenter(new THREE.Vector3())).sub(this.lean);
     this.frame();
   }
   private home: (() => void) | null = null;
@@ -499,11 +528,28 @@ export class JointScene {
     this.box0.makeEmpty(); this.box1.makeEmpty();
     for (const n of this.nodes.values()) {
       if (this.crop && n.slice === "load") continue;
-      const r = Math.max(Math.abs(n.box.min.x), n.box.max.x, Math.abs(n.box.min.y), n.box.max.y), b = n.part.role === "fixed" ? n.box.clone() : new THREE.Box3(new THREE.Vector3(-r, -r, n.box.min.z), new THREE.Vector3(r, r, n.box.max.z));
+      const r = Math.max(Math.abs(n.box.min.x), n.box.max.x, Math.abs(n.box.min.y), n.box.max.y), b = this.free ? this.swept(n) : n.part.role === "fixed" ? n.box.clone() : new THREE.Box3(new THREE.Vector3(-r, -r, n.box.min.z), new THREE.Vector3(r, r, n.box.max.z));
       this.box0.union(b); this.box1.union(b.clone().translate(n.explode));
     }
     this.axisAt = -1;
     if (this.box0.isEmpty()) { this.box0.set(new THREE.Vector3(-45, -45, 0), new THREE.Vector3(45, 45, 96)); this.box1.copy(this.box0); }
+    const s = this.box0.getSize(new THREE.Vector3()), u = this.free ? Math.max(s.x, s.y, s.z, 1e-3) / 125 : 1;
+    this.box0.getCenter(this.middle);
+    if (this.free) {
+      // a shell is a part you make that has something else inside its outline
+      const all = [...this.nodes.values()], c = all.map((n) => n.box.getCenter(new THREE.Vector3())), own = (n: PartNode) => ["printed", "cut", "made"].includes(n.part.kind);
+      this.shells = new Set(all.filter((n, i) => own(n) && all.some((m, j) => i !== j && n.box.containsPoint(c[j]) && !m.box.containsBox(n.box))).map((n) => n.id));
+    }
+    if (u === this.u) return;
+    this.u = u; this.key.shadow.normalBias = 0.35 * u;
+    if (this.controls) { this.controls.minDistance = 40 * u; this.controls.maxDistance = 5000 * u; }
+  }
+  /** made parts that hide others: these turn to outlines when somebody wants to look through */
+  shells = new Set<string>();
+  private swept(n: PartNode): THREE.Box3 {
+    const b = n.box.clone();
+    for (const f of this.sweep) { const m = f(n.id); if (m) b.union(n.box.clone().applyMatrix4(m)); }
+    return b;
   }
   /** Bounding box of what is on screen now. */
   bounds(): THREE.Box3 {
@@ -518,12 +564,26 @@ export class JointScene {
     const dir = this.camera.position.clone().sub(this.controls?.target ?? this.centre).normalize();
     const right = new THREE.Vector3().crossVectors(dir, this.camera.up).normalize().negate(), up = new THREE.Vector3().crossVectors(dir, right).normalize();
     const t = Math.tan((this.camera.fov * Math.PI) / 360), asp = this.w / this.h, free = 1 - this.fitPad.top - this.fitPad.bottom;
-    let need = 0; const p = new THREE.Vector3();
-    for (let i = 0; i < 8; i++) {
+    let need = 0; const p = new THREE.Vector3(), a = this.amount;
+    // pushed to one side, the picture has only what is left there: a joint is tall and never needs it, a table does
+    const wide = t * asp * 0.95 * (this.free ? 1 - 2 * Math.min(0.4, Math.abs(this.aside)) : 1);
+    const take = () => { need = Math.max(need, Math.abs(p.dot(up)) / (t * free) + p.dot(dir), Math.abs(p.dot(right)) / wide + p.dot(dir)); };
+    // anything may have any outline: its parts say how much room they need, and its outline goes in the middle. The box is only for what moves out of its place
+    if (this.free && this.nodes.size) {
+      const at: THREE.Vector3[] = [];
+      for (const n of this.nodes.values()) {
+        if (!n.shown) continue;
+        if (this.sweep.length && this.sweep[0](n.id)) { const q = this.swept(n); for (let i = 0; i < 8; i++) at.push(new THREE.Vector3(i & 1 ? q.max.x : q.min.x, i & 2 ? q.max.y : q.min.y, i & 4 ? q.max.z : q.min.z).addScaledVector(n.explode, a).sub(c)); }
+        for (let i = 0; i < n.hull.length; i += 3) at.push(new THREE.Vector3(n.hull[i], n.hull[i + 1], n.hull[i + 2]).addScaledVector(n.explode, a).sub(c));
+      }
+      const mid = (v: THREE.Vector3) => { let lo = Infinity, hi = -Infinity; for (const q of at) { const x = q.dot(v); lo = Math.min(lo, x); hi = Math.max(hi, x); } return hi > lo ? (lo + hi) / 2 : 0; };
+      this.lean.copy(right).multiplyScalar(mid(right)).addScaledVector(up, mid(up)); c.add(this.lean);
+      for (const q of at) { p.copy(q).sub(this.lean); take(); }
+    } else for (let i = 0; i < 8; i++) {
       p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c);
       // corners of a round thing do not exist: pull them in to the circle
       p.x *= 0.78; p.y *= 0.78;
-      need = Math.max(need, Math.abs(p.dot(up)) / (t * free) + p.dot(dir), Math.abs(p.dot(right)) / (t * asp * 0.95) + p.dot(dir));
+      take();
     }
     const dist = need * this.zoom;
     this.need = need;
@@ -532,13 +592,15 @@ export class JointScene {
     if (this.aside) this.base.addScaledVector(right, -this.aside * 2 * dist * t * asp);
     this.centre.copy(this.base).add(this.pan);
     this.camera.position.copy(this.centre).addScaledVector(dir, dist);
-    this.camera.near = Math.max(5, dist - 700); this.camera.far = dist + 900;
+    const u = this.u, deep = this.free ? b.getSize(p).length() * 0.62 : 0;
+    // tight around the model, or a big one flickers: depth is shared out between near and far
+    this.camera.near = this.free ? Math.max(dist * 0.004, dist - deep - 60 * u) : Math.max(5, dist - 700); this.camera.far = this.free ? dist + deep + 90 * u : dist + 900;
     this.camera.updateProjectionMatrix();
     this.controls?.target.copy(this.centre);
     this.camera.lookAt(this.centre);
-    const k = this.key, s = Math.max(b.max.z - b.min.z, 120) * 0.62 + 40;
-    k.target.position.copy(c); k.position.copy(c).addScaledVector(LAMP, 700); if (dir.z < -0.05) k.position.z = 2 * c.z - k.position.z; // looking up from below: the lamp comes along
-    Object.assign(k.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 100, far: 1400 }); k.shadow.camera.updateProjectionMatrix();
+    const k = this.key, s = this.free ? deep * 0.86 + 6 * u : Math.max(b.max.z - b.min.z, 120) * 0.62 + 40, lamp = this.free ? deep + 300 * u : 700;
+    k.target.position.copy(c); k.position.copy(c).addScaledVector(LAMP, lamp); if (dir.z < -0.05) k.position.z = 2 * c.z - k.position.z; // looking up from below: the lamp comes along
+    Object.assign(k.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: this.free ? 100 * u : 100, far: this.free ? lamp * 2 + 100 * u : 1400 }); k.shadow.camera.updateProjectionMatrix();
     this.renderer.shadowMap.needsUpdate = true;
     this.run(0);
   }
@@ -597,7 +659,7 @@ export class JointScene {
     this.ray.set(this.camera.position, w.clone().sub(this.camera.position).normalize());
     (this.ray as unknown as { firstHitOnly: boolean }).firstHitOnly = true;
     const hit = this.ray.intersectObjects([...this.nodes.values()].filter((q) => !q.ghost).map((q) => q.mesh), false)[0];
-    return !!hit && hit.distance < d - 1.5;
+    return !!hit && hit.distance < d - 1.5 * this.u;
   }
   /** Leftmost and rightmost silhouette points of a layer, in canvas pixels, for leader lines. */
   layerEdge(layer: LayerId, side: "left" | "right" = "left"): { x: number; y: number } | null {
@@ -783,10 +845,11 @@ export class JointScene {
     const k = this.look!, by = new Map<LayerId, PartNode[]>(), a = this.amount;
     // a long screw belongs to several slices at once: on the sliced joint it would stick out of all of them
     const cut = this.sliced, loose = this.loose, through = (n: PartNode) => cut != null && a < 0.2 && n.part.kind === "fastener" && n.box.max.z - n.box.min.z > 11;
-    for (const n of this.nodes.values()) if (n.shown && !n.ghost && n.part.kind !== "wire" && !through(n)) by.set(n.slice, [...(by.get(n.slice) ?? []), n]);
-    const wires = [...this.nodes.values()].filter((n) => n.shown && n.part.kind === "wire");
+    for (const n of this.nodes.values()) if (n.shown && !n.ghost && (this.free || n.part.kind !== "wire") && !through(n)) by.set(n.slice, [...(by.get(n.slice) ?? []), n]);
+    const wires = this.free ? [] : [...this.nodes.values()].filter((n) => n.shown && n.part.kind === "wire");
     const out: Slip[] = [];
-    for (const [layer, nodes] of by) {
+    if (this.free) for (const [layer, nodes] of by) for (const near of this.heaps(nodes)) out.push({ key: `${layer}${out.length}`, layer, nodes: near, loose: [], z: 0, poly: [], turn: 0, cx: 0, cy: 0, dx: 0, dy: 0 });
+    else for (const [layer, nodes] of by) {
       // pulled apart, a layer falls into several pucks: wherever there is air between them, the scissors go through
       const span = nodes.map((n) => ({ n, lo: n.box.min.z + n.explode.z * a, hi: n.box.max.z + n.explode.z * a })).sort((p, q) => p.lo - q.lo);
       let top = -Infinity, cur: Slip | null = null;
@@ -812,7 +875,7 @@ export class JointScene {
           for (const d of dir) { const s = x * d.x + y * d.y; if (s > d.s) d.s = s; }
         }
       };
-      for (const n of q.nodes) if (n.part.kind !== "wire" && (n.part.kind !== "fastener" || q.nodes.length === 1)) feel(n.hull, n.mesh.matrixWorld);
+      for (const n of q.nodes) if (this.free) feel(n.hull, n.mesh.matrixWorld); else if (n.part.kind !== "wire" && (n.part.kind !== "fastener" || q.nodes.length === 1)) feel(n.hull, n.mesh.matrixWorld);
       for (const o of q.loose) o.children.forEach((c) => { const g = (c as THREE.Mesh).geometry; if ((c as THREE.Mesh).isMesh && g) feel(hullOf(g), c.matrixWorld); });
       if (cut && (cut.from || q.layer !== "load")) {
         // assembled: open a little air between the layers. Pulled apart there is plenty.
@@ -825,6 +888,13 @@ export class JointScene {
       if (cut) q.poly = q.poly.map(([x, y]) => turned(q, x, y));
     }
     return out;
+  }
+  /** Parts of one group that lie close together share a sheet; where there is air between them, each has its own. */
+  private heaps(nodes: PartNode[]): PartNode[][] {
+    const air = 5 * this.u, box = nodes.map((n) => n.box.clone().translate(this.v.copy(n.explode).multiplyScalar(this.amount)).expandByScalar(air)), heap = nodes.map((_, i) => i), root = (i: number): number => (heap[i] === i ? i : (heap[i] = root(heap[i])));
+    for (let i = 0; i < nodes.length; i++) for (let j = 0; j < i; j++) if (box[i].intersectsBox(box[j])) heap[root(i)] = root(j);
+    const by = new Map<number, PartNode[]>(); nodes.forEach((n, i) => by.set(root(i), [...(by.get(root(i)) ?? []), n]));
+    return [...by.values()];
   }
   private lay(slips: Slip[]) {
     const k = this.look!, tri = (dx: number, dy: number, grow = 0) => {
@@ -842,7 +912,10 @@ export class JointScene {
   }
   /** One layer alone, cut out, as a picture. The caller owns a scene that is not on screen. */
   async portrait(layer: LayerId, view: [number, number, number], w: number, h: number): Promise<Blob | null> {
-    const mine = new Set([...this.nodes.values()].filter((n) => n.slice === layer && n.part.kind !== "fastener" && !/^part:bench_stand/.test(n.id)).map((n) => n.id));
+    let own = [...this.nodes.values()].filter((n) => n.slice === layer && (this.free || n.part.kind !== "fastener") && !/^part:bench_stand/.test(n.id));
+    // Build is about all of them: every part of an open design, laid out
+    if (this.free) { const all = layer === "cap"; if (all) own = [...this.nodes.values()]; this.amount = this.target = all ? 1 : 0; this.place(); }
+    const mine = new Set(own.map((n) => n.id));
     if (!mine.size && layer !== "load") return null;
     this.setVisible((id) => mine.has(id));
     if (this.load) this.load.visible = layer === "load";

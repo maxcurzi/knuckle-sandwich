@@ -59,6 +59,7 @@ export const joint: Kind = {
     ...(m.metrics.print_h == null ? [] : [["Printing", withUnit(m.metrics.print_h, "h"), m.entities.some((e) => e.id === "check:print.time") ? "check:print.time" : "param:print.layer_mm"] as [string, string, string]])],
   stage: { cut: 44, arm: true },
   readOnly: { say: "Read-only copy. Start the server to talk to Knuckle.", phone: true },
+  recipe: "joint", called: "Robot joint",
   order: "Describe the joint: what it moves, how strong, how small, what you can print and solder",
   noSteps: "No build recorded",
   shouts: "layer",

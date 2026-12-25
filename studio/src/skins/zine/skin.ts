@@ -68,6 +68,7 @@ export default defineSkin({
   words: {
     layer: { load: "give it a shove", output: "won't bend", reducer: "all teeth", motor: "heel, boy", board: "that's a lot of wire", bay: "learns fast", cap: "get your hands dirty" },
     robot: { load: "roots and all", output: "what snaps first?", reducer: "mow this", motor: "try tipping me", board: "still going?", bay: "spot the weed", cap: "some assembly required" },
+    open: { load: "give it a shove", output: "won't bend", reducer: "chew on this", motor: "off you go", board: "looks fine from here", bay: "one more go", cap: "get your hands dirty" },
     stamp: { fail: "Hold it", warn: "Measure", pass: "Smash it" }, home: "rude but precise",
   },
   ink: {

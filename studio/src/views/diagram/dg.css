@@ -1,0 +1,21 @@
+/* words are measured in these classes before they are drawn, so they work on a span as well as on an SVG text */
+.dg-h { font: 900 18.5px/1.1 var(--display); font-style: var(--display-style); font-stretch: 78%; text-transform: uppercase; }
+.dg-t { font: 750 15px/1.2 var(--text); } .dg-d { font: 450 13px/1.25 var(--text); } .dg-l { font: 700 13px/1.15 var(--text); font-stretch: 92%; font-variant-numeric: tabular-nums; }
+.dg-box { margin: 0 -2px; padding-block: 4px; } .dg-svg { display: block; overflow: visible; margin-inline: auto; }
+.dg-svg g[role="button"] { cursor: pointer; outline: none; transition: opacity .12s; } .dg-svg [data-dim] { opacity: .26; }
+.dg-frame { fill: var(--sheet-down); stroke: var(--ink); stroke-width: 2.5; } .dg-bar { fill: var(--slab-ink); } .dg-g .dg-h { fill: var(--on-slab-ink); } .dg-g .dg-d { fill: var(--ink-2); }
+.dg-g[data-here] > .dg-bar { fill: var(--paint-deep); } .dg-g[data-here] > .dg-h { fill: var(--on-deep); } .dg-g[data-here] > .dg-frame { stroke-width: 5; paint-order: stroke; }
+.dg-cell { fill: var(--sheet-up); stroke: var(--ink); stroke-width: 1.5; } .dg-b .dg-t { fill: var(--ink); } .dg-b .dg-d { fill: var(--ink-2); }
+.dg-b[data-bad] > .dg-cell { stroke: var(--fail); stroke-width: 3.5; }
+.dg-line { fill: none; stroke: var(--ink); } .dg-core { fill: none; stroke: var(--sheet); } .dg-under { fill: none; stroke: var(--sheet); } .dg-hit { fill: none; stroke: transparent; stroke-width: 20; } .dg-tip { fill: var(--ink); } .dg-sign { color: var(--ink); } .dg-l1 .dg-l { fill: var(--ink); } .dg-paper { fill: transparent; }
+.dg-l1[data-bad] :is(.dg-line) { stroke: var(--fail); } .dg-l1[data-bad] .dg-tip { fill: var(--fail); } .dg-l1[data-bad] .dg-l { fill: var(--fail-ink); } .dg-l1[data-bad] .dg-sign { color: var(--fail-ink); }
+.dg-fail rect { fill: var(--fail); } .dg-fail { color: var(--on-fail); } .dg-fail text { fill: var(--on-fail); font: 800 13px/1 var(--text); } .dg-x svg { overflow: visible; }
+.dg-talk rect { fill: var(--pink); } .dg-talk text { fill: var(--on-pink); font: 800 12px/1 var(--text); }
+/* pointing: pink, as everywhere */
+.dg-svg g:is(:hover, [data-hovered], :focus-visible) > :is(.dg-cell, .dg-bar) { fill: var(--pink); } .dg-svg g:is(:hover, [data-hovered], :focus-visible, [data-selected]) > :is(.dg-t, .dg-h) { fill: var(--on-pink); } .dg-b:is(:hover, [data-hovered], :focus-visible, [data-selected]) > .dg-d { fill: var(--on-pink); }
+.dg-svg g[data-selected] > :is(.dg-cell, .dg-bar) { fill: var(--pink); } .dg-svg g[data-affected]:not([data-selected]) > :is(.dg-cell, .dg-frame) { stroke: var(--pink); stroke-width: 5; }
+.dg-l1:is(:hover, [data-hovered], :focus-visible, [data-selected]) > .dg-paper { fill: var(--pink); } .dg-l1:is(:hover, [data-hovered], :focus-visible, [data-selected]) > .dg-under { stroke: var(--pink); } .dg-l1:is(:hover, [data-hovered], :focus-visible, [data-selected]) > .dg-l { fill: var(--on-pink); } .dg-l1:is(:hover, [data-hovered], :focus-visible, [data-selected]) > .dg-sign { color: var(--on-pink); }
+.dg-svg g:focus-visible > :is(.dg-cell, .dg-frame) { stroke-width: 5; }
+.dg-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; color: var(--ink-2); } .dg-legend li { display: flex; align-items: center; gap: 8px; } .dg-legend svg { overflow: visible; }
+.dg-fails > li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 11px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.3; } .dg-fails > li:last-child { border-bottom: 0; } .dg-fails > li > span:nth-child(2) { display: grid; gap: 1px; } .dg-where { grid-column: 2; }
+@container view (min-width: 640px) { .dg-fails > li { grid-template-columns: 22px minmax(0, 3fr) minmax(0, 2fr); align-items: center; } .dg-where { grid-column: 3; padding-right: 26px; } }

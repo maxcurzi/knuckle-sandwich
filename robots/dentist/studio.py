@@ -24,6 +24,7 @@ sys.path.insert(0, str(HERE))
 from autopilot.config import Config  # noqa: E402
 
 from knuckle.schema import Ask, Check, DesignIntent, Entity, Manifest, Part  # noqa: E402
+from knuckle.store import Store, read_json, write_json  # noqa: E402
 
 DESIGN, VARIANT, TITLE = "the-dentist", "v1", "The Dentist"
 BRIEF = ("A robot for the garden, as small as possible, that takes dandelions out of a lawn with a corkscrew. Full autonomy, don't leave weeds on the floor, "
@@ -303,9 +304,10 @@ def main():
     m = Manifest(design=DESIGN, variant=VARIANT, title=TITLE, created=now, kind="robot", intent=DesignIntent(name=DESIGN, title=TITLE, brief=BRIEF), asks=asks, metrics=metrics, checks=checks, entities=entities, files={n: n for n in [*names, "manifest.json"]})
     (here / "manifest.json").write_text(m.model_dump_json() + "\n")
     index = out / "index.json"
-    rows = [d for d in (json.loads(index.read_text()) if index.exists() else []) if d["design"] != DESIGN]
-    rows.append(dict(design=DESIGN, title=TITLE, head=VARIANT, kind="robot", brief=BRIEF, variants=[dict(id=VARIANT, title=TITLE, parent="", created=now, status="accepted")]))
-    index.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
+    with Store()._flock(out / ".index.lock"):  # a running server rewrites the same list
+        rows = [d for d in read_json(index, []) if d["design"] != DESIGN]
+        rows.append(dict(design=DESIGN, title=TITLE, head=VARIANT, kind="robot", brief=BRIEF, variants=[dict(id=VARIANT, title=TITLE, parent="", created=now, status="accepted")]))
+        write_json(index, rows)
     by = {s: sum(c.status == s for c in checks) for s in ("pass", "warn", "fail", "unknown")}
     print(f"{here}: {len(parts)} parts, {len(checks)} checks {by}, {sum(f.stat().st_size for f in here.iterdir()) / 1e6:.1f} MB")
 

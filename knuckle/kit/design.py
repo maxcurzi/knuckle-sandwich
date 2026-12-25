@@ -158,6 +158,20 @@ class Design:
                                      uses=list(uses), evidence=evidence, answers=answers)
         return status in ("pass", "warn")
 
+    def holds(self, ask: str, title: str, group: str = "", domain: str = "mechanical") -> None:
+        """Answers an ask such as "carries at least 20 kg" with what the design really carries: KnuckleSandwich raises the ask, in the quick part, until the first other check fails, and says which one.
+        For asks that go into the calculations as a load, a speed, a voltage or a time."""
+        if ask not in self._asks:
+            raise DesignError(f"holds('{ask}'): nobody asked for that. The asks are: {', '.join(self._asks)}")
+        a = self._asks[ask]
+        if a["sense"] != "min":
+            raise DesignError(f"holds('{ask}') is for an ask of the kind 'at least'. This one is '{a['sense']}'")
+        if ask in self.r["checks"]:
+            raise DesignError(f"check '{ask}' is made twice")
+        want = self.ask(ask)
+        self.r["checks"][ask] = dict(title=title, value=want, limit=want, sense="min", unit=a.get("unit", ""), status="pass", margin=0.0, how="", domain=_one_of(domain, DOMAINS, "domain"), confidence="calculated",
+                                     group=self._g(group), uses=[], evidence="", answers=ask, stretch=True)
+
     def goal(self, minimise: str = "", maximise: str = "", weight: float = 1.0) -> None:
         """What the search should prefer among designs that pass every check: a number, param or check by key, e.g. d.goal(minimise="mass_g")."""
         self.r["goal"].append(dict(key=minimise or maximise, sense="min" if minimise else "max", weight=weight))

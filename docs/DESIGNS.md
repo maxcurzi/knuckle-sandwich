@@ -29,6 +29,11 @@ def design(d):
 a little and looks which results move with it. Put closed-form calculations and the fast tools before `if d.quick: return`, and shapes and slow tools after it.
 A check that exists in both runs has to come out the same in both, otherwise the build fails a check that says so. When a slow tool confirms a quick estimate, give the result a check of its own.
 
+Call `d.buy` before `if d.quick: return` as well (without a shape), so that a check on the price can use `d.bought_gbp()` and the search can weigh one part against another. For a bought part that is also drawn,
+work out the shape only `if not d.quick`.
+
+Millimetres, x to the right, z up. The front, the side a person looks at, faces -y; a wall or a desk edge behind the thing is at +y.
+
 ## What `d` can do
 
 | Call | For |
@@ -39,6 +44,7 @@ A check that exists in both runs has to come out the same in both, otherwise the
 | `d.assume(key, text)` | Something the brief did not say and the design rests on. |
 | `d.num(key, value, unit, title, how=, confidence=, source=, group=, uses=)` | A result worth showing. |
 | `d.check(key, title, value, answers= / at_most= / at_least= / ok=, unit=, how=, domain=, confidence=, group=, uses=, evidence=)` | Something that has to be true. `answers="load_kg"` takes the limit from the ask. `value=None` means that nobody knows yet. |
+| `d.holds("load_kg", "Weight it carries", group=)` | Answers an ask of the kind "at least" with what the design really reaches: KnuckleSandwich raises the ask until the first other check fails, and names it. |
 | `d.goal(minimise="mass_g")` or `d.goal(maximise="run_h")` | What the search should prefer among designs that pass everything. |
 | `d.group(key, title, word, does, facts=[("check:bending", "at the wall")])` | A subsystem: a layer in the studio and a box in the block diagram. At most six. |
 | `d.block(key, title, group, does, entities=)`, `d.link(a, b, carries, label, entity=)` | The block diagram: smaller boxes, and what flows between them. |
@@ -58,7 +64,7 @@ Keys are lower case: `web_mm`, `arm.sag`. In the studio they become `param:web_m
 
 ## What KnuckleSandwich checks by itself
 
-- every ask that has a limit is answered by a check;
+- every ask that has a limit is answered by a check, and not with the ask itself;
 - no two parts share space, unless `d.may_overlap` says why;
 - the biggest printed part fits the printer in `library/workshop.json`;
 - every bought part has a price, and every part appears in a step;

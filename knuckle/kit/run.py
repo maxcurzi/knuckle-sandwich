@@ -63,6 +63,49 @@ class Runner:
         self.fn(d)
         return d
 
+    def stretch(self, d: Design) -> Design:
+        """Fill in the checks that d.holds() asked for: raise the ask until another check fails."""
+        for key, c in d.r["checks"].items():
+            if not c.get("stretch"):
+                continue
+            want = d.ask(key)
+
+            def first_fail(x: float) -> list[str] | None:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        r = self.make({f"req:{key}": x}).r["checks"]
+                    except DesignError as e:
+                        return [str(e)[:80]]
+                return [k for k, o in r.items() if o["status"] == "fail" and not o.get("stretch") and k in feels] or None
+            with contextlib.redirect_stdout(io.StringIO()):
+                a, b = self.make().r["checks"], self.make({f"req:{key}": want * (1 + NUDGE) or NUDGE}).r["checks"]
+            feels = {k for k in a if k in b and not a[k].get("stretch") and (a[k]["value"], a[k]["limit"]) != (b[k]["value"], b[k]["limit"])}
+            if not feels:
+                c.update(status="fail", margin=-1.0, value=None, how="No check in the quick part changes when this ask changes, so nothing here depends on it.")
+                continue
+            lo, hi, why = 0.0, None, first_fail(want)
+            if why:
+                hi = want
+            else:
+                lo, x = want, want * 1.5
+                for _ in range(8):
+                    w = first_fail(x)
+                    if w:
+                        hi, why = x, w
+                        break
+                    lo, x = x, x * 1.5
+            if hi is not None:
+                for _ in range(14):
+                    m = (lo + hi) / 2
+                    w = first_fail(m)
+                    lo, hi, why = (lo, m, w) if w else (m, hi, why)
+            v = float(f"{lo:.4g}")
+            gives = " and ".join(a[k]["title"] if k in a else k for k in (why or [])[:2])
+            c.update(value=v, status="fail" if v < want * (1 - 1e-3) else "pass", margin=(v - want) / want if want else None, uses=[f"check:{k}" for k in (why or []) if k in a],
+                     confidence="estimate" if any(a[k]["confidence"] == "estimate" for k in feels) else "calculated",
+                     how=f"Raised until the first other check fails: {gives}." if why else f"Raised to {lo / want:.0f} times the ask and nothing failed.")
+        return d
+
     def score(self, params: dict[str, Any]) -> dict:
         """One variant for the search. An error in the program is a bad variant, not the end of the search."""
         try:
@@ -142,13 +185,14 @@ def quick(job: dict) -> dict:
             d = r.make(quick=True)
         n += 1
     ms = (time.time() - t) / max(n, 1) * 1000
+    r.stretch(d)
     return dict(record=d.r, asked=sorted(d._asked), missing=d.missing(), quick_ms=round(ms, 3), knock_on=knock_on(r, d))
 
 
 def full(job: dict) -> dict:
     r = Runner(job)
     log = lambda s: print(f"@log {s}", flush=True)
-    d = r.make(quick=False, log=log)
+    d = r.stretch(r.make(quick=False, log=log))
     geo = {}
     if any(s is not None for s in d._shapes.values()):
         from . import geometry

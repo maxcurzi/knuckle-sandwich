@@ -32,6 +32,12 @@ def checks_of(rec: dict, moves: dict | None = None) -> list[Check]:
     return out
 
 
+def answered_with_itself(rec: dict, moves: dict) -> list[str]:
+    """Asks whose check hands back the ask instead of a result: the value is the limit, and stays it when the ask moves."""
+    return [c["answers"] for k, c in rec["checks"].items() if c["answers"] and not c.get("stretch") and c["value"] is not None and c["value"] == c["limit"]
+            and abs(moves.get(f"check:{k}", {}).get(f"req:{c['answers']}", 0) - 1) < 1e-3]
+
+
 def entities_of(rec: dict, intent: DesignIntent, moves: dict | None = None) -> list[Entity]:
     moves, out = moves or {}, []
     add = lambda **k: out.append(Entity(**k))

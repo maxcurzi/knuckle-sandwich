@@ -11,6 +11,7 @@ from typing import Any
 
 from .. import recipes, sandbox
 from ..recipes.open import program as P
+from ..recipes.open.record import answered_with_itself
 from ..recipes.open.workshop import load as workshop
 from ..schema import DesignIntent
 from ..store import REQUIREMENTS, StoreError, clean_text, effective_intent, normalise_key, now, program_id, read_json, write_json
@@ -147,10 +148,13 @@ class Bench:
             rows[k] = f"{c['status'].upper()}  {_f(c['value'])} {sign} {_f(c['limit'])} {c['unit']}".rstrip() if c["limit"] is not None else c["status"].upper()
         answered = {c["answers"] for c in r["checks"].values()}
         ms = doc["quick_ms"]
+        echo = answered_with_itself(r, doc["knock_on"]["moves"])
         out = {"checks": rows, "numbers": {k: f"{_f(n['value'])} {n['unit']}".strip() for k, n in r["nums"].items()}, "params": {k: p["value"] for k, p in r["params"].items()}, "ms_per_run": round(ms, 2)}
         left = [a.key for a in i.asks if a.sense != "is" and a.key not in answered]
         if left:
             out["asks_without_a_quick_check"] = left
+        if echo:
+            out["answered_with_itself"] = f"{', '.join(echo)}: the check repeats the ask, which proves nothing and fails the build. Work out what the design reaches, or use d.holds('{echo[0]}', 'title')"
         if ms > 40:
             out["slow"] = f"{ms:.0f} ms a run is slow for a search. Import build123d after `if d.quick: return`, and keep loops short."
         if said.strip():

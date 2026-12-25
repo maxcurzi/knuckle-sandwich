@@ -1,0 +1,119 @@
+# The recipe `joint`
+
+A fixed chain of stages for one thing: a motorised rotary joint with a printed gearbox. It was the first thing KnuckleSandwich could design, and it is kept as an example of a recipe that goes deep in one field: a printed circuit carrier with wire channels, firmware, a simulator in Rust, control and reinforcement learning. `knuckle new --recipe joint "..."` uses it.
+The general rules are in [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
+
+## Tool choices (measured on the workstation, see `bench/`)
+| Job | Tool | Notes |
+|---|---|---|
+| Build graph | own `knuckle/engine.py` | content hash, early cut-off, reverting is free |
+| CAD | build123d 0.15, own numpy gear/cycloid profiles | profiles verified numerically; bd_warehouse not compatible, model bearings as simple rings |
+| Fast meshes | manifold3d + trimesh | previews, interference |
+| PCB | KiCad 9 (`/usr/bin/python3` has pcbnew; `kicad-cli`) as hub and judge | Freerouting 2.6 (needs JRE 25, in bench) as router, own grid router as second opinion |
+| Physics | own Rust core (native, WASM, FMU from one source) | referees: MuJoCo and OpenModelica 1.27 |
+| Control design | python-control, own C code | C runs in the loop against the Rust plant before it is ever flashed |
+| Firmware | SimpleFOC on ESP32-S3, PlatformIO | |
+| Stress | gmsh + CalculiX (`ccx`) | closed form where that is enough |
+| Slicing | Bambu Studio CLI | recipe in "Printing" below |
+| Agent | `claude -p` isolated to our MCP server; `agy` for a second opinion | flags in bench/agentic |
+
+## Stages (`knuckle/recipes/joint/stages/<name>.py`, registered with `@graph.stage`)
+| Stage | Needs | Writes (in its folder) |
+|---|---|---|
+| `size` | requirements, params | `sizing.json` (DesignPoint), `pareto.json` (candidates for the UI) |
+| `layout` | size | `layout.json` (Layout) |
+| `electronics` | size, layout | `electronics.json` (Electronics, with wires), `board.kicad_pcb`, `drc.json`, `gerbers.zip`, `board_front.svg`, `board_rear.svg` |
+| `carrier` | electronics, layout | `carrier.step`, `carrier.stl`, `wires.glb` (one node per wire id), `wire_sheet.json` (cut list in fitting order) |
+| `mechanics` | size, layout, electronics, carrier | `assembly.json` ({"parts": [Part]}), `parts/*.step`, `parts/*.stl`, `assembly.glb` (node name = part id), `assembly.step`, `mechanics.json` (masses, inertias, interference, transmission error, backlash) |
+| `plant` | size, mechanics, electronics (wire resistance, driver limits) | `plant.json` (Plant), `joint.xml` (MJCF), `Joint.mo`, `knuckle.fmu`, `crosscheck.json` (Rust vs MuJoCo vs OpenModelica) |
+| `control` | plant | `control.json` (gains, margins, Bode and step data), `ctrl_gains.h` |
+| `learn` | plant, control | `policy_<task>.json`, `learn.json` (curves, evaluation against the classical controller, wall time, steps/s) |
+| `firmware` | plant, control, learn, electronics | `firmware.zip` (complete PlatformIO project), `firmware.json` (build size, SIL results, protocol) |
+| `stress` | size, mechanics | `stress.json`, `stress_<part>.glb` (vertex colours) |
+| `print` | mechanics, carrier | `plates/*.3mf`, `print.json` (plates, time, grams, settings) |
+| `bom` | size, electronics, mechanics, print | `bom.json` (lines with price, source, stock note), `bom.csv` |
+| `guide` | mechanics, electronics, carrier, bom | `guide.json` (ordered steps) |
+| `pack` | everything (tolerates failed optional stages) | `manifest.json` (Manifest), then copied to `build/<design>/<variant>/` with all artefacts |
+
+`pack` sets `metrics.release_ok` to 0 and lists the reasons if any check fails or any stage is missing. When a downstream check fails (stress, thermal,
+interference), the agent proposes a design change; nobody edits the limit.
+
+Each stage also writes `checks.json` (list of Check) and `entities.json` (list of Entity); `pack` merges them.
+
+## The joint (physical concept)
+Axial sandwich, z = 0 at the rear face, output at +z, centred on the z axis:
+rear cap, electronics bay with the **circuit carrier** (modules mostly on its rear side, motor encoder board on its front side, centred on
+the axis, 1.0 mm from a 6 x 2.5 mm diametric magnet glued to the motor's rear shaft end), motor mount plate (stator bolts, open or
+vented so heat does not have to cross plastic), motor (outrunner, bell towards the output), reducer, output flange on a thin-section
+bearing with an M3 bolt circle for the arm.
+- The motor bell takes screws only on bolt circles of 12 and 18 mm, so the sun (root diameter about 9.5 mm) or the eccentric shaft is one printed
+  piece with a flange of about 25 mm; screw heads must stay clear of the planets and the 4 mm stub gives the centring.
+- The output is held by two bearings some distance apart (or one bearing plus the planet carrier's rear bearing); check the tilting moment.
+- **Planetary**: herringbone, sun flange bolted to the bell, ring fixed in the housing, planet carrier is the output. 12/30/72 module 1.0, 25 deg
+  pressure angle gives 7:1 with 3 planets. Must be assemblable: planets need to go in (split ring, split planets or helix that allows screwing in).
+- **Cycloidal**: 11:1, R 33, N 12, Rr 3.5, E 1.6, two 7 mm discs 180 deg apart, 6 x 4 mm steel output pins at R 20 with MR84ZZ rollers, 6802
+  eccentric bearings. The disc root must keep at least 2 mm to the output holes.
+- **Output encoder**: the axis is blocked, so the output rim carries a small gear that turns a pinion in a housing lobe, with a magnet over an
+  AS5600. The gear ratio is chosen so that (pinion angle, motor angle) is unique over a full output turn, which gives absolute position.
+- Routing rules in KiCad encode channel widths and walls, and the finished carrier is checked again in 3D (wall between channels, floor between
+  front and rear channels, holes, clearance to screws and bosses).
+- Driver thermal limit: about 3 A rms continuous (4.2 A amplitude), 8 A amplitude for short peaks. Current sensing is on the driver board.
+- Two kinds of wire: 0.5 mm for signals and logic, 0.8 mm for supply and phases. Channels 0.7 x 0.8 and 1.0 x 1.1 mm. 
+
+Facts to respect are in `docs/research/checks.json` (adversarially checked) and `library/*.json`. If research and checks disagree, checks win.
+Reducer numbers for sizing (estimates, randomise): cycloidal eta 0.82 (0.65-0.90), Coulomb 0.5 Nm (0.2-1.5), play 0.6 deg new and 1.8 worn,
+300 Nm/rad (150-600). Planetary eta 0.85 (0.70-0.92), Coulomb 0.12 Nm (0.05-0.35), play from the flank clearance, 250 Nm/rad (150-500).
+
+## Plant model (Rust `core/`, mirrored in Modelica and MJCF)
+States: motor angle and speed, output angle and speed, iq, winding and housing temperature. Motor electrical, amplitude convention (phase-neutral amplitudes, torque = Kt iq):
+`L diq/dt = vq - R(T) iq - (2/3) Kt w_m`, copper loss `1.5 R iq^2`, voltage limit `v_bus / sqrt(3)`. Never leave out the 2/3: it makes
+electrical power 1.5 vq iq equal mechanical power, and it reproduces the measured 99.4 rpm/V. Add a power-balance test. Reducer: spring-damper with a backlash dead zone, and friction
+as a torque budget with Coulomb, viscous, Stribeck and load terms (BAM model M4, arXiv 2410.08650) that can only stop motion, never reverse it.
+Do not also multiply by an efficiency: the load term is `(1 - eta) * |transmitted torque|`, so `eta` enters exactly once.
+MuJoCo has no native Stribeck or backlash: referee matched physics (same terms through a limited joint and applied forces), and say what is not compared.
+Load: arm plus payload under gravity, external torque input. Angle 0 = arm hanging down, pi = upright. Encoders are quantised and delayed.
+Controller interface: at 1 kHz the controller returns `iq_ref`; the inner current loop runs in the plant step.
+Policies are trained only on what the firmware knows: quantised, delayed encoder readings, its own speed estimate, and winding
+temperature from its own thermal model. They never see the true simulator state. Observation vocabulary for policies (firmware, Rust and browser implement exactly these): `cos_q sin_q w q_err w_ref iq_prev tw_norm qm_lag`.
+Policy file: `{task, rate_hz, obs:[{name,scale}], layers:[{W,b}], activation:"tanh", action:"iq_ref", action_scale, metrics, curve}`.
+Tasks: `swingup` (payload too heavy to lift statically inside the continuous current limit, so it must pump energy, then balance) and `track`
+(follow a trajectory with unknown payload, friction, backlash and wear). Always report the classical controller on the same episodes.
+
+## Interface: Rust core C ABI (`core/target/release/libknuckle_core.so`, also WASM)
+```
+Sim* kn_new(const double* params, size_t n)      // n = len(PLANT_KEYS), in that order (knuckle/schema.py)
+void kn_free(Sim*); void kn_reset(Sim*, double q, double w, uint64_t seed)
+void kn_step(Sim*, double iq_ref, double tau_ext, double dt)            // one control period; substeps are internal
+void kn_step_v(Sim*, double vq, double tau_ext, double dt)              // voltage input, for the FMU and current-loop tests
+void kn_get(const Sim*, double out[16])  // t qm wm q w iq vq Tw Th tau_out i_bus p_loss qm_meas q_meas w_est tau_grav
+```
+WASM exports the same functions plus a batched environment and the trainer; the TypeScript wrapper is `studio/src/core/`.
+
+## Plot data
+Control plot data in `control.json`: `bode: [{id:"plot:bode.velocity", title, w:[], mag_db:[], phase_deg:[], margins:{gm_db, pm_deg, w_gc}}]`,
+`steps: [{id, title, unit, t:[], series:[{name, y:[]}]}]`, `gains: {name: {value, unit, note}}`, `blocks` and `links` for the block diagram
+(`{id:"block:ctrl.vel_loop", title, kind, equation, x, y, entities:[]}`, `{from, to, signal}`).
+
+## Printing
+Printer: Bambu X1C, 0.4 mm nozzle. Slicer: `~/bs-test/bambu-studio/AppRun` (not on PATH). Flatten presets with
+`~/.claude/tools/bambu/flatten_preset.py`; pass `--curr-bed-type "Textured PEI Plate"`; zig-zag or gyroid infill, never grid; check the result with
+`python3 ~/.claude/tools/bambu/bambu_print.py check <file.gcode.3mf>`. NEVER run `send` or `start`, never write G-code, never contact the printer.
+
+## Materials (owner's setup: X1C, 0.4 mm nozzle, ORIGINAL AMS)
+`library/materials.json` holds independent, room-humidity values and per-role flags `gear_ok`, `motor_mount_ok`, `carrier_ok`: respect them.
+- First build and fit check: PETG everywhere (gears stay below about 50 C).
+- Final joint: ASA housing and circuit carrier; motor mount ASA or PC with a metal ring or air gap (no plastic is proven under load at 80 to 110 C).
+- Gears: PETG, ASA or PLA if cool, PAHT-CF if hot or if size stability matters; the evidence does not separate PAHT-CF from plain nylon.
+- PC is not a gear material. The circuit carrier is never fibre-filled. PA6-CF, PET-CF and PPA-CF do not work with the AMS.
+
+## Findings that arrived after the start (bench/fea, bench/physics-rl): integration must verify they are used
+- **Heat:** plastic hardly spreads heat. 8 W in a motor bolted to 3 mm PETG gives about 130 C (13 K/W), where a lumped estimate says 45 C.
+  PETG at 25 C ambient therefore allows about 2.5 W of continuous copper loss, ASA about 4.5 W, unless a metal ring or airflow is designed in.
+- **Tooth strength:** use the rule in `library/materials.json` `_gear_basis` (continuous torque against continuous limits, peak against peak limits).
+  Real root stress is about 1.8 x plain Lewis: use that only to compare with finite-element results.
+- **CalculiX:** run with ONE thread (4 threads silently gave a wrong answer in 1 of 12 runs under load) and check reactions equal loads.
+  Never report the raw maximum at bolt holes or sharp corners: use fillets and a probe region.
+- **RL baseline:** on the finished swing-up task, with the same settings and exam, the Rust trainer (`core/src/ppo.rs`) reaches 95 % in 7 to 9 s in 3 of 3 runs;
+  Stable-Baselines3 in 1 of 3 (202 s), the others stay at 72 and 81 % after 7 minutes (`bench/race`). On the simpler first task and a quiet machine Stable-Baselines3
+  (25 s) beat the first JAX trainer (39 s): the earlier note that it never reached 95 % came from the loaded machine.
+- **GPU:** MuJoCo Warp on the GPU PC's GTX 1060 reached 2.3 M physics steps/s; plain Rust or JAX on the workstation's CPU reached 25 to 40 M for this model. GPU not needed.

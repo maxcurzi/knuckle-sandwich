@@ -7,13 +7,13 @@ import shutil
 
 from knuckle.schema import Block, Check, Driver, Entity, Group, GroupFact, Link, Manifest, Motion, Part, StageRecord
 from .. import CODE, graph
-from ..record import checks_of, entities_of
+from ..record import answered_with_itself, checks_of, entities_of
 from ..workshop import load as workshop
 
 SKIP = {"_stage.json", "checks.json", "entities.json", "manifest.json", "result.json"}
 
 
-def house_checks(rec: dict, geo: dict, intent, bom: dict, guide: dict) -> list[Check]:
+def house_checks(rec: dict, geo: dict, intent, bom: dict, guide: dict, moves: dict | None = None) -> list[Check]:
     """True of any design: every ask is answered, nothing overlaps by accident, the parts fit the printer, everything has a price and a place in the guide."""
     out = []
     add = lambda **k: out.append(Check(**k))
@@ -21,6 +21,9 @@ def house_checks(rec: dict, geo: dict, intent, bom: dict, guide: dict) -> list[C
     for a in intent.asks:
         if a.sense != "is" and a.key not in answered:
             add(id=f"check:asked.{a.key}", domain="model", title=f"Nothing answers “{a.label or a.key}”", status="fail", sense="info", method="The program has no check with this ask in `answers`.", entities=[f"req:{a.key}"])
+    for k in answered_with_itself(rec, moves or {}):
+        add(id=f"check:asked.{k}", domain="model", title=f"“{next(a.label or a.key for a in intent.asks if a.key == k)}” is answered with the ask itself", status="fail", sense="info",
+            method=f"The check repeats what was asked. Work out what the design reaches, or let d.holds('{k}', ...) find it.", entities=[f"req:{k}"])
     if geo:
         bad = [o for o in geo.get("overlaps", []) if not o["meant"]]
         add(id="check:fit.overlap", domain="mechanical", title="Parts that share space by accident", value=float(len(bad)), limit=0.0, sense="max", unit="pairs", status="fail" if bad else "pass", margin=-1.0 if bad else 1.0,
@@ -66,7 +69,7 @@ def pack(ctx):
         if full is None or full["status"] != c["status"] and "fail" in (full["status"], c["status"]):
             checks.append(Check(id=f"check:same.{k}", domain="model", title=f"“{c['title']}” comes out differently in the quick part", status="fail", sense="info", entities=[f"check:{k}"],
                                 method="The search trusts the quick part, so both runs of the program have to agree. Do not make a check depend on d.quick."))
-    checks += house_checks(rec, geo, intent, bom, guide)
+    checks += house_checks(rec, geo, intent, bom, guide, moves)
     ents = entities_of(rec, intent, moves)
     have = {e.id for e in ents}
     ents += [Entity(id=c.id, title=c.title, domain=c.domain, value=c.value, unit=c.unit, note=c.method, confidence=c.confidence, depends_on=[x for x in c.entities if x in have]) for c in checks if c.id not in have]

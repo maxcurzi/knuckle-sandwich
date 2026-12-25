@@ -310,3 +310,21 @@ def test_limits_that_move_are_seen():
     new = dict(fails=[], limits={"check:a": 12.0, "check:b": 2.5}, at_least=["check:b"])
     m = loop.moved_limits(old, new)
     assert len(m) == 2 and "check:a: limit 10 is now 12" in m[0] and "check:c is gone" in m[1]
+
+
+@needs_box
+def test_an_ask_is_answered_with_what_the_design_reaches():
+    prog = '''
+def design(d):
+    load = d.ask("load_kg")
+    d.check("root", "Stress at the root", load * 2, at_most=61, unit="MPa")
+    d.check("tip", "Sag at the tip", load / 10, at_most=9, unit="mm")
+    d.check("price", "Price", 30, at_most=20)
+    %s
+'''
+    intent = lambda line: DesignIntent(name="x", asks=ASKS[:1], program={"design.py": prog % line})
+    c = P.run(intent('d.holds("load_kg", "Weight it carries")'), "quick")[0]["record"]["checks"]["load_kg"]
+    assert c["value"] == pytest.approx(30.5, rel=2e-3) and c["status"] == "pass" and "Stress at the root" in c["how"] and c["uses"] == ["check:root"]
+    from knuckle.recipes.open.record import answered_with_itself
+    doc = P.run(intent('d.check("load", "Load", load, answers="load_kg")'), "quick")[0]
+    assert answered_with_itself(doc["record"], doc["knock_on"]["moves"]) == ["load_kg"]

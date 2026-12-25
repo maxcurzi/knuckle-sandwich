@@ -370,8 +370,13 @@ class Attempt(M):
     n: int
     ts: str = ""
     what: str = ""                         # what the agent changed, in its words
-    program: str = ""                      # short hash of the program
+    program: str = ""                      # id of the program, see designs/<name>/programs/
+    params: dict[str, Any] = {}            # overrides it was built with
     fails: list[str] = []                  # failing checks, worst first
+    limits: dict[str, float] = {}          # what every check was held against, so that a limit that moves shows
+    at_least: list[str] = []               # which of those limits are lower limits
+    asks: dict[str, float] = {}            # the asks as they stood
+    by: Literal["agent", "search", "engineer"] = "agent"
     score: float | None = None             # sum of what is missing over all failing checks, as a fraction of their limits
     variants_tried: int = 0                # by the search, in this round
     seconds: float = 0.0

@@ -16,7 +16,7 @@ import pytest
 from knuckle import engine
 from knuckle.agent import run as agent_run
 from knuckle.agent.mcp_server import build_server
-from knuckle.agent.tools import TOOL_NAMES, Scope, Toolbox, ToolError
+from knuckle.agent.tools import ROLES, TOOL_NAMES, Scope, Toolbox, ToolError
 from knuckle.engine import Graph
 from knuckle.recipes import joint
 from knuckle.schema import Manifest
@@ -359,7 +359,7 @@ def test_mcp_tools_match_and_errors_surface(env):
     async def go():
         async with Client(build_server(box(env))) as c:
             names = [t.name for t in (await c.list_tools()).tools]
-            assert names == list(TOOL_NAMES)
+            assert set(names) == set(TOOL_NAMES) and len(names) == len(TOOL_NAMES)
             ok = await c.call_tool("get_entity", {"id": "param:reducer.ratio"})
             assert not ok.is_error and "downstream" in ok.content[0].text
             bad = await c.call_tool("propose_variant", {"changes": {"param:nope.x": 1}, "rationale": "r"})
@@ -421,8 +421,8 @@ def test_run_isolation_flags_resume_and_fallback_post(env, fake):
     assert evil not in a and evil in c["prompt"]                       # the comment travels on stdin only
     assert a[a.index("--tools") + 1] == "" and "--strict-mcp-config" in a and a[a.index("--setting-sources") + 1] == "" and "--disable-slash-commands" in a
     allowed = a[a.index("--allowedTools") + 1].split(",")
-    assert allowed == [f"mcp__knuckle__{n}" for n in TOOL_NAMES]
-    assert "--resume" not in a and a[a.index("--model") + 1] == "claude-sonnet-5-5"
+    assert allowed == [f"mcp__knuckle__{n}" for n in ROLES["recipe"]]
+    assert "--resume" not in a and a[a.index("--model") + 1] == agent_run.DEFAULT_MODEL
     cfg = json.loads(Path(a[a.index("--mcp-config") + 1]).read_text()) if Path(a[a.index("--mcp-config") + 1]).exists() else None
     assert cfg is None                                                  # config file is removed after the run
     th = st.thread(d, tid)

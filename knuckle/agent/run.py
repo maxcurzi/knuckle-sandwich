@@ -1,6 +1,6 @@
-"""Drive `claude -p` as the design agent, isolated to our MCP tools (flags measured in bench/agentic/RESULT.md).
+"""Drive `claude -p` as the design agent, isolated to our MCP tools (flags measured in bench/agentic/RESULT.md). loop.py is the part that does not give up.
 
-* no built-in tools (`--tools ""`), only the knuckle MCP server (`--strict-mcp-config`), no user/project settings or hooks
+* no built-in tools except, for a design from a brief, web search and fetch (KNUCKLE_AGENT_WEB=off turns them off); only the knuckle MCP server (`--strict-mcp-config`), no user/project settings or hooks
   (`--setting-sources ""`), no slash commands or skills (`--disable-slash-commands`), our own system prompt;
 * one claude session per comment thread (`--resume <session id>`, same working directory every time);
 * the prompt goes in on stdin, never on the command line, so comment text can never be read as an option;
@@ -24,12 +24,14 @@ from pathlib import Path
 from typing import Callable
 
 from .. import engine
-from ..store import Store, StoreError, now
+from ..schema import REQUIREMENTS
+from ..store import Store, StoreError
 from . import prompt
-from .tools import TOOL_NAMES
+from .tools import ROLES
 
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "opus"        # an alias of the claude command, so it never goes out of date
 SERVER = "knuckle"
+WEB = ("WebSearch", "WebFetch")
 
 
 @dataclass
@@ -43,6 +45,7 @@ class RunResult:
     tools: list[str] = field(default_factory=list)
     timed_out: bool = False
     posted: bool = False       # the agent itself posted its answer with the reply tool
+    why: str = ""              # for a failure: no_agent | time | money | cancelled | login | error
 
 
 def claude_path() -> str | None:
@@ -62,12 +65,16 @@ def _agent_dir(store: Store) -> Path:
     return d
 
 
-def _mcp_config(store: Store, design: str, thread: str, variant: str, entity: str, run_id: str) -> Path:
+def web_on() -> bool:
+    return os.environ.get("KNUCKLE_AGENT_WEB", "on").lower() not in ("off", "0", "no")
+
+
+def _mcp_config(store: Store, design: str, thread: str, variant: str, entity: str, run_id: str, role: str) -> Path:
     pp = os.pathsep.join(x for x in (str(engine.ROOT), os.environ.get("PYTHONPATH", "")) if x)
     env = {"PYTHONPATH": pp, "KNUCKLE_HOME": str(store.root), "KNUCKLE_DESIGN": design, "KNUCKLE_THREAD": thread,
-           "KNUCKLE_VARIANT": variant, "KNUCKLE_ENTITY": entity, "KNUCKLE_RUN": run_id,
+           "KNUCKLE_VARIANT": variant, "KNUCKLE_ENTITY": entity, "KNUCKLE_RUN": run_id, "KNUCKLE_ROLE": role,
            "PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")}
-    for k in ("TMPDIR", "KNUCKLE_CACHE", "KNUCKLE_STAGE_MODULES", "KNUCKLE_MAX_PROPOSALS", "PYTHONDONTWRITEBYTECODE"):
+    for k in ("TMPDIR", "KNUCKLE_CACHE", "KNUCKLE_STAGE_MODULES", "KNUCKLE_MAX_PROPOSALS", "KNUCKLE_SANDBOX", "KNUCKLE_SANDBOX_BIND", "KNUCKLE_QUICK_S", "KNUCKLE_FULL_S", "PYTHONDONTWRITEBYTECODE"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     cfg = {"mcpServers": {SERVER: {"command": sys.executable, "args": ["-m", "knuckle.agent.mcp_server"], "env": env}}}
@@ -81,50 +88,62 @@ def _short(obj, n=300) -> str:
     return s if len(s) <= n else s[:n] + "..."
 
 
+def _brief(args: dict) -> str:
+    """The arguments of a tool call for the log: a program is long, its size says enough."""
+    return _short({k: f"{len(v.splitlines())} lines" if isinstance(v, str) and len(v) > 200 else v for k, v in args.items()} if isinstance(args, dict) else args)
+
+
 def run(store: Store, design: str, message: str, *, thread: str = "", variant: str = "head", entity: str = "",
         job: str = "", timeout: float | None = None, model: str | None = None, new_session: bool = False,
-        on_event: Callable[[dict], None] | None = None, cancel: threading.Event | None = None) -> RunResult:
-    """One agent turn. Never raises for agent-side problems: they come back in RunResult.error."""
+        on_event: Callable[[dict], None] | None = None, cancel: threading.Event | None = None,
+        role: str = "", quiet: bool = False, resume: str = "", budget: float | None = None) -> RunResult:
+    """One agent turn. Never raises for agent-side problems: they come back in RunResult.error.
+    A comment has a thread, and its answer is posted there. A `quiet` turn is a part of longer work (loop.py): nothing is posted, `resume` names the session to go on with."""
+    role = role or ("recipe" if store.load_intent(design).recipe in REQUIREMENTS else "answer")
     t0 = time.time()
     timeout = float(timeout or os.environ.get("KNUCKLE_AGENT_TIMEOUT", 420))
     st = status()
 
     def ev(kind: str, **kw):
-        e = {"type": "agent", "design": design, "thread": thread, "job": job, "kind": kind, **kw}
+        e = {"type": "agent", "design": design, "thread": thread, "job": job, "role": role, "kind": kind, **kw}
         store.emit(e)
         if on_event:
             on_event(e)
 
-    def fail(msg: str, **kw) -> RunResult:
+    def fail(msg: str, why: str = "error", **kw) -> RunResult:
         ev("error", text=msg)
-        if thread:
+        if thread and not quiet:
             with contextlib.suppress(StoreError):
                 store.add_message(design, thread, f"I could not answer this: {msg}", "knuckle", "explain", "", "open")
         kw.setdefault("seconds", round(time.time() - t0, 2))
-        return RunResult(False, error=msg, **kw)
+        return RunResult(False, error=msg, why=why, **kw)
 
     ev("start")
     if not st["available"]:
-        return fail(f"The design agent is not available: {st['why_not']}. Everything else still works (build, checks, studio).")
+        return fail(f"The design agent is not available: {st['why_not']}. Everything else still works (build, checks, studio).", "no_agent")
 
-    if thread:
+    if thread and not quiet:
         with contextlib.suppress(StoreError):
             store.set_thread_status(design, thread, "working")
         n_before = len(store.thread(design, thread)["messages"])
     else:
         n_before = 0
-    sid = None if new_session or not thread else store.session_id(design, thread)
+    sid = None if new_session else resume if quiet else store.session_id(design, thread) if thread else None
     run_id = uuid.uuid4().hex[:10]
-    cfg = _mcp_config(store, design, thread, variant, entity, run_id)
-    allowed = ",".join(f"mcp__{SERVER}__{n}" for n in TOOL_NAMES)
+    cfg = _mcp_config(store, design, thread, variant, entity, run_id, role)
+    web = WEB if role in ("designer", "reviewer") and web_on() else ()
+    allowed = ",".join([*(f"mcp__{SERVER}__{n}" for n in ROLES[role]), *web])
+    system = {"designer": prompt.designer, "reviewer": prompt.reviewer}.get(role, lambda: prompt.SYSTEM)()
     cmd = [st["path"], "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-           "--mcp-config", str(cfg), "--strict-mcp-config", "--tools", "", "--allowedTools", allowed,
+           "--mcp-config", str(cfg), "--strict-mcp-config", "--tools", ",".join(web), "--allowedTools", allowed,
            "--setting-sources", "", "--disable-slash-commands", "--model", model or st["model"],
-           "--system-prompt", prompt.SYSTEM, "--max-budget-usd", os.environ.get("KNUCKLE_AGENT_BUDGET_USD", "2")]
+           "--system-prompt", system, "--max-budget-usd", f"{budget:.2f}" if budget else os.environ.get("KNUCKLE_AGENT_BUDGET_USD", "3")]
     if sid:
         cmd += ["--resume", sid]
     env = {k: v for k, v in os.environ.items() if not k.startswith("KNUCKLE_AGENT_")}
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    env.setdefault("MCP_TOOL_TIMEOUT", "2700000")          # a full build with slow tools can take minutes
+    env.setdefault("MAX_MCP_OUTPUT_TOKENS", "40000")
 
     errlog = _agent_dir(store) / f"{run_id}.stderr"
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(errlog, "wb"), text=True,
@@ -187,7 +206,7 @@ def run(store: Store, design: str, message: str, *, thread: str = "", variant: s
                         n = c["name"].removeprefix(f"mcp__{SERVER}__")
                         names[c["id"]] = n
                         tools.append(n)
-                        ev("tool", name=n, input=_short(c.get("input", {})))
+                        ev("tool", name=n, input=_brief(c.get("input", {})))
             elif t == "user":
                 for c in d.get("message", {}).get("content", []) if isinstance(d.get("message", {}).get("content"), list) else []:
                     if c.get("type") == "tool_result":
@@ -213,20 +232,26 @@ def run(store: Store, design: str, message: str, *, thread: str = "", variant: s
     final = (result.get("result") or "").strip()
 
     if state["timed_out"]:
-        return fail(f"The agent did not finish within {int(timeout)} s and was stopped. Ask again with a narrower question.", seconds=secs, tools=tools, timed_out=True, session_id=sess)
+        return fail(f"The agent did not finish within {int(timeout)} s and was stopped. Ask again with a narrower question.", "time", seconds=secs, tools=tools, timed_out=True, session_id=sess)
     if state["cancelled"]:
-        return fail("Stopped.", seconds=secs, tools=tools, session_id=sess)
+        return fail("Stopped.", "cancelled", seconds=secs, tools=tools, session_id=sess)
     if not result or result.get("is_error"):
         msg = final or errtxt.strip() or f"claude exited with code {proc.returncode} and no result"
         if sid and ("No conversation found" in msg or ("session" in msg.lower() and "not found" in msg.lower())):
             ev("log", text="earlier session is gone, starting a new one")
             return run(store, design, message, thread=thread, variant=variant, entity=entity, job=job, timeout=timeout,
-                       model=model, new_session=True, on_event=on_event, cancel=cancel)
-        low = msg.lower()
+                       model=model, new_session=True, on_event=on_event, cancel=cancel, role=role, quiet=quiet, budget=budget)
+        low, why = msg.lower(), "error"
+        if result.get("subtype") == "error_max_budget_usd" or "budget" in low:
+            why, msg = "money", msg if final else "The money set aside for this run is spent."
         if "login" in low or "authenticat" in low or "api key" in low:
+            why = "login"
             msg = f"The `claude` command is not logged in ({msg[:160]}). Run `claude` once in a terminal and log in."
-        return fail(msg[:600], seconds=secs, tools=tools, session_id=sess)
+        return fail(msg[:600], why, seconds=secs, tools=tools, session_id=sess, cost_usd=cost)
 
+    if quiet:
+        ev("done", text=final, seconds=secs, cost_usd=cost, tools=tools)
+        return RunResult(True, text=final, session_id=sess, cost_usd=cost, seconds=secs, tools=tools)
     if thread and sess:
         store.set_session_id(design, thread, sess)
     posted = bool(thread) and len(store.thread(design, thread)["messages"]) > n_before
@@ -266,16 +291,32 @@ def note_no_agent(store: Store, design: str) -> str:
     st = status()
     intent = store.load_intent(design)
     t = store.add_thread(design, f"design:{design}", intent.brief, None, "head", "engineer", "comment", "working")
-    store.add_message(design, t["id"], f"The design agent is not available here ({st['why_not']}), so I could not read your brief and "
-                      "built the DEFAULT requirements instead. Edit the requirements and rebuild, or start the agent and describe the joint again.",
-                      "knuckle", "explain", "", "answered")
+    if intent.recipe in REQUIREMENTS:
+        what = "built the DEFAULT requirements instead. Edit the requirements and rebuild, or start the agent and describe it again."
+    else:
+        what = f"nothing is designed yet. Start the agent and ask again, or write designs/{design}/program/design.py yourself (docs/DESIGNS.md) and build it."
+    store.add_message(design, t["id"], f"The design agent is not available here ({st['why_not']}), so I could not read your brief and " + what, "knuckle", "explain", "", "answered")
     return t["id"]
 
 
 def new_design(store: Store, design: str, *, job: str = "", on_event=None, cancel=None, timeout=None) -> tuple[str, RunResult]:
-    """Agent turn for a freshly created draft design: extract requirements, state assumptions, build."""
+    """From a brief to a design. A recipe with fixed requirements takes one turn; an open design is worked on until it holds (loop.py)."""
     intent = store.load_intent(design)
     thread = store.add_thread(design, f"design:{design}", intent.brief, None, "head", "engineer", "comment", "working")["id"]
+    if intent.recipe not in REQUIREMENTS:
+        from . import loop
+        res = loop.work(store, design, thread, job=job, on_event=on_event, cancel=cancel)
+        if store.load_intent(design).recipe not in REQUIREMENTS:
+            return thread, res
     msg = prompt.new_design_message(design, intent.brief, thread)
     return thread, run(store, design, msg, thread=thread, job=job, on_event=on_event, cancel=cancel,
                        timeout=timeout or float(os.environ.get("KNUCKLE_AGENT_TIMEOUT", 600)))
+
+
+def push(store: Store, design: str, text: str = "", *, job: str = "", on_event=None, cancel=None, limits=None) -> tuple[str, RunResult]:
+    """Send an open design back to work, with or without a word from the engineer."""
+    from . import loop
+    if not store.is_draft(design):
+        store.reopen(design)
+    thread = store.add_thread(design, f"design:{design}", text or "Keep going.", None, "head", "engineer", "comment", "working")["id"]
+    return thread, loop.work(store, design, thread, job=job, on_event=on_event, cancel=cancel, limits=limits, more=text or "Keep going until every check passes.")

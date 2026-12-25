@@ -2,9 +2,24 @@
 
 export type Confidence = "datasheet" | "measured" | "vendor" | "calculated" | "estimate" | "unknown";
 export type Status = "pass" | "warn" | "fail" | "unknown";
+export type Domain = "mechanical" | "electrical" | "thermal" | "fluid" | "electromagnetic" | "optical" | "acoustic" | "chemical" | "control" | "learning" | "software" | "safety" | "print" | "making" | "cost" | "model";
 export type Role = "fixed" | "motor" | "planet" | "disc" | "output" | "encoder_gear";
 
+export interface Ask {
+  key: string;
+  label: string;
+  unit: string;
+  sense: "max" | "min" | "is";
+  wanted: number;
+  check: string;
+  note: string;
+  assumed: boolean;
+}
+
 export interface Requirements {
+}
+
+export interface JointRequirements {
   torque_peak_nm: number;
   torque_peak_s: number;
   torque_cont_nm: number;
@@ -33,9 +48,12 @@ export interface DesignIntent {
   name: string;
   title: string;
   brief: string;
+  recipe: string;
+  asks: Ask[];
   requirements: Requirements;
   params: Record<string, unknown>;
   locks: Lock[];
+  program: Record<string, string>;
 }
 
 export interface DesignPoint {
@@ -69,20 +87,34 @@ export interface Layout {
   output_encoder: Record<string, number>;
 }
 
+export interface Motion {
+  driver: string;
+  kind: "turn" | "slide";
+  axis: [number, number, number];
+  origin: [number, number, number];
+  ratio: number;
+  curve: [number, number][];
+  carried_by: string;
+}
+
 export interface Part {
   id: string;
   name: string;
-  kind: "printed" | "bought" | "module" | "wire" | "fastener";
+  kind: "printed" | "cut" | "made" | "bought" | "module" | "wire" | "fastener";
   role: Role;
   index: number;
   qty: number;
   material: string;
   mass_g: number;
   files: Record<string, string>;
+  places: number[][];
   transform: number[];
   explode: [number, number, number];
   print: Record<string, unknown>;
   library_id: string;
+  group: string;
+  colour: string;
+  motion: Motion | null;
 }
 
 export interface Sourced {
@@ -137,7 +169,7 @@ export interface Electronics {
 
 export interface Check {
   id: string;
-  domain: "mechanical" | "electrical" | "thermal" | "control" | "learning" | "print" | "cost" | "model";
+  domain: Domain;
   title: string;
   value: number | null;
   limit: number | null;
@@ -149,6 +181,7 @@ export interface Check {
   confidence: Confidence;
   entities: string[];
   evidence: string;
+  group: string;
 }
 
 export interface Entity {
@@ -161,6 +194,7 @@ export interface Entity {
   confidence: Confidence | null;
   source: string;
   depends_on: string[];
+  group: string;
 }
 
 export interface Anchor {
@@ -194,13 +228,96 @@ export interface StageRecord {
   error: string;
 }
 
-export interface Ask {
-  key: string;
+export interface GroupFact {
+  entity: string;
   label: string;
-  unit: string;
-  sense: "max" | "min";
-  wanted: number;
-  check: string;
+}
+
+export interface Group {
+  key: string;
+  title: string;
+  word: string;
+  does: string;
+  facts: GroupFact[];
+}
+
+export interface Link {
+  id: string;
+  a: string;
+  b: string;
+  carries: "force" | "motion" | "power" | "signal" | "heat" | "fluid" | "air" | "light" | "sound" | "radio" | "material" | "data";
+  label: string;
+  entity: string;
+}
+
+export interface Block {
+  id: string;
+  title: string;
+  group: string;
+  does: string;
+  entities: string[];
+}
+
+export interface Driver {
+  key: string;
+  title: string;
+  turns: number;
+  rpm: number;
+}
+
+export interface Series {
+  name: string;
+  y: (number | null)[];
+  quiet: boolean;
+}
+
+export interface Chart {
+  id: string;
+  title: string;
+  kind: "line" | "scatter" | "bars";
+  x_label: string;
+  x_unit: string;
+  x: (number | string)[];
+  x_log: boolean;
+  y_label: string;
+  y_unit: string;
+  y_log: boolean;
+  series: Series[];
+  marks: Record<string, unknown>[];
+  group: string;
+  how: string;
+  entities: string[];
+}
+
+export interface ToolRun {
+  id: string;
+  tool: string;
+  engine: string;
+  title: string;
+  seconds: number;
+  cached: boolean;
+  inputs: Record<string, unknown>;
+  outputs: Record<string, unknown>;
+  warnings: string[];
+  files: Record<string, string>;
+  entities: string[];
+}
+
+export interface Attempt {
+  n: number;
+  ts: string;
+  what: string;
+  program: string;
+  params: Record<string, unknown>;
+  fails: string[];
+  limits: Record<string, number>;
+  at_least: string[];
+  asks: Record<string, number>;
+  by: "agent" | "search" | "engineer";
+  score: number | null;
+  variants_tried: number;
+  seconds: number;
+  kept: boolean;
 }
 
 export interface Manifest {
@@ -215,12 +332,18 @@ export interface Manifest {
   entities: Entity[];
   stages: StageRecord[];
   files: Record<string, string>;
-  kind: "joint" | "robot";
+  kind: "open" | "joint" | "robot";
   asks: Ask[];
+  groups: Group[];
+  blocks: Block[];
+  links: Link[];
+  drivers: Driver[];
+  parts: Part[];
+  box_mm: number[][];
 }
 
 /** Every requirement field, in the order the schema lists them. */
-export const REQUIREMENT_KEYS = ["torque_peak_nm", "torque_peak_s", "torque_cont_nm", "speed_min_rad_s", "bus_v", "od_max_mm", "length_max_mm", "mass_max_g", "backlash_max_deg", "bom_max_gbp", "ambient_c", "arm_length_m", "payload_kg", "can_bus", "output_encoder"] as const;
+export const REQUIREMENT_KEYS = [] as const;
 
 /** Order of the plant parameters in the Rust core's C interface. */
 export const PLANT_KEYS = ["v_bus", "i_peak", "i_cont", "R", "L", "Kt", "pole_pairs", "J_rotor", "b_rotor", "tc_rotor", "alpha_cu", "ratio", "eta", "tc_out", "ts_out", "vs_stribeck", "b_out", "backlash", "k_out", "c_out", "J_out", "arm_m", "arm_l", "arm_J", "payload_m", "g", "C_w", "R_wh", "C_h", "R_ha", "T_amb", "T_w_max", "T_h_max", "enc_motor_bits", "enc_out_bits", "enc_delay", "dt_ctrl"] as const;

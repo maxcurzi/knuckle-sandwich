@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import engine, recipes
-from .schema import REQUIREMENTS, Check, DesignIntent, Lock, Manifest, Message, StageRecord, Thread
+from .schema import REQUIREMENTS, Ask, Attempt, Check, DesignIntent, Lock, Manifest, Message, StageRecord, Thread
 
 ROOT = engine.ROOT
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -560,6 +560,92 @@ class Store:
         self.refresh(design)
         return new
 
+    # ---- open designs: asks, program, attempts
+    def set_asks(self, design: str, asks: list[dict], title: str | None = None, why: str = "", by: str = "knuckle") -> DesignIntent:
+        """Write down what the brief asks for. Once the first full build has been held against them, an ask can be added or made stricter; one the
+        brief itself states can no longer be loosened or dropped, and an assumed one only with a reason that the engineer gets to see."""
+        with self.lock(design):
+            if not self.is_draft(design) and by != "engineer":
+                raise StoreError("this design is accepted: what it is asked to do is changed by the engineer, or with propose_variant for them to accept", 409)
+            intent = self.load_intent(design)
+            if intent.recipe in REQUIREMENTS:
+                raise StoreError(f"a design of the recipe '{intent.recipe}' has fixed requirements")
+            try:
+                new = [Ask(**a) for a in asks]
+            except Exception as e:
+                raise StoreError(f"an ask is not valid: {e}") from None
+            if len({a.key for a in new}) != len(new):
+                raise StoreError("two asks have the same key")
+            for a in new:
+                if not re.fullmatch(r"[a-z][a-z0-9_]{0,40}", a.key):
+                    raise StoreError(f"'{a.key}' is not a valid key: lower case letters, digits and _, for example load_kg")
+            old, now_ = {a.key: a for a in intent.asks}, {a.key: a for a in new}
+            soft = []
+            if self.attempts(design) and by != "engineer":
+                for k, a in old.items():
+                    b = now_.get(k)
+                    easier = b is None or b.sense != a.sense or b.unit != a.unit or (b.wanted > a.wanted if a.sense == "max" else b.wanted < a.wanted if a.sense == "min" else b.wanted != a.wanted)
+                    if easier and not a.assumed:
+                        raise StoreError(f"the brief itself asks for '{k}' ({a.wanted:g} {a.unit}): it cannot be loosened or dropped. Change the design until it holds")
+                    if easier:
+                        soft.append(k)
+                if soft and len(clean_text(why, 400)) < 15:
+                    raise StoreError(f"loosening your own assumption ({', '.join(soft)}) needs a reason in `why`; the engineer will read it")
+            d = intent.model_dump() | {"asks": [a.model_dump() for a in new]}
+            if title:
+                d["title"] = clean_text(title, 80)
+            intent = DesignIntent(**d)
+            self.save_intent(design, intent)
+            if soft:                                                                        # the reviewer and the engineer get to see these
+                p = self.dpath(design) / "asks_loosened.json"
+                write_json(p, (read_json(p, []) or []) + [{"ts": now(), "text": f"{k}: {old[k].wanted:g} {old[k].unit} became " + (f"{now_[k].wanted:g} {now_[k].unit}" if k in now_ else "nothing") + f". {clean_text(why, 400)}"} for k in soft])
+        self.decide(design, "asks", ",".join(now_), by, clean_text(why, 400) or ", ".join(f"{a.key} {a.wanted:g} {a.unit}" for a in new)[:400])
+        self.refresh(design)
+        return intent
+
+    def set_program(self, design: str, program: dict[str, str]) -> DesignIntent:
+        """Replace the program of a design that is still a draft."""
+        with self.lock(design):
+            if not self.is_draft(design):
+                raise StoreError("this design is accepted; change a copy and propose it as a variant", 409)
+            intent = self.load_intent(design).model_copy(update={"program": check_program(program)})
+            self._write_program(design, intent.program)
+        return intent
+
+    def set_draft_params(self, design: str, params: dict[str, Any]) -> DesignIntent:
+        with self.lock(design):
+            if not self.is_draft(design):
+                raise StoreError("this design is accepted; propose a variant instead", 409)
+            intent = self.load_intent(design)
+            bad = lock_violations(intent, {k: v for k, v in params.items() if v != intent.params.get(k)})
+            if bad:
+                raise StoreError(" ".join(bad), 409)
+            intent = intent.model_copy(update={"params": {k: v for k, v in params.items() if v is not None}})
+            self.save_intent(design, intent)
+        return intent
+
+    def attempts(self, design: str) -> list[dict]:
+        return read_json(self.dpath(design) / "attempts.json", []) or []
+
+    def add_attempt(self, design: str, **kw) -> dict:
+        """One full build of a draft: what was tried and how close it got. Never rewritten."""
+        with self.lock(design):
+            log = self.attempts(design)
+            a = Attempt(n=len(log) + 1, ts=now(), **kw).model_dump(mode="json")
+            log.append(a)
+            write_json(self.dpath(design) / "attempts.json", log)
+            write_json(self.build_dir / design / "attempts.json", log)
+        self.emit({"type": "attempt", "design": design, "attempt": a})
+        return a
+
+    def go_back(self, design: str, n: int) -> DesignIntent:
+        """Make attempt n of a draft the current one again."""
+        a = next((x for x in self.attempts(design) if x["n"] == n), None)
+        if a is None:
+            raise StoreError(f"there is no attempt {n}", 404)
+        self.set_program(design, self.program(design, a["program"]))
+        return self.set_draft_params(design, a["params"])
+
     # ---- locks
     def add_lock(self, design: str, target: str, value: Any, reason: str, by="engineer") -> Lock:
         if not EID_RE.match(target):
@@ -649,6 +735,7 @@ class Store:
             if rec is None:
                 rec = self._head_stub(design)
                 rec.pop("unsaved", None)
+                self.save_program(design, self.load_intent(design).program)
                 write_json(self._vpath(design, head), rec)
             return rec
 
@@ -760,6 +847,15 @@ class Store:
         with self.lock(design):
             write_json(self.dpath(design) / "state.json", {"draft": False})
         self.decide(design, "accept", self.head_id(design), "engineer", "first build of the design")
+        self.refresh(design)
+
+    def reopen(self, design: str) -> None:
+        """Send a design back to work: it becomes a draft again. What it was stays in its attempts and programs."""
+        with self.lock(design):
+            if self.load_intent(design).recipe in REQUIREMENTS:
+                raise StoreError("a design of this recipe is changed by proposing a variant")
+            write_json(self.dpath(design) / "state.json", {"draft": True})
+        self.decide(design, "reopen", self.head_id(design), "engineer", "sent back to work")
         self.refresh(design)
 
     def reject(self, design: str, vid: str, by="engineer") -> dict:
@@ -908,7 +1004,7 @@ class Store:
                 raise
             seconds = round(time.time() - t0, 2)
             ok = all(r.ok for r in records)
-            err = "; ".join(f"{r.name}: {r.error}" for r in records if not r.ok)[:600]
+            err = "; ".join(f"{r.name}: {r.error}" for r in records if not r.ok)[:2400]
             try:
                 self._publish(design, vid, rec, intent, folders, records)
             except Exception as e:

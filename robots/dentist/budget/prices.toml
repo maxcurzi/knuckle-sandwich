@@ -16,7 +16,7 @@ vat = "in"
 stock = "sold out"
 read = "2026-12-23"
 url = "https://openelab.io/products/feetech-sts3250-c001-ttl-servo"
-cheaper = { name = "Waveshare ST3215 30 kg.cm servo", price = 20.78, currency = "GBP", vat = "in", stock = "out of stock", read = "2026-12-24", url = "https://uk.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder", loses = "moist soil: at 2.1 N.m on a low battery it nearly stands still, so young lawns only" }
+cheaper = { name = "Waveshare ST3215 30 kg.cm servo", price = 20.78, currency = "GBP", vat = "in", stock = "out of stock", read = "2026-12-24", url = "https://uk.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder", loses = "moist soil. At 2.1 N.m on a low battery it nearly stands still, so it only does young lawns" }
 
 [[part]]
 name = "Kent & Stowe corkscrew weeder, 40 mm"
@@ -77,7 +77,7 @@ vat = "out"
 stock = "not stated"
 read = "2026-12-24"
 url = "https://gnss.store/products/um980"
-cheaper = { name = "LC29H(DA) two-band receiver board with its own antenna", price = 57.10, currency = "GBP", vat = "in", stock = "sold out", read = "2026-12-23", url = "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi", loses = "one corrected fix a second and two bands; antenna weight and quality unknown" }
+cheaper = { name = "LC29H(DA) two-band receiver board with its own antenna", price = 57.10, currency = "GBP", vat = "in", stock = "sold out", read = "2026-12-23", url = "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi", loses = "speed and bands. It gives one corrected fix a second, on two bands. The antenna's weight and quality are unknown" }
 
 [[part]]
 name = "Helical three-band antenna, 26 g"

@@ -348,13 +348,13 @@ def run():
     each = screw_torque(p, pull_n / 2)
     lift_rated = (spin["rated"] / spin["stall"] + small["rated"] / small["stall"]) / 2 * lift["stall"]
     check("Lift torque per screw, moist, thick root", each, "N.m", lift_rated, "max", f"The pull of the thickest root in the simulations, shared by two lead screws, turned into torque through the slope of their thread and a friction of {A['screw_mu']}. "
-          "The maker does not say what this servo stands for lasting work. The limit is a guess: the same share of its stall torque as the maker of the other two kinds of servo allows.", 3)
+          "The maker gives no figure for lasting work with this servo, so the limit is a guess. It is the same share of the stall torque as the maker of the other two kinds of servo allows.", 3)
     check("Torque turning a lead screw back if power is lost", back_torque(p, pull_n / 2), "N.m", lift["no_load_a"] / lift["stall_a"] * lift["stall"], "max",
           "The thread is too steep to hold a load by itself. If the power goes while a thick root hangs on the screw, the pull tries to turn each lead screw backwards with this torque; a well greased thread is the bad case. "
           "The limit is the friction inside the servo, guessed from the current it draws without load.", 3)
     check("Lift pushing on a trapped finger, blunt parts only", 2 * push_force(p, p["lift"]["push_limit"]), "N", A["finger_n"], "max",
           "What both lead screws push with together, if their threads are well greased, at the low torque limit that holds wherever the corkscrew's tip is above the ground. "
-          "The limit is the lasting force on a trapped limb that the safety standard for robot mowers, EN 50636-2-107, allows for a blunt part. The tip of the corkscrew is not blunt: it is a sharp 6 mm wire. "
+          "The limit is the lasting force on a trapped limb that the safety standard for robot mowers, EN 50636-2-107, allows for a blunt part. It does not cover the tip of the corkscrew, which is a sharp 6 mm wire. "
           "The program also lets go when the lift stands still for 0.4 s or somebody touches the robot. The servo's own friction comes on top of its setting and still has to be measured.", best="warn")
     check("Lift tipping a big wet plug over the bin at the same limit", tip_force(p), "N", 2 * push_force(p, p["lift"]["push_limit"], low=False), "max",
           f"The weight of everything that hangs on the lift, plus the force that tips the screw back with {A['plug_g']:.0f} g of wet soil on it, at the end of the tipping, where the lever is shortest. "

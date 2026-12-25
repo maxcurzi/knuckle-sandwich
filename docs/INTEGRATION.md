@@ -20,7 +20,7 @@
 16. Housing diameter is 2 x (ring root radius + 7.75 mm): sizing must use it (max 78 ring teeth at module 1.0 in 95 mm). Length = face + 83.6 mm (planetary), 2 x disc + 84.6 mm (cycloidal). Real mass 636 to 650 g.
 17. Carrier posts and ledges collide with other modules; CAN terminal blocks the USB socket; keep an 11 x 6.5 mm USB corridor through the wall, not towards -y.
 18. Electronics stage takes 150 to 260 s: placement about 100 s. Far too slow for the "one prompt" experience.
-19. Surge clamp margin 1 %: regenerative braking needs a real answer (firmware brake limit, clamp, supply advice).
+19. Surge clamp margin 1 %: regenerative braking still needs a proper solution (firmware brake limit, clamp, supply advice).
 20. stress does not recognise the planet carrier: use mechanics.json features.
 21. Heat path of the motor mount is not computed on the real geometry yet. Option: aluminium ring plus the existing vents.
 22. pack: manifest.files by the base names the build view expects (docs/reports/views-build.json).

@@ -6,7 +6,7 @@ const fat = { family: "Anybody", weight: 900, stretch: "fit" } as const;
 const any = (stretch: number) => ({ family: "Anybody", weight: 900, stretch }) as const;
 
 export default defineSkin({
-  id: "zine", name: "Zine", blurb: "Scissors, tape, toner", order: 3,
+  id: "zine", name: "Zine", blurb: "Photocopies and tape", order: 3,
   color: {
     light: {
       "--ground": "#93b28a", "--ground-2": "#7f9f77", "--on-ground": "#11150f", "--on-ground-2": "#26301f",
@@ -66,8 +66,8 @@ export default defineSkin({
     },
   },
   words: {
-    layer: { load: "give it a shove", output: "won't bend", reducer: "all teeth", motor: "heel, boy", board: "not spaghetti", bay: "learns fast", cap: "get your hands dirty" },
-    robot: { load: "root and branch", output: "what snaps first?", reducer: "mow this", motor: "try tipping me", board: "still going?", bay: "spot the weed", cap: "measure twice, swear once" },
+    layer: { load: "give it a shove", output: "won't bend", reducer: "all teeth", motor: "heel, boy", board: "that's a lot of wire", bay: "learns fast", cap: "get your hands dirty" },
+    robot: { load: "roots and all", output: "what snaps first?", reducer: "mow this", motor: "try tipping me", board: "still going?", bay: "spot the weed", cap: "some assembly required" },
     stamp: { fail: "Hold it", warn: "Measure", pass: "Smash it" }, home: "rude but precise",
   },
   ink: {

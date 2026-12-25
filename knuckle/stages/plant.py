@@ -333,7 +333,7 @@ def scenarios(p: dict) -> list[dict]:
         dict(id="voltage", title="Voltage input beyond the supply limit", secs=1.5, q0=0.3, voltage=True, dt=1e-3, amp1=0.9 * p["v_bus"], f1=0.9, amp2=2.0, f2=5.0),
         dict(id="fall", title="Arm falls from near upright with the motor off and comes to rest", secs=5.0, q0=2.6, voltage=False, dt=1e-3),
         dict(id="stall", title="Pushing against its own stall for a minute (heating)", secs=60.0, q0=0.0, voltage=False, dt=1e-2, bias=p["i_cont"], set={"payload_m": p["payload_m"] + 30.0}),
-        dict(id="tipping", title="The same sweep against gravity. Shown, not judged: where the arm crawls over its tipping point, small differences between solvers grow by themselves", judged=False, **drive),
+        dict(id="tipping", title="The same sweep against gravity, shown but not counted: where the arm crawls over its tipping point, small differences between solvers grow by themselves", judged=False, **drive),
     ]
 
 
@@ -402,9 +402,9 @@ def crosscheck(p: dict, log) -> dict:
         method="Same parameters and inputs in three independent solvers. Rust: fixed 20 us steps, friction as an impulse budget. OpenModelica: variable-step DASSL with events, friction as a "
                "sticking / sliding state machine. MuJoCo: its own tendon dead band and friction constraint.",
         not_compared=["Encoder counts, smooth encoder error, delay and the speed estimate exist only in the Rust core (tests/test_core.py checks them against their definition).",
-                      "MuJoCo gets the motor current from the Rust core: winding, current loop, voltage limit and temperatures are refereed by OpenModelica only.",
-                      "MuJoCo has no starting or load-dependent friction of its own: their size is written into its friction constraint every step, so MuJoCo referees sticking and contact, not that formula.",
-                      "All three share the same equations and the same estimated parameters. Agreement says the maths is solved correctly, not that the friction of your print is known."])
+                      "MuJoCo gets the motor current from the Rust core: winding, current loop, voltage limit and temperatures are checked against OpenModelica only.",
+                      "MuJoCo has no starting or load-dependent friction of its own: their size is written into its friction constraint every step, so it checks sticking and contact but cannot check that formula.",
+                      "All three share the same equations and the same estimated parameters. If they agree, the maths is solved correctly, but the friction of your print is still unknown."])
 
 
 def _inputs(sc):
@@ -595,8 +595,8 @@ def plant_stage(ctx):
     # every other signal too, relative to how far it moves in that run (or 1 unit if it hardly moves)
     rel = max((d["rms"] / max(d["range"], 1.0) for s in cc["scenarios"] if s["judged"] for x in (s["referees"].get("openmodelica", {}).get("diff") or {}).values() for d in [x]), default=None)
     check("check:model.openmodelica", "model", "Simulation agrees with OpenModelica", mo * 1e3 if mo is not None and complete("openmodelica", 4) else None, lsb, "mrad", "max",
-          "Largest rms angle difference over four test runs, against one count of the output encoder. OpenModelica solves the same equations with events and error control. A fifth run over the tipping point is shown but not judged: "
-          "there tiny differences grow by themselves.", ents=pid("tc_out", "backlash", "k_out", "Kt"))
+          "Largest rms angle difference over four test runs, against one count of the output encoder. OpenModelica solves the same equations with events and error control. A fifth run over the tipping point is shown but not counted, "
+          "because tiny differences grow by themselves there.", ents=pid("tc_out", "backlash", "k_out", "Kt"))
     check("check:model.openmodelica_all", "model", "Currents, voltages, speeds and temperatures agree too", rel * 100 if rel is not None else None, 1.0, "%", "max",
           "Worst rms difference of any signal in any run against OpenModelica, as a share of that signal's range.", ents=pid("R", "R_ext", "Kt", "R_wh"))
     check("check:model.mujoco", "model", "Simulation agrees with MuJoCo", mj * 1e3 if mj is not None else None, lsb, "mrad", "max",

@@ -120,7 +120,7 @@ function ChecksTab() {
   const rest = [r.fails.length && `${r.fails.length} ${r.fails.length === 1 ? "fails" : "fail"}`, r.unknowns.length && `${r.unknowns.length} not known yet`, r.over.length && `${r.over.length} over ${r.over.length === 1 ? "its" : "their"} own limit`, r.warns.length && plural(r.warns.length, "other warning")].filter(Boolean).join(", ");
   return (
     <div className="panel-body k-scrollbar">
-      <p className="k-prose" style={{ fontSize: 14 }}><b>{r.passed} of {plural(r.total, "check")} pass.</b> {rest && `${rest}. `}What needs you comes first, then the tightest. A limit is never loosened to make a check pass.</p>
+      <p className="k-prose" style={{ fontSize: 14 }}><b>{r.passed} of {plural(r.total, "check")} pass.</b> {rest && `${rest}. `}Checks that need you come first, then the tightest ones. A limit is never loosened to make a check pass.</p>
       {broken.length > 0 && <div>{broken.map((s) => <div className="chk" key={s.name}><span style={{ display: "flex", gap: 8 }}><StatusMark status="fail" bare /><b>Step “{s.name}” did not finish</b></span><span className="m">{s.error}</span></div>)}</div>}
       <div>{cs.map((c) => <CheckLine key={c.id} c={c} />)}</div>
       {gate && gate.status !== "pass" && <div><p className="k-note">The pipeline's own summary, which repeats the above and is not counted:</p><CheckLine c={gate} /></div>}

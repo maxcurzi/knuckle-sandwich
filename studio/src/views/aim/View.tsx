@@ -44,20 +44,20 @@ function Page({ R, D, manifest }: { R: RobotModel; D: NonNullable<ReturnType<typ
   return (
     <div className="page aim">
       <Plate role="shout" tone="unknown" as="section" seed="aim-goal" className="aim-shout" aria-label="Not known yet">
-        <b>{withUnit(goal, "mm")} is a goal, not a result.</b>
+        <b>{withUnit(goal, "mm")} is our goal, and nobody has measured it.</b>
         <button className="k-btn aim-why" aria-expanded={why} aria-controls="aim-why" onClick={() => setWhy(!why)}>{why ? "Close" : "Why"}</button>
-        {why && <p id="aim-why">The program that finds dandelions in the picture and aims at them is not written yet. Nobody has measured how close this robot gets.</p>}
+        {why && <p id="aim-why">The program that finds dandelions in the picture and aims at them is not written yet, so there is nothing to measure.</p>}
       </Plate>
 
       <Hail R={R} D={D} set={set}>
-        <p className="aim-lead">The screw does not land in the same place each time. If it scatters by typically <Commentable as="span" look="inline" entity="param:crown.error">{withUnit(goal, "mm")}</Commentable> along and {withUnit(goal, "mm")} across, half of the landings are more than {withUnit(Number(half(goal).toFixed(1)), "mm")} off. <b>Counting aim alone, {atGoal ? of100(atGoal[0]) : "…"} of 100 weeds then come out at the first try.</b>{lawn[0] != null && <> With stones, soil and lost weeds it is <Commentable as="span" look="inline" entity="param:mission.first_try">{lawn[0]}</Commentable>, the number above.</>} At <Commentable as="span" look="inline" entity="param:camera.crown_error_mm">{withUnit(student, "mm")}</Commentable>, as reported for the closest student robot, aim alone leaves only {atStudent ? of100(atStudent[0]) : "…"}.</p>
+        <p className="aim-lead">The screw does not land in the same place each time. If it typically scatters by <Commentable as="span" look="inline" entity="param:crown.error">{withUnit(goal, "mm")}</Commentable> along and {withUnit(goal, "mm")} across, half of the landings are more than {withUnit(Number(half(goal).toFixed(1)), "mm")} off. <b>Counting aim alone, {atGoal ? of100(atGoal[0]) : "…"} of 100 weeds then come out at the first try.</b>{lawn[0] != null && <> With stones, soil and lost weeds it is <Commentable as="span" look="inline" entity="param:mission.first_try">{lawn[0]}</Commentable>, the number above.</>} At <Commentable as="span" look="inline" entity="param:camera.crown_error_mm">{withUnit(student, "mm")}</Commentable>, as reported for the closest student robot, aim alone leaves only {atStudent ? of100(atStudent[0]) : "…"}.</p>
         <div className="aim-ctls">
           <div className="aim-ctl"><label htmlFor="aim-e"><b>Aiming error</b><output htmlFor="aim-e" className="k-num">{withUnit(set.error, "mm")}</output></label>
             <Range id="aim-e" value={set.error} min={ERRORS[0]} max={ERRORS[1]} step={0.1} onChange={(v) => put({ error: v })} />
             <div className="aim-quick"><button className="k-btn small" aria-pressed={set.error === goal} onClick={() => put({ error: goal })}>{withUnit(goal, "mm")}, our goal</button><button className="k-btn small" aria-pressed={set.error === student} onClick={() => put({ error: student })}>{withUnit(student, "mm")}, student robot</button></div></div>
           <div className="aim-ctl"><label htmlFor="aim-b"><b>Opening of the corkscrew</b><output htmlFor="aim-b" className="k-num">{withUnit(set.bore, "mm")}</output></label>
             <Range id="aim-b" value={set.bore} min={BORES[0]} max={BORES[1]} step={1} onChange={(v) => put({ bore: v })} /></div>
-          <div className="aim-ctl"><b id="aim-r">When does the coil have a crown?</b>
+          <div className="aim-ctl"><b id="aim-r">When does a crown count as caught?</b>
             <div className="k-seg" role="group" aria-labelledby="aim-r">{RULES.map((r) => <button key={r.id} aria-pressed={set.rule === r.id} onClick={() => put({ rule: r.id })}>{r.name}</button>)}</div>
             <p className="k-note">{RULES.find((r) => r.id === set.rule)!.say}{set.rule === "line" && " The simulations use this one."}</p></div>
           <button className="k-btn aim-reset" disabled={asDesigned} onClick={() => setSet(design)}>{asDesigned ? "This is the design" : "Back to the design"}</button>
@@ -65,7 +65,7 @@ function Page({ R, D, manifest }: { R: RobotModel; D: NonNullable<ReturnType<typ
         <div className="aim-res">
           <Tally now={now} />
           <p className="aim-now">{now && <>Half of all landings lie inside the dashed circle, closer than <b>{withUnit(Number(half(set.error).toFixed(1)), "mm")}</b> to the middle. {more && <>One more millimetre of error would cost <b>{cost(now[0] - more[0])}</b> in a hundred at the first try, and {cost(now[1] - more[1])} after a second one.</>}{set.bore !== bore && ` A ${set.bore > bore ? "wider" : "narrower"} corkscrew also leaves a ${set.bore > bore ? "bigger" : "smaller"} hole, ${set.bore + 2 * D.params.screw.wire_d} mm across instead of ${bore + 2 * D.params.screw.wire_d}. Whether this robot could turn it in is not worked out here.`}</>}</p>
-          {lawn[1] != null && atGoal && <p className="k-note">This page looks at aim alone. In the simulated two hours on a lawn, where stones, soil and lost weeds count as well, a second try brings the design to <Commentable as="span" look="inline" entity="param:mission.after_retry">{lawn[1]}</Commentable> of 100, not to {of100(atGoal[1])}.</p>}
+          {lawn[1] != null && atGoal && <p className="k-note">This page looks at aim alone, which gives the design {of100(atGoal[1])} of 100 after a second try. In the simulated two hours on a lawn, where stones, soil and lost weeds count as well, it is <Commentable as="span" look="inline" entity="param:mission.after_retry">{lawn[1]}</Commentable>.</p>}
         </div>
       </Hail>
 
@@ -87,7 +87,7 @@ function Page({ R, D, manifest }: { R: RobotModel; D: NonNullable<ReturnType<typ
         </Figure> : <p className="k-note aim-curve">Working out the curve…</p>}
         <div className="aim-two">
           <p className="k-prose">The second try helps less than the first. We assume that {D.crown.own_share === 0.5 ? "half" : `${of100(D.crown.own_share)}%`} of the scatter comes from the plant itself, so a second look gets that part wrong again. We also assume that {of100(1 - D.crown.root_holds)} of 100 well caught roots break. Both are guesses.</p>
-          <p className="k-prose">Read the <Commentable as="span" look="inline" entity="param:camera.crown_error_mm">{withUnit(student, "mm")}</Commentable> with care. Its builders reported it, and our notes do not say how they measured. Here an error counts along and across, each by itself. If theirs is the straight distance on average, it belongs at {num(Number((student / Math.sqrt(Math.PI / 2)).toFixed(1)))} mm on this curve.</p>
+          <p className="k-prose">Read the <Commentable as="span" look="inline" entity="param:camera.crown_error_mm">{withUnit(student, "mm")}</Commentable> with care. The student robot's builders reported it, and our notes do not say how they measured. Here an error counts along and across, each by itself. If theirs is the straight distance on average, it belongs at {num(Number((student / Math.sqrt(Math.PI / 2)).toFixed(1)))} mm on this curve.</p>
         </div>
       </section>
 
@@ -97,11 +97,11 @@ function Page({ R, D, manifest }: { R: RobotModel; D: NonNullable<ReturnType<typ
       </section>
 
       <section className="k-section"><header><h2 className="k-h2">What is missing, and what fails</h2></header>
-        <p className="k-prose">Without these two programs the robot cannot find a single weed. Everything above says how well they have to work, not how well they do.</p>
+        <p className="k-prose">The robot cannot find a single weed without these two programs, and neither is written yet. Everything above says how well they will have to work.</p>
         <div className="aim-open">{[detector, drivers].map((c) => c && <Open key={c.id} c={c} />)}
           {(() => { const e = entity("param:screw.inside_d"); return e && <Commentable entity={e.id} className="aim-q"><StatusMark status="unknown" label="To be measured" /><b>The opening itself</b><p>{withUnit(e.value, e.unit)} is our reading. {e.note}</p><ConfidenceMark confidence={e.confidence} source={e.source} /></Commentable>; })()}</div>
         <LayerFails layer="bay" />
-        <p className="k-note">The shares, the curve and the thrown crowns are worked out in your browser, with the same formulas as the robot's own programs. The shares use {num(LANDINGS)} landings per setting and always the same dice, so a number changes only when you change something. None of it was tried on a real lawn.</p>
+        <p className="k-note">The shares, the curve and the thrown crowns are worked out in your browser, with the same formulas as the robot's own programs. The shares use {num(LANDINGS)} landings per setting and always the same random numbers, so a number changes only when you change something. None of it was tried on a real lawn.</p>
       </section>
     </div>
   );

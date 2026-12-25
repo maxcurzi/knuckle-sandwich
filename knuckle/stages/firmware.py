@@ -167,7 +167,7 @@ def firmware(ctx):
     checks.append(warn("check:firmware.not_on_hardware", "Never run on a board", "compiled and tested on the host against the physics core; SimpleFOC's current sense, MT6701 "
                        "frame decoding, TWAI and the AS5600 reads are untested on real hardware", ents_fw))
     checks.append(warn("check:firmware.vbus_unmonitored", "Bus voltage is not measured", "all eleven XIAO pins are in use (research check): bus limits are enforced only if the host sends "
-                       "the supply voltage in HEARTBEAT; the driver's own under/over-voltage protection (about 34 V) is the backstop", ["module:driver"]))
+                       "the supply voltage in HEARTBEAT; without that, only the driver's own under/over-voltage protection (about 34 V) is left", ["module:driver"]))
 
     # ---------------------------------------------------------------- entities
     E = []

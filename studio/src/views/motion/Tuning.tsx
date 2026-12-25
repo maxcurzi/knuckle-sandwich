@@ -84,7 +84,7 @@ export function Tuning({ control, fw, twin, values, rand }: { control: ControlFi
           series={[{ name: "Commanded", y: step.ref, quiet: true }, ...(chosen ? [{ name: "Designed gains", y: step.design, slot: 2 }] : []), { name: chosen ? "Your gains" : "Designed gains", y: step.now, slot: 0 }]} /> : <p className="k-note">Simulating the step…</p>}
       </div>
       {story && <div className="mo-tune-w mo-story">
-        <div><h3 className="k-h3">Why not simply faster?</h3><p className="k-prose">Something runs out first. Here it is the {story.binding}: at about {num(story.sensitivity_peak_hz)} Hz the gears act like a spring, and more gain would make them ring. The phase margin on the worst joint is {num(story.worst_corner_deg)}°. Without the integral gain it would be {num(story.without_integral_deg)}°, but that gain is what pulls a sticky joint onto its target.</p></div>
+        <div><h3 className="k-h3">What limits the gains</h3><p className="k-prose">The first limit they run into is the {story.binding}. At about {num(story.sensitivity_peak_hz)} Hz the gears act like a spring, and more gain would make them ring. The phase margin on the worst joint is {num(story.worst_corner_deg)}°. Without the integral gain it would be {num(story.without_integral_deg)}°, but a sticky joint needs that gain to reach its target.</p></div>
         <Bars entity="check:control.sensitivity_peak" title="Used up of what is allowed" sub="Worst corner joint, designed gains. Each may use at most 100%" unit="%" max={110} bars={Object.entries(story.limit_used).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1), value: v * 100, limit: 100, entity: `check:control.${/phase/.test(k) ? "phase_margin" : /gain/.test(k) ? "gain_margin" : "sensitivity_peak"}` }))} />
       </div>}
     </div>
@@ -99,7 +99,7 @@ function Propose({ gains, design, kept }: { gains: Gains | null; design: Gains; 
   return (
     <div className="mo-row">
       <button className="k-btn solid" disabled={!live || !changed.length} title={live ? undefined : READ_ONLY} onClick={() => void act(() => api.build(name, Object.fromEntries(changed.map(([k, id]) => [id, Number(gains[k].toPrecision(4))]))), "Building a version with these gains. It will appear next to this one.")}>Build a version with these gains</button>
-      <span className="k-note">{kept != null && kept < KEEP ? "It would be built and shown, but marked as failing: it gives away too much margin." : "The build repeats every test with them, on the firmware's own code."}{!live && " Needs the studio's server."}</span>
+      <span className="k-note">{kept != null && kept < KEEP ? "It would be built and shown, but marked as failing, because it gives away too much margin." : "The build repeats every test with them, on the firmware's own code."}{!live && " Needs the studio's server."}</span>
     </div>
   );
 }

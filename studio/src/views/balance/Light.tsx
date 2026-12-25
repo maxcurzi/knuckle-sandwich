@@ -28,8 +28,8 @@ export const Light = memo(function Light({ D, R }: { D: RobotData; R: RobotModel
   const apart = own.every((q) => num(q.value) === holds(listed, q.deg)) && own.some((q) => num(q.value) !== holds(start.grams, q.deg));
   return (
     <section className="k-section" id="ba-light"><header><h2 className="k-h2">It cannot get much lighter</h2></header>
-      <Plate role="dark" seed="lighter" className="ba-loud" hold={false}><p>A lighter robot would be kinder to the lawn. But then the screw would lift the robot instead of going in.</p></Plate>
-      <p className="k-prose">The first turn of the corkscrew has to be pushed into the soil, and nothing but the robot’s own weight pushes. After that turn the screw pulls itself down.</p>
+      <Plate role="dark" seed="lighter" className="ba-loud" hold={false}><p>A lighter robot would be kinder to the lawn, but the screw would lift it instead of going in.</p></Plate>
+      <p className="k-prose">The first turn of the corkscrew has to be pushed into the soil, and only the robot’s own weight can do that. After that turn the screw pulls itself down.</p>
       <div className="ba-light">
         <div className="ba-scene">
           <Press D={D} slope={slope} way={way} need={need} give={give} soil={name} />
@@ -58,7 +58,7 @@ export const Light = memo(function Light({ D, R }: { D: RobotData; R: RobotModel
         <div className="ba-band-bar" aria-hidden="true"><i className="in" style={{ flexGrow: share(lo, cut(safe)) }} /><i className="just" style={{ flexGrow: share(cut(safe), cut(lifts)) }} /><i className="up" style={{ flexGrow: share(cut(lifts), hi) }} /></div>
         <ul className="fig-legend"><li><i className="bar in" />goes in, with the reserve{safe != null && safe > lo && safe < hi && <b>up to {withUnit(safe, "kPa")}</b>}</li><li><i className="bar just" />goes in, too little in hand</li><li><i className="bar up" />lifts the robot{lifts != null && lifts < hi && <b>from {withUnit(lifts, "kPa")}</b>}</li></ul>
       </div>
-      <p className="k-note">The numbers of the soil are estimates, good to about a factor of two.</p>
+      <p className="k-note">The soil numbers are estimates, good to about a factor of two.</p>
     </section>
   );
 });

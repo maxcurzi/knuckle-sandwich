@@ -17,7 +17,7 @@ export function verdict(m: ReturnType<typeof release>) {
   // the pipeline may release a design with open questions, or with a number past its own limit that it only warns about; the band still says so
   const open = unknowns.length === 1 ? "one thing is still unknown" : `${unknowns.length} things are still unknown`, past = over.length === 1 ? "one number is over its own limit" : `${over.length} numbers are over their own limit`;
   if (over.length) return { tone: "warn" as const, word: unknowns.length ? "Measure first" : "Mind the limits", why: <><b>Nothing fails, but {past}{unknowns.length > 0 && <> and {open}</>}.</b> {over.map((c) => `${c.title}: ${withUnit(c.value, c.unit)}, ${limitText(c)}`).join(". ")}</> };
-  if (unknowns.length) return { tone: "warn" as const, word: "Measure first", why: <><b>Nothing fails, {open}.</b> {unknowns.map((c) => c.title).join(", ")}</> };
+  if (unknowns.length) return { tone: "warn" as const, word: "Measure first", why: <><b>Nothing fails, but {open}.</b> {unknowns.map((c) => c.title).join(", ")}</> };
   if (!total) return { tone: "warn" as const, word: "Not checked", why: <>The pipeline has not recorded a single check for this version</> };
   if (!ok) return { tone: "warn" as const, word: "Not released", why: <><b>No check fails,</b> but the pipeline has not released this version</> };
   return { tone: "pass" as const, word: "Good to build", why: <><b>{warns.length ? `${passed} of ${plural(total, "check")} pass and nothing is over its limit.` : `All ${plural(total, "check")} pass.`}</b>{warns.length > 0 && ` ${plural(warns.length, "warning")} to read before you build.`}</> };

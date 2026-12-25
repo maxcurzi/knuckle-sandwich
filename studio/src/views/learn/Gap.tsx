@@ -18,7 +18,7 @@ export function Gap({ r, plant }: { r: TaskReport; plant: PlantFile }) {
   return (
     <section className="k-section" id="ar-gap">
       <Head title="Where the network is worse" />
-      <p className="k-prose">{behind.length ? <>On <b>{behind.length} of {kinds.length}</b> kinds of task the classic stays closer to the target.</> : "On no kind of task is the classic typically closer."} The network's worst moment was <b>{mrad(top.policy_peak_worst)}</b> off, in “{(NAMES[top.kind] ?? top.kind).toLowerCase()}”. The classic was never more than <b>{mrad(Math.max(...kinds.map((k) => k.classic_peak_worst)))}</b> off.</p>
+      <p className="k-prose">{behind.length ? <>On <b>{behind.length} of {kinds.length}</b> kinds of task the classic stays closer to the target.</> : "The classic is not typically closer on any kind of task."} The network's worst moment was <b>{mrad(top.policy_peak_worst)}</b> off, in “{(NAMES[top.kind] ?? top.kind).toLowerCase()}”. The classic was never more than <b>{mrad(Math.max(...kinds.map((k) => k.classic_peak_worst)))}</b> off.</p>
       <div className="ar-gap">
         <Pairs kinds={kinds} />
         <div className="ar-shove">

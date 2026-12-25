@@ -52,7 +52,7 @@ export default function View() {
             <Polar D={D} R={R} set={now} mast={mast} onMove={move}><p className="k-note">Drag the dot: its side of the robot points downhill, and its distance from the middle is the slope.</p></Polar>
             <p className="ba-say"><b>It is weakest over {OVER[overWhich(R.centre(load), D.params.wheel, worst.heading)]}, at {withUnit(worst.angle, "deg")}.</b> {load === 0 ? "The battery sits in the nose, and the bin at the back is empty. " : ""}A few weeds make it steadier, because they sit behind and balance the battery. It stands best with about {withUnit(best.load, "g")} in the bin.</p>
             <h3 className="k-h3">What the design wants: {withUnit(R.tipNeeded, "deg")} in every direction</h3>
-            <p className="k-note">Three things at once. Press one to add it to the slope.</p>
+            <p className="k-note">It has to cope with three things at once. Press one to add it to the slope.</p>
             <div className="ba-sum" role="group" aria-label="What the wanted slope is made of">{steps.map(([v, say], i) => { const sum = steps.slice(0, i + 1).reduce((s, q) => s + q[0], 0), to = tenth(sum); return <button key={say} aria-pressed={slope >= to} onClick={() => put({ slope: to, heading: worst.heading })}><b>{i ? "+ " : ""}{withUnit(tenth(v), "deg")}</b><span>{say}</span></button>; })}</div>
             <p className="k-note">A stone and a hard stop push the robot over just like more slope does, so they are counted in degrees too.</p>
           </div>

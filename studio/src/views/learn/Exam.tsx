@@ -20,11 +20,11 @@ export function Report({ learn, plant }: { learn: LearnFile; plant: PlantFile })
   const p = r.exam.policy, c = r.exam.classic, up = task === "swingup", h = r.exam.head_to_head;
   // one sentence that follows from the numbers, whoever they favour
   const line = up
-    ? p.success > c.success ? "The network fails less often. The classic stands stiller." : "The classic is the better choice here."
+    ? p.success > c.success ? "The network fails less often, but the classic stands stiller." : "The classic is the better choice here."
     : p.rms_median < c.rms_median ? "The network follows more closely." : "The classic follows more closely. Use it for tracking.";
   return (
     <section className="k-section" id="ar-exam">
-      <Head title="The honest exam"><Seg<Task> label="Task" value={task} onPick={setTask} of={(["swingup", "track"] as Task[]).filter((t) => learn.tasks[t]).map((t) => ({ id: t, name: t === "swingup" ? "Swing it up" : "Follow a target" }))} /></Head>
+      <Head title="Network and classic in the same exam"><Seg<Task> label="Task" value={task} onPick={setTask} of={(["swingup", "track"] as Task[]).filter((t) => learn.tasks[t]).map((t) => ({ id: t, name: t === "swingup" ? "Swing it up" : "Follow a target" }))} /></Head>
       <div className="ar-exam">
         <div className="ar-exam-l">
           <p className="mo-win">{line}</p>
@@ -125,8 +125,8 @@ function Again({ task, r, plant }: { task: Task; r: TaskReport; plant: PlantFile
   return (
     <div className="ar-again">
       <div className="ar-again-l">
-        <div className="mo-head"><h3 className="k-h3">Do not take our word for it</h3><Origin live /></div>
-        <p className="k-prose">Run the exam in this browser{mine ? ", with the policy you just trained" : ""}. The full one repeats the build's exam: same joints, same fine steps, so it must give the same numbers.</p>
+        <div className="mo-head"><h3 className="k-h3">Run the exam yourself</h3><Origin live /></div>
+        <p className="k-prose">It runs in this browser{mine ? ", with the policy you just trained" : ""}. The full one uses the same joints and the same fine steps as the build's exam, so it must give the same numbers.</p>
         <div className="mo-row"><Seg label="Which exam" value={mode} onPick={setMode} of={[{ id: "quick", name: "1,024 new joints, seconds" }, { id: "full", name: `The build's ${r.exam.exam_episodes.toLocaleString("en-GB")}, a minute or two` }]} /></div>
         <button className="k-btn solid" disabled={!!busy} onClick={run}>{busy ? `Examining: ${name[busy]?.toLowerCase()}, ${num(clock)} s` : mine ? "Examine all three" : "Examine both"}</button>
         {error && <p className="mo-lawerr" role="alert">{error}</p>}

@@ -250,7 +250,7 @@
    "limit": 0.641,
    "side": "max",
    "status": "pass",
-   "method": "The pull of the thickest root in the simulations, shared by two lead screws, turned into torque through the slope of their thread and a friction of 0.2. The maker does not say what this servo stands for lasting work. The limit is a guess: the same share of its stall torque as the maker of the other two kinds of servo allows."
+   "method": "The pull of the thickest root in the simulations, shared by two lead screws, turned into torque through the slope of their thread and a friction of 0.2. The maker gives no figure for lasting work with this servo, so the limit is a guess. It is the same share of the stall torque as the maker of the other two kinds of servo allows."
   },
   {
    "name": "Torque turning a lead screw back if power is lost",
@@ -268,7 +268,7 @@
    "limit": 130.0,
    "side": "max",
    "status": "warn",
-   "method": "What both lead screws push with together, if their threads are well greased, at the low torque limit that holds wherever the corkscrew's tip is above the ground. The limit is the lasting force on a trapped limb that the safety standard for robot mowers, EN 50636-2-107, allows for a blunt part. The tip of the corkscrew is not blunt: it is a sharp 6 mm wire. The program also lets go when the lift stands still for 0.4 s or somebody touches the robot. The servo's own friction comes on top of its setting and still has to be measured."
+   "method": "What both lead screws push with together, if their threads are well greased, at the low torque limit that holds wherever the corkscrew's tip is above the ground. The limit is the lasting force on a trapped limb that the safety standard for robot mowers, EN 50636-2-107, allows for a blunt part. It does not cover the tip of the corkscrew, which is a sharp 6 mm wire. The program also lets go when the lift stands still for 0.4 s or somebody touches the robot. The servo's own friction comes on top of its setting and still has to be measured."
   },
   {
    "name": "Lift tipping a big wet plug over the bin at the same limit",
@@ -1169,7 +1169,7 @@
     "cheaper": "Waveshare ST3215 30 kg.cm servo",
     "cheaper_gbp": 20.78,
     "cheaper_url": "https://uk.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder",
-    "cheaper_loses": "moist soil: at 2.1 N.m on a low battery it nearly stands still, so young lawns only"
+    "cheaper_loses": "moist soil. At 2.1 N.m on a low battery it nearly stands still, so it only does young lawns"
    },
    {
     "part": "Kent & Stowe corkscrew weeder, 40 mm",
@@ -1253,7 +1253,7 @@
     "cheaper": "LC29H(DA) two-band receiver board with its own antenna",
     "cheaper_gbp": 57.1,
     "cheaper_url": "https://thepihut.com/products/lc29hda-gps-rtk-hat-for-raspberry-pi",
-    "cheaper_loses": "one corrected fix a second and two bands; antenna weight and quality unknown"
+    "cheaper_loses": "speed and bands. It gives one corrected fix a second, on two bands. The antenna's weight and quality are unknown"
    },
    {
     "part": "Helical three-band antenna, 26 g",

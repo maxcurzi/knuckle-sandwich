@@ -116,7 +116,7 @@ function Scene({ l, fw, twin, values, rand, rows, check }: { l: Limit; fw: Firmw
     <div className="mo-scene">
       <div className="mo-head"><h3 className="k-h3">{l.title}</h3><Origin live /></div>
       {sc && <p className="k-note">{sc.says}{l.id === "hunting" && ` What counts is how far it wanders to and fro in the last second: at most ${num(lim)} mrad. Resting a little beside the target is judged by another check.`}</p>}
-      {!sc ? <p className="k-note">This one is new: the studio has no scene for it yet. The numbers on the left are the build's.</p>
+      {!sc ? <p className="k-note">The studio has no scene for this one yet. The numbers on the left are the build's.</p>
         : !fw ? <p className="k-note">This version has no ctrl_gains.h, so the loops cannot be run here.</p>
         : !d ? <p className="k-note mo-wait">Running it…</p>
         : <LinePlot entity={`plot:live.limit_${l.id}`} title="Distance from the target" height={250} x={d.x} xAxis={{ label: "Time", unit: "s" }} yAxis={{ unit: "mrad", domain: [-span, span] }}

@@ -53,11 +53,11 @@ WORDS = {  # part names that the file names do not give away
 # the numbers people ask about: path in params.toml -> title, unit, where it comes from (e estimate, d datasheet, c calculated or simulated), note
 PARAMS = {
     "screw.outside_d": ("Width of the corkscrew", "mm", "d", "The only size the shop states. Measure the rest on the part before printing anything."),
-    "screw.inside_d": ("Room inside the coil", "mm", "e", "Not stated by the shop: to be measured."), "screw.pitch": ("Pitch of the corkscrew", "mm", "e", "Not stated by the shop: to be measured."),
-    "screw.wire_d": ("Wire of the corkscrew", "mm", "e", "Not stated by the shop: to be measured."), "screw.spindle_limit": ("Torque limit of the corkscrew servo", "Nm", "c", "The program allows no more, or the printed gear teeth would carry too much when they are damp."),
+    "screw.inside_d": ("Room inside the coil", "mm", "e", "The shop doesn't say. Measure it on the part."), "screw.pitch": ("Pitch of the corkscrew", "mm", "e", "The shop doesn't say. Measure it on the part."),
+    "screw.wire_d": ("Wire of the corkscrew", "mm", "e", "The shop doesn't say. Measure it on the part."), "screw.spindle_limit": ("Torque limit of the corkscrew servo", "Nm", "c", "More would overload the printed gear teeth when they are damp."),
     "screw.release_limit": ("Torque limit while a weed is pushed off", "Nm", "c", "More would bend the leaf of the release disc too far."), "screw.gear": ("Gear ratio to the corkscrew", ": 1", "c", ""),
-    "pull.to": ("Depth of a pull", "mm", "c", "Deeper, and the soil rising inside the coil would meet the release disc."), "pull.max_shear_kpa": ("Firmest soil it works in", "kPa", "c", "In firmer soil it tries, notices that it turns, and gives up. Shear strength, as a hand vane tester reads it."),
-    "pull.max_slope_deg": ("Steepest slope it pulls on", "deg", "c", "It may drive on up to 15° without pulling."), "pull.lag": ("How much slower the feed is than the pitch", "", "c", "This is what makes the corkscrew pull the robot down."),
+    "pull.to": ("Depth of a pull", "mm", "c", "Any deeper, and the soil rising inside the coil would hit the release disc."), "pull.max_shear_kpa": ("Firmest soil it works in", "kPa", "c", "In firmer soil it tries, notices that it turns, and gives up. Shear strength, as a hand vane tester reads it."),
+    "pull.max_slope_deg": ("Steepest slope it pulls on", "deg", "c", "It may drive on steeper ground, up to 15°, but doesn't pull there."), "pull.lag": ("How much slower the feed is than the pitch", "", "c", "This is what makes the corkscrew pull the robot down."),
     "body.length": ("Length", "mm", "c", "With the hood of the camera."), "body.width": ("Width", "mm", "c", ""), "body.height": ("Height without the antenna", "mm", "c", ""), "body.antenna_height": ("Height of the antenna", "mm", "e", "Field reports put the practical minimum for a reliable position near 50 cm."),
     "body.belly": ("Ground clearance", "mm", "c", ""), "wheel.d": ("Wheel diameter", "mm", "c", ""), "wheel.width": ("Tyre width", "mm", "c", ""), "foot.fin_height": ("How deep the fins stand in the turf", "mm", "c", "They stop the robot from turning round its own screw."),
     "lift.push_limit": ("Torque limit of the lift going down", "Nm", "c", "Per servo. Must not crush a finger."), "lift.pull_limit": ("Torque limit of the lift going up", "Nm", "c", "Per servo."), "tip.deg": ("How far the screw tips over the bin", "deg", "c", ""),
@@ -71,7 +71,7 @@ CONF = dict(e="estimate", d="datasheet", c="calculated", v="vendor")
 
 # every check of the budget: start of its name -> id, domain, what it is about, and what it means for you
 CHECKS = [
-    ("Weight, bin empty", "balance.weight", "mechanical", "part:tub part:deck part:shell", "Lighter would not help: the weight is what holds the robot down while the screw starts."),
+    ("Weight, bin empty", "balance.weight", "mechanical", "part:tub part:deck part:shell", "A lighter robot would not help, because the weight holds it down while the screw starts."),
     ("Tipping angle, sideways, bin empty", "balance.tip_side", "mechanical", "param:wheel.d param:body.width part:tub", ""),
     ("Tipping angle, forwards, bin empty", "balance.tip", "mechanical", "param:body.height part:battery part:tub", "The robot tips forwards first, because the battery sits in the nose."),
     ("Tipping angle, backwards, bin empty", "balance.tip_back", "mechanical", "param:body.height part:tub", ""),
@@ -80,20 +80,20 @@ CHECKS = [
     ("Tipping angle, backwards, bin full", "balance.tip_back_full", "mechanical", "part:bin param:bin.litres", "A full bin of wet weeds pulls it backwards."),
     ("Drive torque per wheel, 0 deg", "drive.level", "mechanical", "part:drive_1 param:wheel.d", ""),
     ("Drive torque per wheel, 10 deg", "drive.slope", "mechanical", "part:drive_1 param:wheel.d", "Fine for hours, with little to spare."),
-    ("Drive torque per wheel, 15 deg", "drive.worst", "mechanical", "part:drive_1 param:wheel.d", "Fine for a short climb through long grass, not for hours of it."),
+    ("Drive torque per wheel, 15 deg", "drive.worst", "mechanical", "part:drive_1 param:wheel.d", "Fine for a short climb through long grass, but the servo can't keep it up for hours."),
     ("Drive speed on the worst slope", "drive.speed", "mechanical", "part:drive_1 param:mission.search_speed_mps", ""),
     ("Grip needed to climb", "drive.grip", "mechanical", "part:tyres_1", ""),
     ("Steering torque", "drive.steer", "mechanical", "part:steer_1 part:tyres_1", ""),
     ("Steering angle", "wheel.steer_angle", "mechanical", "part:knuckle_r_1 part:tyres_1", "The wheels turn just far enough to point at the screw."),
-    ("Wheel pressure on young lawn", "wheel.pressure", "mechanical", "part:tyres_1 param:wheel.width param:body.width", "Measured against what young turf can carry without giving way."),
+    ("Wheel pressure on young lawn", "wheel.pressure", "mechanical", "part:tyres_1 param:wheel.width param:body.width", "The limit is what young turf can carry without giving way."),
     ("Foot crank, pressing the fins in, young", "foot.crank_young", "mechanical", "part:crank part:fins_1", ""),
     ("Foot crank, pressing the fins in, moist", "foot.crank", "mechanical", "part:crank part:fins_1 param:foot.fin_height", "The little servo is just strong enough to press the four fins into moist turf."),
     ("Foot crank, robot standing on its fins", "foot.crank_stands", "mechanical", "part:crank part:crank_servo part:fins_1", "On ground so firm that the fins do not go in, the servo cannot lift the robot. It gives up on that weed and drives on."),
     ("Push that sinks the fins", "foot.push", "mechanical", "part:fins_1 param:foot.fin_height", ""),
     ("Weight against the first turn's push, moist, level", "pull.first_turn", "mechanical", "part:coil param:pull.max_shear_kpa part:tub", "The first turn has to be pushed into the ground, and the robot's weight is all there is to push against. It works in simulation, with less room than wanted."),
-    ("Weight against the first turn's push, moist, 10 deg", "pull.first_turn_slope", "mechanical", "part:coil param:pull.max_slope_deg part:tub", "Pointing downhill on a 10° slope there is next to nothing in hand. Softer soil or a flatter lawn gives it back."),
+    ("Weight against the first turn's push, moist, 10 deg", "pull.first_turn_slope", "mechanical", "part:coil param:pull.max_slope_deg part:tub", "Pointing downhill on a 10° slope there is almost no margin left. Softer soil or a flatter lawn leaves more."),
     ("Hold against being turned", "pull.hold", "mechanical", "part:fins_1 part:foot part:tyres_1 param:foot.fin_height", "The screw tries to turn the robot instead of itself. Fins, foot and wheels hold it, with less room than wanted."),
-    ("The same turn in degrees", "pull.uneven", "mechanical", "part:foot part:fins_1", "A bump of 3 mm under the foot is enough to turn the robot by more than it may. It notices, stops that pull and moves on."),
+    ("The same turn in degrees", "pull.uneven", "mechanical", "part:foot part:fins_1", "With a 3 mm bump under the foot, the screw turns the robot further than allowed. The robot notices, stops that pull and moves on."),
     ("Screw servo torque, moist", "screw.torque", "mechanical", "part:screw_motor param:screw.spindle_limit param:pull.to", "In the firmest soil it is made for the servo runs close to the limit that protects the gears."),
     ("Screw servo torque averaged", "screw.torque_mean", "thermal", "part:screw_motor", ""),
     ("Lift torque per screw", "lift.torque", "mechanical", "part:lift_motors_1 part:screws_1", ""),
@@ -102,7 +102,7 @@ CHECKS = [
     ("Lift tipping a big wet plug", "lift.tip", "mechanical", "part:cradle part:guide_l param:tip.deg", ""),
     ("Lift still pushes the first turn in", "lift.start", "mechanical", "part:lift_motors_1 param:lift.push_limit", ""),
     ("Lead screw buckling", "strength.buckling", "mechanical", "part:screws_1", ""),
-    ("Tooth stress, screw gears", "strength.tooth", "mechanical", "part:shaft part:motor_gear param:screw.spindle_limit param:gears.screw_width", "The printed teeth run right up to what damp nylon may carry. The torque limit in the firmware is there for them."),
+    ("Tooth stress, screw gears", "strength.tooth", "mechanical", "part:shaft part:motor_gear param:screw.spindle_limit param:gears.screw_width", "The printed teeth carry almost as much as damp nylon may. The torque limit in the firmware is there for them."),
     ("Tooth stress, paddle gears", "strength.paddle_tooth", "mechanical", "part:paddle_pinion part:paddle_sector", ""),
     ("Printed screw shaft", "shaft.layers", "mechanical", "part:shaft param:shaft.outside_d", ""),
     ("Cross bolt pressing", "shaft.squeeze", "mechanical", "part:shaft param:shaft.shank", ""),
@@ -115,7 +115,7 @@ CHECKS = [
     ("Servo teeth pressed", "strength.crank_teeth", "mechanical", "part:crank part:crank_servo", ""),
     ("Leaf of the release disc", "strength.leaf", "mechanical", "part:disc param:screw.release_limit", "The leaf that pushes the weed off bends as far as it may at the torque limit."),
     ("Winding off a whole plug of moist soil that sticks with half", "screw.release", "mechanical", "part:disc part:screw_motor", ""),
-    ("Winding off a whole plug of moist soil that sticks with nearly", "screw.release_worst", "mechanical", "part:disc part:screw_motor param:screw.release_limit", "If moist soil clings to the coil with nearly all its strength, the plug does not come off. The robot rocks the screw, then calls for help. Try it by hand with the bought corkscrew first: it is the biggest open question."),
+    ("Winding off a whole plug of moist soil that sticks with nearly", "screw.release_worst", "mechanical", "part:disc part:screw_motor param:screw.release_limit", "If moist soil clings to the coil with nearly all its strength, the plug does not come off. The robot rocks the screw, then calls for help. This is the biggest open question, so try it by hand with the bought corkscrew first."),
     ("Turf holding the release disc", "screw.disc_held", "mechanical", "part:disc", ""),
     ("Paddle servo while sweeping", "bin.sweep", "mechanical", "part:paddle_servo part:paddle", ""),
     ("Paddle torque with the servo", "bin.pack", "mechanical", "part:paddle_servo part:paddle_sector", ""),
@@ -130,7 +130,7 @@ CHECKS = [
     ("Run time, new battery, 20 C, electronics", "battery.run_double", "electrical", "part:battery part:pi param:electronics_w.camera_and_computer", "Even if the camera, the computer and the other electronics draw twice what we think, a new battery lasts two hours."),
 ]
 SCENARIOS = [  # file, name in it, words on the page
-    ("results", "error 5 mm, new battery", "As designed"), ("results", "error 8 mm, new battery", "Aim off by 8 mm, not 5"), ("results", "error 5 mm, aged battery", "Worn battery"),
+    ("results", "error 5 mm, new battery", "As designed"), ("results", "error 8 mm, new battery", "Aim off by 8 mm instead of 5"), ("results", "error 5 mm, aged battery", "Worn battery"),
     ("what_if", "young lawn, 6 kPa", "Young, soft lawn"), ("what_if", "at the limit, 20 kPa", "Soil at the limit, 20 kPa"), ("what_if", "firm soil, 45 kPa", "Dry, firm soil, 45 kPa"),
     ("hard_cases", "wet, slippery grass", "Wet, slippery grass"), ("hard_cases", "poor fix along the dock side", "House wall blocks satellites"), ("hard_cases", "heavy going, aged battery", "Long grass, worn battery"), ("hard_cases", "until the reserve, new battery", "No two-hour limit")]
 OTHER = ("fix limit 3 m", "two weeds per load", "without its printed mark", "no slow lift")    # cases of mission/run.py that change the design
@@ -213,14 +213,14 @@ def main():
     biggest = max(max(max(r[i::2]) - min(r[i::2]) for r in q["rings"]) for pl in plates for q in pl["parts"] for i in (0, 1))
     checks += [
         check("mission.dropped", "learning", "Pulled weeds that stay on the lawn", round(100 * lying / weeds, 2), 0, "%", "max", "fail" if lying else "pass", f"{often} pulled weeds {'stays' if ' 1 in' in often else 'stay'} on the lawn. In {fell} of {pulled:,} simulated pulls the weed slipped off the screw on the way to the bin. The robot then looks around the hole and tries once more. {lying} still lay there at the end, {listed} of them on the list it hands to its owner.",
-              f"Counted in {len(every)} simulated outings, among them deliberately bad ones. They assume that {slips:.1%} of the pulled weeds slip off early. A finer simulation of single weeds on their way from the screw into the bin lost {handed['lost']} of {handed['weeds']}.", ["part:disc", "part:bin", "param:mission.weeds"], evidence="robots/dentist/mission"),
+              f"Counted in {len(every)} simulated outings, some of them in deliberately bad conditions. They assume that {slips:.1%} of the pulled weeds slip off early. A finer simulation of single weeds on their way from the screw into the bin lost {handed['lost']} of {handed['weeds']}.", ["part:disc", "part:bin", "param:mission.weeds"], evidence="robots/dentist/mission"),
         check("mission.alone", "learning", "Outings that end on the dock without help", round(100 * home / len(every), 1), 100, "%", "min", "fail" if home < len(every) else "pass", f"The other {len(every) - home} stopped and called for help, or were still on the lawn when the time was up." if home < len(every) else "None stopped and called for help.",
-              f"{home} of {len(every)} simulated outings, among them deliberately bad ones.", ["part:rtk", "part:antenna", "param:mission.weeds"], evidence="robots/dentist/mission"),
+              f"{home} of {len(every)} simulated outings, some of them in deliberately bad conditions.", ["part:rtk", "part:antenna", "param:mission.weeds"], evidence="robots/dentist/mission"),
         check("print.fits", "print", "Largest printed part on the 256 mm bed", round(biggest, 1), 256, "mm", "max", "pass", "", "Longest side of any part on the ten plates, each one sliced for a Bambu Lab X1C.", ["part:shell"], evidence="robots/dentist/cad/plates.py"),
-        check("software.detector", "learning", "Finding dandelions with the camera", None, None, "", "info", "unknown", "This program is not written. The simulations assume that it finds most plants and that its aim scatters by about 5 mm along and across. The closest student robot reported 8.3 mm.", "", ["part:eye", "part:pi", "param:crown.error"], "unknown", "robots/dentist/README.md"),
-        check("software.drivers", "learning", "Drivers for the motors and sensors", None, None, "", "info", "unknown", "Not written either. The driving program and its safety rules have only run against simulated motors.", "", ["part:motor_board", "part:pi"], "unknown", "robots/dentist/README.md"),
+        check("software.detector", "learning", "Finding dandelions with the camera", None, None, "", "info", "unknown", "Nobody has written this program yet. The simulations assume that it finds most plants and that its aim scatters by about 5 mm along and across. The closest student robot reported 8.3 mm.", "", ["part:eye", "part:pi", "param:crown.error"], "unknown", "robots/dentist/README.md"),
+        check("software.drivers", "learning", "Drivers for the motors and sensors", None, None, "", "info", "unknown", "Nobody has written them yet. The driving program and its safety rules have only run against simulated motors.", "", ["part:motor_board", "part:pi"], "unknown", "robots/dentist/README.md"),
         check("screw.measure", "model", "Real sizes of the corkscrew and the servos", None, None, "", "info", "unknown", "The shop only states the corkscrew's width. Measure its shank, wire and pitch, and the screw holes of the servos, before printing the parts that hold them.", "", ["part:coil", "param:shaft.shank", "param:screw.pitch", "part:screw_motor"], "unknown", "robots/dentist/README.md"),
-        check("balance.review", "mechanical", "A look by somebody qualified", None, None, "", "info", "unknown", "A sharp screw, a lift that can pinch, a lithium battery and a machine that drives off by itself: have someone qualified check the design before it is built or switched on.", "", ["part:coil", "part:battery", "part:stop"], "unknown", "robots/dentist/README.md"),
+        check("balance.review", "mechanical", "A look by somebody qualified", None, None, "", "info", "unknown", "The robot has a sharp screw, a lift that can pinch and a lithium battery, and it drives off by itself. Have someone qualified check the design before it is built or switched on.", "", ["part:coil", "part:battery", "part:stop"], "unknown", "robots/dentist/README.md"),
         check("soil.buried", "mechanical", "Cables and pipes under the lawn", None, None, "", "info", "warn", f"The corkscrew goes {p['pull']['to']:.0f} mm deep and the robot cannot feel a cable, a hose or a pipe. Keep it away from anywhere something may lie buried.", "", ["part:coil", "param:pull.to"], "unknown", "robots/dentist/README.md"),
     ]
 
@@ -261,7 +261,7 @@ def main():
     for pid, title, value, unit, domain, on in results:
         entities.append(Entity(id=f"param:{pid}", title=title, domain=domain, value=value, unit=unit, confidence="calculated", source="robots/dentist", depends_on=on))
     entities += [
-        Entity(id="param:crown.error", title="Aiming error at the crown", domain="learning", value=5.0, unit="mm", confidence="estimate", source="robots/dentist/mission", note="Assumed, one axis. The program that aims is not written; the closest student robot reached 8.3 mm.", depends_on=["param:camera.crown_error_mm", "part:eye"]),
+        Entity(id="param:crown.error", title="Aiming error at the crown", domain="learning", value=5.0, unit="mm", confidence="estimate", source="robots/dentist/mission", note="Assumed, one axis. The program that aims is not written yet. The closest student robot reached 8.3 mm.", depends_on=["param:camera.crown_error_mm", "part:eye"]),
         Entity(id="param:material.nylon", title="What damp nylon may carry in bending", domain="mechanical", value=B.A["tooth_mpa"], unit="MPa", confidence="datasheet", source="robots/dentist/budget/budget.py", note="The maker's 64.9 MPa for PA6-CF soaked with water, divided by 1.5."),
         Entity(id="req:brief", title="What was asked for", domain="requirement", value=BRIEF)]
 

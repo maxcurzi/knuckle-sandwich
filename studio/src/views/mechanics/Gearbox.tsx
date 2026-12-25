@@ -93,7 +93,7 @@ export function Gearbox({ size, mech, layout }: { size: DesignPoint; mech: Param
         )) : kin?.type === "cycloidal" ? (
           <p className="k-prose">The disc has {r.N} lobes against {r.n_pins} ring pins. The pins on the side the eccentric pushes towards carry the load, about <b>{Math.floor(Number(r.n_pins) / 2)} of {r.n_pins}</b> at any moment, shared by {r.n_discs} discs{Number(r.n_discs) > 1 ? " set 180° apart" : ""}. The dots mark where the eccentric pushes.</p>
         ) : <p className="k-note">No gear data.</p>}
-        <p className="k-note">Worked out in your browser from the tooth numbers ({size.reducer_type === "planetary" ? `${r.zs}, ${r.zp} and ${r.zr} teeth, module ${num(Number(r.module))}, ${num(Number(r.pa_deg))}° pressure angle, ${withUnit(Number(r.face_mm), "mm")} wide` : `${r.N} lobes, ${withUnit(Number(r.disc_mm), "mm")} thick`}) and the tooth position in the 3D model. Perfect parts, no bending: a printed gear with clearance touches a little less.</p>
+        <p className="k-note">Worked out in your browser from the tooth numbers ({size.reducer_type === "planetary" ? `${r.zs}, ${r.zp} and ${r.zr} teeth, module ${num(Number(r.module))}, ${num(Number(r.pa_deg))}° pressure angle, ${withUnit(Number(r.face_mm), "mm")} wide` : `${r.N} lobes, ${withUnit(Number(r.disc_mm), "mm")} thick`}) and the tooth position in the 3D model. This assumes perfect parts that do not bend. A printed gear with clearance touches a little less.</p>
       </div>
     </div>
   );

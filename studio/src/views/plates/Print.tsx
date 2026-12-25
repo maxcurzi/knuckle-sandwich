@@ -60,7 +60,7 @@ export function Print({ P, sheets, done, measured, onWhy }: { P: Plates; sheets:
       <div className="pl-hours" data-entity="plot:plates.hours">
         <p role="status"><b className="k-num">{nDone === 0 ? `${whole(total)} to print` : left > 0 ? `${whole(left)} to go` : "Everything is printed"}</b>{nDone > 0 && left > 0 && <> of {whole(total)}, {plural(nDone, "plate")} done</>}{next && next !== s && <>. Next: <button className="k-link" onClick={() => bring(next.n)}>plate {next.n}</button></>}{!next && left > 0 && ". Every plate that is left waits for a measurement"}{nDone > 0 && <>. <button className="k-link" onClick={() => done.clear()}>Clear the ticks</button></>}</p>
         <div className="pl-line" aria-hidden="true">{sheets.map((x) => <i key={x.n} style={{ flexGrow: x.file.hours }} data-done={printed(x) || undefined} data-now={x === s || undefined}><span>{x.n}</span></i>)}</div>
-        <p className="k-note">Every block is a plate, as wide as it takes long. The longest is <button className="k-link" onClick={() => bring(longest.n)}>plate {longest.n}</button> with {whole(longest.file.hours)}: {contents(longest, 2).replace(/^./, (c) => c.toLowerCase())}. The ticks stay in this browser. Times and weights come from a trial run of a slicer, not from a printer.</p>
+        <p className="k-note">Each block is a plate, drawn as wide as its printing time. The longest is <button className="k-link" onClick={() => bring(longest.n)}>plate {longest.n}</button> with {whole(longest.file.hours)}: {contents(longest, 2).replace(/^./, (c) => c.toLowerCase())}. The ticks stay in this browser. Times and weights are what a slicer worked out in a trial run. No printer has confirmed them yet.</p>
       </div>
     </section>
   );

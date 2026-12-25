@@ -295,7 +295,7 @@ def pack_stage(ctx):
     if n_inv:
         reasons.append(f"{n_inv} unreadable check or entity item(s)")
     release_ok = not reasons
-    checks["check:pack.release"] = Check(id="check:pack.release", domain="model", title="Release gate: nothing failing, nothing missing", value=0.0 if release_ok else 1.0, limit=0.0,
+    checks["check:pack.release"] = Check(id="check:pack.release", domain="model", title="Release gate: no check fails and no stage is missing", value=0.0 if release_ok else 1.0, limit=0.0,
                                          unit="blockers", sense="max", status="pass" if release_ok else "fail", margin=1.0 if release_ok else -1.0,
                                          method="; ".join(reasons) if reasons else "no failing check, every stage present, every link resolves", confidence="calculated",
                                          evidence="pack_report.json")

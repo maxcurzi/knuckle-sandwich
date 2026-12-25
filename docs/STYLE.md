@@ -1,34 +1,34 @@
 # Style: one studio, three skins
 
-The studio is a sandwich that gets cut open. There is one layout and one set of components. What they look like is a **skin**: Slash (default),
-Poster or Zine. A viewer picks one under "Look", together with Dark and Quiet; the choice is instant, stays in that browser, and touches neither
-the page, nor the selection, nor a running simulation.
+The studio shows a design as a sandwich that gets cut open. There is one layout and one set of components, and a **skin** decides what they look like:
+Slash (default), Poster or Zine. A viewer picks one under "Look", together with Dark and Quiet. The choice is instant and stays in that browser. The page,
+the selection and a running simulation carry on as they were.
 
 | Skin | Idea | Ground | Voice |
 |---|---|---|---|
-| **Slash** | A knife went through. All upright edges lean one way, the joint is sliced along its seams, a layer opens like a finishing move | pistachio, black toner, white paper. Dark swaps the plates: black ground, pistachio shards | italic, violent |
+| **Slash** | Cut with a knife: all upright edges lean one way, the joint is sliced along its seams, a layer opens like a finishing move | pistachio, black toner, white paper. Dark swaps the plates: black ground, pistachio shards | italic, violent |
 | **Poster** | A wall of wheat-pasted bills. Every layer is a band with its own lettering and inks; going there rips the wall down to it | concrete, cobalt, key black, four paper stocks | gig poster |
 | **Zine** | Pasted up on a cutting mat: photocopies, scissors, tape, marker | green mat, newsprint, toner | rude but precise |
 
 ## Rules for every skin
-1. **Loud frame, calm instrument.** Paper may be crooked, torn, slanted. Tables, charts, text and inputs on it are level, still and on a flat colour.
-   No texture behind a number, a warning or an instruction.
-2. **A colour is a statement.** Pink: talk, or selected. Red: failing, only, and it wins over a pink hover. Amber: a warning, or nobody knows yet. Green: passing, only.
-   Better and worse in a comparison are words, not colours.
-   A joint that is armed is amber: it may move. Red is kept for a fault. Results on a part (stress, heat) are steps of one blue, never a rainbow.
-   Parts are toner on paper; a part gets colour when it has something to say. (Poster prints parts with a second ink, cobalt. It never means a state.)
+1. **Only the frame may be loud.** Paper may be crooked, torn or slanted, but tables, charts, text and inputs on it are level, still and
+   on a flat colour. No texture behind a number, a warning or an instruction.
+2. **Every colour has one fixed meaning.** Pink means talk, or selected. Red is only for failing, and it wins over a pink hover. Amber is a warning, or something
+   nobody knows yet. Green is only for passing. In a comparison, say better and worse in words and leave them uncoloured.
+   A joint that is armed is amber, because it may move; red is kept for a fault. Results on a part (stress, heat) are steps of one blue, never a rainbow.
+   Parts are toner on paper and get a colour only when there is something to say about them. (Poster prints parts with a second ink, cobalt. It never means a state.)
 3. **What fails comes first**: first row of its table, and marked on every layer it concerns (`layersOf(check)`). On the joint only what the check
    names is printed red (`layersNamed(check)`), so a bookkeeping check never colours a part.
    A number past its own limit that the pipeline only warns about is named wherever the failures and unknowns are named: verdict, overview, slab, page head.
 4. **A limit has a direction.** "at most 9.6 MPa", never "limit 9.6". Where a column has no room the words move under the name; they are never dropped.
 5. **Real things keep their real names.** Shouts and stamps are decoration, hidden from screen readers. No jokes on gains, checks, units or steps.
-6. **English, plain and short.** Attitude is one shout per layer, in `words.layer` for a joint and in `words.robot` for a robot.
-7. **The art is made from the model.** No drawings, no masks, no renders in the repository: the 3D joint goes through a photocopier in the shader, so
-   a new design gets its hero, its page heads and its page changes for free.
+6. **Plain, short English.** The only attitude is one shout per layer, in `words.layer` for a joint and in `words.robot` for a robot.
+7. **The art is made from the model.** The repository holds no drawings, masks or renders for it. The 3D joint goes through a photocopier in the shader, so
+   nobody has to draw the hero, the page heads and the page changes of a new design.
 8. **Nothing has run on real hardware yet.** The bottom strip says so on every screen (`NOT_REAL_YET`),
    and the example data say that they are examples at every width.
-9. **The bench is a metre away.** Bench mode shows one thing to do at a time, as large as the screen allows: nothing you must read there is smaller than
-   24 px on a phone, two big buttons, flat paper, no movement. The skin keeps its colours and its button shape, nothing else.
+9. **Bench mode is read from a metre away.** It shows one thing to do at a time, as large as the screen allows, on flat paper, with two big buttons and no movement.
+   Nothing you must read there is smaller than 24 px on a phone. Only the colours and the button shape of the skin stay.
 10. Original work. Open-licensed fonts only, self-hosted, licence next to the file (`studio/src/skins/fonts/licences`).
 
 ## How a skin is made
@@ -53,16 +53,16 @@ inside a view.
 
 ## The machinery (`studio/src/skins`, `studio/src/stage`)
 - `look.ts` keeps skin, theme and quiet in the browser and writes the tokens of all skins into one style sheet at start.
-- `engine/paper.ts` works out cut and torn outlines for any size from a seed, so a piece of paper never changes its accident. `Plate.tsx` draws it.
-- `engine/type.ts` measures a word once per face, then sets it to fill a box, using the width axis first and a plain pull after that. `Word.tsx`.
+- `engine/paper.ts` works out cut and torn outlines for any size from a seed, so a piece of paper keeps the same cuts and tears every time. `Plate.tsx` draws it.
+- `engine/type.ts` measures a word once per face, then sets it to fill a box, using the width axis first and plain stretching after that. `Word.tsx`.
 - `engine/textures.ts` draws dots, specks and pulp once and uses them as CSS masks, so they follow the tokens.
 - `stage/materials.ts` is the photocopier: the lit, shadowed picture becomes one tone, the tone becomes dots, a second ink and a state colour go under
   them. A skin change sets uniforms; nothing is compiled again. Quiet prints smooth tones. Stress and heat colours are results: they bypass the ink.
 - `stage/JointScene.ts` cuts the paper: a few points per part are projected every frame and straight snips laid around each group. `setSlices` paints
   the joint layer by layer, each turned a little on its own. "Cut open" and "See through" put it back in one piece.
 - `stage/press.ts` prints one cut-out per layer in the background, in a scene nobody sees, and gives its graphics memory back afterwards.
-- `shell/moves.ts` plays the page change. It copies the old page, swaps the real one underneath, and gets out of the way. It covers the page area only,
-  so the verdict and the stack stay readable; any press or key ends it; with reduced motion or Quiet the page simply changes.
+- `shell/moves.ts` plays the page change. It copies the old page and swaps the real one underneath. It covers the page area only, so the verdict and
+  the stack stay readable. Any press or key ends it. With reduced motion or Quiet the page changes at once.
 - `engine/stillness.ts`: anything heavy waits until nothing is moving.
 
 ## Charts

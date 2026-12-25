@@ -119,7 +119,7 @@ export function Strip({ player, k, ends }: { player: Player; k: Track; ends: End
   return (
     <div className="pu-strip" ref={box} aria-hidden="true">
       <p className="pu-live"><span><b data-n="depth" /> mm <i data-n="where" /></span><span><b data-n="pull" /> N <i data-n="way" /></span><span><b data-n="twist" /> Nm twist</span></p>
-      <p className="pu-short">{told ? <><StatusMark status={k.verdict === "out" ? "pass" : "fail"} bare /><span>{endOf(player, ends).short}</span></> : <span>The soil against the robot. Who wins?</span>}</p>
+      <p className="pu-short">{told ? <><StatusMark status={k.verdict === "out" ? "pass" : "fail"} bare /><span>{endOf(player, ends).short}</span></> : <span>The result shows here as soon as it is clear.</span>}</p>
     </div>
   );
 }

@@ -168,7 +168,7 @@ def bom_stage(ctx):
     if req.output_encoder and not any(l["category"] == "output_encoder" for l in lines.values()):
         enc = [k for k, v in lib.raw_modules.items() if v.get("role") == "output_encoder"]
         if enc:
-            add(enc[0], 1, ["req:output_encoder"], note="the output angle sensor is on the housing lobe, not on the carrier")
+            add(enc[0], 1, ["req:output_encoder"], note="the output angle sensor goes on the housing lobe, not on the carrier")
     if not any(l["category"] == "magnet" for l in lines.values()):
         add("magnet", 2 if req.output_encoder else 1, ["param:magnet"], note="one on the motor's rear shaft end, one on the output encoder pinion")
     # ---- wire
@@ -256,7 +256,7 @@ def bom_stage(ctx):
             seen.add(k); mo.append(m)
     doc = dict(design=ctx.intent.name, lines=out, not_bought=not_bought, filament=filament, totals=totals, measure_on_arrival=mo, stock_caveats=caveats, issues=issues,
                assumptions=dict(spares=f"+1 magnet, +{WIRE_SPARE:.0%} wire, +{SCREW_SPARE:.0%} screws and inserts (rounded up), +{FILAMENT_SPARE:.0%} filament",
-                                prices="library/*.json; unknown prices are never invented", filament_source=fil_src))
+                                prices="library/*.json; a part with no known price is left unpriced", filament_source=fil_src))
     ctx.dump("bom.json", doc)
     buf = io.StringIO()
     wr = csv.writer(buf)

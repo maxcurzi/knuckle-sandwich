@@ -1,23 +1,23 @@
 # KnuckleSandwich: architecture and contract
 
-One prompt in, one buildable robotic joint out: requirements, motor and gearbox choice, printable parts, a printed circuit
-carrier with wire channels, firmware, simulation, control, reinforcement learning, print files, parts list, assembly guide.
-The engineer works with the agent the way two people pair-program: comment on anything, get an explanation, a study or a
-redesign back as a variant next to the current design, then accept or reject it.
+KnuckleSandwich turns one prompt into a robotic joint you can build: requirements, motor and gearbox choice, printable parts, a printed
+circuit carrier with wire channels, firmware, simulation, control, reinforcement learning, print files, parts list and assembly guide.
+The engineer and the agent work like two people pair-programming. The engineer can comment on anything and gets back an explanation, a study,
+or a redesign as a variant next to the current design, which the engineer accepts or rejects.
 
 `knuckle/schema.py` is the contract between stages. Read it first. Change it only by adding optional fields, and say so in your report.
 
 ## Principles
-1. **The agent designs; methods are tools.** Search, equations, RL, classical control: use whichever suits the sub-problem.
-2. **Established tools first**, then extend open source, then write our own. Measured choices are in `bench/` and summarised below.
-3. **The judge must be hard to cheat.** Every design claim is a `Check` with a value, a limit, a method and a confidence.
-   Estimates are labelled estimates. A failing check is shown as failing, never hidden, never "fixed" by loosening the limit.
-4. **One parameter set.** `plant.json` feeds Rust, MuJoCo, OpenModelica, the firmware and the browser. No second copy of any constant.
-5. **Everything has an entity id** (`part:sun`, `net:VM`, `wire:W07`, `param:reducer.module`, `check:thermal.winding`, `signal:iq`,
+1. The agent does the designing, and picks the method that suits each sub-problem: search, equations, RL or classical control.
+2. Use established tools first. If they fall short, extend open source, and write our own last. The choices were measured in `bench/` and are summarised below.
+3. Checks must be hard to cheat. Every design claim is a `Check` with a value, a limit, a method and a confidence.
+   Estimates are labelled as estimates. A failing check is shown as failing: never hide it, and never "fix" it by loosening the limit.
+4. There is one parameter set. `plant.json` feeds Rust, MuJoCo, OpenModelica, the firmware and the browser, and no constant has a second copy.
+5. Everything has an entity id (`part:sun`, `net:VM`, `wire:W07`, `param:reducer.module`, `check:thermal.winding`, `signal:iq`,
    `block:ctrl.vel_loop`, `req:torque_peak_nm`, `plot:bode.velocity`, `step:12`) and `depends_on` links, so a comment on a gear tooth can be
    followed to friction, control, heat and print time.
-6. **Fast.** Sizing answers in under 2 s. Nothing reruns unless its inputs changed. Slow stages report progress through `ctx.log`.
-7. **Honest about the unknown.** Anything to be measured on arrival (encoder board outline, driver height) is a parameter with a "measure me" flag.
+6. Sizing answers in under 2 s. Nothing reruns unless its inputs changed. Slow stages report progress through `ctx.log`.
+7. Anything that has to be measured when the parts arrive (encoder board outline, driver height) is a parameter with a "measure me" flag.
 
 ## Tool choices (measured on the workstation, see bench/)
 | Job | Tool | Notes |
@@ -82,15 +82,15 @@ Reducer numbers for sizing (estimates, randomise): cycloidal eta 0.82 (0.65-0.90
 
 ## Plant model (Rust `core/`, mirrored in Modelica and MJCF)
 States: motor angle and speed, output angle and speed, iq, winding and housing temperature. Motor electrical, amplitude convention (phase-neutral amplitudes, torque = Kt iq):
-`L diq/dt = vq - R(T) iq - (2/3) Kt w_m`, copper loss `1.5 R iq^2`, voltage limit `v_bus / sqrt(3)`. The 2/3 is not optional: it is what makes
+`L diq/dt = vq - R(T) iq - (2/3) Kt w_m`, copper loss `1.5 R iq^2`, voltage limit `v_bus / sqrt(3)`. Never leave out the 2/3: it makes
 electrical power 1.5 vq iq equal mechanical power, and it reproduces the measured 99.4 rpm/V. Add a power-balance test. Reducer: spring-damper with a backlash dead zone, and friction
 as a torque budget with Coulomb, viscous, Stribeck and load terms (BAM model M4, arXiv 2410.08650) that can only stop motion, never reverse it.
 Do not also multiply by an efficiency: the load term is `(1 - eta) * |transmitted torque|`, so `eta` enters exactly once.
 MuJoCo has no native Stribeck or backlash: referee matched physics (same terms through a limited joint and applied forces), and say what is not compared.
 Load: arm plus payload under gravity, external torque input. Angle 0 = arm hanging down, pi = upright. Encoders are quantised and delayed.
 Controller interface: at 1 kHz the controller returns `iq_ref`; the inner current loop runs in the plant step.
-Policies are trained on what the firmware can actually know: quantised, delayed encoder readings, its own speed estimate, and winding
-temperature from its own thermal model, never the true simulator state. Observation vocabulary for policies (firmware, Rust and browser implement exactly these): `cos_q sin_q w q_err w_ref iq_prev tw_norm qm_lag`.
+Policies are trained only on what the firmware knows: quantised, delayed encoder readings, its own speed estimate, and winding
+temperature from its own thermal model. They never see the true simulator state. Observation vocabulary for policies (firmware, Rust and browser implement exactly these): `cos_q sin_q w q_err w_ref iq_prev tw_norm qm_lag`.
 Policy file: `{task, rate_hz, obs:[{name,scale}], layers:[{W,b}], activation:"tanh", action:"iq_ref", action_scale, metrics, curve}`.
 Tasks: `swingup` (payload too heavy to lift statically inside the continuous current limit, so it must pump energy, then balance) and `track`
 (follow a trajectory with unknown payload, friction, backlash and wear). Always report the classical controller on the same episodes.
@@ -104,8 +104,8 @@ Tasks: `swingup` (payload too heavy to lift statically inside the continuous cur
 
 ## Studio (`studio/`)
 React + TypeScript + three.js + Vite, served by FastAPI at a relative base path (it must work under `/knuckle/` behind a proxy and as static files).
-It reads only `manifest.json` and artefacts, plus the API when present. Character: confident, a bit punk, industrial zine meets precision
-instrument; the layered "sandwich" is the central visual idea. Plain words, no hype, no invented numbers.
+It reads only `manifest.json` and artefacts, plus the API when present. It should look confident and a bit punk, part industrial
+zine and part precision instrument, with the layered "sandwich" as the central visual idea. Its text uses plain words, without hype or invented numbers.
 
 ## Printing
 Printer: Bambu X1C, 0.4 mm nozzle. Slicer: `~/bs-test/bambu-studio/AppRun` (not on PATH). Flatten presets with
@@ -116,7 +116,8 @@ Printer: Bambu X1C, 0.4 mm nozzle. Slicer: `~/bs-test/bambu-studio/AppRun` (not 
 - Shared machine (24 threads, 29 GB, mostly used). Stay under 3 GB and 8 threads outside short benchmarks. Kill nothing you did not start.
 - Temporary files go to `$TMPDIR` under `/var/tmp`, never `/tmp` (small RAM disk). `export TMPDIR=$PWD/.cache/tmp`.
 - Python: `uv run ...` in this repo. To add a dependency: `flock .uvlock uv add <pkg>`. Never pip install outside a venv. No sudo.
-- Edit only the files you own. Need a change elsewhere? Put it in your report.
+- Edit only the files you own. If you need a change elsewhere, put it in your report.
+- Text that people read follows [WRITING.md](WRITING.md).
 - No git commits, no pushes, no accounts, no purchases, nothing sent to the printer.
 - No personal names or details in code, UI, metadata or web requests.
 - Tests in `tests/test_<area>.py`, quick ones under 30 s in total; mark slow ones `@pytest.mark.slow`.
@@ -161,14 +162,14 @@ Such a design can be commented on, but the agent does not answer for it and noth
 `open` until somebody works through it. Set `KNUCKLE_HOME` to a folder of its own to keep comments and builds out of the checkout.
 
 ## Easy to assemble, easy to repair (owner's requirement, 2026-12-23: "it's gonna break, a lot")
-A design is not finished until its repair is designed. Applies to this joint and to every robot built from it.
-1. **Swap, then fix.** Whole modules come out fast with connectors, not by desoldering. Anything soldered sits on one module that swaps as a unit.
-2. **Cheap parts break first.** Give each load path one deliberate weak, quick-to-print part (a fuse) that protects motor, bearings and electronics.
-3. **Few tools, few screw types.** Target: one or two hex keys, at most three screw lengths per module. Metal inserts or nuts wherever a screw is
-   removed more than once; no glue on parts that wear.
-4. **Reachable.** The parts most likely to fail (gears, output, cables, encoder) come out without taking the rest apart.
-5. **Impossible to assemble wrong.** Keyed parts, engraved part names and arrows, connectors that only fit one way.
-6. **The system helps.** For every part: likely failures, symptoms, how to confirm, steps and minutes to replace, print time, price, spare to keep.
+A design is not finished until its repair is designed. This applies to this joint and to every robot built from it.
+1. Whole modules come out quickly on connectors, without desoldering. Anything soldered sits on one module that is swapped as a unit.
+2. Cheap parts break first: give each load path one weak, quick-to-print part (a fuse) that protects motor, bearings and electronics.
+3. Keep the tools and screw types few. The target is one or two hex keys and at most three screw lengths per module. Use metal inserts or nuts wherever a
+   screw is removed more than once, and no glue on parts that wear.
+4. The parts most likely to fail (gears, output, cables, encoder) come out without taking the rest apart.
+5. Parts must be impossible to assemble wrong: keyed parts, engraved part names and arrows, connectors that only fit one way.
+6. For every part the system lists likely failures, symptoms, how to confirm, steps and minutes to replace, print time, price, and the spare to keep.
 Checks (`check:repair.*`): minutes and screws to replace each likely-to-fail part, number of tools, number of screw types, parts glued or soldered in place,
 print time of the sacrificial parts. `guide` also writes `repair.json`; the studio gets a "What broke?" entry that starts from the symptom.
 
@@ -180,7 +181,7 @@ print time of the sacrificial parts. `guide` also writes `repair.json`; the stud
 - PC is not a gear material. The circuit carrier is never fibre-filled. PA6-CF, PET-CF and PPA-CF do not work with the AMS.
 
 ## Findings that arrived after the start (bench/fea, bench/physics-rl): integration must verify they are used
-- **Heat:** plastic hardly spreads heat. 8 W in a motor bolted to 3 mm PETG gives about 130 C, not the 45 C of a lumped estimate (13 K/W).
+- **Heat:** plastic hardly spreads heat. 8 W in a motor bolted to 3 mm PETG gives about 130 C (13 K/W), where a lumped estimate says 45 C.
   PETG at 25 C ambient therefore allows about 2.5 W of continuous copper loss, ASA about 4.5 W, unless a metal ring or airflow is designed in.
 - **Tooth strength:** use the rule in `library/materials.json` `_gear_basis` (continuous torque against continuous limits, peak against peak limits).
   Real root stress is about 1.8 x plain Lewis: use that only to compare with finite-element results.

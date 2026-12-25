@@ -23,11 +23,11 @@ Date 2026-12-23. Nothing here is a vendor number unless marked CLAIM.
 Stress (clearance 0.8 mm instead of 0.45, same pads, `stress/`): Freerouting 100% routed, 0 vias, 606.0 mm, 118 segments, DRC clean (run once, about 20 s wall). claude-direct did NOT finish: no solution after more than 7 minutes of reorder-and-retry (I killed it, the number of orderings tried was not logged). So the equal verdict above holds only for the easy rules; my router has no real rip-up/negotiation, Freerouting does.
 
 ## GPU note
-The GPU PC's GTX 1060 changes nothing here: this board needs a 3 s CPU router. The only GPU router seen (OrthoRoute) targets thousands of nets. A GPU would matter for the later steps (rendering, maybe FEA), not for routing.
+The GPU PC's GTX 1060 changes nothing here, because a CPU router does this board in 3 s. The only GPU router seen (OrthoRoute) targets thousands of nets. A GPU would only matter for the later steps (rendering, maybe FEA).
 
-## Decision: external tools vs "Claude just does it"
-* Placement: Claude directly. A 10-row table is the placement; pcbnew only loads footprints and writes the file. No placement tool was needed or tested (courtyards in the circle fit by hand, checked by DRC).
-* Routing: both work. Freerouting is the safe default for anything dense or unknown; the 200-line numpy router matched it (556 vs 565 mm, 0 vias, DRC clean) in 3 s and gives full control of the wire rules, so it is a valid cross-check and a fallback when Java 25 is a problem, but it fell over at 0.8 mm clearance where Freerouting still routed 100% with 0 vias, so Freerouting is the primary. Recommended: run BOTH in the pipeline, take the shorter DRC-clean result, fail loudly if neither is clean.
+## Decision: external tools or Claude directly
+* Placement: Claude does it directly in a 10-row table; pcbnew only loads footprints and writes the file. No placement tool was needed or tested (courtyards in the circle fit by hand, checked by DRC).
+* Routing: both work. Freerouting is the safe default for anything dense or unknown. The 200-line numpy router matched it (556 vs 565 mm, 0 vias, DRC clean) in 3 s and gives full control of the wire rules, so it is a valid cross-check and a fallback when Java 25 is a problem. It found no solution at 0.8 mm clearance, where Freerouting still routed 100% with 0 vias, so Freerouting is the primary. Recommended: run BOTH in the pipeline, take the shorter DRC-clean result, fail loudly if neither is clean.
 * Checking: never Claude's own judgement; always `kicad-cli pcb drc` (it caught the bug that my own checker would have missed: square pin-1 pads).
 * Netlist-as-code: no tool is needed for a 15 net board; a python table feeding pcbnew is smaller than SKiDL and has no failure modes. SKiDL is the pick only if a real schematic is wanted. atopile and circuit-synth rejected, tscircuit not usable as a router here.
 

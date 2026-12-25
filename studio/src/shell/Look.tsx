@@ -22,7 +22,7 @@ export function LookSwitch() {
       </div>
       <div className="look-more">
         <button role="switch" aria-checked={theme === "dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><i aria-hidden="true" />Dark</button>
-        <button role="switch" aria-checked={quiet} onClick={() => setQuiet(!quiet)}><i aria-hidden="true" />Quiet<small>calm colours, no texture, no moves</small></button>
+        <button role="switch" aria-checked={quiet} onClick={() => setQuiet(!quiet)}><i aria-hidden="true" />Quiet<small>calm colours, no texture or movement</small></button>
       </div>
     </div>
   );

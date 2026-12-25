@@ -58,7 +58,7 @@ export function Search({ data, size }: { data: ParetoFile; size: DesignPoint }) 
         <label>Across <select value={xk} onChange={(e) => setX(e.target.value)}>{AXES.map((k) => <option key={k} value={k}>{label(k)}</option>)}</select></label>
         <label>Up <select value={yk} onChange={(e) => setY(e.target.value)}>{AXES.map((k) => <option key={k} value={k}>{label(k)}</option>)}</select></label>
       </div>
-      <Figure entity="plot:sizing.pareto" title="Every design that survived" sub="Hollow rings break a requirement. The line is the edge where nothing is better on both axes. The large dot is the design you have now."
+      <Figure entity="plot:sizing.pareto" title="The best designs of the search" sub="Hollow rings break a requirement. The line is the edge where nothing is better on both axes. The large dot is the design you have now."
         legend={fams.map((f, i) => ({ name: f, color: seriesColor(i), mark: "dot" }))}
         table={() => ({ head: [{ label: "Design" }, { label: label(xk), unit: unit(xk) }, { label: label(yk), unit: unit(yk) }, { label: "Meets every limit" }], rows: pts.map((p) => [p.name, p.x, p.y, p.out ? "no" : "yes"]) })}>
         <div ref={ref} className="plot pick" style={{ height: H }} role="group" tabIndex={0} aria-label={`${pts.length} designs, ${label(yk)} against ${label(xk)}. Click one to read it.`}
@@ -85,7 +85,7 @@ export function Search({ data, size }: { data: ParetoFile; size: DesignPoint }) 
       </Figure>
       {cur && <Detail c={cur} best={best} size={size} xk={xk} yk={yk} onClose={() => setPick(null)} />}
       <section className="me-dead">
-        <h3 className="k-h3">Why the others died</h3>
+        <h3 className="k-h3">Why the others dropped out</h3>
         <p className="k-note">Of the {data.stats.space.toLocaleString("en-GB")} combinations, how many each rule removed first. A design can break several rules; it is counted at the first.</p>
         <ul className="me-deaths">{dead.map((d, i) => (
           <Commentable as="li" look="row" key={i} entity="plot:sizing.pareto">
@@ -111,7 +111,7 @@ function Detail({ c, best, size, xk, yk, onClose }: { c: Candidate; best: Candid
       <header><h3 className="k-h3">{c.family} gearbox, {c.motor}, {num(c.ratio)} : 1, {c.material_gears} gears</h3><button className="k-btn small" onClick={onClose}>Close</button></header>
       <div className="k-scroll"><table className="k-table"><thead><tr><th /><th className="n">This design</th><th className="n">Current design, as the search estimated it</th></tr></thead>
         <tbody>{keys.map((k) => { const cur = size.predicted[k]; return <tr key={k} className={k === xk || k === yk ? "me-axis" : ""}><td>{label(k)}</td><td className="n">{withUnit(c.metrics[k], unit(k))}</td><td className="n">{cur == null ? "" : withUnit(cur, unit(k))}</td></tr>; })}</tbody></table></div>
-      <p className="k-note">Both columns are the search's own quick estimates, so they can be compared with each other. The later steps work the current design out in detail: those numbers are on the other pages, and they are the ones that count.</p>
+      <p className="k-note">Both columns are the search's own quick estimates, so they can be compared with each other. The later steps work the current design out in detail. Go by those numbers, which are on the other pages.</p>
       <p>{same ? "This is the design you have now." : c.id === best.id ? "This is the design the search ranked first." : lose.length ? <>It ranked below the best because of {lose.map((x) => TERM[x.k] ?? x.k).join(", ")}.</> : "It scores almost the same as the best."}{" "}
         {broken.length > 0 ? <b>It breaks {plural(broken.length, "requirement")}: {broken.map(([k]) => k.replace(/_/g, " ")).join(", ")}.</b> : "It meets every requirement."} Limited by: {Object.values(c.limits).join(", ")}.</p>
       <div className="me-row">

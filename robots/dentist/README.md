@@ -1,26 +1,26 @@
 # The Dentist
 
-**A small robot that pulls dandelions out of a lawn, with the top 7 cm of their roots, and takes them away.** It drives on its own,
-finds the flowers' rosettes with a camera, winds a corkscrew 73 mm into the ground around each one, lifts the plug out and drops it
-into its own bin. When four are in, it empties the bin on a mat at the edge of the lawn. The few weeds that fall off on the way it
-looks for, and what it can't pick up again it puts on a list for you.
+The Dentist is a small robot that pulls dandelions out of a lawn, with the top 7 cm of their roots. It drives on its own and finds
+the rosettes with a camera. It winds a corkscrew 73 mm into the ground around each one, lifts the plug out and drops it into its
+bin. After four weeds it empties the bin on a mat at the edge of the lawn. If a weed falls off on the way, the robot looks for it.
+A weed that it can't pick up again goes on a list for you.
 
 | | |
 |---|---|
 | ![The robot, with its antenna on a dandelion stalk](media/robot.jpg) | ![One pull in four steps, cut open](media/one_pull.jpg) |
 
-> **Status: nothing here has been built, and no part of it has touched a lawn.** Every number below is calculated or
-> simulated. The soil numbers are good to about a factor of two. The program that recognises dandelions in a picture and
+> **Nothing here has been built, and no part of it has touched a lawn.** Every number below is calculated or simulated. The soil numbers are good to about a factor of two. The program that recognises dandelions in a picture and
 > the program that reads the sensors and drives the motors are not written yet. Have someone qualified check the design
 > before you build or run it.
 
-**Play with it** in the studio of this repository. Move the soil, the slope, the battery's age or the camera's error, and watch what gives first:
+You can try it in the studio of this repository, where you change the soil, the slope, the battery's age or the camera's error and see
+which part reaches its limit first:
 
 ```sh
 uv run python robots/dentist/studio.py && uv run knuckle open      # then pick "The Dentist" at the top right
 ```
 
-## In numbers
+## Size, speed and price
 
 | | |
 |---|---|
@@ -29,38 +29,38 @@ uv run python robots/dentist/studio.py && uv run knuckle open      # then pick "
 | Run time | 3.0 h new, 2.4 h with an aged battery, 2.1 h aged at 5 °C. Aged, cold **and** in long grass: 1.9 h, which misses the 2 h goal |
 | In two hours (simulated, 20 lawns) | typically 43 weeds pulled (17 to 68) and 114 m² looked at. With a camera that is 8 mm off instead of 5: 30 |
 | A whole 240 m² lawn | 3.7 to 6.3 hours of work and 2 to 4 charges |
-| Won at the first or second try | 90 % of the weeds it went for, 74 % with the worse camera |
+| Pulled at the first or second try | 90 % of the weeds it went for, 74 % with the worse camera |
 | Fell off before the bin | 3 of 171 in the weed simulation. The camera then looks 13 cm around the hole, and the robot tries once more. On the 20 lawns, 19 of 829 weeds fell, 8 stayed lying there, and 6 of those were on the list |
-| Bin emptied completely | 29 of 42 loads in simulation. Otherwise one or two weeds stay in until the next load |
+| Bin emptied completely | 29 of 42 loads in simulation. In the others one or two weeds stayed in until the next load |
 | Highest pressure on the lawn | 8 kPa on a young lawn, under a wheel. 18 to 21 kPa on a moist one, under the foot while it pulls. For comparison: 70 kg on one shoe of 200 cm² is 34 kPa |
 | Parts | about £1,130 for the parts that have been priced, or £800 for a version that manages only young, soft lawns. **Some 25 things on top have no price yet**: small bearings, relay and MOSFET board, 5 V supply, sensors, buttons, plugs, screws, filament, a charger, having the battery welded and more. They are listed at the end of `budget/prices.toml`. So is the source of position corrections: a paid service, or a second receiver for about £300 |
 | Machine shop | none. Every custom part is printed or cut by hand, see [below](#how-it-is-made) |
 
 ## What it will not do
 
-- **Just-sown grass.** Wait 6 to 8 weeks, until the turf holds together. Before that the plug falls apart in the coil.
+- **Newly sown grass.** Wait 6 to 8 weeks, until the turf holds together. Before that the plug falls apart in the coil.
 - **Dry or firm soil.** At about 20 kPa of shear strength the corkscrew's motor reaches its limit. In firmer soil, or facing downhill, the
-  screw lifts the robot off its wheels instead of going in. The program stops when the screw gets no deeper, or when the robot leans more
-  than 3 degrees or turns more than 4, backs out and moves on. Best is a day or two after rain. The 20 kPa hold only where the ground
+  screw lifts the robot off its wheels instead of going in. When the screw gets no deeper, or the robot leans more than
+  3 degrees or turns more than 4, the program stops, backs the screw out and moves on. Best is a day or two after rain. The 20 kPa hold only where the ground
   under the foot is level with the ground under the wheels to about 2 mm. Where it stands 3 mm higher, the limit is about 16.
-- **Kill every weed at once.** Dandelion roots go down 15 to 45 cm, and the screw takes the top 7 cm. Some come back. For
+- **Kill every weed the first time.** Dandelion roots go down 15 to 45 cm, and the screw takes the top 7 cm. Some come back. For
   dock, another weed with a taproot, one study found 73 % regrowth after cutting at 5 cm and 20 % at 10 cm. So the robot has to
   come round again every 2 to 8 weeks.
 - **Work under trees or along walls.** It needs open sky for its position. The dock and the emptying spot must stand at least
   2 m from walls, hedges and trees.
-- **Notice a position that slides away slowly.** It compares the satellites with its wheels. A jump, or a slide faster than about 10 cm/s, makes it stop.
-  Below about 5 cm/s it follows the wrong position, also over the edge of the lawn. Whether a receiver ever does this is not known, and no simulation
-  here contains it. So stay near on the first days, and keep it away from ponds, steps and roads.
-- **Slippery wet grass.** In ordinary moist soil the robot then turns instead of the screw, even on level ground, and gives
-  that weed up. It never pulls on more than 10 degrees of slope.
+- **Notice a position that drifts slowly.** It compares the satellites with its wheels, and stops at a jump or at a drift faster than about 10 cm/s.
+  Below about 5 cm/s it follows the wrong position, even over the edge of the lawn. Nobody knows whether a receiver ever drifts like this, and no
+  simulation here includes it. Stay near on the first days, and keep the robot away from ponds, steps and roads.
+- **Pull on slippery wet grass.** In ordinary moist soil the screw then turns the robot, even on level ground, and the robot gives that
+  weed up. It never pulls on more than 10 degrees of slope.
 
 ## How one pull works
 
 1. **Foot down.** Between pulls the screw leans back over the bin, so it stands up first. Then a crank lowers a ring onto the grass.
-   Four thin steel fins under it stop the robot from turning around its own screw. Three small flaps feel the ground. The screw gets
+   Four thin steel fins under it stop the robot from turning around its own screw. Three small flaps feel the ground, and the screw gets
    power only while all three are pressed.
-2. **Screw in.** The coil is a shop-bought hand weeder without its handle. After the first turn it pulls itself down, which
-   also presses the foot onto the lawn. That is why such a light robot can do this.
+2. **Screw in.** The coil is a shop-bought hand weeder without its handle. The robot's weight pushes in the first turn. After that
+   the coil pulls itself down and presses the foot onto the lawn, so the robot can stay light.
 3. **Lift.** At the bottom, the feed runs a little slower than the coil's pitch, which shears the plug loose. The lift then needs
    about a fifth less force than a straight pull from the same depth. A few quick turns shake soil back into the hole.
 4. **Tip and push off.** In the last 11.5 mm of the lift, a slot tips the screw 55 degrees back over the bin. It turns
@@ -70,7 +70,7 @@ uv run python robots/dentist/studio.py && uv run knuckle open      # then pick "
 
 ## How it is made
 
-No milling, turning or laser cutting. What carries load in metal comes from a shop.
+You print the custom parts or cut them by hand. The metal parts that carry load are bought.
 
 - **3D printer.** The plates are laid out for a Bambu Lab X1C with its standard 0.4 mm hardened nozzle, and keep clear of the 18 x 28 mm
   corner in front on the left that it can't reach. Any printer with a bed of 250 x 250 mm that prints nylon with carbon fibre will do.
@@ -82,12 +82,12 @@ No milling, turning or laser cutting. What carries load in metal comes from a sh
   measure them, change the numbers in the CAD files, and only then print the plates that hold them. The shell can be printed at any time.
 - **Hacksaw and file** for the corkscrew's handle, two lead screws and four fins from a steel strip.
 - **Hand drill** for one hole, through the corkscrew's shank. A printed guide holds the drill straight.
-- **Shop parts where plastic will not do:** the corkscrew, bearings, lead screws and nuts, bolts, and a toothed aluminium sleeve that
-  is glued into the corkscrew motor's gear, because a printer cannot make that motor's fine teeth.
+- **Bought parts:** the corkscrew, bearings, lead screws and nuts, bolts, and a toothed aluminium sleeve that
+  is glued into the corkscrew motor's gear, because the motor's teeth are too fine to print.
 
 The strength checks of the printed parts take nylon that is soaked with water, at the most the motors may do, with a safety
 factor of 1.5 already taken off. The tightest are the teeth of the corkscrew motor's gear and the leaf of the release disc, both at nearly all of the 43 MPa allowed.
-That is why the program limits this motor to 2.2 N·m, only 4 % more than it needs in the firmest soil it is made for. Next come the groove that guides the corkscrew, at 15 of 17 if a
+For their sake the program limits this motor to 2.2 N·m, 4 % more than it needs in the firmest soil it is made for. Next come the groove that guides the corkscrew, at 15 of 17 if a
 stone pushes its tip aside with 20 N, the foot crank's inner teeth at 30 of 36, and the bolt pressing on the inside of the screw's shaft at 25 of 36. The corkscrew hangs on two pins and is kept upright by two more in grooves, which
 leaves its tip about 3 mm of play. Printed parts differ a lot from printer to printer, so load the
 finished tower on a stand first, with 25 kg and at the screw's full torque, as the build steps say. The print files are in `cad/print/`, the step-by-step instructions in the 3D model.
@@ -118,7 +118,7 @@ safety rules first.
 
 ## What can hurt you
 
-The robot has rules against each of these, but rules can fail and none has been tested on a real machine.
+The robot has a rule against each of these. Rules can fail, and none of these has been tested on a real machine.
 
 - **Before a hand goes near the screw, the foot or the paddle, and before you lift the robot: red button in, battery out, gloves on.**
   When it calls for help, its motors are off, but only a program holds them off.
@@ -146,14 +146,14 @@ The robot has rules against each of these, but rules can fail and none has been 
 
 | Folder | What it does |
 |---|---|
-| `params.toml` | the one set of numbers that everything else reads |
+| `params.toml` | the numbers that everything else reads |
 | `autopilot/` | the driving program: map, search lanes, position, pulling, trouble, and the safety rules in `safety.py`. The simulations and the tests run this same code |
 | `firmware/` | the safety rules again, in C++ for the motor controller, compared with the Python ones over 90,000 random steps |
 | `pull/` | the robot against the soil: does it hold, tip or turn, and how hard does it press |
 | `handover/` | weeds from the screw into the bin and out of it, in a physics simulation |
 | `lastmile/` | the last 16 cm, when the weed is out of the camera's view |
 | `mission/` | whole working days on made-up lawns with trees, pets, bad position signals and lookalike plants |
-| `budget/` | weight, balance, torque, energy and prices. **A failing check is shown as failing** |
+| `budget/` | weight, balance, torque, energy and prices, with every check that passes or fails |
 | `analysis/` | 2,520 simulated pulls, one for every soil, slope, bump and grass that the studio lets you choose |
 | `cad/` | the 3D model as text files, for the 3D Builds page on claude.ai; `robot.glb`, `motion.json` and `plates.json` are the same model for the studio; print files and the dock's mark in `cad/print/` |
 | `studio.py` | hands all of it to the KnuckleSandwich studio |
@@ -169,7 +169,8 @@ uv run pytest tests/test_dentist_*.py
 
 ## When it calls for help
 
-It would rather call than guess. Then it stops, switches the motors' supply off, says why, and waits for somebody to press start.
+When something is wrong and the program can't sort it out, the robot stops, switches the motors' supply off, says why, and waits for
+somebody to press start.
 **Before you put a hand near the screw, the foot or the paddle: red button in, battery out, gloves on.**
 
 | It says | What happened, and what to do |
@@ -183,26 +184,26 @@ It would rather call than guess. Then it stops, switches the motors' supply off,
 | the bin does not get empty, askew on the mat, cannot back up to the mat | Look at the bin and the mat |
 | the foot does not close, the screw does not stand up, pull stuck, paddle stuck | Something jams. Look for grass, soil or a stone, also in the slot that tips the screw |
 | battery flat, does not charge, loose contact, servos silent, computer silent, sensors lost, unknown tool | Check the battery, the plugs and the dock |
-| lifted, tilted, red button, touched all the time | As it says |
+| lifted, tilted, red button, touched all the time | The message names the cause |
 | waiting for start, too dark, battery not full, touched | It could not leave the dock within 10 minutes of a press. Press again when that is over |
 | stuck: and what it was doing | The program itself did not get on. Press start. If it happens again, it is a fault worth reporting |
 
 **Never wind the lift part of the way.** Its servo tells the angle, but not whole turns, 8 mm each. If somebody winds it by whole turns while the
 power is off and then stops halfway, the robot doesn't notice, and the leaning screw can scrape the paddle.
 
-In 256 simulated runs of all kinds, many of them made hard on purpose, it called 22 times: 11 times in doubt about its position, 6 times stuck in a hole or on a root, and
+In 256 simulated runs, many of them with extra trouble added, it called 22 times: 11 times in doubt about its position, 6 times stuck in a hole or on a root, and
 5 times at the dock. On the 20 ordinary lawns, and in 12 runs over a whole lawn, it never called. It left the lawn once, by 1 mm: with a hedge along the dock's side and a looser limit on the satellite signal than the one that is set.
-After three places in a row that are too firm it does not call. It drives home and tries again the next morning, or when somebody presses start.
+After three places in a row that are too firm it drives home without calling, and tries again the next morning or when somebody presses start.
 
 At the end of the job it hands you a list (`Pilot.left_over()`): weeds that lie on the lawn, that would not come out, or that it could not reach.
 A plant that it missed twice also counts as "lying", because the camera can't tell the two apart.
 
-## Checks that fail today
+## Checks that fail
 
-`budget/budget.py` lists every check with its limit. These miss it:
+`budget/budget.py` lists every check with its limit. These are the ones that miss it:
 
-- **The two things the whole idea rests on have little room.** The soil figures are only good to about a factor of two, so the
-  budget asks for 1.5 times what is needed. In moist soil the robot's weight is 1.48 times the push the screw's first turn needs on
+- **Weight and grip have little to spare.** The robot needs enough weight to push the screw in and enough grip not to be turned by it. The
+  soil figures are only good to about a factor of two, so the budget asks for 1.5 times what is needed. In moist soil the robot's weight is 1.48 times the push the screw's first turn needs on
   level ground, but only 1.05 times when it faces 10 degrees downhill. Foot, fins and wheels hold 1.18 times the twist of the screw.
 - **Ground 3 mm higher under the foot than under the wheels.** In moist soil the robot turns 8 degrees instead of the 4 it
   may, so it stops that pull and moves on.
@@ -223,9 +224,9 @@ A plant that it missed twice also counts as "lying", because the camera can't te
 
 ## Ways to unload a screw that did not work
 
-So that nobody has to try them again. All in simulation, with weeds that bend and tangle.
+These were tried in simulation, with weeds that bend and tangle.
 
-| Idea | Why not |
+| Idea | What happened |
 |---|---|
 | A soft comb that strips the weed onto a tray, and the tray tips into the bin | 0 of 48 weeds reached the bin |
 | A bin that slides under the raised screw | weeds dropped in, but after about four it jammed and could not be emptied |
@@ -237,6 +238,6 @@ So that nobody has to try them again. All in simulation, with weeds that bend an
 
 [Depth and regrowth of dock](https://kbe.fp.tul.cz/images/pdfka/vedecke%20publikace/nadobove%20experimenty/stoviky/Grassl.%20Sci.%20in%20Europ._Mechan.%20weeding%20of%20Rum.%20obtusifolius_Hujerova_2011.pdf) (which cites the 1993 study with the 73 and 20 %; its own trial found 37 % at 5 cm and 28 % at 20 cm) and
 [dandelion roots](https://gardenorganic-assets.s3.eu-west-2.amazonaws.com/documents/taraxacum-spp.pdf). Prices, with dates and shops, are in
-`budget/prices.toml`. What the simulated lawns assume is in `mission/assumptions.toml`, and guesses are marked as guesses.
+`budget/prices.toml`. What the simulated lawns assume is in `mission/assumptions.toml`, where guesses are marked.
 
 The code and the design files are under the repository's [licence](../../LICENSE): do what you want, with no warranty of any kind.

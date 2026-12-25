@@ -31,7 +31,7 @@ export function Shop({ S, sheets, design }: { S: Shopping; sheets: Sheet[]; desi
   return (
     <section className="k-section" id="pl-shop">
       <header><h2 className="k-h2">What to buy</h2><span className="k-note">Prices read from the shops on {dates[0] === dates.at(-1) ? day(dates[0]) : `${day(dates[0])} to ${day(dates.at(-1)!)}`} {dates.at(-1)!.slice(0, 4)}</span></header>
-      <p className="k-prose">This is not the whole bill: <button className="k-link" onClick={() => { if (free.current) { free.current.open = true; free.current.scrollIntoView({ block: "center" }); } }}>{missing.length + 1} more things</button> have no price here. {sold > 0 && <>{sold} of the {S.rows.length} lines were sold out on the day they were read.</>}</p>
+      <p className="k-prose">These sums are not the whole bill, because <button className="k-link" onClick={() => { if (free.current) { free.current.open = true; free.current.scrollIntoView({ block: "center" }); } }}>{missing.length + 1} more things</button> have no price here. {sold > 0 && <>{sold} of the {S.rows.length} lines were sold out on the day they were read.</>}</p>
 
       <div className="pl-switch">
         <div className="pl-two" role="group" aria-label="Which parts">

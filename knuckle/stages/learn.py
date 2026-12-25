@@ -177,7 +177,7 @@ def learn_stage(ctx):
         "training": "PPO, hand-written in Rust (core/src/ppo.rs): two hidden layers of 32, advantage estimation, Adam, step size adapted to the measured policy change",
         "randomised": {k: v["rand"] for k, v in plant["params"].items() if v.get("rand")},
         "seen_by_the_policy": OBS_MEANING, "never_seen": "true angles, speeds, payload, friction, temperatures",
-        "exam": "2048 joints and trajectories nobody trained, tuned or selected on; reference physics (f64, 20 us steps); both controllers get the same ones",
+        "exam": "2048 joints and trajectories that were never used for training, tuning or choosing; reference physics (f64, 20 us steps); both controllers get the same ones",
         "classical": {"swingup": "energy pumping with the direction from the output encoder, then PD with gravity feed-forward, 1 kHz", "track": "computed torque with friction feed-forward, PI + D, 1 kHz",
                       "tuning": "cross-entropy search over eight gains on the policy's own reward and randomisation"}})
     names = {"swingup": "Swing-up and balance", "track": "Follow a moving target"}
@@ -221,7 +221,7 @@ def learn_stage(ctx):
         check(f"check:learn.{task}_physics_gap", f"{names[task]}: training shortcuts do not matter", abs(out["tasks"][task]["training_physics_gap"]["success"]) * 100, 2.0, "%", "max",
               "Difference in success between the fast training physics (f32, 250 us) and the reference physics (f64, 20 us) on the same joints.", ["check:model.openmodelica"], "model", 0.1)
         check(f"check:learn.{task}_heat", f"{names[task]}: hottest winding", max(sp["hottest_winding_c"], sc["hottest_winding_c"]), par["T_w_max"], "degC", "max",
-              "Highest winding temperature in any exam episode, starting cold. Seconds of work, not a continuous rating.", ["param:plant.T_w_max", "param:plant.R_wh"], "thermal", 0.1)
+              "Highest winding temperature in any exam episode, starting cold. An episode lasts only seconds, so this does not give a continuous rating.", ["param:plant.T_w_max", "param:plant.R_wh"], "thermal", 0.1)
         E.append(Entity(id=f"block:policy.{task}", title=f"Learned controller: {names[task].lower()}", domain="learning", value=round(sp["success"] * 100, 2), unit="% of unseen joints",
                         note=f"Small neural network (32-32), {P.rate_hz:.0f} decisions per second, trained for {T['seconds']:.0f} s on {ENVS} simulated joints.", confidence="calculated", source=f"policy_{task}.json",
                         depends_on=pid + ["param:plant.enc_out_bits", "param:plant.enc_delay", "param:plant.i_cont" if task == "swingup" else "param:plant.i_peak", f"block:classic.{task}"]))

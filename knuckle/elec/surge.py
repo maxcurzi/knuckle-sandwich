@@ -175,7 +175,7 @@ def analyse(sizing: dict, req: dict, motor: dict, el_paths: dict | None = None, 
         "supply_advice": {
             "battery": f"A 6S Li-ion or LiPo pack takes the regenerated current back: the worst stop returns up to {p_peak:.0f} W for {lim['t_stop_s'] * 1e3:.0f} ms = {i_chg:.1f} A, below 1C for a pack of {math.ceil(i_chg):d} Ah or more. Keep the full-charge voltage at or below {clamp['vwm_v']:.0f} V (6S = 25.2 V).",
             "bench_supply": f"A bench supply cannot take current back: the clamp then dissipates {lim['e_clamp_j']:.1f} J per hard stop ({stops_per_min:.0f} stops per minute at {STOPS_AVG_W:.0f} W average). Set the supply to 24 V (never above {clamp['vwm_v']:.0f} V) and keep the firmware speed limit.",
-            "capacitor_only": f"Absorbing the {lim['e_clamp_j']:.1f} J in capacitance alone would need {c_needed * 1000:.0f} mF at the clamp's breakdown: the clamp does it, not the capacitor.",
+            "capacitor_only": f"Absorbing the {lim['e_clamp_j']:.1f} J in capacitance alone would need {c_needed * 1000:.0f} mF at the clamp's breakdown, so the clamp has to take it.",
             "if_stops_are_frequent": "add a brake chopper (a 10 ohm 25 W resistor switched at 29 V by a comparator) between the XT30 and the driver: not designed here, not needed for single hard stops."},
         "numbers": {"j_eq_motor_kgm2": round(pn["J_eq_motor"], 7), "w_noload_out_rad_s": round(w_nl / ratio, 2), "e_cap_before_clamp_j": round(e_cap_free, 3)},
     }

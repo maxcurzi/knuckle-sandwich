@@ -117,7 +117,7 @@ export function Fitting({ sheet, ix, layout, placement, onLit }: { sheet: WireSh
 function Continuity({ c, at }: { c: NonNullable<WireSheet["final_continuity"]>; at: (n: string) => string }) {
   return (
     <Plate as="section" role="card" seed="continuity" className="el-cont">
-      <h3 className="k-h2">Every wire is in. Now the meter</h3>
+      <h3 className="k-h2">All wires are in. Test them with the meter</h3>
       <p>Multimeter on beep, no power. {plural(c.beep.length, "pair")} of pins must beep, {plural(c.no_beep_pairs_of_nets.length, "pair")} of nets must stay silent.</p>
       <p className="k-note">{c.note}</p>
       <details><summary>These must beep</summary><ul className="el-pairs">{c.beep.map((b, i) => <li key={i}>{at(b[0])} to {at(b[1])}</li>)}</ul></details>

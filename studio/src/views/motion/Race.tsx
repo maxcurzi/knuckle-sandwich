@@ -74,7 +74,7 @@ export function Race({ twin, fw, values, rand, riders, swing }: { twin: Twin; fw
         {lawError && <p className="mo-lawerr" role="alert">{lawError}</p>}
         <div className="mo-row">
           <button className="k-btn small" aria-pressed={who === "code"} onClick={() => { setRig({ who: "code", flying: law, lawError: "" }); notify("Your law drives the live joint"); bring("mo-top"); }}>Drive the live joint with it</button>
-          <span className="k-note">Runs in this browser only. Your law gets the sensor readings, not the truth, and the firmware's current limit.</span>
+          <span className="k-note">Runs in this browser only. Your law sees only the sensor readings and works under the firmware's current limit.</span>
         </div>
       </div>
       <div className="mo-track">

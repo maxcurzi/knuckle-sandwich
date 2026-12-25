@@ -6,7 +6,7 @@ const shout = { family: "Anybody", weight: 900, italic: true, stretch: "fit" } a
 const wide = (stretch: number) => ({ family: "Anybody", weight: 900, italic: true, stretch }) as const;
 
 export default defineSkin({
-  id: "slash", name: "Slash", blurb: "One knife, one angle", order: 1,
+  id: "slash", name: "Slash", blurb: "All cut at one angle", order: 1,
   color: {
     light: {
       "--ground": "#b4c88f", "--ground-2": "#94ad6b", "--on-ground": "#10120e", "--on-ground-2": "#2c3322",
@@ -67,7 +67,7 @@ export default defineSkin({
   },
   words: {
     layer: { load: "Take a swing.", output: "Built to be hit.", reducer: "Bite down.", motor: "Easy, tiger.", board: "Mind the wires.", bay: "Think fast.", cap: "Get building." },
-    robot: { load: "Twist and shout.", output: "Something's got to give.", reducer: "One weed at a time.", motor: "Stand your ground.", board: "Count every watt.", bay: "Eyes on the crown.", cap: "Measure twice." },
+    robot: { load: "Twist and shout.", output: "Something's got to give.", reducer: "One weed at a time.", motor: "Try not to tip.", board: "Count every watt.", bay: "Eyes on the crown.", cap: "Measure twice." },
     stamp: { fail: "Not yet", warn: "Measure!", pass: "Go!" }, home: "The whole thing.",
   },
   ink: {

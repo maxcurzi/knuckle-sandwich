@@ -18,7 +18,7 @@ export default function View() {
     <div className="page mo">
       <Concerns layer="bay" />
       <Arena plant={plant} learn={report} />
-      {report ? <Report key={manifest?.variant} learn={report} plant={plant} /> : <p className="k-note">The learn stage has not run for this version, so there is no trained controller from the build to compare with. What you train above is real.</p>}
+      {report ? <Report key={manifest?.variant} learn={report} plant={plant} /> : <p className="k-note">The learn stage has not run for this version, so there is no trained controller from the build to compare with. The training above works without it.</p>}
       {report?.tasks.track && <Gap key={`gap-${manifest?.variant}`} r={report.tasks.track} plant={plant} />}
       {report && <Brain learn={report} />}
     </div>
@@ -34,7 +34,7 @@ function Brain({ learn }: { learn: LearnFile }) {
     <section className="k-section">
       <Head title="What it knows" />
       <div className="ar-brain">
-        <div><p className="k-prose">{size ? `The whole skill is ${size.toLocaleString("en-GB")} numbers. ` : ""}It never sees {learn.method.never_seen}. It gets what the board on the joint can measure or work out:</p>
+        <div><p className="k-prose">{size ? `The network is ${size.toLocaleString("en-GB")} numbers. It` : "The network"} never sees {learn.method.never_seen}. It gets what the board on the joint can measure or work out:</p>
           {e.entity && <Commentable entity="param:learn.swing_payload_kg" className="ar-warn"><b>Swing-up on the bench: {String(e.entity.value)} {e.entity.unit}</b><span className="k-note">{e.entity.note}</span></Commentable>}</div>
         <ul className="mo-facts">{Object.entries(learn.method.seen_by_the_policy).map(([k, v]) => <Commentable as="li" look="row" key={k} entity={SEES[k] ?? "block:policy.track"}><span>{v}</span><code>{k}</code></Commentable>)}</ul>
       </div>

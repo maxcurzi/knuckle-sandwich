@@ -20,8 +20,8 @@
 // screw.total / 1.5, because the servo turns 1.5 times per turn of the screw.
 //   Lift: when it is not known and its sensor sees it at the top, set(angle, remainder(angle - TOP, 1)), but only while Command.limp
 //   is set. An error that shows in the middle of the work has to reach the computer, which has reckoned with a wrong place. TOP is
-//   the servo's angle with the lift at the very top, measured once and stored. So after a loss a person winds the lift all the way
-//   up, and nothing less. Before its last 12 mm the foot has to come up, by its crank: else the leaning screw meets bin and paddle.
+//   the servo's angle with the lift at the very top, measured once and stored. So after a loss a person has to wind the lift all
+//   the way up. Before its last 12 mm the foot has to come up, by its crank: else the leaning screw meets bin and paddle.
 //   Screw: at power-on it is not known either. Tell the computer whenever it is not (Senses.counted in autopilot/messages.py). If there
 //   was a pull under way, it asks a person to look at the screw, to take the weed off and to turn the disc back to the tip. Then it
 //   sends Command.recount, which goes past guard() straight to the counter: set(angle, REST + remainder(angle - REST, 0.5)). REST is

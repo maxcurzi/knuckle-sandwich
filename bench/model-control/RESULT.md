@@ -59,8 +59,8 @@ Windows binary in an FMU:
 
 Firmware loop-time: no hardware, so no measurement. ESTIMATE only: ctrl.c fast tick is ~15 float ops, slow tick (1 kHz) ~80 flops; at ~3 cycles per flop on the S3 FPU this is under 2 us per slow tick and well under 1 us per fast tick at 240 MHz; MLP 2176 MACs ~ 30 us. Run `fw/src_ctrl/main.cpp` on a board to replace this estimate.
 
-## Decision on "established tools vs Claude does it directly"
-- Use OpenModelica where a modelling language earns its keep: equation-level multi-domain models, a reference solver with error control, and FMU export with a real Windows binary. It cost nothing to install without docker.
+## Decision: established tools or Claude directly
+- Use OpenModelica for equation-level multi-domain models, a reference solver with error control, and FMU export with a real Windows binary. It runs here without docker or root.
 - For the shipped joint plant, controller and firmware, Claude writing the maths directly was faster and smaller than any tool: 80 lines of Rust gave native, FMU (linux+win) and WASM from one file, agreeing with OpenModelica to 5e-6 relative.
 - Control design: python-control is the right tool (dlqe, margin, Bode); writing Kalman and margin code by hand would be wasteful.
 - Embedded C: write it directly in plain C (42 lines, 1 KB). CasADi codegen is correct but emits double precision (software float on ESP32-S3).

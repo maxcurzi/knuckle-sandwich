@@ -57,7 +57,7 @@ export function IdentPanel({ rig, virtual, run }: { rig: Rig; virtual: boolean; 
             <div className="hw-row">
               <button className="k-btn pink" disabled={mode !== "live" || virtual || good.length === 0} title={virtual ? "Numbers from a virtual joint are not measurements" : mode !== "live" ? READ_ONLY : undefined}
                 onClick={() => void act(() => api.build(design, Object.fromEntries(good.map((k) => [ROW[k].id, Number(res.est[k].toPrecision(4))]))), "Building a version with the measured friction. It will appear next to this one.")}>Propose the measured numbers as a new version</button>
-              {virtual && <span className="k-note">Not offered for the virtual joint: its numbers are made up on purpose.</span>}
+              {virtual && <span className="k-note">Not offered for the virtual joint, because its numbers are made up.</span>}
             </div>
           )}
         </div>

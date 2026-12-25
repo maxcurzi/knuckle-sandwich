@@ -65,7 +65,7 @@ function Battery({ D, R }: { D: RobotData; R: RobotModel }) {
           {day?.more && <p className="k-note">{day.more}</p>}
           <div className="bt-ctl-top"><span className="k-note"><svg viewBox="0 0 10 8" width="10" height="8" aria-hidden="true"><path d="M5 0 10 8H0z" fill="currentColor" /></svg> is the design’s own value</span><button className="k-btn" disabled={atHome} onClick={() => setSet(home)}>Back to the design</button></div>
           <div className="bt-dials">{ks.map((k) => <Dial key={k.id} knob={k} value={set[k.id]} means={k.means(set[k.id], set)} onChange={change} />)}</div>
-          <p className="k-note">With the sliders at the design’s values this is the design’s own result. Everything you move is worked out in your browser with the same sums. The lawn is a picture; the hours are read at the small pointer under the line.</p>
+          <p className="k-note">With the sliders at the design’s values this is the design’s own result. Everything you move is worked out in your browser with the same sums. The lawn is only a picture. Read the hours at the small pointer under the line.</p>
         </div>
       </section>
       <Time D={D} R={R} set={set} />
@@ -78,11 +78,11 @@ function Battery({ D, R }: { D: RobotData; R: RobotModel }) {
       <section className="k-section"><header><h2 className="k-h2">Does it last two hours?</h2><span className="k-note">Calculated, never measured</span></header>
         <CheckMargins checks={checks} empty="No run times have been checked yet." />
         <div className="bt-fix">
-          {worstH < goal ? <p>One day is lost: an aged battery, 5 °C and long grass together miss the two hours by {minutes(goal - worstH)}. {cut > 0 && cut < 1 && <>It would just last if everything electronic drew {Math.ceil((1 - cut) * 100)}% less. A second battery solves it too. </>}</p> : <p>Even the hardest of these days lasts the two hours.</p>}
+          {worstH < goal ? <p>An aged battery, 5 °C and long grass together miss the two hours by {minutes(goal - worstH)}. {cut > 0 && cut < 1 && <>It would just last if everything electronic drew {Math.ceil((1 - cut) * 100)}% less. A second battery solves it too. </>}</p> : <p>Even the hardest of these days lasts the two hours.</p>}
           <button className="k-btn" onClick={() => show(worst.set)}>Set the sliders to that day</button>
         </div>
-        {said && <p className="k-note bt-wide">“Electronics drawing twice as much” counts all of them, not only camera and computer: lamps, radio, sensors and resting motors too. The slider does the same.</p>}
-        {sim && <Commentable entity="check:battery.run_new_20" as="p" className="k-prose">A second opinion comes from the simulated lawns. There, two hours took {withUnit(sim.wh, "Wh")} on average over {sim.n} outings, against {withUnit(D.energy.total_wh, "Wh")} in this calculation. With no clock to call it home, a new battery kept the robot out for {withUnit(sim.from, "h")} to {withUnit(sim.to, "h")}. So the calculation is on the careful side of the simulation. Neither has met a real lawn.</Commentable>}
+        {said && <p className="k-note bt-wide">“Electronics drawing twice as much” counts all of them: camera, computer, lamps, radio, sensors and resting motors. The slider does the same.</p>}
+        {sim && <Commentable entity="check:battery.run_new_20" as="p" className="k-prose">The simulated lawns give a second figure. There, two hours took {withUnit(sim.wh, "Wh")} on average over {sim.n} outings, against {withUnit(D.energy.total_wh, "Wh")} in this calculation. Without the two-hour limit, a new battery kept the robot out for {withUnit(sim.from, "h")} to {withUnit(sim.to, "h")}. So this calculation is the more careful of the two. Neither has been tried on a real lawn.</Commentable>}
       </section>
 
       <Swap />

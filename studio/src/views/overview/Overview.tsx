@@ -42,7 +42,7 @@ export function Overview() {
         {/* where the joint is small, nothing may lie on it: the proposal waits here instead */}
         {proposal && <button className="ov-wait-row" onClick={look}><Plate as="span" role="talk" seed="wait2" hold={false}>{proposal}</Plate></button>}
         <Plate as="section" seed="asked" className="ov-sheet ov-asked" hold={false}>
-          <header className="ov-h"><h2 className="k-h2">Asked for, and got</h2><p className="k-note">{variant?.title && variant.title !== info.title ? `${variant.title}. ` : ""}Worked out, not measured</p></header>
+          <header className="ov-h"><h2 className="k-h2">Asked for, and got</h2><p className="k-note">{variant?.title && variant.title !== info.title ? `${variant.title}. ` : ""}Calculated, nothing measured yet</p></header>
           <MarginBars rows={rows(m, before)} />
         </Plate>
         <Before m={m} />
@@ -174,7 +174,7 @@ function Weak({ m }: { m: Manifest }) {
   return (
     <Plate as="section" seed="weak" className="ov-sheet" hold={false}>
       <header className="ov-h"><h2 className="k-h2">Guesses that carry the most</h2></header>
-      <p className="k-note" style={{ maxWidth: "56ch" }}>Nobody has measured these yet. They are ranked by how much of the design leans on them, so the first one is the first to put on the bench.</p>
+      <p className="k-note" style={{ maxWidth: "56ch" }}>Nobody has measured these yet. They are ranked by how much of the design leans on them, so start measuring at the top.</p>
       <ul className="weak">{w.map(({ e, reach, checks }) => (
         <Commentable as="li" look="row" key={e.id} entity={e.id}>
           <span className="weak-t"><b>{e.title}</b><ConfidenceMark confidence={e.confidence} source={e.source} /></span>

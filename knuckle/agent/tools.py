@@ -445,7 +445,7 @@ class Toolbox:
                  "seconds": round(time.time() - t0, 2), "evaluated": len(rows), "total": n, "stages": targets,
                  "plot": {"kind": "line" if len(axes) == 1 and all(isinstance(x, (int, float)) for x in axes[0][1]) else "bar",
                           "x": axes[0][0], "y": [o for o in outputs]},
-                 "caveat": "Fast path only: stages " + ", ".join(targets) + ". Values are as accurate as those stages, nothing more."}
+                 "caveat": "Fast path only: stages " + ", ".join(targets) + ". Values are only as accurate as those stages."}
         self._wrap(self.store.save_study, d, study)
         return _r({"study": sid, "evaluated": len(rows), "of": n, "seconds": study["seconds"], "columns": [c["key"] for c in columns],
                    "rows": rows, "best_row": best, "note": study["note"], "caveat": study["caveat"]})

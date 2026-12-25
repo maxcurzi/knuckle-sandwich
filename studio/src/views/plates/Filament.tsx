@@ -19,7 +19,7 @@ export function Filament({ sheets }: { sheets: Sheet[] }) {
   const all = filaments(sheets), most = Math.max(...all.map((f) => f.grams)), sum = all.reduce((a, f) => a + f.grams, 0), waste = all.reduce((a, f) => a + f.supports, 0);
   return (
     <section className="k-section" id="pl-fil">
-      <header><h2 className="k-h2">What filament when</h2></header>
+      <header><h2 className="k-h2">Which filament for which parts</h2></header>
       <p className="k-prose">{weigh(sum)} in all. {num(waste)} g of it are supports that you break off and throw away: the hatched ends below.</p>
       <div className="pl-fils">{all.map((f) => {
         const about = ABOUT.find(([r]) => r.test(f.name));

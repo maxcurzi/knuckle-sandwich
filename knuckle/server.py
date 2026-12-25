@@ -324,10 +324,6 @@ def create_app(store: Store | None = None) -> FastAPI:
     store.build_dir.mkdir(parents=True, exist_ok=True)
     store.trim_events()
     store.refresh()
-    for p in store.designs_dir.glob("*/threads.json"):  # build/ can be thrown away and made again, comments cannot
-        with contextlib.suppress(StoreError):
-            store.talk(p.parent.name)
-            store.refresh(p.parent.name)
     jobs = Jobs(store)
     app = FastAPI(title="KnuckleSandwich", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.jobs = store, jobs
@@ -508,6 +504,11 @@ def create_app(store: Store | None = None) -> FastAPI:
         return JSONResponse({"error": f"no such endpoint api/{rest}"}, status_code=404)
 
     # ---- static: data from build/, studio from studio/dist
+    @app.get("/data/{design}/threads.json")
+    def threads_file(design: str):
+        """The comments themselves. The copy in build/ is for a studio without a server, and goes when build/ is thrown away."""
+        return store.threads(design)
+
     app.mount("/data", DataFiles(directory=store.build_dir), name="data")
     if (STUDIO_DIST / "index.html").exists():
         app.mount("/", StaticFiles(directory=STUDIO_DIST, html=True), name="studio")

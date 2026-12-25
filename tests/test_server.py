@@ -1,6 +1,7 @@
 """The HTTP API, security guards, the job queue and server-sent events, with stub stages and no agent installed."""
 import inspect
 import json
+import shutil
 import socket
 import threading
 import time
@@ -139,9 +140,14 @@ def test_comments_on_a_robot_are_kept_and_nobody_is_asked(api):
 def test_comments_outlive_the_build_folder(api):
     d = robot(api.st)
     api.post(f"/api/designs/{d}/threads", json={"entity": "part:coil", "variant": "v1", "text": "keep me"})
-    (api.st.build_dir / d / "threads.json").unlink()
+    shutil.rmtree(api.st.build_dir)
     again = TestClient(server.create_app(api.st), base_url="http://localhost")
+    assert again.get(f"/data/{d}/threads.json").status_code == 404                           # no robot to look at
+    robot(api.st)                                                                            # its exporter runs while the server is up
     assert again.get(f"/data/{d}/threads.json").json()[0]["messages"][0]["text"] == "keep me"
+    # comments that cannot be read are one design's problem
+    (api.st.designs_dir / d / "threads.json").write_text("[oops")
+    assert TestClient(server.create_app(api.st), base_url="http://localhost").get("/api/health").status_code == 200
 
 
 def test_guards(api):

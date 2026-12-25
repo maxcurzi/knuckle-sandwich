@@ -16,8 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from .. import engine
-from ..schema import Requirements
+from .. import engine, recipes
 from ..store import (EID_RE, EntityGraph, Store, StoreError, apply_changes, clean_text, effective_intent, lock_violations,
                      normalise_key, now, split_key)
 
@@ -231,7 +230,8 @@ class Toolbox:
     # ------------------------------------------------------------ new design from a brief
     def set_requirements(self, changes: dict[str, Any], title: str | None = None, design: str | None = None) -> dict:
         d = self._design(design)
-        changes = {normalise_key(k): v for k, v in (changes or {}).items()}
+        asked = self._wrap(self.store.load_intent, d)
+        changes = {normalise_key(k, asked): v for k, v in (changes or {}).items()}
         if any(k.startswith("param:") for k in changes):
             raise ToolError("set_requirements only takes requirements (req:<name> or the bare name). Parameters go through propose_variant once a design exists.")
         intent = self._wrap(self.store.set_draft_requirements, d, changes, title)
@@ -272,8 +272,9 @@ class Toolbox:
                 near = difflib.get_close_matches(k, sorted(known), n=5, cutoff=0.35)
                 raise ToolError(f"'{k}' is not a parameter of this design." + (f" Closest: {', '.join(near)}." if near else "") +
                                 " Use find_entities(kind='param') to list them.")
-            if kind == "req" and name not in Requirements.model_fields:
-                raise ToolError(f"unknown requirement '{name}'. Known: {', '.join(Requirements.model_fields)}")
+            asked = intent.requirements.model_dump()
+            if kind == "req" and name not in asked:
+                raise ToolError(f"unknown requirement '{name}'. Known: {', '.join(asked)}")
 
     def propose_variant(self, changes: dict[str, Any], rationale: str, title: str = "", parent: str | None = None,
                         design: str | None = None) -> dict:
@@ -285,7 +286,8 @@ class Toolbox:
         if not (rationale or "").strip():
             raise ToolError("give a rationale: why this change, in one or two sentences")
         base = self._wrap(self.store.resolve, d, parent or self.scope.variant)
-        changes = {normalise_key(k): v for k, v in (changes or {}).items()}
+        head = self.store.load_intent(d)
+        changes = {normalise_key(k, head): v for k, v in (changes or {}).items()}
         self._check_keys(d, base, changes)
         rec = self._wrap(self.store.propose, d, changes, title, rationale, "knuckle", base)  # raises on locks
         if rec["id"] == self.store.head_id(d) and rec["id"] != base:
@@ -351,7 +353,7 @@ class Toolbox:
 
     def _evaluate(self, intent, targets, outputs, changes) -> dict:
         new = effective_intent(apply_changes(intent, changes))
-        folders, recs = engine.graph.build(new, targets, workers=2)
+        folders, recs = recipes.get(intent.recipe).graph.build(new, targets, workers=2)
         bad = [r for r in recs if not r.ok]
         row: dict[str, Any] = {}
         if bad:
@@ -370,15 +372,16 @@ class Toolbox:
         return row
 
     def _study_setup(self, d: str, stages: list[str] | None, variant: str | None):
-        errs = self.store.load_stages()
-        if not engine.graph.stages:
+        recipe = self.store.recipe(d)
+        graph, errs = recipe.graph, recipe.errors
+        if not graph.stages:
             raise ToolError("no stages are registered, so nothing can be evaluated" + (f" ({errs[0]})" if errs else ""))
-        targets = stages or (["size"] if "size" in engine.graph.stages else None)
+        targets = stages or [s for s in recipe.quick if s in graph.stages]
         if not targets:
-            raise ToolError(f"say which stages to evaluate (stages=[...]). Registered: {', '.join(engine.graph.stages)}")
+            raise ToolError(f"say which stages to evaluate (stages=[...]). Registered: {', '.join(graph.stages)}")
         for t in targets:
-            if t not in engine.graph.stages:
-                raise ToolError(f"unknown stage '{t}'. Registered: {', '.join(engine.graph.stages)}")
+            if t not in graph.stages:
+                raise ToolError(f"unknown stage '{t}'. Registered: {', '.join(graph.stages)}")
         vid = self._wrap(self.store.resolve, d, variant or self.scope.variant)
         return targets, vid, self.store.intent_for(d, vid)
 

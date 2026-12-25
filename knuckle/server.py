@@ -27,7 +27,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, engine
+from . import __version__, engine, recipes
 from .agent import run as agent_run
 from .store import NAME_RE, Cancelled, Store, StoreError, now
 
@@ -50,6 +50,7 @@ class Scalar:
 class NewDesign(BaseModel):
     brief: str = Field(min_length=3, max_length=4000)
     name: str | None = Field(default=None, pattern=NAME_RE.pattern)
+    recipe: str = Field(default="open", pattern=r"^[a-z]{2,20}$")
 
 
 class Ask(BaseModel):
@@ -350,7 +351,9 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.post("/api/designs")
     def new_design(body: NewDesign):
-        name = store.create_design(body.brief, body.name)
+        if body.recipe not in recipes.names():
+            raise StoreError(f"no recipe called '{body.recipe}'; there is {', '.join(recipes.names())}")
+        name = store.create_design(body.brief, body.name, recipe=body.recipe)
         job = jobs.submit_new(name)
         return {"design": name, "job": job.id}
 

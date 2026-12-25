@@ -6,13 +6,14 @@ import numpy as np
 import pytest
 
 from knuckle import engine
-from knuckle.engine import graph as G, Graph
-from knuckle.schema import DesignIntent, DesignPoint, Check, Entity, Manifest, Requirements
-from knuckle.sizing import Lib, search, evaluate_design, design_point, checks_for, entities_for
-from knuckle.sizing import evaluate as ev
-from knuckle.sizing.gears import cycloid_rho_min, lewis_y, undercut_min_teeth, contact_ratio_external
-from knuckle.sizing.model import Env, planetary_table, cycloid_table, mi_eval, mat_eval, matsel_exact, REQS
-from knuckle.sizing.lib import K, k_override
+from knuckle.engine import Graph
+from knuckle.recipes.joint import graph as G
+from knuckle.schema import DesignIntent, DesignPoint, Check, Entity, Manifest, JointRequirements
+from knuckle.recipes.joint.sizing import Lib, search, evaluate_design, design_point, checks_for, entities_for
+from knuckle.recipes.joint.sizing import evaluate as ev
+from knuckle.recipes.joint.sizing.gears import cycloid_rho_min, lewis_y, undercut_min_teeth, contact_ratio_external
+from knuckle.recipes.joint.sizing.model import Env, planetary_table, cycloid_table, mi_eval, mat_eval, matsel_exact, REQS
+from knuckle.recipes.joint.sizing.lib import K, k_override
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +23,7 @@ def lib():
 
 @pytest.fixture(scope="module")
 def default_res(lib):
-    return search(Requirements(), lib)
+    return search(JointRequirements(), lib)
 
 
 def intent():
@@ -34,7 +35,7 @@ def built(tmp_path_factory):
     """One real build of the size stage (default requirements) shared by the stage, bom, pack and study tests."""
     from unittest import mock
     cache = tmp_path_factory.mktemp("cache")
-    import knuckle.stages.size  # noqa: F401  (registers the stage)
+    import knuckle.recipes.joint.stages.size  # noqa: F401  (registers the stage)
     with mock.patch.object(engine, "CACHE", cache):
         it = intent()
         folders, recs = G.build(it, ["size"])
@@ -45,7 +46,7 @@ def built(tmp_path_factory):
 # ----------------------------------------------------------------------------------- model against the numbers written in docs/research/checks.json
 def test_cycloid_reference_geometry_reproduces_the_research_numbers(lib):
     """R33 N12 Rr3.5 E1.6, 7 mm discs, 6 pins, MR84ZZ rollers, 6802 eccentric bearings (docs/research/checks.json, 'COMMIT TO')."""
-    env = Env.make(Requirements(), lib)
+    env = Env.make(JointRequirements(), lib)
     assert abs(float(cycloid_rho_min(33, 12, 1.6)) - 9.9) < 0.1
     P = dict(R=[33.], N=[12.], Rr=[3.5], E=[1.6], t=[7.], n_pins=[6.], roller=[env.roller_bearings.index("MR84ZZ")], ecc=[env.ecc_bearings.index("6802-2RS")])
     T = cycloid_table(env, P)
@@ -68,7 +69,7 @@ def test_cycloid_reference_geometry_reproduces_the_research_numbers(lib):
 
 def test_planetary_reference_geometry_reproduces_the_research_numbers(lib):
     """12/30/72, module 1.0, 25 deg, 3 planets (docs/research/checks.json): 7:1, tip gap 4.4 mm, undercut limit 11.2, about 10 MPa at 3 Nm."""
-    env = Env.make(Requirements(), lib)
+    env = Env.make(JointRequirements(), lib)
     P = dict(zs=[12.], zp=[30.], n=[3.], mod=[1.0], pa=[25.], hx=[20.], face=[13.])
     T = planetary_table(env, P)
     assert T["ok"][0] and T["ratio"][0] == 7.0
@@ -93,7 +94,7 @@ def test_electrical_power_balance(lib):
 
 def test_speed_limit_is_the_voltage_balance(lib):
     """At the reported top speed the voltage needed equals the bus limit."""
-    req = Requirements()
+    req = JointRequirements()
     env = Env.make(req, lib)
     P = dict(zs=[12.], zp=[30.], n=[3.], mod=[1.0], pa=[25.], hx=[20.], face=[14.])
     T = planetary_table(env, P)
@@ -129,7 +130,7 @@ CASES = {
 
 @pytest.mark.parametrize("name", [pytest.param(n, marks=() if n in ("small_fast", "tiny_od") else pytest.mark.slow) for n in CASES])
 def test_requirement_sets(name, lib):
-    req = Requirements(**CASES[name])
+    req = JointRequirements(**CASES[name])
     res = search(req, lib)
     assert res.best is not None, "a design (or the nearest one) must always be returned"
     m = res.best["metrics"]
@@ -153,29 +154,29 @@ def test_requirement_sets(name, lib):
 
 @pytest.mark.slow
 def test_case_outcomes_make_sense(lib):
-    tiny = search(Requirements(**CASES["tiny_od"]), lib)
+    tiny = search(JointRequirements(**CASES["tiny_od"]), lib)
     assert not tiny.feasible
     b = {x["requirement"]: x for x in tiny.infeasible["blocking"]}
     assert "od_max_mm" in b and b["od_max_mm"]["limited_by"] == "electronics board"        # the board, not the gears, blocks it
     assert tiny.infeasible["single_blocker"]["requirement"] == "od_max_mm"
     # relaxing the diameter alone to what the nearest design needs is feasible
     need = tiny.infeasible["single_blocker"]["best_achievable"]
-    assert search(Requirements(od_max_mm=need * 1.001), lib).feasible
-    imp = search(Requirements(**CASES["impossible"]), lib)
+    assert search(JointRequirements(od_max_mm=need * 1.001), lib).feasible
+    imp = search(JointRequirements(**CASES["impossible"]), lib)
     assert not imp.feasible and len(imp.infeasible["blocking"]) >= 3
-    low = search(Requirements(**CASES["twelve_volt"]), lib)
+    low = search(JointRequirements(**CASES["twelve_volt"]), lib)
     if low.feasible:
         assert low.best["metrics"]["speed_rad_s"] >= 12.0
-    over = search(Requirements(bus_v=48.0), lib)                  # outside the driver's window: nearest design plus the voltage as blocker
+    over = search(JointRequirements(bus_v=48.0), lib)                  # outside the driver's window: nearest design plus the voltage as blocker
     assert not over.feasible and any(b["requirement"] == "bus_v" for b in over.infeasible["blocking"])
 
 
 def test_locks_are_respected(lib):
-    r = search(Requirements(), lib, {"reducer.type": "planetary", "motor": "mad5010-110", "material.housing": "ASA", "reducer.module": 1.25})
+    r = search(JointRequirements(), lib, {"reducer.type": "planetary", "motor": "mad5010-110", "material.housing": "ASA", "reducer.module": 1.25})
     assert r.best["family"] == "planetary" and r.best["motor"] == "mad5010-110" and r.best["material_housing"] == "ASA"
     assert r.best["reducer"]["module"] == 1.25
     with pytest.raises(ValueError, match="hole pattern"):
-        search(Requirements(), lib, {"motor": "gm5208-24"})
+        search(JointRequirements(), lib, {"motor": "gm5208-24"})
 
 
 def test_dead_families_are_explained(default_res):
@@ -199,7 +200,7 @@ def test_pareto_is_non_dominated():
 
 @pytest.mark.slow
 def test_search_is_deterministic(lib, default_res):
-    again = search(Requirements(), lib, describe=False)
+    again = search(JointRequirements(), lib, describe=False)
     assert again.n_feasible == default_res.n_feasible
 
 
@@ -235,7 +236,7 @@ def test_size_stage_files_and_contract(built):
 
 def test_size_stage_reports_an_infeasible_requirement_without_failing(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    import knuckle.stages.size  # noqa: F401
+    import knuckle.recipes.joint.stages.size  # noqa: F401
     it = intent()
     it.requirements = it.requirements.model_copy(update=dict(od_max_mm=64.0))
     folders, recs = G.build(it, ["size"])
@@ -249,7 +250,7 @@ def test_size_stage_reports_an_infeasible_requirement_without_failing(tmp_path, 
 @pytest.mark.slow
 def test_size_params_and_locks_change_the_result(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    import knuckle.stages.size  # noqa: F401
+    import knuckle.recipes.joint.stages.size  # noqa: F401
     it = intent()
     it.params["param:reducer.type"] = "planetary"
     it.locks = [__import__("knuckle.schema", fromlist=["Lock"]).Lock(target="param:material.housing", value="PC")]
@@ -260,7 +261,7 @@ def test_size_params_and_locks_change_the_result(tmp_path, monkeypatch):
 
 # ----------------------------------------------------------------------------------- bom and pack
 def _upstream(tmp_path, built):
-    from knuckle.make import fixture
+    from knuckle.recipes.joint.make import fixture
     sz = json.loads((built["folders"]["size"] / "sizing.json").read_text())
     up, _ = fixture.make_upstream(tmp_path / "up", with_step=False, sizing=sz)
     up["size"] = built["folders"]["size"]
@@ -269,7 +270,7 @@ def _upstream(tmp_path, built):
 
 def test_bom_stage(tmp_path, built):
     it, up = _upstream(tmp_path, built)
-    from knuckle.stages import bom
+    from knuckle.recipes.joint.stages import bom
     out = tmp_path / "bom"; out.mkdir()
     ctx = engine.Ctx(it, out, up, lambda m: None)
     bom.bom_stage(ctx)
@@ -300,7 +301,7 @@ def test_bom_stage(tmp_path, built):
 
 def test_pack_stage_merges_validates_and_gates_the_release(tmp_path, built):
     it, up = _upstream(tmp_path, built)
-    from knuckle.stages import pack
+    from knuckle.recipes.joint.stages import pack
     # one stage writes a dangling link and one malformed check: both must be reported, not hidden
     bad = tmp_path / "up" / "mechanics"
     (bad / "entities.json").write_text(json.dumps([dict(id="part:x", title="X", domain="mechanical", depends_on=["part:does_not_exist"])]))
@@ -329,7 +330,7 @@ def test_pack_stage_merges_validates_and_gates_the_release(tmp_path, built):
 
 def test_publish_and_index(tmp_path, built):
     it, up = _upstream(tmp_path, built)
-    from knuckle.stages import pack
+    from knuckle.recipes.joint.stages import pack
     out = tmp_path / "pack"; out.mkdir()
     pack.pack_stage(engine.Ctx(it, out, up, lambda m: None))
     b = tmp_path / "build"
@@ -346,8 +347,8 @@ def test_publish_and_index(tmp_path, built):
 
 
 def test_pack_depends_on_every_registered_stage():
-    import knuckle.stages.pack as p
-    g = engine.graph
+    import knuckle.recipes.joint.stages.pack as p
+    g = G
     assert "pack" in g.stages and "pack" not in list(g.stages["pack"].deps)
     for n in g.stages:
         if n != "pack":
@@ -356,7 +357,7 @@ def test_pack_depends_on_every_registered_stage():
 
 # ----------------------------------------------------------------------------------- studies
 def test_study_and_sensitivity(default_res, lib):
-    from knuckle.studies import run_study, sensitivity
+    from knuckle.recipes.joint.studies import run_study, sensitivity
     it = intent()
     st = run_study(it, [{"id": "param:reducer.face_mm", "values": [8, 10, 12, 14, 16]}], ["torque_peak_nm", "mass_g", "check:size.od"], "what does face width buy?",
                    base=default_res.best, lib=lib)
@@ -368,7 +369,7 @@ def test_study_and_sensitivity(default_res, lib):
     ms = [r["mass_g"] for r in st["rows"]]
     assert ms == sorted(ms)
     assert st["seconds"] < 5.0
-    s = sensitivity(default_res.best["spec"], Requirements(), lib=lib, best=default_res.best)
+    s = sensitivity(default_res.best["spec"], JointRequirements(), lib=lib, best=default_res.best)
     i_bus = [x["id"] for x in s["inputs"]].index("req:bus_v")
     j_spd = [m["key"] for m in s["metrics"]].index("speed_rad_s")
     assert s["elasticity"][i_bus][j_spd] > 0.5                          # more volts, more speed
@@ -378,7 +379,7 @@ def test_study_and_sensitivity(default_res, lib):
 
 @pytest.mark.slow
 def test_study_with_redesign_and_errors(default_res, lib, tmp_path):
-    from knuckle.studies import run_study
+    from knuckle.recipes.joint.studies import run_study
     it = intent()
     st = run_study(it, [{"id": "req:torque_peak_nm", "values": [2.0, 3.0]}], ["torque_peak_nm", "bom_gbp", "feasible"], "cost of torque", base=default_res.best, lib=lib,
                    out_dir=tmp_path)
@@ -405,7 +406,7 @@ def test_k_override_is_thread_local():
 def test_search_speed_is_reasonable(lib):
     import time
     t = time.process_time()
-    res = search(Requirements(), lib, describe=False)
+    res = search(JointRequirements(), lib, describe=False)
     cpu = time.process_time() - t
     assert res.stats["space"] > 3e8 and cpu < 12.0
 
@@ -432,7 +433,7 @@ def test_peak_uses_peak_allowables_and_continuous_uses_continuous(default_res):
 
 def test_housing_and_length_follow_the_geometry_solver(default_res):
     """Sizing's diameter and length are what spec.solve builds, for the chosen design and for a few others."""
-    from knuckle.sizing import stack
+    from knuckle.recipes.joint.sizing import stack
     env = default_res.env
     req = env.req.model_dump()
     for c in default_res.top[:6] + list(default_res.pareto[:6]):
@@ -444,18 +445,18 @@ def test_housing_and_length_follow_the_geometry_solver(default_res):
 
 
 def test_herringbone_by_default_and_spur_only_when_forced(lib):
-    env = Env.make(Requirements(), lib)
+    env = Env.make(JointRequirements(), lib)
     P = dict(zs=[12., 12.], zp=[30., 30.], n=[3., 3.], mod=[1.0, 1.0], pa=[25., 25.], hx=[0., 20.], face=[14., 14.])
     T = planetary_table(env, P)
     assert (not T["ok"][0]) and T["ok"][1]                              # spur dies where a herringbone fits
-    env2 = Env.make(Requirements(), lib, {"reducer.helix_deg": 0})
+    env2 = Env.make(JointRequirements(), lib, {"reducer.helix_deg": 0})
     assert planetary_table(env2, P)["ok"][0]                              # a lock wins
     P["face"] = [6., 6.]
     assert not planetary_table(env, P)["ok"][1]                            # too narrow for two helical halves (and no standard pin either)
 
 
 def test_pins_only_exist_in_stock_lengths(lib):
-    from knuckle.sizing import stack
+    from knuckle.recipes.joint.sizing import stack
     ok = stack.pin_window_ok(np.array([4.0, 4.0, 3.0]), np.array([15.5, 17.5, 21.5]), np.array([17.3, 19.3, 23.3]))
     assert list(ok) == [False, True, False]
 
@@ -465,11 +466,11 @@ def test_driver_peak_heating_limits_a_long_peak(default_res, lib):
     b = default_res.best
     assert b["metrics"]["td_peak_c"] <= K.drv_tj_max_c
     assert b["metrics"]["td_peak_c"] > b["metrics"]["td_c"]
-    env2 = Env.make(Requirements(torque_peak_s=30.0), lib)
+    env2 = Env.make(JointRequirements(torque_peak_s=30.0), lib)
     c2 = ev.describe_one(env2, b["spec"], detail=False)
     assert c2["metrics"]["td_peak_c"] > b["metrics"]["td_peak_c"] + 3.0
     # and the driver's heating is what caps the current once the peak is long enough
-    env3 = Env.make(Requirements(torque_peak_s=600.0), lib)
+    env3 = Env.make(JointRequirements(torque_peak_s=600.0), lib)
     c3 = ev.describe_one(env3, b["spec"], detail=False)
     assert c3["limits"]["peak"] in ("driver heating over the peak", "winding heating at peak") or c3["metrics"]["torque_peak_nm"] < b["metrics"]["torque_peak_nm"]
 
@@ -503,7 +504,7 @@ def test_info_checks_are_pass_and_unknown_is_for_things_to_find_out(default_res)
 
 def test_mass_matches_the_mechanics_build(lib):
     """The real build of 12/36/84 (PC gears, ASA housing) weighed 683.9 g in mechanics.json: the model must be within 6 %."""
-    req = Requirements()
+    req = JointRequirements()
     r = search(req, lib, fixed={"reducer.zs": 12, "reducer.zp": 36, "reducer.n_planets": 3, "reducer.module": 1.0, "reducer.face_mm": 14, "reducer.pa_deg": 25,
                                 "reducer.helix_deg": 20, "material.gears": "PC", "material.housing": "ASA", "reducer.type": "planetary"}, describe=True)
     best = r.best
@@ -520,7 +521,7 @@ def test_alternatives_and_pareto_file(built):
 
 
 def test_every_param_the_agent_may_change_is_an_entity(built):
-    from knuckle.stages.size import FIXABLE
+    from knuckle.recipes.joint.stages.size import FIXABLE
     ents = {e["id"] for e in json.loads((built["folders"]["size"] / "entities.json").read_text())}
     sz = json.loads((built["folders"]["size"] / "sizing.json").read_text())
     kind = sz["reducer_type"]
@@ -532,14 +533,14 @@ def test_every_param_the_agent_may_change_is_an_entity(built):
 
 def test_search_time_is_a_couple_of_seconds(lib):
     import time
-    search(Requirements(), lib)
-    t = time.time(); search(Requirements(), lib); dt = time.time() - t
+    search(JointRequirements(), lib)
+    t = time.time(); search(JointRequirements(), lib); dt = time.time() - t
     assert dt < 6.0, dt          # about 2 s on a quiet machine; the limit leaves room for the shared one
 
 
 def test_pack_publishes_base_names_for_the_build_view(tmp_path, built):
     it, up = _upstream(tmp_path, built)
-    from knuckle.stages import pack
+    from knuckle.recipes.joint.stages import pack
     (up["size"] / "plates").mkdir(exist_ok=True) if False else None
     d = tmp_path / "up" / "print"; (d / "plates").mkdir(parents=True, exist_ok=True)
     (d / "plates" / "plate_01_PETG.gcode.3mf").write_bytes(b"x")
@@ -553,7 +554,7 @@ def test_pack_publishes_base_names_for_the_build_view(tmp_path, built):
 
 
 def test_pack_makes_the_rest_of_the_graph_optional_and_stubs_missing_stages():
-    from knuckle.stages import pack
+    from knuckle.recipes.joint.stages import pack
     G.stages.pop("guide", None)                                # as if guide.py failed to import
     try:
         deps = list(G.stages["pack"].deps)
@@ -568,7 +569,7 @@ def test_pack_makes_the_rest_of_the_graph_optional_and_stubs_missing_stages():
 
 def test_bom_drops_solder_pads_and_prices_every_line(tmp_path, built):
     it, up = _upstream(tmp_path, built)
-    from knuckle.stages import bom
+    from knuckle.recipes.joint.stages import bom
     import json as _j
     el = _j.loads((up["electronics"] / "electronics.json").read_text()) if (up["electronics"] / "electronics.json").exists() else {"modules": []}
     el.setdefault("modules", []).append(dict(id="module:motor", library_id="motor-pads", side="rear", x=0, y=0, rot_deg=0, pins={}))

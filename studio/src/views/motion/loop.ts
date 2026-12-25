@@ -1,4 +1,4 @@
-/** Margins that move with the gains: the linear model of knuckle/ctrl/design.py, worked out again in the browser.
+/** Margins that move with the gains: the linear model of knuckle/recipes/joint/ctrl/design.py, worked out again in the browser.
  *  Two inertias and the gear spring, the current loop as a lag, the sensor and hold delay as a second-order Pade element, held for 1 ms;
  *  against it the firmware's observer, velocity PI and position P in discrete time. Play, friction and limits are not in here. */
 import type { Firmware, Gains } from "./law";

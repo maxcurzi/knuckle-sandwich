@@ -34,7 +34,7 @@ or a redesign as a variant next to the current design, which the engineer accept
 | Slicing | Bambu Studio CLI | recipe in "Printing" below |
 | Agent | `claude -p` isolated to our MCP server; `agy` for a second opinion | flags in bench/agentic |
 
-## Stages (`knuckle/stages/<name>.py`, registered with `@graph.stage`)
+## Stages (`knuckle/recipes/joint/stages/<name>.py`, registered with `@graph.stage`)
 | Stage | Needs | Writes (in its folder) |
 |---|---|---|
 | `size` | requirements, params | `sizing.json` (DesignPoint), `pareto.json` (candidates for the UI) |

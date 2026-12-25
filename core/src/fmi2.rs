@@ -1,5 +1,5 @@
 //! FMI 2.0 co-simulation wrapper, by hand. The same binary serves every design: parameters, start values and the GUID come from
-//! `resources/plant.txt` inside the FMU, written by knuckle/stages/plant.py together with modelDescription.xml.
+//! `resources/plant.txt` inside the FMU, written by knuckle/recipes/joint/stages/plant.py together with modelDescription.xml.
 //!
 //! Value references: 0 iq_ref (A), 1 vq (V), 2 tau_ext (Nm); 10..26 the sixteen signals of kn_get;
 //! 100.. plant parameters in KEYS order; 200 q0, 201 w0; integers 300 mode (0 current, 1 voltage), 301 seed.

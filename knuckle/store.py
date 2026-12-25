@@ -1,7 +1,9 @@
 """Everything that persists about a design, as readable files, with safe concurrent writes.
 
 designs/<name>/
-    design.toml          the accepted intent (requirements, params, locks): the HEAD
+    design.toml          the accepted intent (recipe, requirements or asks, params, locks): the HEAD
+    program/             recipe `open`: the files of the design program, design.py first. Part of the HEAD: edit them and build
+    programs/<sha>.json  every program a variant was made with, {path: text}
     state.json           {"draft": bool}   a draft has a brief but no accepted build yet
     variants/<id>.json   parent + changes + rationale + build record. <id> is derived from the CONTENT of the
                          resolved intent, so the same change set always gives the same variant (and build folder)
@@ -21,10 +23,8 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import hashlib
-import importlib
 import json
 import os
-import pkgutil
 import re
 import shutil
 import threading
@@ -35,8 +35,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import engine
-from .schema import (Check, DesignIntent, Entity, Lock, Manifest, Message, Requirements, StageRecord, Thread)
+from . import engine, recipes
+from .schema import REQUIREMENTS, Check, DesignIntent, Lock, Manifest, Message, StageRecord, Thread
 
 ROOT = engine.ROOT
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
@@ -45,6 +45,8 @@ KEY_RE = re.compile(r"^(req|param):[A-Za-z0-9_.\-]{1,80}$")
 EID_RE = re.compile(r"^[a-z]{2,12}:[A-Za-z0-9_.\-/]{1,100}$")
 TID_RE = re.compile(r"^t[0-9a-f]{6,12}$")
 STUDY_RE = re.compile(r"^s[0-9a-f]{6,12}$")
+FILE_RE = re.compile(r"^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_\-./]{0,120}$")
+PROGRAM_FILES, PROGRAM_BYTES = 60, 600_000        # what a design program may weigh, all files together
 
 
 class StoreError(Exception):
@@ -128,11 +130,45 @@ def split_key(key: str) -> tuple[str, str]:
     return kind, name
 
 
-def normalise_key(key: str) -> str:
-    """Accept 'torque_peak_nm', 'reducer.type', 'req:..' or 'param:..' and return the prefixed form."""
+def normalise_key(key: str, intent: DesignIntent | None = None) -> str:
+    """Accept 'torque_peak_nm', 'reducer.type', 'req:..' or 'param:..' and return the prefixed form. A bare name is a requirement if the design has one of that name."""
     if ":" in key:
         return key
-    return ("req:" if key in Requirements.model_fields else "param:") + key
+    return ("req:" if intent is not None and key in intent.requirements.model_dump() else "param:") + key
+
+
+def program_id(program: dict[str, str]) -> str:
+    return hashlib.sha256(json.dumps(program, sort_keys=True).encode()).hexdigest()[:12] if program else ""
+
+
+def check_program(program: dict[str, str]) -> dict[str, str]:
+    """The files of a design program, or a StoreError that says what is wrong with them."""
+    if len(program) > PROGRAM_FILES or sum(len(t.encode()) for t in program.values()) > PROGRAM_BYTES:
+        raise StoreError(f"a design program may have at most {PROGRAM_FILES} files and {PROGRAM_BYTES // 1000} kB in total")
+    for f in program:
+        if not FILE_RE.match(f) or f.endswith("/") or "//" in f:
+            raise StoreError(f"'{f}' is not a valid file name in a design program (relative, letters, digits, . _ - /)")
+    return dict(sorted(program.items()))
+
+
+def snapshot(intent: DesignIntent) -> dict:
+    """What a variant keeps of its intent. The program is kept by its id, see Store.save_program."""
+    d = {"requirements": intent.requirements.model_dump(), "params": dict(intent.params)}
+    if intent.recipe not in REQUIREMENTS:
+        d |= {"asks": [a.model_dump() for a in intent.asks], "program": program_id(intent.program)}
+    return d
+
+
+def with_requirements(intent: DesignIntent, values: dict[str, Any], params: dict[str, Any]) -> DesignIntent:
+    """The same design with other requirement values and params. For an open design the values go into its asks."""
+    d = intent.model_dump()
+    d.update(params=params, requirements=values)
+    if intent.asks:
+        d["asks"] = [{**a.model_dump(), "wanted": values.get(a.key, a.wanted)} for a in intent.asks]
+    try:
+        return DesignIntent(**d)
+    except Exception as e:
+        raise StoreError(f"invalid requirement value: {e}") from None
 
 
 def apply_changes(intent: DesignIntent, changes: dict[str, Any]) -> DesignIntent:
@@ -140,11 +176,11 @@ def apply_changes(intent: DesignIntent, changes: dict[str, Any]) -> DesignIntent
     req = intent.requirements.model_dump()
     params = dict(intent.params)
     for key, val in changes.items():
-        key = normalise_key(key)
+        key = normalise_key(key, intent)
         kind, name = split_key(key)
         if kind == "req":
-            if name not in Requirements.model_fields:
-                raise StoreError(f"unknown requirement '{name}'. Known: {', '.join(Requirements.model_fields)}")
+            if name not in req:
+                raise StoreError(f"unknown requirement '{name}'. Known: {', '.join(req) or 'none yet'}")
             if val is None:
                 raise StoreError(f"requirement '{name}' cannot be removed, only changed")
             req[name] = val
@@ -152,11 +188,7 @@ def apply_changes(intent: DesignIntent, changes: dict[str, Any]) -> DesignIntent
             params.pop(key, None)
         else:
             params[key] = val
-    try:
-        r = Requirements(**req)
-    except Exception as e:
-        raise StoreError(f"invalid requirement value: {e}") from None
-    return intent.model_copy(update={"requirements": r, "params": params})
+    return with_requirements(intent, req, params)
 
 
 def effective_intent(intent: DesignIntent) -> DesignIntent:
@@ -171,29 +203,33 @@ def effective_intent(intent: DesignIntent) -> DesignIntent:
             req[name] = l.value
         elif kind == "param":
             params[l.target] = l.value
-    return intent.model_copy(update={"requirements": Requirements(**req), "params": params})
+    return with_requirements(intent, req, params)
 
 
 def intent_id(intent: DesignIntent) -> str:
-    """Content id of what a design IS (requirements and param overrides). Locks are the engineer's constraints, applied at build
+    """Content id of what a design IS (requirements, param overrides and its program). Locks are the engineer's constraints, applied at build
     time through effective_intent and part of the engine's cache key, so adding a lock does not rename the head."""
-    blob = json.dumps({"req": intent.requirements.model_dump(), "params": intent.params}, sort_keys=True, default=str)
-    return hashlib.sha256(blob.encode()).hexdigest()[:8]
+    d = {"req": intent.requirements.model_dump(), "params": intent.params}
+    if intent.program:
+        d["program"] = program_id(intent.program)
+    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
 
 def diff_changes(base: DesignIntent, new: DesignIntent) -> dict[str, Any]:
     out: dict[str, Any] = {}
     b, n = base.requirements.model_dump(), new.requirements.model_dump()
     for k in n:
-        if n[k] != b[k]:
+        if k not in b or n[k] != b[k]:
             out[f"req:{k}"] = n[k]
     for k in set(base.params) | set(new.params):
         if base.params.get(k) != new.params.get(k):
             out[k] = new.params.get(k)
+    if base.program != new.program:
+        out["program"] = program_id(new.program)
     return out
 
 
-def slugify(text: str, fallback: str = "joint") -> str:
+def slugify(text: str, fallback: str = "design") -> str:
     stop = {"a", "an", "the", "for", "that", "i", "can", "and", "to", "of", "with", "it", "my", "in", "on", "is"}
     words = [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in stop][:4]
     s = "-".join(words)[:30].strip("-")
@@ -334,7 +370,7 @@ class Store:
         return (self.dpath(design) / "design.toml").exists()
 
     def talk(self, design: str) -> Path:
-        """The folder that keeps the comments on a design. A design of another kind, such as a robot, has no design.toml: its
+        """The folder that keeps the comments on a design. A design that came in through its own exporter has no design.toml: its
         row in the index and its build folder say that it exists, and it gets a folder here with the first comment."""
         p = self.dpath(design)
         if self.answers(design):
@@ -343,9 +379,14 @@ class Store:
             rows = read_json(self.build_dir / "index.json", []) or []
         except ValueError:  # half written: whoever writes it is about to finish
             raise StoreError("the list of designs is being written, try again", 503) from None
-        if any(r.get("design") == design and r.get("kind", "joint") != "joint" for r in rows) and (self.build_dir / design).is_dir():
+        if any(r.get("design") == design and self._exported(r) for r in rows) and (self.build_dir / design).is_dir():
             return p
         raise StoreError(f"no design called '{design}'", 404)
+
+    @staticmethod
+    def _exported(row: dict) -> bool:
+        """Did an exporter of its own put this design in the index (robots/dentist/studio.py), instead of this store?"""
+        return bool(row.get("exported")) or row.get("kind") == "robot"
 
     def designs(self) -> list[str]:
         if not self.designs_dir.exists():
@@ -408,9 +449,49 @@ class Store:
     def load_intent(self, design: str) -> DesignIntent:
         p = self.need(design)
         try:
-            return DesignIntent(**tomllib.loads((p / "design.toml").read_text()))
+            intent = DesignIntent(**tomllib.loads((p / "design.toml").read_text()))
+            recipes.get(intent.recipe)
         except Exception as e:
             raise StoreError(f"designs/{design}/design.toml is not valid: {e}", 500) from None
+        folder = p / "program"
+        if folder.is_dir():
+            files = {f.relative_to(folder).as_posix(): f for f in sorted(folder.rglob("*")) if f.is_file() and not f.is_symlink()
+                     and "__pycache__" not in f.parts and not f.name.startswith(".")}
+            try:
+                intent.program = check_program({k: f.read_text() for k, f in files.items()})
+            except UnicodeDecodeError:
+                raise StoreError(f"designs/{design}/program holds a file that is not text", 500) from None
+        return intent
+
+    # ---- design programs
+    def save_program(self, design: str, program: dict[str, str]) -> str:
+        """Keep a program under its id, so that every variant can be built again. Returns the id."""
+        pid = program_id(check_program(program))
+        if pid:
+            f = self.dpath(design) / "programs" / f"{pid}.json"
+            if not f.exists():
+                write_json(f, program)
+        return pid
+
+    def program(self, design: str, pid: str) -> dict[str, str]:
+        if not pid:
+            return {}
+        d = read_json(self.dpath(design) / "programs" / f"{pid}.json") if re.fullmatch(r"[0-9a-f]{12}", pid) else None
+        if d is None:
+            raise StoreError(f"the program {pid} of design '{design}' is not there", 404)
+        return d
+
+    def _write_program(self, design: str, program: dict[str, str]) -> None:
+        """Make designs/<name>/program/ hold exactly these files. What was there before is in programs/ if a variant used it."""
+        folder = self.dpath(design) / "program"
+        for f in sorted(folder.rglob("*"), reverse=True) if folder.is_dir() else []:
+            if f.is_file() and f.relative_to(folder).as_posix() not in program and not f.name.startswith("."):
+                f.unlink()
+            elif f.is_dir() and not any(f.iterdir()):
+                f.rmdir()
+        for name, text in check_program(program).items():
+            if not (folder / name).is_file() or (folder / name).read_text() != text:
+                atomic_write(folder / name, text)
 
     def save_intent(self, design: str, intent: DesignIntent) -> None:
         d = intent.model_dump(mode="json", exclude_none=False)
@@ -420,11 +501,14 @@ class Store:
             if l.value is not None:
                 item["value"] = l.value
             locks.append(item)
-        doc = {"name": intent.name, "title": intent.title, "brief": intent.brief,
-               "requirements": d["requirements"], "params": d["params"]}
+        doc = {"name": intent.name, "title": intent.title, "brief": intent.brief, "recipe": intent.recipe}
+        doc |= {"params": d["params"], "asks": d["asks"]} if intent.recipe not in REQUIREMENTS else {"requirements": d["requirements"], "params": d["params"]}
         if locks:
             doc["locks"] = locks
         with self.lock(design):
+            if intent.program:
+                self.save_program(design, intent.program)
+                self._write_program(design, intent.program)
             atomic_write(self.dpath(design) / "design.toml", toml_dumps(doc))
 
     def state(self, design: str) -> dict:
@@ -434,7 +518,7 @@ class Store:
         return bool(self.state(design).get("draft"))
 
     def create_design(self, brief: str, name: str | None = None, title: str = "",
-                      requirements: dict | None = None) -> str:
+                      requirements: dict | None = None, recipe: str = "open") -> str:
         brief = clean_text(brief, 4000)
         if len(brief) < 3:
             raise StoreError("the brief is empty")
@@ -449,7 +533,7 @@ class Store:
                 n += 1
                 cand = f"{base[:36]}-{n}"
             intent = DesignIntent(name=cand, title=clean_text(title, 80) or " ".join(brief.split()[:6]).strip(".,;:"),
-                                  brief=brief, requirements=Requirements(**(requirements or {})))
+                                  brief=brief, recipe=recipe, requirements=requirements or {})
             (self.designs_dir / cand).mkdir(parents=True, exist_ok=True)
             self.save_intent(cand, intent)
             write_json(self.designs_dir / cand / "state.json", {"draft": True})
@@ -464,7 +548,7 @@ class Store:
             if not self.is_draft(design):
                 raise StoreError("this design already has an accepted build; propose a variant instead", 409)
             intent = self.load_intent(design)
-            changes = {normalise_key(k): v for k, v in changes.items()}
+            changes = {normalise_key(k, intent): v for k, v in changes.items()}
             bad = lock_violations(intent, changes)
             if bad:
                 raise StoreError(" ".join(bad), 409)
@@ -556,7 +640,7 @@ class Store:
         i = self.load_intent(design)
         return {"id": intent_id(i), "design": design, "title": i.title or design, "parent": "", "created": now(),
                 "status": "accepted", "changes": {}, "rationale": "", "by": "engineer", "unsaved": True,
-                "intent": {"requirements": i.requirements.model_dump(), "params": i.params}, "build": {"state": "none"}}
+                "intent": snapshot(i), "build": {"state": "none"}}
 
     def _ensure_head(self, design: str) -> dict:
         with self.lock(design):
@@ -573,37 +657,49 @@ class Store:
             write_json(self._vpath(design, rec["id"]), rec)
 
     def intent_for(self, design: str, vid: str | None) -> DesignIntent:
-        """The full intent of a variant: its requirements and params with the design's CURRENT locks."""
+        """The full intent of a variant: its requirements, params and program with the design's CURRENT locks."""
         head = self.load_intent(design)
         rec = self.variant(design, vid)
-        iv = rec["intent"]
-        return head.model_copy(update={"requirements": Requirements(**iv["requirements"]), "params": dict(iv["params"])})
+        return head if rec["id"] == intent_id(head) else self._restore(design, head, rec["intent"])
+
+    def _restore(self, design: str, head: DesignIntent, kept: dict) -> DesignIntent:
+        """The head with what a variant record kept, see `snapshot`."""
+        d = head.model_dump()
+        d.update(requirements=kept["requirements"], params=dict(kept["params"]))
+        if "asks" in kept:
+            d.update(asks=kept["asks"], program=self.program(design, kept.get("program", "")))
+        return DesignIntent(**d)
 
     def propose(self, design: str, changes: dict[str, Any], title: str = "", rationale: str = "",
-                by: str = "engineer", parent: str | None = None, check_locks: bool = True) -> dict:
-        """Create (not build) a variant: parent + changes. Idempotent: the same content gives the same variant."""
-        if not changes:
+                by: str = "engineer", parent: str | None = None, check_locks: bool = True, program: dict[str, str] | None = None) -> dict:
+        """Create (not build) a variant: parent + changes, and for an open design another program. Idempotent: the same content gives the same variant."""
+        if not changes and program is None:
             raise StoreError("no changes given")
-        changes = {normalise_key(k): v for k, v in changes.items()}
-        if len(changes) > 40:
-            raise StoreError("too many changes at once (limit 40)")
         base = self.resolve(design, parent)
         self.variant(design, base)  # make sure the head record exists
         base_intent = self.intent_for(design, base)
+        changes = {normalise_key(k, base_intent): v for k, v in changes.items()}
+        if len(changes) > 40:
+            raise StoreError("too many changes at once (limit 40)")
         if check_locks:
             bad = lock_violations(base_intent, changes, self._graph_manifest(design, base))
             if bad:
                 raise StoreError("Blocked by a lock: " + " ".join(bad), 409)
         new = apply_changes(base_intent, changes)
+        if program is not None:
+            if new.recipe in REQUIREMENTS:
+                raise StoreError(f"a design of the recipe '{new.recipe}' has no program")
+            new.program = check_program(program)
         vid = intent_id(new)
         with self.lock(design):
             existing = read_json(self._vpath(design, vid))
             if existing:
                 return existing
-            rec = {"id": vid, "design": design, "title": clean_text(title, 80) or self._auto_title(changes),
+            self.save_program(design, new.program)
+            rec = {"id": vid, "design": design, "title": clean_text(title, 80) or self._auto_title(changes) or "Another program",
                    "parent": base, "created": now(), "status": "building",
                    "changes": diff_changes(base_intent, new), "rationale": clean_text(rationale, 1500), "by": by,
-                   "intent": {"requirements": new.requirements.model_dump(), "params": new.params},
+                   "intent": snapshot(new),
                    "build": {"state": "queued"}}
             if not rec["changes"]:
                 return self.variant(design, "head")  # nothing actually differs from the parent
@@ -641,14 +737,11 @@ class Store:
             if rec["build"].get("state") != "done":
                 raise StoreError("this variant has not built successfully, so it cannot be accepted", 409)
             cur = self.load_intent(design)
-            bad = lock_violations(cur, diff_changes(cur, cur.model_copy(update={
-                "requirements": Requirements(**rec["intent"]["requirements"]), "params": rec["intent"]["params"]})),
-                self._graph_manifest(design, self.head_id(design)))
+            new = self._restore(design, cur, rec["intent"])
+            bad = lock_violations(cur, diff_changes(cur, new), self._graph_manifest(design, self.head_id(design)))
             if bad:
                 raise StoreError("Blocked by a lock: " + " ".join(bad) + " Remove the lock first.", 409)
             old_head = self.head_id(design)
-            new = cur.model_copy(update={"requirements": Requirements(**rec["intent"]["requirements"]),
-                                         "params": dict(rec["intent"]["params"])})
             self.save_intent(design, new)
             write_json(self.dpath(design) / "state.json", {"draft": False})
             if old_head != rec["id"]:
@@ -734,22 +827,11 @@ class Store:
                 "entities_changed": ents[:60], "n_entities_changed": len(ents)}
 
     # ---- building
-    def load_stages(self) -> list[str]:
-        """Import every module in knuckle.stages plus KNUCKLE_STAGE_MODULES. Returns import errors (a missing stage is reported, not fatal)."""
-        errors = []
-        names = []
-        try:
-            pkg = importlib.import_module("knuckle.stages")
-            names += [f"knuckle.stages.{m.name}" for m in pkgutil.iter_modules(pkg.__path__) if not m.name.startswith("_")]
-        except Exception as e:
-            errors.append(f"knuckle.stages: {e}")
-        names += [m for m in os.environ.get("KNUCKLE_STAGE_MODULES", "").split(",") if m.strip()]
-        for n in names:
-            try:
-                importlib.import_module(n.strip())
-            except Exception as e:
-                errors.append(f"{n}: {type(e).__name__}: {e}")
-        return errors
+    def recipe(self, design: str) -> recipes.Recipe:
+        """The recipe of a design, with its stages loaded. A stage that does not import is in `recipe.errors`."""
+        r = recipes.get(self.load_intent(design).recipe)
+        r.load()
+        return r
 
     @contextlib.contextmanager
     def build_lock(self, on_wait: Callable[[], None] | None = None, timeout: float = 3600):
@@ -798,17 +880,18 @@ class Store:
                 raise Cancelled()
             ev(e)
 
-        errors = self.load_stages()
+        recipe = self.recipe(design)
+        graph, errors = recipe.graph, recipe.errors
         for er in errors:
             ev({"type": "log", "stage": "-", "text": f"stage module not loaded: {er}"})
-        names = list(engine.graph.stages)
+        names = list(graph.stages)
         if not names:
             raise StoreError("no stages are registered, so there is nothing to build yet" + (f" ({'; '.join(errors)})" if errors else ""), 503)
-        tg = targets or (["pack"] if "pack" in engine.graph.stages else names)
-        missing = [t for t in tg if t not in engine.graph.stages]
+        tg = targets or (["pack"] if "pack" in graph.stages else names)
+        missing = [t for t in tg if t not in graph.stages]
         if missing:
             raise StoreError(f"unknown stage(s): {', '.join(missing)}. Registered: {', '.join(names)}")
-        closure = sorted(engine.graph.closure(tg))
+        closure = sorted(graph.closure(tg))
         intent = effective_intent(self.intent_for(design, vid))
 
         with self.build_lock(on_wait=lambda: ev({"type": "log", "stage": "-", "text": "waiting for another build to finish"})):
@@ -816,7 +899,7 @@ class Store:
                             build={**rec["build"], "state": "running", "started": now(), "stages": closure})
             t0 = time.time()
             try:
-                folders, records = engine.graph.build(intent, tg, on_event=stage_ev, workers=workers)
+                folders, records = graph.build(intent, tg, on_event=stage_ev, workers=workers)
             except Cancelled:
                 self.set_status(design, vid, "building", build={"state": "queued"})
                 raise
@@ -854,7 +937,7 @@ class Store:
                 man = self._assemble(tmp, folders, records)
             man.update({"design": design, "variant": vid, "parent": rec.get("parent", ""), "title": rec.get("title", ""),
                         "created": rec.get("created", now()),
-                        "intent": intent.model_dump(mode="json"),
+                        "intent": intent.model_dump(mode="json", exclude={"program"}), "kind": recipes.get(intent.recipe).kind,
                         "stages": [r.model_dump(mode="json") for r in records]})
             Manifest(**man)  # contract check: refuse to publish something the studio cannot read
             write_json(tmp / "manifest.json", man)
@@ -896,7 +979,7 @@ class Store:
 
     # ---- index and mirrors (what the read-only studio sees)
     def refresh(self, design: str | None = None) -> None:
-        """Rewrite build/index.json. A design of another kind, such as a robot, has no design.toml: its own exporter wrote
+        """Rewrite build/index.json. A design that came in through its own exporter has no design.toml: the exporter wrote
         its row, and the row stays as long as its folder is there."""
         names = self.designs()
         index = []
@@ -906,7 +989,7 @@ class Store:
                 vs = self.variants(n)
             except StoreError:
                 continue
-            index.append({"design": n, "title": intent.title or n, "head": intent_id(intent), "brief": intent.brief,
+            index.append({"design": n, "title": intent.title or n, "kind": recipes.get(intent.recipe).kind, "head": intent_id(intent), "brief": intent.brief,
                           "draft": self.is_draft(n),
                           "variants": [{"id": v["id"], "title": v.get("title", ""), "parent": v.get("parent", ""),
                                         "created": v.get("created", ""), "status": v.get("status", ""),
@@ -919,7 +1002,7 @@ class Store:
                 old = read_json(path, []) or []
             except ValueError:  # half written: everything but the other kinds can be worked out anew
                 old = []
-            index += [d for d in old if d.get("kind", "joint") != "joint" and d.get("design") and d["design"] not in names
+            index += [d for d in old if self._exported(d) and d.get("design") and d["design"] not in names
                       and (self.build_dir / d["design"]).is_dir()]
             write_json(path, index)
         if design and (self.designs_dir / design).exists():

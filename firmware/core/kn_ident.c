@@ -1,5 +1,5 @@
 /* Friction and backlash identification routine: a scripted excitation that runs on the joint, with telemetry
- * streaming the data to the host, where knuckle/ctrl/identify.py fits plant parameters against the simulator.
+ * streaming the data to the host, where knuckle/recipes/joint/ctrl/identify.py fits plant parameters against the simulator.
  * The routine itself only measures the breakaway currents; everything else is left to the fit, so no model
  * assumption is baked into the firmware.
  *

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
 import geometry  # noqa: E402
 from knuckle.schema import (Anchor, Check, DesignIntent, DesignPoint, Electronics, Entity, Layout, Manifest, Message, Module, Net,  # noqa: E402
-                            Part, Plant, Requirements, StageRecord, Thread, Wire)
+                            Part, Plant, JointRequirements, StageRecord, Thread, Wire)
 
 OUT = Path(__file__).parent / "data"
 DESIGN = "knuckle-one"
@@ -144,7 +144,7 @@ def variant(vid, parent, title, created, face, layer_h, params):
     E: list[Entity] = []
     def en(eid, title, dom, value=None, unit="", conf=None, dep=(), note="", source=""):
         E.append(Entity(id=eid, title=title, domain=dom, value=value, unit=unit, confidence=conf, depends_on=list(dep), note=note, source=source))
-    req = Requirements()
+    req = JointRequirements()
     names = dict(torque_peak_nm=("Peak torque wanted", "Nm"), torque_peak_s=("Peak torque held for", "s"), torque_cont_nm=("Continuous torque wanted", "Nm"),
                  speed_min_rad_s=("Speed wanted under load", "rad/s"), bus_v=("Supply voltage", "V"), od_max_mm=("Largest diameter", "mm"), length_max_mm=("Longest length", "mm"),
                  mass_max_g=("Heaviest mass", "g"), backlash_max_deg=("Most play allowed", "deg"), bom_max_gbp=("Budget", "GBP"), ambient_c=("Room temperature", "C"),
@@ -197,7 +197,7 @@ def variant(vid, parent, title, created, face, layer_h, params):
     metrics |= dict(checks_failed=fails, release_ok=0.0 if fails or any(c.status == "unknown" for c in checks) else 1.0)
     secs = dict(size=1.31, layout=0.02, electronics=38.4, carrier=6.2, mechanics=22.7, plant=9.6, control=3.1, learn=74.0, firmware=31.5, stress=19.8, print=66.3, bom=0.05, guide=0.4, pack=1.2)
     fresh = set(secs) if not parent else {"size", "layout", "mechanics", "stress", "print", "bom", "guide", "pack", "plant"}
-    intent = DesignIntent(name=DESIGN, title="Knuckle One", brief=BRIEF, params=params)
+    intent = DesignIntent(name=DESIGN, recipe="joint", title="Knuckle One", brief=BRIEF, params=params)
     man = Manifest(design=DESIGN, variant=vid, parent=parent, title=title, created=created, intent=intent, metrics={k: round(float(v), 4) for k, v in metrics.items()}, checks=checks, entities=E,
                    stages=[StageRecord(name=n, key=hashlib.sha256(f"{n}{face}".encode()).hexdigest()[:8], seconds=s, cached=n not in fresh, ok=True) for n, s in secs.items()],
                    files={"assembly.glb": "mechanics/assembly.glb", "assembly.json": "mechanics/assembly.json", "mechanics.json": "mechanics/mechanics.json", "wires.glb": "carrier/wires.glb",

@@ -256,6 +256,24 @@ wheels = [
 ]
 
 [[package]]
+name = "coolprop"
+version = "8.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c5/35/3e53cc6e0ba616d6ffce5fa38288bc78c5270075b8c7151688314135a991/coolprop-8.1.0.tar.gz", hash = "sha256:35ac95eaecdb86ae60572db90af8af1e50dee94479ae088838cfd6a5704617da", size = 15697226, upload-time = "2026-11-23T01:20:59.85Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/98/a5/b17a5982125f00cd0057cd3a08125fa6cf80f1703bf4159c5f0007e2807c/coolprop-8.1.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:ff2bfa1bc8ab2313dc878d5f5f541d7322716603b0971d896c869c9f2e34927d", size = 11085245, upload-time = "2026-11-23T01:20:25.943Z" },
+    { url = "https://files.pythonhosted.org/packages/08/93/92a60ab60e7afbcebb2f8b4219dbd43a6d1a2b04cae7d5359ed28548695a/coolprop-8.1.0-cp312-abi3-macosx_11_0_x86_64.whl", hash = "sha256:41adb1633cddfa3f215cc3245d4c7056ac9cacd34b8fded0bebd0cf4f504961a", size = 11208612, upload-time = "2026-11-23T01:20:27.875Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/c4/5ab01740ef06bc129bac6ea4d0e94de08a968b52a3f9eb8cd104e59b4d77/coolprop-8.1.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:7e76886a4b0787816b8c17641cf9dac4de70d0a1bf0ecc0de8efe02916b514e4", size = 11257688, upload-time = "2026-11-23T01:20:29.751Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/29/03e730c795b9fe33c7bba894f71779554c293ae38d00b4bbb0e3a0026400/coolprop-8.1.0-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5a2dad58145d9990e43839e979c2005a3a4a6c11f7d576fcca01262c658b58fe", size = 11349541, upload-time = "2026-11-23T01:20:31.61Z" },
+    { url = "https://files.pythonhosted.org/packages/26/7c/96aad2bf1ee8d0087aa71572aebea58e60fb18542c44bcc81be0aef7ef4e/coolprop-8.1.0-cp312-abi3-win32.whl", hash = "sha256:01ebfdc5ed7ef812dcef3b2af090cab280e87f79cdf16b5d0cec1ac4d132d796", size = 11144913, upload-time = "2026-11-23T01:20:33.558Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/32/83a73ae29602c62187079859d889e857cb765f2fcbf245799b40d27430a8/coolprop-8.1.0-cp312-abi3-win_amd64.whl", hash = "sha256:f71cb7222280b5bf80f5da899be19b92c79c72e66110f9784d5c012989424b56", size = 11371747, upload-time = "2026-11-23T01:20:35.783Z" },
+    { url = "https://files.pythonhosted.org/packages/38/0f/cc6acd6ff03b46d3de09591a60920fc760768a959ad59a936a0ff7cce795/coolprop-8.1.0-cp312-abi3-win_arm64.whl", hash = "sha256:822b3bd66880711239d0610cedd33e4109a887eda2a6154d606ddcbf8db1e639", size = 11468753, upload-time = "2026-11-23T01:20:38.213Z" },
+]
+
+[[package]]
 name = "cryptography"
 version = "51.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -439,6 +457,19 @@ wheels = [
 ]
 
 [[package]]
+name = "fluids"
+version = "1.3.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f0/71/798e4d4b3f965a18e441510521db3cd0f7b3ce2a5840e8a01d6f7c183175/fluids-1.3.1.tar.gz", hash = "sha256:42014b5f7d0ee3a5c6fea05582cdc37975e7c46d4c864feb6c7cb915df8a1972", size = 2210067, upload-time = "2026-06-23T05:27:51.605Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ee/d3/40646ac276d7d06abd4e8a796efcb44e9cb1fc0b66aaed54be5d4675fc6d/fluids-1.3.1-py3-none-any.whl", hash = "sha256:d9097efe57c910ac14b89a1984d5e7062ee9df1afc84e089d944fdd85404e361", size = 608795, upload-time = "2026-06-23T05:27:49.878Z" },
+]
+
+[[package]]
 name = "fmpy"
 version = "0.3.32"
 source = { registry = "https://pypi.org/simple" }
@@ -508,6 +539,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1", size = 101250, upload-time = "2025-04-24T03:35:25.427Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86", size = 37515, upload-time = "2025-04-24T03:35:24.344Z" },
+]
+
+[[package]]
+name = "ht"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fluids" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/86/52/ecd3cfb1d4fcca3563c34b9090a7e78b8b79d8c66f4d715f5f0cdadf5219/ht-1.2.0.tar.gz", hash = "sha256:ae117387c4e99a1860d78afd391d24b1a4217cb7495250cd480606e2b7fa2ff5", size = 886282, upload-time = "2025-10-26T16:48:28.367Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4f/b8/84e47b2d80bffa75ce1aa63a9b2ef8d05bc602b57d212fbb5802666f3027/ht-1.2.0-py3-none-any.whl", hash = "sha256:a4716bc3c8a9ef5e3dfff68d552232ba6f05c0edd3caa07fb72bee2306975ace", size = 805152, upload-time = "2025-10-26T16:48:26.509Z" },
 ]
 
 [[package]]
@@ -746,10 +791,13 @@ source = { editable = "." }
 dependencies = [
     { name = "build123d" },
     { name = "control" },
+    { name = "coolprop" },
     { name = "device-connect-edge" },
     { name = "fastapi" },
+    { name = "fluids" },
     { name = "fmpy" },
     { name = "gmsh" },
+    { name = "ht" },
     { name = "httpx" },
     { name = "manifold3d" },
     { name = "matplotlib" },
@@ -760,11 +808,13 @@ dependencies = [
     { name = "numpy" },
     { name = "pillow" },
     { name = "pydantic" },
+    { name = "pynitefea" },
     { name = "pyserial" },
     { name = "pytest" },
     { name = "rtree" },
     { name = "scipy" },
     { name = "shapely" },
+    { name = "sympy" },
     { name = "trimesh" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -773,10 +823,13 @@ dependencies = [
 requires-dist = [
     { name = "build123d", specifier = ">=0.15.0" },
     { name = "control", specifier = ">=0.10.2" },
+    { name = "coolprop", specifier = ">=8.1.0" },
     { name = "device-connect-edge", specifier = "==0.2.5" },
     { name = "fastapi", specifier = ">=0.168.4" },
+    { name = "fluids", specifier = ">=1.3.1" },
     { name = "fmpy", specifier = ">=0.3.32" },
     { name = "gmsh", specifier = ">=5.0.0" },
+    { name = "ht", specifier = ">=1.2.0" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "manifold3d", specifier = ">=4.0.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
@@ -787,11 +840,13 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "pynitefea", specifier = ">=3.4.0" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "rtree", specifier = ">=1.4.1" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "shapely", specifier = ">=2.2.0" },
+    { name = "sympy", specifier = ">=1.14.0" },
     { name = "trimesh", specifier = ">=5.2.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
 ]
@@ -1002,6 +1057,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/1e/caa4f15c020de3e3486b4133ca689236bd3863a3d6dd0f58e97ce86a296a/meshio-5.3.5.tar.gz", hash = "sha256:f21f01abd9f29ba06ea119304b3d39e610421cfe93b9dd23362834919f87586d", size = 490922, upload-time = "2024-01-31T15:09:41.731Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/89/5f/39cbadc320cd78f4834b0a9f7a2fa3c980dca942bf193f315837eacb8870/meshio-5.3.5-py3-none-any.whl", hash = "sha256:0736c6e34ecc768f62f2cde5d8233a3529512a9399b25c68ea2ca0d5900cdc10", size = 166162, upload-time = "2024-01-31T15:09:36.691Z" },
+]
+
+[[package]]
+name = "mpmath"
+version = "1.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz", hash = "sha256:7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f", size = 508106, upload-time = "2023-03-07T16:47:11.061Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl", hash = "sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c", size = 536198, upload-time = "2023-03-07T16:47:09.197Z" },
 ]
 
 [[package]]
@@ -1277,6 +1341,18 @@ wheels = [
 ]
 
 [[package]]
+name = "prettytable"
+version = "3.19.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "wcwidth" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a5/40/61fccab02f0021d99251c4a34d989a72a1b76da658f84d87541af709773e/prettytable-3.19.0.tar.gz", hash = "sha256:0ecedd6d9a560b330503bef15791b77954fa46b7123203d91e463330b61959ba", size = 78157, upload-time = "2026-11-17T11:11:44.778Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b8/d0/2d400c99b00d83b6aa7a1e595f1ad48fc62e888d5848e9ecbc70622cf067/prettytable-3.19.0-py3-none-any.whl", hash = "sha256:66d0eaf75f21198e92ce09e59a12c140be76c78b8a89252e7e87ac8994f96383", size = 37554, upload-time = "2026-11-17T11:11:43.342Z" },
+]
+
+[[package]]
 name = "prompt-toolkit"
 version = "3.0.53"
 source = { registry = "https://pypi.org/simple" }
@@ -1441,6 +1517,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/48/47/e761c254f410c023a469284a9bc210933e18588ca87706ae93002c05114c/pynacl-1.6.2-cp38-abi3-win32.whl", hash = "sha256:5811c72b473b2f38f7e2a3dc4f8642e3a3e9b5e7317266e4ced1fba85cae41aa", size = 227421, upload-time = "2026-01-01T17:32:33.076Z" },
     { url = "https://files.pythonhosted.org/packages/41/ad/334600e8cacc7d86587fe5f565480fde569dfb487389c8e1be56ac21d8ac/pynacl-1.6.2-cp38-abi3-win_amd64.whl", hash = "sha256:62985f233210dee6548c223301b6c25440852e13d59a8b81490203c3227c5ba0", size = 239754, upload-time = "2026-01-01T17:32:34.557Z" },
     { url = "https://files.pythonhosted.org/packages/29/7d/5945b5af29534641820d3bd7b00962abbbdfee84ec7e19f0d5b3175f9a31/pynacl-1.6.2-cp38-abi3-win_arm64.whl", hash = "sha256:834a43af110f743a754448463e8fd61259cd4ab5bbedcf70f9dabad1d28a394c", size = 184801, upload-time = "2026-01-01T17:32:36.309Z" },
+]
+
+[[package]]
+name = "pynitefea"
+version = "3.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "prettytable" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8a/ee/cc84f328abf073ea2f3606141f36243324be2b896b7b222bc01c48cdbcb5/pynitefea-3.4.0.tar.gz", hash = "sha256:f13ddb767e941e135cf97edc6a99a2a9d7a8e597e2ac60757f9918b7354b0282", size = 230446, upload-time = "2026-12-25T00:28:08.593Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/37/a3/5f1a47fcc73a6d1bb49d585153172fc2c2b5cea0056c76ec655ef72f82cb/pynitefea-3.4.0-py3-none-any.whl", hash = "sha256:5d49a7fa74d56c0b95a179339e41d5ba0043471a478e2bbdd10e7e66caded768", size = 221156, upload-time = "2026-12-25T00:28:07.14Z" },
 ]
 
 [[package]]
@@ -1748,6 +1839,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/16/c1/263d4e93b543390d86d8eb4fc23d9ce8a8d6efd146f9427364109004fa9b/svgwrite-1.4.3.zip", hash = "sha256:a8fbdfd4443302a6619a7f76bc937fc683daf2628d9b737c891ec08b8ce524c3", size = 189516, upload-time = "2022-07-14T14:05:26.107Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/84/15/640e399579024a6875918839454025bb1d5f850bb70d96a11eabb644d11c/svgwrite-1.4.3-py3-none-any.whl", hash = "sha256:bb6b2b5450f1edbfa597d924f9ac2dd099e625562e492021d7dd614f65f8a22d", size = 67122, upload-time = "2022-07-14T14:05:24.459Z" },
+]
+
+[[package]]
+name = "sympy"
+version = "1.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mpmath" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz", hash = "sha256:d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517", size = 7793921, upload-time = "2025-04-27T18:05:01.611Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl", hash = "sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5", size = 6299353, upload-time = "2025-04-27T18:04:59.103Z" },
 ]
 
 [[package]]

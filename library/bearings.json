@@ -1,5 +1,5 @@
 {
- "_convention": "id, od, w in mm; prices GBP inc VAT for one. c_n and c0_n: basic dynamic and static radial load ratings in N (ISO 281 / 76), with rating_source and rating_confidence; 'estimate' ratings are typical catalogue values for the size and must be replaced by the data sheet of the part bought. Budget sealed bearings can be below catalogue values, so life is judged against a derating factor in knuckle/sizing/lib.py.",
+ "_convention": "id, od, w in mm; prices GBP inc VAT for one. c_n and c0_n: basic dynamic and static radial load ratings in N (ISO 281 / 76), with rating_source and rating_confidence; 'estimate' ratings are typical catalogue values for the size and must be replaced by the data sheet of the part bought. Budget sealed bearings can be below catalogue values, so life is judged against a derating factor in knuckle/recipes/joint/sizing/lib.py.",
  "MR84ZZ": {
   "name": "MR84ZZ",
   "id": 4,

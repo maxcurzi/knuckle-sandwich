@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from knuckle.ctrl import design, headers, identify, model, runs, simlib, sil, virtual_joint
+from knuckle.recipes.joint.ctrl import design, headers, identify, model, runs, simlib, sil, virtual_joint
 from knuckle.schema import Check, Entity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -195,12 +195,13 @@ def test_reducer_regression_finds_backlash_and_stiffness(vals, inc):
 @needs_core
 @pytest.mark.slow
 def test_control_stage_writes_the_documented_files(tmp_path):
-    from knuckle.engine import Ctx, graph
-    import knuckle.stages.control  # noqa: F401  (registers the stage)
+    from knuckle.engine import Ctx
+    from knuckle.recipes.joint import graph
+    import knuckle.recipes.joint.stages.control  # noqa: F401  (registers the stage)
     from knuckle.schema import DesignIntent
     pdir = tmp_path / "plant"; pdir.mkdir(); shutil.copy(PLANT, pdir / "plant.json")
     out = tmp_path / "out"; out.mkdir()
-    graph.stages["control"].fn(Ctx(DesignIntent(name="t"), out, {"plant": pdir}, lambda m: None))
+    graph.stages["control"].fn(Ctx(DesignIntent(name="t", recipe="joint"), out, {"plant": pdir}, lambda m: None))
     ctl = json.loads((out / "control.json").read_text())
     assert (out / "ctrl_gains.h").exists()
     # plot format of docs/ARCHITECTURE.md

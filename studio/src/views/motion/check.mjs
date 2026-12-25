@@ -26,7 +26,7 @@ let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(`${ok ? "ok  "
 const PY = `
 import json, sys
 from pathlib import Path
-from knuckle.ctrl import runs, model
+from knuckle.recipes.joint.ctrl import runs, model
 v, rand, _ = model.load_values(Path(sys.argv[1]))
 at = lambda i, *ks: {k: v[k] * (rand[k] or (1, 1))[i] for k in ks}
 out = {}

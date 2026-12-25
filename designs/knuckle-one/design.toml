@@ -1,6 +1,7 @@
 name = "knuckle-one"
 title = "Knuckle One"
 brief = "A compact 3 Nm joint for a bench-top robot leg that I can print on an X1C and solder at home. 24 V, CAN bus, a 200 mm arm carrying 300 g, and it has to know its true output angle."
+recipe = "joint"
 
 [requirements]
 torque_peak_nm = 3.0

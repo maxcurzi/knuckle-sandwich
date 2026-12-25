@@ -18,6 +18,7 @@ from knuckle.agent import run as agent_run
 from knuckle.agent.mcp_server import build_server
 from knuckle.agent.tools import TOOL_NAMES, Scope, Toolbox, ToolError
 from knuckle.engine import Graph
+from knuckle.recipes import joint
 from knuckle.schema import Manifest
 from knuckle.store import Store, StoreError, intent_id, lock_violations, toml_dumps
 
@@ -74,14 +75,20 @@ def stub_graph(with_pack=True, sleep=0.0, fail_plant=False) -> Graph:
     return g
 
 
+def use_stub(monkeypatch, graph: Graph) -> None:
+    """The recipe `joint` with these stages in place of its own."""
+    monkeypatch.setattr(joint.RECIPE, "graph", graph)
+    monkeypatch.setattr(joint.RECIPE, "_loaded", True)
+    monkeypatch.setattr(joint.RECIPE, "errors", [])
+
+
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(engine, "graph", stub_graph())
-    monkeypatch.setattr(Store, "load_stages", lambda self: [])
+    use_stub(monkeypatch, stub_graph())
     st = Store(tmp_path / "home")
     (tmp_path / "home" / "library").mkdir(parents=True)
-    d = st.create_design("A 3 Nm joint for a bench-top leg, 24 V, CAN bus", name="demo")
+    d = st.create_design("A 3 Nm joint for a bench-top leg, 24 V, CAN bus", name="demo", recipe="joint")
     return st, d, tmp_path
 
 
@@ -138,7 +145,7 @@ def test_refresh_keeps_designs_of_another_kind(env):
     st.refresh()
     st.refresh(d)
     joint, kept = json.loads(path.read_text())
-    assert joint["design"] == d and "kind" not in joint and kept == robot
+    assert joint["design"] == d and joint["kind"] == "joint" and kept == robot
     (st.build_dir / "the-dentist").rmdir()
     st.refresh()
     assert [x["design"] for x in json.loads(path.read_text())] == [d]
@@ -146,7 +153,7 @@ def test_refresh_keeps_designs_of_another_kind(env):
 
 def test_build_without_pack_is_honest(env, monkeypatch):
     st, d, _ = env
-    monkeypatch.setattr(engine, "graph", stub_graph(with_pack=False))
+    use_stub(monkeypatch, stub_graph(with_pack=False))
     rec = st.build(d, "head", targets=["size", "plant"])
     m = st.manifest(d)
     assert m["metrics"]["release_ok"] == 0.0 and {c["id"] for c in m["checks"]} >= {"check:build.complete", "check:torque.peak"}
@@ -155,7 +162,7 @@ def test_build_without_pack_is_honest(env, monkeypatch):
 
 def test_failed_stage_is_reported(env, monkeypatch):
     st, d, _ = env
-    monkeypatch.setattr(engine, "graph", stub_graph(fail_plant=True))
+    use_stub(monkeypatch, stub_graph(fail_plant=True))
     rec = st.build(d, "head")
     assert rec["status"] == "accepted" and not rec["build"]["ok"] and "plant exploded" in rec["build"]["error"]
     m = st.manifest(d)

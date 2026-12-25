@@ -126,7 +126,7 @@ static void observer_init(kn_t *k) {
 }
 
 /* current-estimator form: correct the prediction with the two encoders, then predict the next tick from the applied current.
- * State order [qm, wm, q, w, dm, dq] (see knuckle/ctrl/design.py: two independent filters, no coupling model). */
+ * State order [qm, wm, q, w, dm, dq] (see knuckle/recipes/joint/ctrl/design.py: two independent filters, no coupling model). */
 static void observer_correct(const kn_t *k, float y0, float y1, float *xc) {
   float e0 = y0 - k->xh[0], e1 = y1 - k->xh[2];
   for (int i = 0; i < KN_NX; i++) xc[i] = k->xh[i] + KN_OBS_L[i][0] * e0 + KN_OBS_L[i][1] * e1;

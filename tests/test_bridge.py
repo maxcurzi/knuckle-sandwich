@@ -2,7 +2,7 @@
 import asyncio
 import math
 import pytest
-from knuckle import bridge
+from knuckle.recipes.joint import bridge
 
 
 class FakeLink:

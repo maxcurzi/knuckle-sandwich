@@ -24,9 +24,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import __version__, engine
+from . import __version__, engine, recipes
 from .agent import run as agent_run
-from .store import EntityGraph, Store, StoreError, intent_id, normalise_key
+from .store import EntityGraph, Store, StoreError, intent_id
 
 DEFAULT_PORT = 8803
 
@@ -198,10 +198,7 @@ def parse_sets(items: list[str]) -> dict:
             val = json.loads(v)
         except ValueError:
             val = v
-        try:
-            out[normalise_key(k.strip())] = val
-        except StoreError as e:
-            die(str(e))
+        out[k.strip()] = val
     return out
 
 
@@ -253,28 +250,29 @@ def print_compare(cmp: dict):
         say("  " + green("now passing: ") + ", ".join(cmp["newly_passing"]))
 
 
-def stage_order(names) -> list[str]:
+def stage_order(graph, names) -> list[str]:
     done, out = set(), []
     names = set(names)
     while names - done:
         for n in sorted(names - done):
-            if all(d in done or d not in names for d in engine.graph.stages[n].deps):
+            if all(d in done or d not in names for d in graph.stages[n].deps):
                 out.append(n)
                 done.add(n)
     return out
 
 
 def do_build(st: Store, d: str, vid: str, targets=None, workers=4) -> dict:
-    errs = st.load_stages()
-    for e in errs:
+    recipe = st.recipe(d)
+    graph = recipe.graph
+    for e in recipe.errors:
         say(yellow("stage not loaded: ") + e)
-    if not engine.graph.stages:
+    if not graph.stages:
         die("no stages are registered yet, so there is nothing to build")
-    tg = targets or (["pack"] if "pack" in engine.graph.stages else list(engine.graph.stages))
-    bad = [t for t in tg if t not in engine.graph.stages]
+    tg = targets or (["pack"] if "pack" in graph.stages else list(graph.stages))
+    bad = [t for t in tg if t not in graph.stages]
     if bad:
-        die(f"unknown stage {', '.join(bad)}; registered: {', '.join(engine.graph.stages)}")
-    p = Progress(stage_order(engine.graph.closure(tg)))
+        die(f"unknown stage {', '.join(bad)}; registered: {', '.join(graph.stages)}")
+    p = Progress(stage_order(graph, graph.closure(tg)))
     p._draw()
     try:
         return st.build(d, vid, on_event=p.event, targets=targets, workers=workers)
@@ -328,7 +326,7 @@ def show_thread_answer(st: Store, d: str, tid: str, streamed: str):
 # ------------------------------------------------------------------ commands
 def cmd_new(a):
     st = store_()
-    name = st.create_design(a.brief, a.name)
+    name = st.create_design(a.brief, a.name, recipe=a.recipe)
     say(f"{bold('new design')} {cyan(name)}  {dim('designs/' + name + '/design.toml')}")
     ag = agent_run.status()
     if ag["available"]:
@@ -587,11 +585,12 @@ def cmd_doctor(a):
             say(f"  {green('✓') if ok else (yellow('–') if k not in required else red('✗'))} {k:<24}{v if ok else dim(v or 'not found')}{note}")
     ag = agent_run.status()
     say("\n" + bold("agent") + f"  {'ready, model ' + ag['model'] if ag['available'] else red('not available: ' + ag['why_not'])}")
-    st = store_()
-    errs = st.load_stages()
-    say(bold("stages") + f"  {len(engine.graph.stages)} registered: {', '.join(engine.graph.stages) or 'none'}")
-    for e in errs:
-        say(f"  {yellow('!')} {clip(e, width() - 6)}")
+    for n in recipes.names():
+        r = recipes.get(n)
+        errs = r.load()
+        say(bold(f"recipe {n}") + f"  {len(r.graph.stages)} steps: {', '.join(r.graph.stages) or 'none'}")
+        for e in errs:
+            say(f"  {yellow('!')} {clip(e, width() - 6)}")
     say(bold("server") + f"  {'running on port ' + str(port()) if server_up(port()) else 'not running'}")
     if missing_py:
         sys.exit(1)
@@ -605,6 +604,7 @@ def main(argv=None):
     p = sub.add_parser("new", help="start a design from a brief")
     p.add_argument("brief")
     p.add_argument("--name", help="design folder name (default: from the brief)")
+    p.add_argument("--recipe", default="open", choices=recipes.names(), help="open: anything, written as a program (default). joint: the fixed chain for motorised joints")
     p.set_defaults(fn=cmd_new)
     p = sub.add_parser("build", help="build the accepted design, or a variant with --set")
     p.add_argument("design", nargs="?")

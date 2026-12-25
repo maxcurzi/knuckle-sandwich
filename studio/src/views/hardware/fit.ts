@@ -1,6 +1,6 @@
 /** Identification: fit a handful of plant parameters so that the physics core, started from the measured state and fed the current the joint
  *  really commanded, reproduces the measured output angle. Short windows ("multiple shooting"), Levenberg-Marquardt, standard errors from the
- *  Jacobian. The same method as knuckle/ctrl/identify.py, but it can only restart a window at the measured output angle and speed (the
+ *  Jacobian. The same method as knuckle/recipes/joint/ctrl/identify.py, but it can only restart a window at the measured output angle and speed (the
  *  browser build of the core cannot be handed the motor-side state), so it compares movement inside each window, not absolute angles. */
 import type { Core, PlantFile, Sim } from "../../core";
 

@@ -1,7 +1,7 @@
-"""Tests for the stress, print and guide stages and the helpers in knuckle/make.
+"""Tests for the stress, print and guide stages and the helpers in knuckle/recipes/joint/make.
 
 Quick tests (a few seconds each) check the maths, the packing, the 3MF writer, the coupon and the guide.  Slow tests (`-m slow`) run
-CalculiX and Bambu Studio for real on the made-up upstream in knuckle/make/fixture.py.
+CalculiX and Bambu Studio for real on the made-up upstream in knuckle/recipes/joint/make/fixture.py.
 """
 import json, math, os, re, shutil, tempfile, zipfile
 from pathlib import Path
@@ -12,11 +12,12 @@ import pytest
 os.environ.setdefault("TMPDIR", str(Path(__file__).resolve().parents[1] / ".cache/tmp"))
 Path(os.environ["TMPDIR"]).mkdir(parents=True, exist_ok=True)
 
-from knuckle.engine import ROOT, graph
-from knuckle.make import coupon, fixture, gears, printing as P
-import knuckle.stages.guide as guide_mod          # noqa: F401  (registers the stage)
-import knuckle.stages.print_ as print_mod         # noqa: F401
-import knuckle.stages.stress as stress_mod        # noqa: F401
+from knuckle.engine import ROOT
+from knuckle.recipes.joint import graph
+from knuckle.recipes.joint.make import coupon, fixture, gears, printing as P
+import knuckle.recipes.joint.stages.guide as guide_mod          # noqa: F401  (registers the stage)
+import knuckle.recipes.joint.stages.print_ as print_mod         # noqa: F401
+import knuckle.recipes.joint.stages.stress as stress_mod        # noqa: F401
 
 
 @pytest.fixture(scope="session")
@@ -36,7 +37,7 @@ def test_stages_registered_with_files_and_deps():
     for name, deps in (("stress", {"size", "mechanics"}), ("print", {"mechanics", "carrier"}), ("guide", {"mechanics", "electronics", "carrier", "bom"})):
         s = graph.stages[name]
         assert deps <= set(s.deps)
-        assert any("knuckle/make" in f for f in s.files)
+        assert any("knuckle/recipes/joint/make" in f for f in s.files)
         for g in s.files:
             assert list(ROOT.glob(g)), f"{name}: files glob {g} matches nothing"
 
@@ -63,7 +64,7 @@ def test_lewis_and_hertz_known_values():
 
 @pytest.fixture(scope="session")
 def sun_step(tmp_path_factory):
-    from knuckle.make import samples
+    from knuckle.recipes.joint.make import samples
     p = tmp_path_factory.mktemp("g") / "sun.step"
     samples.gear_step(p, z=12, m=1.0, pa=25.0, face=13.0, bore=4.0, hub_od=25, hub_h=4)
     return p
@@ -87,7 +88,7 @@ def test_gear_root_stress_converges_and_matches_lewis(sun_step, tmp_path):
 
 
 def test_hill_layer_strength_orders_directions():
-    from knuckle.make import fea
+    from knuckle.recipes.joint.make import fea
     s = np.zeros((2, 6)); s[0, 2] = 10.0; s[1, 0] = 10.0                 # 10 MPa across layers (z) vs along a layer (x)
     h = fea.hill_index(s, 48.0, 39.0, (0, 0, 1))
     assert h[0] == pytest.approx((10 / 39) ** 2, rel=1e-6) and h[1] == pytest.approx((10 / 48) ** 2, rel=1e-6)
@@ -254,7 +255,7 @@ def test_guide_checks_follow_the_wires(up_nostep, tmp_path):
 def test_thermal_model_matches_a_hand_calculation(tmp_path):
     """An almost isothermal metal cylinder (the 'motor') in free air, plus a separate plastic dummy far away (it only fixes the housing skin): the heat leaves by
     the whole skin, R = 1 / (h A).  Checks the mesh, the free-face selection, the two CalculiX runs, the superposition and the energy balance together."""
-    from knuckle.make import thermal, samples
+    from knuckle.recipes.joint.make import thermal, samples
     steps = [tmp_path / "cap.step", tmp_path / "motor.step"]
     with samples._Occ() as occ:
         samples._write(occ, [samples._cyl(occ, 0, 0, 100, 105, 20.0)], steps[0])
@@ -271,12 +272,12 @@ def test_thermal_model_matches_a_hand_calculation(tmp_path):
     r4 = thermal.combine(model, basis, 4.0, 25.0, None)
     assert (r4["t_motor_c"] - 25.0) == pytest.approx(2 * (r["t_motor_c"] - 25.0), rel=1e-6)                 # linear in the heat without vents
     # the interface between cap and motor carries no film: free faces are the outside only
-    from knuckle.make import fea
+    from knuckle.recipes.joint.make import fea
     assert fea.free_faces(model.mesh, model.mesh.surf6).all()                       # two separate bodies: every surface is free
 
 
 def test_vent_flow_grows_with_temperature_and_with_discharge_coefficient():
-    from knuckle.make.thermal import Vent
+    from knuckle.recipes.joint.make.thermal import Vent
     v = Vent(area_mm2=2000.0, height_mm=18.0, width_mm=5.0)
     g10, g40 = v.conductance(10.0, 25.0, 0.6), v.conductance(40.0, 25.0, 0.6)
     assert g40 == pytest.approx(g10 * 2.0, rel=1e-6)                            # stack effect: sqrt of the temperature rise
@@ -286,7 +287,7 @@ def test_vent_flow_grows_with_temperature_and_with_discharge_coefficient():
 
 def test_carrier_features_found_by_position_not_by_guesswork(tmp_path):
     """A real planet carrier has its arm bolts INSIDE the pin circle and more than three holes on the pin circle: the old rules found 0 bolts."""
-    from knuckle.make import samples, carrier, fea
+    from knuckle.recipes.joint.make import samples, carrier, fea
     step = tmp_path / "c.step"
     samples.carrier_step(step, rc=24.0, n_pins=3, pin_d=4.0, bolt_r=15.0, n_bolts=6, bolt_d=4.2, plate_od=60.0, center_d=20.0, keep_bolt_r=True)
     mesh = fea.mesh_solids(str(step), 4.0, threads=2)
@@ -348,7 +349,7 @@ def test_stress_stage_fixture_runs_fast_and_is_honest(up_step, tmp_path):
 @pytest.mark.slow
 def test_carrier_fe_matches_beam_theory_for_a_printed_post(tmp_path):
     """A 4 mm printed post on the carrier loaded tangentially: CalculiX against the cantilever formula M / (pi d^3 / 32)."""
-    from knuckle.make import samples, carrier
+    from knuckle.recipes.joint.make import samples, carrier
     step = tmp_path / "posts.step"
     samples.carrier_step(step, rc=21.0, n_pins=3, pin_d=4.0, posts=True)
     mat = json.loads((ROOT / "library/materials.json").read_text())["PETG"]
@@ -386,7 +387,7 @@ def test_stress_cycloidal_design_runs(up_nostep, tmp_path):
 
 @pytest.mark.slow
 def test_carrier_mesh_convergence(tmp_path):
-    from knuckle.make import samples, carrier
+    from knuckle.recipes.joint.make import samples, carrier
     step = tmp_path / "c.step"
     samples.carrier_step(step, rc=21.0, n_pins=3, pin_d=5.0)
     mat = json.loads((ROOT / "library/materials.json").read_text())["PETG"]

@@ -18,11 +18,14 @@
 [data-quiet] .ov-ring path { stroke-width: 3; }
 
 /* the places that glow: a dot to touch, larger than it looks */
+/* how far the picture reaches below the part of the screen that shows before anybody scrolls */
+@property --hang { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .ov-spot { position: absolute; left: 0; top: 0; z-index: 3; width: 46px; height: 46px; display: grid; place-items: center; transform: translate(-999px, -999px); }
 .ov-spot > span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--fail); color: #fff; border: 2.5px solid #fff; font: 800 14px/1 var(--text); font-variant-numeric: tabular-nums; transition: scale .14s var(--snap); }
 .ov-spot:hover > span, .ov-spot[aria-pressed="true"] > span { scale: 1.25; } .ov-spot[aria-pressed="true"] > span { outline: 3px solid var(--ink); }
-.ov-trouble { position: absolute !important; left: 18px; bottom: 92px; z-index: 6; width: min(250px, calc(100% - 36px)); max-height: 46%; overflow: auto; padding: 14px 18px 12px 20px; }
-.ov-trouble h2 { font-size: 17px; padding-right: 40px; } .ov-trouble div + div { margin-top: 10px; }
+.ov-trouble { position: absolute !important; left: 18px; bottom: 92px; z-index: 6; width: min(250px, calc(100% - 36px)); max-height: 60%; display: flex; flex-direction: column; padding: 14px 6px 2px 20px; }
+.ov-trouble-in { min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 12px 16px 0; -webkit-mask: linear-gradient(#000 calc(100% - 20px), #0000); mask: linear-gradient(#000 calc(100% - 20px), #0000); }
+.ov-trouble h2 { font-size: 17px; padding-right: 40px; } .ov-trouble-in > div + div { margin-top: 10px; }
 .ov-trouble li > button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; width: 100%; padding: 8px 0; min-height: 44px; text-align: left; font-size: 14.5px; line-height: 1.32; border-top: 1px solid var(--rule); }
 .ov-trouble li b, .ov-trouble li b + span { display: block; } .ov-trouble li b + span { font-variant-numeric: tabular-nums; color: var(--ink-2); } .ov-trouble li > button:hover b { text-decoration: underline; }
 .ov-trouble-x { position: absolute; z-index: 2; right: 6px; top: 4px; width: 44px; height: 44px; font: 700 22px/1 var(--text); }
@@ -55,11 +58,14 @@
 @container hero (max-width: 520px) { .ov-stage .stage-ctl { left: 44px; right: 66px; max-width: none; } .ov-stamp { display: none; } .ov-shout { bottom: 98px; width: 206px; } .ov-shout > .pp { padding: 12px 14px 13px 16px; } .ov-shout b { font-size: 46px; } .ov-shout-t { font-size: 13.5px; } .ov-strip b { font-size: 44px; } .ov-strip { gap: 12px; } }
 @media (max-width: 860px) {
   /* first the joint with a tag on every slice, then what it has to say: nothing may cover a tag */
-  .ov-hero { height: calc(100cqh + 110px); min-height: 600px; max-height: 780px; } .ov-stage { inset: 0 0 146px 0; } .ov-hero.hero-strip .ov-stage { inset-block-end: 236px; } .ov-name { left: 10px; top: 24px; width: 82% !important; }
+  .ov-hero { --hang: calc(clamp(600px, 100cqh + 110px, 780px) - 100cqh); height: clamp(600px, 100cqh + 110px, 780px); } .ov-stage { inset: 0 0 146px 0; } .ov-hero.hero-strip .ov-stage { inset-block-end: 236px; } .ov-name { left: 10px; top: 24px; width: 82% !important; }
   .ov-shout, .ov-hero.hero-strip .ov-shout { left: 10px; bottom: 14px; width: 186px; } .ov-shout b { font-size: 46px; } .ov-shout > .pp { padding: 12px 14px; } .ov-wait { display: block; left: auto; right: 10px; bottom: 26px; max-width: 168px; } .ov-wait-row { display: none; }
   .ov { grid-template-columns: minmax(0, 1fr); } .ov-text { padding: 12px 0 28px; gap: 18px; } .ov-sheet { padding: 16px 16px; } .ov-brief { font-size: 16px; line-height: 1.42; padding: 18px 16px 20px; } .weak li { grid-template-columns: minmax(0, 1fr); padding-right: 0; } .weak-v { text-align: left; } .ov-stamp { font-size: 36px; right: 5%; bottom: 40px; } .ov-hero:has(.ov-wait) .ov-stamp { display: none; }
   .ov-strip { bottom: 188px; height: 50px; left: -6px; right: -6px; padding: 0 14px; rotate: -2.5deg; } .ov-strip b { font-size: 38px; }
 }
 @media (max-width: 860px) { .ov-stage .stage-ctl { display: none; } }
 @media (max-height: 800px) and (min-width: 861px) { .ov-strip { display: none; } .ov-hero.hero-strip .ov-shout { bottom: 86px; } .ov-name { top: 34px; width: min(62%, 420px) !important; } .ov-shout b { font-size: 48px; } }
-@media (max-width: 860px) { .ov-stage .stage-apart { display: block; right: 12px; bottom: -112px; } .ov-trouble { left: 10px; right: 10px; bottom: 14px; width: auto; max-height: 52%; } }
+@media (max-width: 860px) {
+  .ov-stage .stage-apart { display: block; right: 12px; bottom: calc(max(0px, var(--hang)) + 10px - 146px); } .ov-hero.hero-strip .stage-apart { bottom: calc(max(0px, var(--hang)) + 10px - 236px); }
+  .ov-trouble { left: 10px; right: 10px; bottom: calc(max(0px, var(--hang)) + 10px); width: auto; max-height: calc((100% - max(0px, var(--hang))) * .72); }
+}

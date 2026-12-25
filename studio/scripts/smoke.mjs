@@ -217,6 +217,14 @@ const ready = (p) => p.waitForSelector(".stage-ctl");
     must(/sel=(part|module)/.test(p.url()) && (await says()) === "Put it together", "apart, a tap on a part does not select it");
     await p.keyboard.press("Escape"); await button.click(); await p.waitForSelector(".ov-spot");
     must((await says()) === "Take it apart", "it does not go together again");
+    // on a phone the bar at the bottom covers neither the button nor the end of the list of problems
+    await p.setViewportSize({ width: 412, height: 839 }); await p.waitForSelector(".stage-apart"); await p.waitForTimeout(700);
+    const box = (q) => p.locator(q).first().evaluate((e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; }), bar = (await box(".prompt")).top;
+    must((await box(".stage-apart")).bottom <= bar, "the bar covers the button that takes it apart");
+    await p.locator(".ov-spot").first().click(); await p.waitForSelector(".ov-trouble-in");
+    await p.locator(".ov-trouble-in").evaluate((e) => { e.querySelector("li").insertAdjacentHTML("afterend", e.querySelector("li").outerHTML.repeat(12)); e.scrollTop = 1e5; });
+    const card = await box(".ov-trouble"), end = await p.locator(".ov-trouble li").last().boundingBox();
+    must(card.bottom <= bar && end.y + end.height <= card.bottom, "the end of a long list of problems cannot be read");
     await p.context().close(); index.pop();
   });
   await step("keys: 3 opens the gears, 0 goes home, Escape lets go", async () => {

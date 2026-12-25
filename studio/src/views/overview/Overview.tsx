@@ -98,12 +98,12 @@ function Trouble({ ids, trouble, onClose }: { ids: string[]; trouble: Map<string
   return (
     <Plate as="section" className="ov-trouble" seed="trouble" hold={false} aria-live="polite">
       <button className="ov-trouble-x" onClick={onClose} aria-label="Close">×</button>
-      {ids.map((id) => (
+      <div className="ov-trouble-in k-scrollbar">{ids.map((id) => (
         <div key={id}>
           <h2 className="k-h2">{names(id)}</h2>
           <ul>{trouble.get(id)!.map((c) => <li key={c.id}><button onClick={() => select(c.id)}><StatusMark status={c.status} bare /><span><b>{c.title}</b>{c.value != null && c.limit != null && <span>{withUnit(c.value, c.unit)}, {limitText(c)}</span>}</span></button></li>)}</ul>
         </div>
-      ))}
+      ))}</div>
     </Plate>
   );
 }

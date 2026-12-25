@@ -94,7 +94,7 @@ File names resolve through `manifest.files`, so `"control.json"` and `"control/c
 A number you compute yourself in the browser must be labelled as such on screen.
 
 Server actions go through `act(() => api.build(design, {...}), "Building the new version")`. It reports failures in words and refuses politely
-when there is no server. Disable the control when `useMode() !== "live"` and give `READ_ONLY` as its `title`. The view must stay fully readable
+when there is no server. Comments use `useTalk()`: the server keeps them on every design, also on a robot, for which it can neither answer nor build. Disable any other control when `useMode() !== "live"` and give `READ_ONLY` as its `title`. The view must stay fully readable
 without a server.
 
 ## Everything can be pointed at

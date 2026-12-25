@@ -3,7 +3,8 @@ import { useId, useState } from "react";
 import { api } from "../data/api";
 import { clock, duration, plural, value, withUnit } from "../data/format";
 import { go } from "../data/route";
-import { act, loadThreads, NO_ANCHOR, READ_ONLY, startJob, useDesign, useManifest, useMode, useStore, useStudy } from "../data/store";
+import { act, loadThreads, NO_ANCHOR, READ_ONLY, startJob, useDesign, useManifest, useMode, useStore, useStudy, useTalk } from "../data/store";
+import { KIND } from "../data/layers";
 import type { Anchor, Message, Study, Thread } from "../data/types";
 import { StudyPlot } from "../charts/StudyPlot";
 import { checkChanges, metricChanges, MetricsTable } from "./BeforeAfter";
@@ -99,7 +100,7 @@ function MessageView({ m }: { m: Message }) {
 const spot = (t: Thread) => t.anchor.point ? "One point on the part" : t.anchor.plot ? "One point on the plot" : "";
 export function ThreadView({ thread: t, showEntity }: { thread: Thread; showEntity?: boolean }) {
   const { design } = useDesign();
-  const mode = useMode();
+  const mode = useTalk();
   const e = useEntity(t.entity);
   const [open, setOpen] = useState(false);
   const draft = useStore((s) => (t.status === "working" ? s.drafts[t.id] : undefined));
@@ -129,7 +130,7 @@ interface ComposerProps { placeholder: string; submit: string; note?: string; au
 export function Composer({ placeholder, submit, note, autoFocus, onSend, onCancel }: ComposerProps) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const mode = useMode();
+  const mode = useTalk();
   const id = useId();
   const off = mode !== "live";
   const send = async () => {
@@ -144,7 +145,7 @@ export function Composer({ placeholder, submit, note, autoFocus, onSend, onCance
       <textarea id={id} value={text} disabled={off} autoFocus={autoFocus} placeholder={off && mode === "read-only" ? "Read-only copy" : placeholder} onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } if (e.key === "Escape") onCancel?.(); }} />
       <div className="composer-foot">
-        <span className="k-note">{mode === "read-only" ? READ_ONLY : note ?? "Ctrl + Enter sends"}</span>
+        <span className="k-note">{mode === "read-only" ? READ_ONLY : [note, KIND.readOnly.always].filter(Boolean).join(". ") || "Ctrl + Enter sends"}</span>
         {onCancel && <button type="button" className="k-btn small" onClick={onCancel}>Cancel</button>}
         <button className="k-btn small solid" disabled={off || busy || !text.trim()}>{busy ? "Sending…" : submit}</button>
       </div>
@@ -160,17 +161,23 @@ export function NewThread({ entity, anchor }: { entity: string; anchor: Anchor }
     <Composer
       placeholder={`Ask or say something about ${e.kind === "Check" ? "this check" : e.title.toLowerCase()}`} submit="Comment"
       note={anchor.point ? "Pinned to the exact point you clicked" : anchor.plot ? "Pinned to the point you clicked on the plot" : undefined}
-      onSend={async (text) => {
-        const t = await act(() => api.addThread(design, { entity, anchor, variant: variantId, text }));
-        if (t && typeof t === "object") useStore.setState((s) => ({ threads: { ...s.threads, [design]: [...(s.threads[design] ?? []).filter((x) => x.id !== t.id), t] }, anchor: NO_ANCHOR }));
-        void loadThreads(design);
-        return t !== undefined;
-      }}
+      onSend={(text) => comment(design, variantId, entity, anchor, text)}
     />
   );
 }
-/** Ask the agent without a thread (the prompt bar uses this). */
-export async function askAgent(design: string, text: string, entity?: string, variant?: string) {
+async function comment(design: string, variant: string, entity: string, anchor: Anchor, text: string) {
+  const t = await act(() => api.addThread(design, { entity, anchor, variant, text }));
+  if (t && typeof t === "object") useStore.setState((s) => ({ threads: { ...s.threads, [design]: [...(s.threads[design] ?? []).filter((x) => x.id !== t.id), t] }, anchor: NO_ANCHOR }));
+  void loadThreads(design);
+  return t !== undefined;
+}
+/** Talk without a thread (the prompt bar uses this): the agent answers, and where there is none for this kind of design the words are kept as a comment. */
+export async function askAgent(design: string, text: string, entity: string | undefined, variant: string) {
+  if (KIND.readOnly.always) {
+    const ok = await comment(design, variant, entity ?? `design:${design}`, entity ? useStore.getState().anchor : NO_ANCHOR, text);
+    if (ok) useStore.setState({ panel: "talk" });
+    return ok;
+  }
   const r = await act(() => api.ask(design, { text, entity, variant }));
   if (r?.job) { startJob(r.job, text, design, variant); useStore.setState({ panel: "talk" }); void loadThreads(design); }
   return r !== undefined;

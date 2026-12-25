@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../data/api";
 import { duration, plural } from "../data/format";
 import { go } from "../data/route";
-import { act, loadIndex, startJob, useDesign, useMode, useStore, type Job, type StageRun } from "../data/store";
+import { act, loadIndex, startJob, useDesign, useStore, useTalk, type Job, type StageRun } from "../data/store";
 import type { Manifest } from "../data/types";
 import { useEntity, useSelected } from "../pair/entity";
 import { askAgent } from "../pair/Threads";
@@ -23,7 +23,7 @@ function useClock(on: boolean) { const [, t] = useState(0); useEffect(() => { if
 export function BuildStrip() {
   const { manifest } = useDesign();
   const job = useStore((s) => (s.lastJob ? s.jobs[s.lastJob] : null));
-  const mode = useMode(), linkUp = useStore((s) => s.linkUp);
+  const mode = useTalk(), linkUp = useStore((s) => s.linkUp);
   const [open, setOpen] = useState(false);
   const live = job && (job.state === "running" || (job.endedAt && Date.now() - job.endedAt < 60_000));
   useClock(job?.state === "running");
@@ -63,7 +63,7 @@ function JobLog({ job }: { job: Job }) {
 
 export function PromptBar() {
   const { design, variantId } = useDesign();
-  const mode = useMode(), health = useStore((s) => s.health);
+  const mode = useTalk(), health = useStore((s) => s.health), kept = !!KIND.readOnly.always;
   const sel = useSelected();
   const e = useEntity(sel ?? "");
   const [mine, setWhat] = useState<"talk" | "new">("talk"), what = KIND.order ? mine : "talk";
@@ -71,8 +71,8 @@ export function PromptBar() {
   const [busy, setBusy] = useState(false);
   const [about, setAbout] = useState(true);
   const box = useRef<HTMLTextAreaElement>(null);
-  const off = mode !== "live" || (health != null && !health.agent);
-  const hint = mode === "read-only" ? KIND.readOnly.say : mode === "live" && off ? health?.agent_note || "The server runs without an agent, so nobody would answer here." : what === "new" ? KIND.order! : sel && about ? `Ask about ${e.title.toLowerCase()}, or ask for a change` : "Ask for a change, a study or an explanation";
+  const off = mode !== "live" || (!kept && health != null && !health.agent);
+  const hint = mode === "read-only" ? KIND.readOnly.say : mode === "live" && off ? health?.agent_note || "The server runs without an agent, so nobody would answer here." : what === "new" ? KIND.order! : kept ? `Say something about ${sel && about ? e.title.toLowerCase() : `the ${KIND.noun}`}` : sel && about ? `Ask about ${e.title.toLowerCase()}, or ask for a change` : "Ask for a change, a study or an explanation";
   useEffect(() => { setAbout(true); }, [sel]);
   useEffect(() => {
     const f = (ev: KeyboardEvent) => { if (ev.key === "/" && !(ev.target as Element).closest("input,textarea,select,[contenteditable]")) { ev.preventDefault(); box.current?.focus(); } };
@@ -113,7 +113,7 @@ export function PromptBar() {
       </div>
       <div className="prompt-box">
         {what === "talk" && sel && about && <span className="prompt-about">{e.title}<button type="button" aria-label="Ask about the whole thing instead" onClick={() => setAbout(false)}>×</button></span>}
-        <textarea ref={box} rows={1} value={text} disabled={off} aria-label={what === "new" ? `Describe the new ${KIND.noun}` : "Talk to Knuckle"} placeholder={hint}
+        <textarea ref={box} rows={1} value={text} disabled={off} aria-label={what === "new" ? `Describe the new ${KIND.noun}` : kept ? `Comment on the ${KIND.noun}` : "Talk to Knuckle"} placeholder={hint}
           onChange={(ev) => setText(ev.target.value)} onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey && !ev.nativeEvent.isComposing) { ev.preventDefault(); void send(); } if (ev.key === "Escape") ev.currentTarget.blur(); }} />
       </div>
       <button className="prompt-go" disabled={off || busy || !text.trim()}>{busy ? "Sending" : what === "new" ? "Design it" : "Send"}</button>

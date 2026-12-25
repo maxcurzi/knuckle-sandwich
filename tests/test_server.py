@@ -108,6 +108,42 @@ def test_threads_and_agent_unavailable(api):
     assert a.status_code == 200 and wait_job(api, a.json()["job"])["state"] == "failed"      # no agent: said so, nothing else broke
 
 
+def robot(st, name="mower"):
+    """What the exporter of a robot leaves behind: a row in the index and a build folder, but no design.toml."""
+    (st.build_dir / name / "v1").mkdir(parents=True)
+    rows = json.loads((st.build_dir / "index.json").read_text())
+    (st.build_dir / "index.json").write_text(json.dumps(rows + [{"design": name, "title": "Mower", "head": "v1", "kind": "robot", "variants": [{"id": "v1"}]}]))
+    return name
+
+
+def test_comments_on_a_robot_are_kept_and_nobody_is_asked(api):
+    joint, d = new_design(api), robot(api.st)
+    said = len(api.jobs.jobs)
+    t = api.post(f"/api/designs/{d}/threads", json={"entity": "part:coil", "anchor": {"point": [1, 2, 3]}, "variant": "v1", "text": "thicker wire?"})
+    assert t.status_code == 200 and t.json()["status"] == "open" and t.json()["anchor"]["point"] == [1, 2, 3], t.text
+    tid = t.json()["id"]
+    m = api.post(f"/api/designs/{d}/threads/{tid}/messages", json={"text": "or a second turn"}).json()
+    assert m["status"] == "open" and [x["text"] for x in m["messages"]] == ["thicker wire?", "or a second turn"]
+    assert api.patch(f"/api/designs/{d}/threads/{tid}", json={"status": "resolved"}).json()["status"] == "resolved"
+    assert len(api.jobs.jobs) == said                                                       # no agent, no build
+    assert api.get(f"/data/{d}/threads.json").json() == api.get(f"/api/designs/{d}/threads").json()
+    # it is still a robot: listed once, not one of our designs, and nothing else than talk works on it
+    assert [r["design"] for r in api.get("/data/index.json").json()] == [joint, d] and api.st.designs() == [joint]
+    for path, body in (("build", {}), ("ask", {"text": "why?"}), ("locks", {"target": "param:x", "value": 1})):
+        assert api.post(f"/api/designs/{d}/{path}", json=body).status_code == 404, path
+    # a design that does not exist cannot be commented on, and gets no folder
+    assert api.post("/api/designs/nobody/threads", json={"entity": "part:coil", "text": "x"}).status_code == 404
+    assert not (api.st.designs_dir / "nobody").exists()
+
+
+def test_comments_outlive_the_build_folder(api):
+    d = robot(api.st)
+    api.post(f"/api/designs/{d}/threads", json={"entity": "part:coil", "variant": "v1", "text": "keep me"})
+    (api.st.build_dir / d / "threads.json").unlink()
+    again = TestClient(server.create_app(api.st), base_url="http://localhost")
+    assert again.get(f"/data/{d}/threads.json").json()[0]["messages"][0]["text"] == "keep me"
+
+
 def test_guards(api):
     d = new_design(api)
     # path traversal into designs/ and out of build/
@@ -132,6 +168,8 @@ def test_guards(api):
     assert api.post(f"/api/designs/{d}/build", json={"changes": {"param:x": {"nested": 1}}}).status_code == 422
     # a proxy that keeps the /knuckle/ prefix works too
     assert api.get("/knuckle/api/health").status_code == 200 and api.get("/knuckle/data/index.json").status_code == 200
+    r = api.get("/knuckle", follow_redirects=False)     # the page's relative addresses need the slash
+    assert r.status_code == 307 and r.headers["location"] == "knuckle/"
     # loopback only: serve() has no host argument
     assert "host" not in inspect.signature(server.serve).parameters
 
